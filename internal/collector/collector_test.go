@@ -26,7 +26,7 @@ func TestArtifactTables(t *testing.T) {
 			}
 			ids[a.ID] = true
 			kinds := 0
-			for _, k := range []bool{len(a.Cmd) > 0, len(a.Paths) > 0, a.Func != nil, len(a.Export) > 0} {
+			for _, k := range []bool{len(a.Cmd) > 0, len(a.Paths) > 0, a.Func != nil, len(a.Export) > 0, len(a.Shadow) > 0} {
 				if k {
 					kinds++
 				}
@@ -34,7 +34,7 @@ func TestArtifactTables(t *testing.T) {
 			if kinds != 1 {
 				t.Errorf("%s/%s: deve ter exatamente um tipo de coleta, tem %d", goos, a.ID, kinds)
 			}
-			if len(a.Paths) == 0 {
+			if len(a.Paths) == 0 && len(a.Shadow) == 0 {
 				if a.Output == "" {
 					t.Errorf("%s/%s: sem Output", goos, a.ID)
 				}

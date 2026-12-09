@@ -24,10 +24,31 @@ jobs:
         run: |
           go build -o triagem${{ runner.os == 'Windows' && '.exe' || '' }} ./cmd/triagem
           mkdir -p saida
+          ./triagem chaves -saida chaves
           SUDO=""; [ "$RUNNER_OS" = "Linux" ] && SUDO="sudo"
-          $SUDO ./triagem coletar -caso CI-${{ github.run_number }} -responsavel "GitHub Actions" -perfil completo -saida saida
+          $SUDO ./triagem coletar -caso CI-${{ github.run_number }} -responsavel "GitHub Actions" -perfil completo -saida saida \
+            -chave chaves/triagem_chave_privada.pem -tsa padrao
           [ -n "$SUDO" ] && sudo chown -R "$(id -u):$(id -g)" saida
-          ./triagem verificar saida/*.zip
+          ./triagem verificar -chave-publica chaves/triagem_chave_publica.pem saida/*.zip
+          test -f saida/*.zip.sig && test -f saida/*.zip.tsr
+          test -f saida/*_analise/relatorio.html && test -f saida/*_analise/comunicado_anpd_rascunho.html
+      - name: Conferir $MFT e arquivos bloqueados (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $d = Get-ChildItem saida -Directory | Where-Object Name -notlike '*_analise' | Select-Object -First 1
+          $mft = Join-Path $d.FullName 'ntfs\MFT'
+          $esperado = [int64]((fsutil fsinfo ntfsinfo C: | Select-String 'Mft Valid Data Length').ToString().Split(':')[1].Trim() -replace '[^0-9xA-Fa-f]','')
+          $obtido = (Get-Item $mft).Length
+          $assin = [Text.Encoding]::ASCII.GetString([IO.File]::ReadAllBytes($mft)[0..3])
+          "MFT: $obtido bytes (fsutil: $esperado), assinatura '$assin'"
+          if ($assin -ne 'FILE') { throw 'MFT sem assinatura FILE' }
+          if ($obtido -lt $esperado) { throw 'MFT menor que o esperado' }
+          $bloq = Get-ChildItem (Join-Path $d.FullName 'arquivos\C') -Recurse -File -Include NTUSER.DAT,Amcache.hve,SRUDB.dat,UsrClass.dat -ErrorAction SilentlyContinue
+          $bloq | ForEach-Object { "$($_.Length)`t$($_.FullName)" }
+          if (-not ($bloq | Where-Object Name -eq 'Amcache.hve')) { throw 'Amcache.hve não coletado' }
+          if (-not ($bloq | Where-Object Name -eq 'NTUSER.DAT')) { throw 'NTUSER.DAT não coletado' }
+          if (Get-CimInstance Win32_ShadowCopy) { throw 'a cópia de sombra temporária não foi removida' }
       - name: Resumo dos artefatos
         shell: bash
         run: |

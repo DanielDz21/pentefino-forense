@@ -45,6 +45,8 @@ func (r *Runner) Run(ctx context.Context, arts []Artifact) {
 			r.skip(a, "requer privilégio administrativo")
 		case len(a.Paths) > 0:
 			r.copyPaths(a)
+		case len(a.Shadow) > 0:
+			r.copyShadow(ctx, a)
 		case a.Func != nil:
 			r.runFunc(ctx, a)
 		case len(a.Export) > 0:
@@ -246,16 +248,16 @@ func (r *Runner) copyPaths(a Artifact) {
 	}
 	ok := 0
 	for _, src := range matches {
-		if r.copyOne(a, src) {
+		if r.copyOne(a, src, path2rel(src), src) {
 			ok++
 		}
 	}
 	r.Log.Printf("    %d de %d arquivo(s) copiado(s)", ok, len(matches))
 }
 
-func (r *Runner) copyOne(a Artifact, src string) bool {
+func (r *Runner) copyOne(a Artifact, src, destRel, display string) bool {
 	e := r.base(a)
-	e.Source = src
+	e.Source = display
 	info, err := os.Stat(src)
 	if err != nil {
 		r.fail(e, err)
@@ -278,7 +280,7 @@ func (r *Runner) copyOne(a Artifact, src string) bool {
 		return false
 	}
 	defer in.Close()
-	out, rel, err := r.create(path2rel(src))
+	out, rel, err := r.create(destRel)
 	if err != nil {
 		r.fail(e, err)
 		return false

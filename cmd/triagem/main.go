@@ -109,6 +109,7 @@ func cmdCollect(args []string) (err error) {
 	analisar := fs.Bool("analisar", true, "gerar o relatório de triagem ao final (fora do pacote de evidência)")
 	base := fs.String("base", "", "coleta de linha de base para comparação no relatório (pasta ou .zip)")
 	chave := fs.String("chave", "", "chave privada (triagem chaves) para assinar o pacote ao final")
+	memoria := fs.String("memoria", "", "captura a RAM antes de tudo com ferramenta externa: caminho do AVML/WinPmem ou \"auto\" (procura ao lado do triagem)")
 	tsa := fs.String("tsa", "", "URL de carimbo do tempo RFC 3161 (\"padrao\" = "+tsaPadrao+"); requer internet")
 	_ = fs.Parse(args)
 	var priv ed25519.PrivateKey
@@ -128,6 +129,14 @@ func cmdCollect(args []string) (err error) {
 	arts := collector.ForOS(runtime.GOOS)
 	if len(arts) == 0 {
 		return fmt.Errorf("sistema %s não suportado", runtime.GOOS)
+	}
+
+	if *memoria != "" {
+		ram, err := ramArtifact(*memoria)
+		if err != nil {
+			return err
+		}
+		arts = append([]collector.Artifact{ram}, arts...)
 	}
 
 	start := time.Now().UTC()
@@ -216,6 +225,44 @@ func cmdCollect(args []string) (err error) {
 		}
 	}
 	return nil
+}
+
+// ramArtifact monta o artefato de captura de memória com a ferramenta externa indicada.
+func ramArtifact(ferramenta string) (collector.Artifact, error) {
+	if ferramenta == "auto" {
+		exe, _ := os.Executable()
+		dir := filepath.Dir(exe)
+		var achados []string
+		for _, p := range []string{"avml*", "go-winpmem*", "winpmem*"} {
+			m, _ := filepath.Glob(filepath.Join(dir, p))
+			achados = append(achados, m...)
+		}
+		if len(achados) == 0 {
+			return collector.Artifact{}, fmt.Errorf("-memoria auto: nenhum avml ou winpmem encontrado em %s", dir)
+		}
+		ferramenta = achados[0]
+	}
+	abs, err := filepath.Abs(ferramenta)
+	if err != nil {
+		return collector.Artifact{}, err
+	}
+	if _, err := os.Stat(abs); err != nil {
+		return collector.Artifact{}, fmt.Errorf("ferramenta de memória não encontrada: %s", abs)
+	}
+	sum, _, _ := evidence.HashFile(abs)
+	nome := strings.ToLower(filepath.Base(abs))
+	args, ext := []string{abs, "{OUT}"}, "raw"
+	switch {
+	case strings.HasPrefix(nome, "avml"):
+		ext = "lime"
+	case strings.HasPrefix(nome, "go-winpmem"):
+		args = []string{abs, "acquire", "{OUT}"}
+	}
+	return collector.Artifact{
+		ID: "memoria.ram", Category: "memoria", Order: collector.OrdemRAM, NeedsAdmin: true, Timeout: 3 * time.Hour,
+		Description: fmt.Sprintf("Captura da memória RAM com %s (sha256 %s)", filepath.Base(abs), sum),
+		Export:      args, Output: "memoria/ram." + ext,
+	}, nil
 }
 
 func cmdAnalyze(args []string) error {

@@ -208,6 +208,17 @@ func windowsArtifacts() []Artifact {
 			Order: OrdemLogs, NeedsAdmin: true, Paths: []string{`%SystemRoot%\Prefetch\*.pf`}},
 
 		// ---- 6. Registro e varreduras ----
+		{ID: "ntfs.mft", Description: "$MFT do volume do sistema, lida do disco em modo bruto", Category: "ntfs",
+			Order: OrdemArquivos, Profile: Completo, NeedsAdmin: true, Func: copiarMFT, Output: "ntfs/MFT", Timeout: 30 * time.Minute},
+		{ID: "arquivos.bloqueados", Description: "Arquivos bloqueados (NTUSER.DAT, UsrClass.dat, Amcache, SRUM) via cópia de sombra temporária", Category: "registro",
+			Order: OrdemArquivos, Profile: Completo, NeedsAdmin: true, Timeout: 20 * time.Minute, Shadow: []string{
+				`Windows\AppCompat\Programs\Amcache.hve`, `Windows\AppCompat\Programs\Amcache.hve.LOG1`, `Windows\AppCompat\Programs\Amcache.hve.LOG2`,
+				`Users\*\NTUSER.DAT`, `Users\*\ntuser.dat.LOG1`, `Users\*\ntuser.dat.LOG2`,
+				`Users\*\AppData\Local\Microsoft\Windows\UsrClass.dat`, `Users\*\AppData\Local\Microsoft\Windows\UsrClass.dat.LOG1`, `Users\*\AppData\Local\Microsoft\Windows\UsrClass.dat.LOG2`,
+				`Windows\System32\sru\SRUDB.dat`,
+				`Windows\System32\config\SYSTEM.LOG1`, `Windows\System32\config\SYSTEM.LOG2`, `Windows\System32\config\SOFTWARE.LOG1`, `Windows\System32\config\SOFTWARE.LOG2`,
+				`Users\*\AppData\Roaming\Microsoft\Windows\Recent\*.lnk`,
+			}},
 		hive("SYSTEM"),
 		hive("SOFTWARE"),
 		hive("SAM"),

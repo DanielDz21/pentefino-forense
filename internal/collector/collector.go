@@ -12,6 +12,7 @@ import (
 
 // Ordem de volatilidade: quanto menor, mais volátil e mais cedo é coletado.
 const (
+	OrdemRAM          = 5  // memória física (ferramenta externa, opcional)
 	OrdemMemoria      = 10 // processos, conexões, sessões
 	OrdemRede         = 20 // tabelas de rede, ARP, cache DNS
 	OrdemSistema      = 30 // estado do sistema, usuários, montagens
@@ -54,6 +55,10 @@ type Artifact struct {
 	Cmd []string
 	// Paths copia arquivos que casam com os padrões glob (preservando o caminho original).
 	Paths []string
+	// Shadow copia arquivos bloqueados pelo Windows a partir de uma cópia de sombra
+	// (VSS) temporária. Padrões relativos à raiz da unidade do sistema; "*" vale
+	// por um nível de pasta. Ex.: `Users\*\NTUSER.DAT`.
+	Shadow []string
 	// Func executa um coletor nativo e grava a saída em Output.
 	Func FuncCollector
 	// Export executa um comando que grava ele mesmo o arquivo em Output
@@ -89,6 +94,8 @@ func ForOS(goos string) []Artifact {
 // PhaseName devolve o nome legível da fase de coleta.
 func PhaseName(order int) string {
 	switch order {
+	case OrdemRAM:
+		return "0. Memória RAM"
 	case OrdemMemoria:
 		return "1. Memória e processos"
 	case OrdemRede:
