@@ -181,6 +181,12 @@ func (r *Runner) runExport(ctx context.Context, a Artifact) {
 		e.ExitCode = &code
 	}
 	sum, n, hashErr := evidence.HashFile(full)
+	if hashErr != nil && os.IsNotExist(hashErr) && notFoundOutput(string(out)) {
+		e.Status, e.Error = evidence.StatusIndisponivel, oneLine(strings.TrimSpace(string(out)))
+		r.Manifest.Add(e)
+		r.Log.Printf("    indisponível: %s", e.Error)
+		return
+	}
 	if hashErr != nil {
 		e.Status = evidence.StatusFalha
 		e.Error = joinErr(runErr, hashErr, strings.TrimSpace(string(out)))
@@ -417,4 +423,16 @@ func (l *limitedBuffer) Write(p []byte) (int, error) {
 		}
 	}
 	return len(p), nil
+}
+
+// notFoundOutput reconhece mensagens de fonte inexistente (ex.: canal de log
+// não instalado, como o do Sysmon), que não são falhas da coleta.
+func notFoundOutput(out string) bool {
+	o := strings.ToLower(out)
+	for _, m := range []string{"channel could not be found", "canal especificado não foi encontrado", "unable to find the specified registry key"} {
+		if strings.Contains(o, m) {
+			return true
+		}
+	}
+	return false
 }

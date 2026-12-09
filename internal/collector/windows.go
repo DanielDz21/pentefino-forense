@@ -11,7 +11,7 @@ import (
 // sem perfil do usuário e com saída em UTF-8. O script vai em -EncodedCommand
 // (UTF-16LE em Base64) para evitar problemas de escape de aspas na linha de comando.
 func ps(script string) []string {
-	full := "[Console]::OutputEncoding=[Text.Encoding]::UTF8; $ErrorActionPreference='Continue'; " + script
+	full := "[Console]::OutputEncoding=[Text.Encoding]::UTF8; $ErrorActionPreference='Continue'; $ProgressPreference='SilentlyContinue'; " + script
 	return []string{"powershell", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-EncodedCommand", encodePS(full)}
 }
 
@@ -41,7 +41,9 @@ func describeCmd(cmd []string) string {
 	return strings.Join(cmd, " ")
 }
 
-func csvOut(s string) string { return s + " | ConvertTo-Csv -NoTypeInformation" }
+// csvOut envolve o script num bloco para que comandos como foreach possam ser
+// encadeados no pipeline, e converte o resultado em CSV.
+func csvOut(s string) string { return "& {\n" + s + "\n} | ConvertTo-Csv -NoTypeInformation" }
 
 // evtx gera um artefato de exportação de log de eventos via wevtutil.
 func evtx(channel string, p Profile) Artifact {
