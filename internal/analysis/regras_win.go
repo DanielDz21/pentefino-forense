@@ -9,6 +9,7 @@ import (
 )
 
 var (
+	reBootExecute   = regexp.MustCompile(`(?i)^autocheck autochk( /[a-z]+(:[^ ]+)?)* \*$`)
 	reOffice        = regexp.MustCompile(`^(winword|excel|powerpnt|outlook|onenote|mspub|acrord32|wordpad)\.exe$`)
 	reInterpretador = regexp.MustCompile(`^(cmd|powershell|pwsh|wscript|cscript|mshta|rundll32|regsvr32|certutil|bitsadmin)\.exe$`)
 )
@@ -113,7 +114,7 @@ func regrasWindows(c *Coleta) []Achado {
 			continue
 		}
 		if strings.EqualFold(valor, "BootExecute") {
-			if !strings.EqualFold(strings.TrimSpace(dados), "autocheck autochk *") {
+			if !reBootExecute.MatchString(strings.TrimSpace(dados)) {
 				as = append(as, novo("win.persistencia.bootexecute", Alta, "persistencia", "T1547.001",
 					"BootExecute alterado", "O BootExecute roda programas antes do Windows terminar de carregar.", "Restaure para 'autocheck autochk *'.").
 					com("persistencia/run_keys.csv", dados))

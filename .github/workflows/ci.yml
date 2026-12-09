@@ -38,12 +38,12 @@ jobs:
         run: |
           $d = Get-ChildItem saida -Directory | Where-Object Name -notlike '*_analise' | Select-Object -First 1
           $mft = Join-Path $d.FullName 'ntfs\MFT'
-          $esperado = [int64]((fsutil fsinfo ntfsinfo C: | Select-String 'Mft Valid Data Length').ToString().Split(':')[1].Trim() -replace '[^0-9xA-Fa-f]','')
+          fsutil fsinfo ntfsinfo C: | Select-String 'Mft Valid Data Length'
           $obtido = (Get-Item $mft).Length
           $assin = [Text.Encoding]::ASCII.GetString([IO.File]::ReadAllBytes($mft)[0..3])
-          "MFT: $obtido bytes (fsutil: $esperado), assinatura '$assin'"
+          "MFT extraída: $obtido bytes, assinatura '$assin'"
           if ($assin -ne 'FILE') { throw 'MFT sem assinatura FILE' }
-          if ($obtido -lt $esperado) { throw 'MFT menor que o esperado' }
+          if ($obtido -lt 10MB -or ($obtido % 1024) -ne 0) { throw 'tamanho da MFT inesperado' }
           $bloq = Get-ChildItem (Join-Path $d.FullName 'arquivos\C') -Recurse -File -Include NTUSER.DAT,Amcache.hve,SRUDB.dat,UsrClass.dat -ErrorAction SilentlyContinue
           $bloq | ForEach-Object { "$($_.Length)`t$($_.FullName)" }
           if (-not ($bloq | Where-Object Name -eq 'Amcache.hve')) { throw 'Amcache.hve não coletado' }

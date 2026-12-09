@@ -131,6 +131,7 @@ func Analisar(caminho string, op Opcoes, versao string) (*Resultado, error) {
 		r.Achados = append(r.Achados, achadosDeMudancas(r.Mudancas)...)
 	}
 
+	r.Achados = agrupar(r.Achados)
 	ordenar(r.Achados)
 	r.Eventos = LinhaDoTempo(c, r.Achados)
 	r.Contagem = map[string]int{}
@@ -213,4 +214,33 @@ func (r *Resultado) Gravar(dir string, coleta string) ([]string, error) {
 		return gerados, err
 	}
 	return gerados, nil
+}
+
+// agrupar junta achados repetidos (mesma regra, título e severidade) num só,
+// somando as evidências, para o relatório não repetir o mesmo alerta.
+func agrupar(as []Achado) []Achado {
+	idx := map[string]int{}
+	qtd := map[int]int{}
+	var out []Achado
+	for _, a := range as {
+		k := fmt.Sprintf("%s|%s|%d|%v", a.Regra, a.Titulo, a.Severidade, a.NaLinhaBase)
+		i, ok := idx[k]
+		if !ok {
+			idx[k] = len(out)
+			out = append(out, a)
+			continue
+		}
+		g := &out[i]
+		qtd[i]++
+		if len(g.Evidencias) < 25 {
+			g.Evidencias = append(g.Evidencias, a.Evidencias...)
+		}
+		if a.Horario != nil && (g.Horario == nil || a.Horario.Before(*g.Horario)) {
+			g.Horario = a.Horario
+		}
+	}
+	for i, n := range qtd {
+		out[i].Titulo += fmt.Sprintf(" (%d ocorrências)", n+1)
+	}
+	return out
 }

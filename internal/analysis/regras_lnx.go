@@ -11,7 +11,8 @@ var (
 	reAuthFalha  = regexp.MustCompile(`Failed password for (?:invalid user )?(\S+) from (\S+)`)
 	reAuthAceito = regexp.MustCompile(`Accepted (\S+) for (\S+) from (\S+)`)
 	reJournalTS  = regexp.MustCompile(`^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?[+-]\d{2}:?\d{2})`)
-	dirsSUID     = []string{"/usr/bin/", "/usr/sbin/", "/bin/", "/sbin/", "/usr/lib/", "/usr/lib64/", "/usr/libexec/", "/lib/", "/lib64/", "/snap/", "/opt/google/chrome/", "/usr/local/bin/"}
+	dirsSUID     = []string{"/usr/bin/", "/usr/sbin/", "/bin/", "/sbin/", "/usr/lib/", "/usr/lib64/", "/usr/libexec/", "/lib/", "/lib64/", "/snap/", "/opt/google/chrome/", "/usr/local/bin/",
+		"/var/lib/docker/", "/var/lib/containerd/", "/var/lib/snapd/", "/var/lib/flatpak/", "/usr/share/code/", "/opt/"}
 )
 
 func regrasLinux(c *Coleta) []Achado {
@@ -104,12 +105,17 @@ func regrasLinux(c *Coleta) []Achado {
 	// Cron, systemd e arquivos de shell.
 	conteudo := func(glob, regra, tecnica, titulo, expl string) {
 		for _, f := range c.Arquivos(glob) {
+			// Scripts de pacotes (cron.daily etc.) são programas inteiros: só padrões críticos.
+			minimo := Info
+			if regexp.MustCompile(`/cron\.(hourly|daily|weekly|monthly)/|/profile\.d/`).MatchString(f) {
+				minimo = Critica
+			}
 			for _, l := range c.Linhas(f) {
 				lt := strings.TrimSpace(l)
 				if lt == "" || strings.HasPrefix(lt, "#") {
 					continue
 				}
-				if pp, ok := casar(padroesCmdLinux, lt); ok {
+				if pp, ok := casar(padroesCmdLinux, lt); ok && pp.sev >= minimo {
 					e, _ := c.Entrada(f)
 					as = append(as, novo(regra, max(pp.sev, Alta), "persistencia", tecnica, titulo+": "+f[strings.LastIndex(f, "/")+1:],
 						expl+" A linha indica "+pp.motivo+".", "Remova a entrada após preservar a evidência e investigue como ela foi criada.").
@@ -168,7 +174,7 @@ func regrasLinux(c *Coleta) []Achado {
 		}
 		if !padrao {
 			as = append(as, novo("lnx.arquivos.suid", Alta, "persistencia", "T1548.001",
-				"Binário SUID/SGID fora dos diretórios do sistema: "+pth, "Um executável com SUID roda com os privilégios do dono (geralmente root). Fora das pastas do sistema, é típico de porta dos fundos para escalar privilégio.",
+				"Binário SUID/SGID fora dos diretórios do sistema", "Um executável com SUID roda com os privilégios do dono (geralmente root). Fora das pastas do sistema, é típico de porta dos fundos para escalar privilégio.",
 				"Remova o bit SUID (chmod u-s) após preservar o arquivo e analise-o.").com("arquivos/suid_sgid.txt", l).chave("suid|"+pth))
 		}
 	}
