@@ -1,0 +1,202 @@
+# Desenho da ferramenta triagem-forense
+
+## 1. Objetivo
+
+Reduzir o tempo entre a detecção de um incidente em um endpoint e a decisão de contenção, coletando de forma padronizada, rápida e verificável os artefatos necessários à triagem, sem depender da experiência individual de quem executa a coleta.
+
+## 2. Escopo
+
+| Item | Dentro do escopo (v0.1) | Fora do escopo (por ora) |
+|---|---|---|
+| Sistemas | Windows 10/11 e Server 2016+; Linux com systemd ou SysV (Debian/Ubuntu, RHEL e derivados) | macOS |
+| Tipo de coleta | *Live response*: estado volátil, configuração, persistência, logs e cópia seletiva de arquivos | Imagem de disco completa; captura de memória RAM |
+| Execução | Local, manual, por analista com privilégio administrativo | Execução remota em massa (EDR, GPO, Ansible) |
+| Análise | Gera dados estruturados (CSV/JSON/EVTX) para análise posterior | Análise automática, regras de detecção, linha do tempo |
+
+## 3. Decisões de projeto
+
+| Decisão | Escolha | Motivo |
+|---|---|---|
+| Linguagem | Go, apenas biblioteca padrão | Gera binário único e estático para Windows e Linux a partir do mesmo código; não exige instalar interpretador no equipamento investigado (Python e PowerShell 7 não estão presentes por padrão), o que reduz a alteração do sistema (ISO/IEC 27037: minimizar o manuseio e a alteração da evidência). |
+| Execução de comandos | Somente de diretórios confiáveis, com `PATH` fixo | Um atacante pode plantar `ps`, `netstat` ou `tasklist` falsos no `PATH`. |
+| Coletores nativos | Processos e conexões lidos de `/proc` no Linux | Independência de ferramentas do sistema, que podem estar ausentes (contêineres, sistemas mínimos) ou adulteradas. |
+| Integridade | SHA-256 por arquivo, calculado durante a gravação; manifesto e pacote com hash próprio | Permite provar que a evidência não mudou desde a coleta (NIST SP 800-86, seção 3.1; ISO/IEC 27037). |
+| Ordem | Fixa, por volatilidade (RFC 3227) | O que se perde primeiro é coletado primeiro. |
+| Perfis | `rapido` e `completo` | Equilibrar tempo de coleta e profundidade conforme a criticidade. |
+| Idioma | Interface, nomes de arquivos e registro em português | Uso por equipes brasileiras e coerência com o Projeto de Aplicação. |
+
+## 4. Arquitetura
+
+```
+cmd/triagem/            interface de linha de comando (coletar, verificar, listar)
+internal/collector/     definição dos artefatos e execução
+  collector.go          tipos: Artifact, Profile, ordem de volatilidade
+  runner.go             executa comandos, exportações e cópias; registra no manifesto
+  native.go             coletores nativos: host, processos (/proc), varredura de pastas
+  netconn.go            conexões de rede via /proc/net
+  linux.go, windows.go  tabelas de artefatos por sistema operacional
+internal/evidence/      integridade e custódia
+  manifest.go           manifesto, SHA256SUMS, hash em fluxo
+  custody.go            registro de cadeia de custódia
+  archive.go            empacotamento .zip com hash
+  verify.go             verificação posterior (pasta ou .zip)
+```
+
+Cada artefato é uma linha declarativa numa tabela (`linux.go` ou `windows.go`) com um destes tipos:
+
+- **Cmd**: executa um comando e grava a saída padrão.
+- **Export**: executa uma ferramenta que grava o próprio arquivo (`wevtutil epl`, `reg save`).
+- **Paths**: copia arquivos que casam com padrões, preservando o caminho original e a data de modificação.
+- **Func**: coletor nativo escrito em Go.
+
+Acrescentar um artefato é acrescentar uma linha; os testes garantem que IDs e destinos são únicos e que a ordem de volatilidade é respeitada.
+
+## 5. Fluxo da coleta
+
+1. Valida caso e responsável (obrigatórios), detecta privilégio, calcula o SHA-256 do próprio executável.
+2. Cria `HOST_CASO_DATAUTC/` no destino e inicia `coleta.log` com horário UTC.
+3. Executa os artefatos na ordem de volatilidade, cada um com tempo limite e falha isolada.
+4. Grava `manifesto.json` e `SHA256SUMS`; calcula o hash do manifesto.
+5. Grava `cadeia_de_custodia.txt` com identificação, aquisição e integridade.
+6. Empacota em `.zip`, grava `.zip.sha256` e exibe o hash para registro externo.
+
+## 6. Aderência às normas
+
+| Requisito | Fonte | Como a ferramenta atende |
+|---|---|---|
+| Coletar na ordem de volatilidade | RFC 3227, seção 2.1; NIST SP 800-86, seção 3.1 | Campo `Order` em cada artefato e execução sequencial ordenada |
+| Registrar data, hora, responsável e ferramenta | ISO/IEC 27037 | Manifesto e registro de custódia, horários em UTC e fuso local |
+| Preservar integridade com hash | NIST SP 800-86, seção 3.1; ISO/IEC 27037 | SHA-256 por arquivo, do manifesto, do pacote e da própria ferramenta |
+| Minimizar alterações no sistema | ISO/IEC 27037 | Binário único, sem instalação, gravação em mídia externa, sem escrita no disco local além do destino escolhido |
+| Usar ferramentas confiáveis | RFC 3227, seção 5; NIST SP 800-86, seção 3.1 | Executáveis só de diretórios do sistema; coletores nativos para processos e rede |
+| Documentar o que não foi possível coletar | NIST SP 800-86, seção 3.1 | Status `indisponivel`, `ignorado` e `falha` no manifesto |
+| Permitir verificação por terceiros | ISO/IEC 27037 (auditabilidade e repetibilidade) | Comando `verificar` e `SHA256SUMS` compatível com `sha256sum -c` |
+
+## 7. Artefatos coletados
+
+Gerado por `triagem listar -markdown`. Ordem: 10 memória/processos, 20 rede, 30 sistema, 40 persistência, 50 logs, 60 arquivos e registro.
+
+### Linux
+
+| Ordem | Artefato | Descrição | Perfil | Admin |
+|---|---|---|---|---|
+| 10 | `sistema.host` | Identificação do host, relógio e interfaces | rapido |  |
+| 10 | `processos.proc` | Processos lidos de /proc, com hash do executável | rapido |  |
+| 10 | `processos.ps` | Árvore de processos (ps) | rapido |  |
+| 10 | `rede.conexoes_proc` | Conexões lidas de /proc/net, com processo dono | rapido |  |
+| 10 | `rede.conexoes` | Conexões e sockets em escuta, com processo (ss) | rapido |  |
+| 10 | `processos.arquivos_abertos` | Arquivos e sockets abertos (lsof) | completo |  |
+| 10 | `sessoes.ativas` | Usuários com sessão ativa | rapido |  |
+| 10 | `sistema.modulos` | Módulos do kernel carregados | rapido |  |
+| 20 | `rede.interfaces` | Endereços das interfaces | rapido |  |
+| 20 | `rede.rotas` | Tabela de rotas | rapido |  |
+| 20 | `rede.vizinhos` | Tabela ARP/vizinhos | rapido |  |
+| 20 | `rede.firewall_nft` | Regras de firewall (nftables) | rapido | sim |
+| 20 | `rede.firewall_iptables` | Regras de firewall (iptables) | rapido | sim |
+| 20 | `rede.config` | hosts, resolv.conf e nsswitch | rapido |  |
+| 30 | `sistema.uname` | Kernel e versão | rapido |  |
+| 30 | `sistema.release` | Distribuição | rapido |  |
+| 30 | `sistema.uptime` | Tempo ligado e carga | rapido |  |
+| 30 | `sistema.montagens` | Sistemas de arquivos montados | rapido |  |
+| 30 | `sistema.disco` | Uso de disco | rapido |  |
+| 30 | `contas.arquivos` | passwd, group e sudoers | rapido |  |
+| 30 | `contas.ultimos_logins` | Últimos logins (wtmp) | rapido |  |
+| 30 | `contas.logins_falhos` | Logins falhos (btmp) | rapido | sim |
+| 30 | `contas.lastlog` | Último login por conta | rapido |  |
+| 30 | `sistema.pacotes` | Pacotes instalados | rapido |  |
+| 40 | `persistencia.cron` | Crontabs do sistema e de usuários | rapido |  |
+| 40 | `persistencia.systemd_units` | Unidades systemd ativas | rapido |  |
+| 40 | `persistencia.systemd_arquivos` | Unidades systemd habilitadas | rapido |  |
+| 40 | `persistencia.systemd_timers` | Timers systemd | rapido |  |
+| 40 | `persistencia.systemd_locais` | Unidades criadas localmente (/etc e usuários) | rapido |  |
+| 40 | `persistencia.preload` | ld.so.preload (indício de rootkit em userland) | rapido |  |
+| 40 | `persistencia.ssh` | authorized_keys e configuração do sshd | rapido |  |
+| 40 | `persistencia.shell_rc` | Arquivos de inicialização de shell | rapido |  |
+| 50 | `logs.historico_shell` | Histórico de comandos dos usuários | rapido |  |
+| 50 | `logs.autenticacao` | Logs de autenticação | rapido |  |
+| 50 | `logs.sistema` | Logs gerais do sistema | rapido |  |
+| 50 | `logs.web` | Logs de servidores web | completo |  |
+| 50 | `logs.journal_recente` | Journal dos últimos 7 dias | rapido |  |
+| 50 | `logs.dmesg` | Mensagens do kernel | rapido |  |
+| 60 | `arquivos.temporarios` | Arquivos em /tmp, /var/tmp e /dev/shm, com hash | rapido |  |
+| 60 | `arquivos.suid` | Binários SUID/SGID | completo |  |
+| 60 | `arquivos.modificados_7d` | Executáveis modificados nos últimos 7 dias em diretórios de sistema | completo |  |
+
+### Windows
+
+| Ordem | Artefato | Descrição | Perfil | Admin |
+|---|---|---|---|---|
+| 10 | `sistema.host` | Identificação do host, relógio e interfaces | rapido |  |
+| 10 | `processos.cim` | Processos com linha de comando, pai e hash do executável | rapido |  |
+| 10 | `processos.tasklist` | Processos com usuário e janela (tasklist /v) | rapido |  |
+| 10 | `processos.servicos` | Serviços hospedados por processo (tasklist /svc) | rapido |  |
+| 10 | `rede.conexoes` | Conexões de rede com PID | rapido |  |
+| 10 | `rede.conexoes_binario` | Conexões de rede com executável (netstat -b) | rapido | sim |
+| 10 | `sessoes.usuarios` | Sessões de usuário (query user) | rapido |  |
+| 10 | `sessoes.smb_entrada` | Sessões SMB de entrada | rapido | sim |
+| 20 | `rede.dns_cache` | Cache de DNS | rapido |  |
+| 20 | `rede.arp` | Tabela ARP | rapido |  |
+| 20 | `rede.rotas` | Tabela de rotas | rapido |  |
+| 20 | `rede.interfaces` | Configuração IP | rapido |  |
+| 20 | `rede.unidades_mapeadas` | Unidades de rede mapeadas | rapido |  |
+| 20 | `rede.compartilhamentos` | Compartilhamentos locais | rapido |  |
+| 20 | `rede.firewall` | Estado do firewall | rapido |  |
+| 20 | `rede.firewall_regras` | Regras do firewall | completo |  |
+| 20 | `rede.hosts` | Arquivo hosts | rapido |  |
+| 30 | `sistema.systeminfo` | Informações do sistema e hotfixes | rapido |  |
+| 30 | `contas.usuarios_locais` | Contas locais | rapido |  |
+| 30 | `contas.administradores` | Membros do grupo Administradores | rapido |  |
+| 30 | `contas.whoami` | Contexto de execução da coleta | rapido |  |
+| 30 | `sistema.programas` | Programas instalados | rapido |  |
+| 30 | `sistema.defender` | Status, exclusões e detecções do Microsoft Defender | rapido |  |
+| 40 | `persistencia.tarefas` | Tarefas agendadas | rapido |  |
+| 40 | `persistencia.servicos` | Serviços e binários | rapido |  |
+| 40 | `persistencia.run_keys` | Chaves Run/RunOnce, Winlogon e Session Manager | rapido |  |
+| 40 | `persistencia.wmi` | Assinaturas de eventos WMI | rapido | sim |
+| 40 | `persistencia.inicializar` | Pastas Inicializar (Startup) | rapido |  |
+| 50 | `logs.evtx.security` | Log de eventos Security | rapido | sim |
+| 50 | `logs.evtx.system` | Log de eventos System | rapido | sim |
+| 50 | `logs.evtx.microsoft-windows-powershell_operational` | Log de eventos Microsoft-Windows-PowerShell/Operational | rapido | sim |
+| 50 | `logs.evtx.microsoft-windows-sysmon_operational` | Log de eventos Microsoft-Windows-Sysmon/Operational | rapido | sim |
+| 50 | `logs.evtx.microsoft-windows-windows_defender_operational` | Log de eventos Microsoft-Windows-Windows Defender/Operational | rapido | sim |
+| 50 | `logs.evtx.microsoft-windows-terminalservices-localsessionmanager_operational` | Log de eventos Microsoft-Windows-TerminalServices-LocalSessionManager/Operational | rapido | sim |
+| 50 | `logs.evtx.application` | Log de eventos Application | completo | sim |
+| 50 | `logs.evtx.windows_powershell` | Log de eventos Windows PowerShell | completo | sim |
+| 50 | `logs.evtx.microsoft-windows-taskscheduler_operational` | Log de eventos Microsoft-Windows-TaskScheduler/Operational | completo | sim |
+| 50 | `logs.evtx.microsoft-windows-terminalservices-remoteconnectionmanager_operational` | Log de eventos Microsoft-Windows-TerminalServices-RemoteConnectionManager/Operational | completo | sim |
+| 50 | `logs.evtx.microsoft-windows-wmi-activity_operational` | Log de eventos Microsoft-Windows-WMI-Activity/Operational | completo | sim |
+| 50 | `logs.historico_powershell` | Histórico PSReadLine dos usuários | rapido |  |
+| 50 | `execucao.prefetch` | Arquivos Prefetch (evidência de execução) | rapido | sim |
+| 60 | `registro.system` | Hive HKLM\SYSTEM | completo | sim |
+| 60 | `registro.software` | Hive HKLM\SOFTWARE | completo | sim |
+| 60 | `registro.sam` | Hive HKLM\SAM | completo | sim |
+| 60 | `registro.security` | Hive HKLM\SECURITY | completo | sim |
+| 60 | `arquivos.temporarios` | Arquivos em pastas temporárias e públicas, com hash | rapido |  |
+
+## 8. Plano de validação em laboratório (ação 3 do 5W2H, Processo 1)
+
+**Ambiente**: VMs isoladas, sem acesso à rede corporativa: Windows 11, Windows Server 2022, Ubuntu 24.04 e Rocky Linux 9.
+
+**Cenários simulados** (comportamentos benignos que imitam técnicas MITRE ATT&CK):
+
+| Cenário | Técnica ATT&CK | Evidência esperada |
+|---|---|---|
+| Chave Run apontando para script em `%TEMP%` | T1547.001 | `persistencia/run_keys.csv`, `arquivos/temporarios.csv` |
+| Tarefa agendada criada via `schtasks` | T1053.005 | `persistencia/tarefas.csv`, EVTX TaskScheduler (perfil completo) |
+| Serviço novo com binário fora de `System32` | T1543.003 | `persistencia/servicos.csv`, EVTX System (evento 7045) |
+| Comando PowerShell codificado | T1059.001 | EVTX PowerShell/Operational (4104), histórico PSReadLine |
+| Exclusão adicionada ao Defender | T1562.001 | `sistema/defender.txt` |
+| Crontab e unidade systemd maliciosas | T1053.003, T1543.002 | `persistencia/` |
+| Chave SSH adicionada a `authorized_keys` | T1098.004 | `arquivos/root/.ssh/authorized_keys` |
+| Processo rodando a partir de binário apagado em `/dev/shm` | T1070.004 | `processos_proc.csv` com `exe_apagado=true` e hash |
+| Conexão reversa (netcat) a host do laboratório | T1059.004 | `rede/conexoes_proc.csv` com PID e processo |
+
+**Métricas**: tempo de coleta por perfil; percentual de cenários detectáveis a partir da coleta; artefatos com falha; verificação íntegra após transporte; adulteração proposital detectada pelo `verificar`.
+
+## 9. Próximas versões
+
+- Integração opcional com captura de RAM (WinPmem/AVML) antes da coleta.
+- Leitura de NTFS bruto para `$MFT`, `Amcache.hve`, `NTUSER.DAT` e `UsrClass.dat`.
+- Relatório HTML de triagem com destaques (processos sem assinatura, executáveis em pastas temporárias, binários apagados, persistências recentes).
+- Arquivo de configuração para a equipe acrescentar artefatos sem recompilar.
+- Assinatura digital do binário e do pacote de evidência.

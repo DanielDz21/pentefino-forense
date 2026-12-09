@@ -1,0 +1,86 @@
+// Package collector define os artefatos de triagem e executa a coleta
+// respeitando a ordem de volatilidade (RFC 3227 / NIST SP 800-86).
+package collector
+
+import (
+	"context"
+	"io"
+	"sort"
+	"time"
+)
+
+// Ordem de volatilidade: quanto menor, mais volátil e mais cedo é coletado.
+const (
+	OrdemMemoria      = 10 // processos, conexões, sessões
+	OrdemRede         = 20 // tabelas de rede, ARP, cache DNS
+	OrdemSistema      = 30 // estado do sistema, usuários, montagens
+	OrdemPersistencia = 40 // serviços, tarefas agendadas, autostart
+	OrdemLogs         = 50 // logs e históricos
+	OrdemArquivos     = 60 // cópia de arquivos e varreduras de disco
+)
+
+// Profile define a abrangência da coleta.
+type Profile int
+
+const (
+	// Rapido coleta o essencial para decidir sobre contenção (minutos).
+	Rapido Profile = iota
+	// Completo acrescenta logs inteiros, hives do registro e varreduras de disco.
+	Completo
+)
+
+func (p Profile) String() string {
+	if p == Completo {
+		return "completo"
+	}
+	return "rapido"
+}
+
+// FuncCollector é um coletor nativo (sem depender de ferramentas do sistema).
+type FuncCollector func(ctx context.Context, env Env, w io.Writer) error
+
+// Artifact descreve um item de triagem. Exatamente um entre Cmd, Paths,
+// Func ou Export deve ser preenchido.
+type Artifact struct {
+	ID          string
+	Description string
+	Category    string
+	Order       int
+	Profile     Profile // perfil mínimo em que o artefato é coletado
+	NeedsAdmin  bool
+
+	// Cmd executa um comando e grava a saída padrão em Output.
+	Cmd []string
+	// Paths copia arquivos que casam com os padrões glob (preservando o caminho original).
+	Paths []string
+	// Func executa um coletor nativo e grava a saída em Output.
+	Func FuncCollector
+	// Export executa um comando que grava ele mesmo o arquivo em Output
+	// (ex.: wevtutil epl, reg save). {OUT} no comando é substituído pelo destino.
+	Export []string
+
+	Output  string // caminho relativo de saída (Cmd, Func, Export)
+	Timeout time.Duration
+}
+
+// Env carrega parâmetros de execução para os coletores.
+type Env struct {
+	OS          string
+	Profile     Profile
+	Privileged  bool
+	MaxFileSize int64  // bytes; arquivos maiores são ignorados na cópia e no hash
+	OutDir      string // pasta da própria coleta, excluída das varreduras
+}
+
+// ForOS devolve os artefatos do sistema operacional, ordenados por volatilidade.
+func ForOS(goos string) []Artifact {
+	var list []Artifact
+	switch goos {
+	case "linux":
+		list = linuxArtifacts()
+	case "windows":
+		list = windowsArtifacts()
+	}
+	sort.SliceStable(list, func(i, j int) bool { return list[i].Order < list[j].Order })
+	return list
+}

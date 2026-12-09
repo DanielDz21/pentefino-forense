@@ -1,0 +1,420 @@
+package collector
+
+import (
+	"bytes"
+	"context"
+	"fmt"
+	"io"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"runtime"
+	"strings"
+	"time"
+
+	"github.com/DanielDz21/triagem-forense/internal/evidence"
+)
+
+// Logger recebe mensagens de progresso (console e coleta.log).
+type Logger interface {
+	Printf(format string, args ...any)
+}
+
+// Runner executa os artefatos e registra cada resultado no manifesto.
+type Runner struct {
+	Dir      string // pasta da coleta
+	Env      Env
+	Manifest *evidence.Manifest
+	Log      Logger
+	// DefaultTimeout é usado quando o artefato não define o seu.
+	DefaultTimeout time.Duration
+}
+
+// Run coleta, em sequência e na ordem de volatilidade, todos os artefatos aplicáveis.
+func (r *Runner) Run(ctx context.Context, arts []Artifact) {
+	for i, a := range arts {
+		if ctx.Err() != nil {
+			r.Log.Printf("coleta interrompida: %v", ctx.Err())
+			return
+		}
+		r.Log.Printf("[%d/%d] %s: %s", i+1, len(arts), a.ID, a.Description)
+		switch {
+		case a.Profile > r.Env.Profile:
+			r.skip(a, "fora do perfil "+r.Env.Profile.String())
+		case a.NeedsAdmin && !r.Env.Privileged:
+			r.skip(a, "requer privilégio administrativo")
+		case len(a.Paths) > 0:
+			r.copyPaths(a)
+		case a.Func != nil:
+			r.runFunc(ctx, a)
+		case len(a.Export) > 0:
+			r.runExport(ctx, a)
+		case len(a.Cmd) > 0:
+			r.runCmd(ctx, a)
+		}
+	}
+}
+
+func (r *Runner) base(a Artifact) evidence.Entry {
+	now := time.Now().UTC()
+	return evidence.Entry{ArtifactID: a.ID, Category: a.Category, Order: a.Order, Started: now, Finished: now}
+}
+
+func (r *Runner) skip(a Artifact, why string) {
+	e := r.base(a)
+	e.Status = evidence.StatusIgnorado
+	e.Error = why
+	r.Manifest.Add(e)
+	r.Log.Printf("    ignorado: %s", why)
+}
+
+func (r *Runner) timeout(a Artifact) time.Duration {
+	if a.Timeout > 0 {
+		return a.Timeout
+	}
+	if r.DefaultTimeout > 0 {
+		return r.DefaultTimeout
+	}
+	return 2 * time.Minute
+}
+
+// create abre o arquivo de saída garantindo que fica dentro da pasta da coleta.
+func (r *Runner) create(rel string) (*os.File, string, error) {
+	rel = filepath.ToSlash(filepath.Clean(filepath.FromSlash(rel)))
+	if strings.HasPrefix(rel, "../") || rel == ".." || filepath.IsAbs(rel) {
+		return nil, "", fmt.Errorf("caminho de saída inválido: %s", rel)
+	}
+	full := filepath.Join(r.Dir, filepath.FromSlash(rel))
+	if err := os.MkdirAll(filepath.Dir(full), 0o750); err != nil {
+		return nil, "", err
+	}
+	f, err := os.OpenFile(full, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0o640)
+	return f, rel, err
+}
+
+func (r *Runner) runCmd(ctx context.Context, a Artifact) {
+	e := r.base(a)
+	e.Source = describeCmd(a.Cmd)
+	bin, err := resolveBinary(a.Cmd[0])
+	if err != nil {
+		e.Status = evidence.StatusIndisponivel
+		e.Error = err.Error()
+		e.Finished = time.Now().UTC()
+		r.Manifest.Add(e)
+		r.Log.Printf("    indisponível: %v", err)
+		return
+	}
+	f, rel, err := r.create(a.Output)
+	if err != nil {
+		r.fail(e, err)
+		return
+	}
+	hw := evidence.NewHashingWriter(f)
+	cctx, cancel := context.WithTimeout(ctx, r.timeout(a))
+	defer cancel()
+	cmd := exec.CommandContext(cctx, bin, a.Cmd[1:]...)
+	cmd.Env = trustedEnv()
+	cmd.Stdout = hw
+	var stderr bytes.Buffer
+	cmd.Stderr = &limitedBuffer{buf: &stderr, max: 4096}
+	runErr := cmd.Run()
+	closeErr := f.Close()
+
+	e.File, e.SHA256, e.Size = rel, hw.Sum(), hw.Size()
+	e.Finished = time.Now().UTC()
+	if cmd.ProcessState != nil {
+		code := cmd.ProcessState.ExitCode()
+		e.ExitCode = &code
+	}
+	msg := strings.TrimSpace(stderr.String())
+	switch {
+	case cctx.Err() == context.DeadlineExceeded:
+		e.Status, e.Error = evidence.StatusParcial, "tempo limite excedido"
+	case runErr != nil || closeErr != nil:
+		e.Status = evidence.StatusParcial
+		e.Error = joinErr(runErr, closeErr, msg)
+		if e.Size == 0 {
+			e.Status = evidence.StatusFalha
+		}
+	default:
+		e.Status = evidence.StatusOK
+		if msg != "" {
+			r.Log.Printf("    stderr: %s", oneLine(msg))
+		}
+	}
+	r.Manifest.Add(e)
+	r.Log.Printf("    %s (%d bytes) sha256=%s", e.Status, e.Size, e.SHA256)
+	if e.Error != "" && e.Status != evidence.StatusOK {
+		r.Log.Printf("    erro: %s", oneLine(e.Error))
+	}
+}
+
+// runExport executa uma ferramenta que grava o próprio arquivo (ex.: wevtutil epl).
+func (r *Runner) runExport(ctx context.Context, a Artifact) {
+	e := r.base(a)
+	rel := filepath.ToSlash(filepath.Clean(a.Output))
+	full := filepath.Join(r.Dir, filepath.FromSlash(rel))
+	args := make([]string, len(a.Export))
+	for i, s := range a.Export {
+		args[i] = strings.ReplaceAll(s, "{OUT}", full)
+	}
+	e.Source = strings.Join(args, " ")
+	bin, err := resolveBinary(args[0])
+	if err != nil {
+		e.Status, e.Error = evidence.StatusIndisponivel, err.Error()
+		r.Manifest.Add(e)
+		r.Log.Printf("    indisponível: %v", err)
+		return
+	}
+	if err := os.MkdirAll(filepath.Dir(full), 0o750); err != nil {
+		r.fail(e, err)
+		return
+	}
+	cctx, cancel := context.WithTimeout(ctx, r.timeout(a))
+	defer cancel()
+	cmd := exec.CommandContext(cctx, bin, args[1:]...)
+	cmd.Env = trustedEnv()
+	out, runErr := cmd.CombinedOutput()
+	e.Finished = time.Now().UTC()
+	if cmd.ProcessState != nil {
+		code := cmd.ProcessState.ExitCode()
+		e.ExitCode = &code
+	}
+	sum, n, hashErr := evidence.HashFile(full)
+	if hashErr != nil {
+		e.Status = evidence.StatusFalha
+		e.Error = joinErr(runErr, hashErr, strings.TrimSpace(string(out)))
+		r.Manifest.Add(e)
+		r.Log.Printf("    falha: %s", oneLine(e.Error))
+		return
+	}
+	e.File, e.SHA256, e.Size = rel, sum, n
+	e.Status = evidence.StatusOK
+	if runErr != nil {
+		e.Status = evidence.StatusParcial
+		e.Error = joinErr(runErr, nil, strings.TrimSpace(string(out)))
+	}
+	r.Manifest.Add(e)
+	r.Log.Printf("    %s (%d bytes) sha256=%s", e.Status, e.Size, e.SHA256)
+}
+
+func (r *Runner) runFunc(ctx context.Context, a Artifact) {
+	e := r.base(a)
+	e.Source = "coletor nativo: " + a.ID
+	f, rel, err := r.create(a.Output)
+	if err != nil {
+		r.fail(e, err)
+		return
+	}
+	hw := evidence.NewHashingWriter(f)
+	cctx, cancel := context.WithTimeout(ctx, r.timeout(a))
+	defer cancel()
+	runErr := a.Func(cctx, r.Env, hw)
+	closeErr := f.Close()
+	e.File, e.SHA256, e.Size = rel, hw.Sum(), hw.Size()
+	e.Finished = time.Now().UTC()
+	e.Status = evidence.StatusOK
+	if runErr != nil || closeErr != nil {
+		e.Status = evidence.StatusParcial
+		e.Error = joinErr(runErr, closeErr, "")
+	}
+	r.Manifest.Add(e)
+	r.Log.Printf("    %s (%d bytes) sha256=%s", e.Status, e.Size, e.SHA256)
+}
+
+// copyPaths copia arquivos para arquivos/<caminho original>, calculando o hash durante a cópia.
+func (r *Runner) copyPaths(a Artifact) {
+	var matches []string
+	for _, p := range a.Paths {
+		m, _ := filepath.Glob(expandEnv(p))
+		matches = append(matches, m...)
+	}
+	if len(matches) == 0 {
+		e := r.base(a)
+		e.Source = strings.Join(a.Paths, ", ")
+		e.Status = evidence.StatusIndisponivel
+		e.Error = "nenhum arquivo encontrado"
+		r.Manifest.Add(e)
+		r.Log.Printf("    nenhum arquivo encontrado")
+		return
+	}
+	ok := 0
+	for _, src := range matches {
+		if r.copyOne(a, src) {
+			ok++
+		}
+	}
+	r.Log.Printf("    %d de %d arquivo(s) copiado(s)", ok, len(matches))
+}
+
+func (r *Runner) copyOne(a Artifact, src string) bool {
+	e := r.base(a)
+	e.Source = src
+	info, err := os.Stat(src)
+	if err != nil {
+		r.fail(e, err)
+		return false
+	}
+	if !info.Mode().IsRegular() {
+		return false // diretórios e dispositivos não são copiados
+	}
+	e.SourceMTime = info.ModTime().UTC()
+	if r.Env.MaxFileSize > 0 && info.Size() > r.Env.MaxFileSize {
+		e.Status = evidence.StatusIgnorado
+		e.Size = info.Size()
+		e.Error = fmt.Sprintf("acima do limite de %d MB", r.Env.MaxFileSize>>20)
+		r.Manifest.Add(e)
+		return false
+	}
+	in, err := os.Open(src)
+	if err != nil {
+		r.fail(e, err)
+		return false
+	}
+	defer in.Close()
+	out, rel, err := r.create(path2rel(src))
+	if err != nil {
+		r.fail(e, err)
+		return false
+	}
+	hw := evidence.NewHashingWriter(out)
+	_, cpErr := io.Copy(hw, in)
+	clErr := out.Close()
+	_ = os.Chtimes(filepath.Join(r.Dir, filepath.FromSlash(rel)), info.ModTime(), info.ModTime())
+	e.File, e.SHA256, e.Size = rel, hw.Sum(), hw.Size()
+	e.Finished = time.Now().UTC()
+	e.Status = evidence.StatusOK
+	if cpErr != nil || clErr != nil {
+		e.Status = evidence.StatusParcial
+		e.Error = joinErr(cpErr, clErr, "")
+	}
+	r.Manifest.Add(e)
+	return e.Status == evidence.StatusOK
+}
+
+func (r *Runner) fail(e evidence.Entry, err error) {
+	e.Status = evidence.StatusFalha
+	e.Error = err.Error()
+	e.Finished = time.Now().UTC()
+	r.Manifest.Add(e)
+	r.Log.Printf("    falha: %v", err)
+}
+
+// path2rel converte um caminho absoluto em arquivos/<caminho> (C:\x\y -> arquivos/C/x/y).
+func path2rel(p string) string {
+	p = filepath.ToSlash(p)
+	p = strings.Replace(p, ":", "", 1)
+	p = strings.TrimLeft(p, "/")
+	return "arquivos/" + p
+}
+
+// trustedDirs são os únicos diretórios de onde executáveis são chamados,
+// para não depender de um PATH possivelmente adulterado pelo atacante.
+func trustedDirs() []string {
+	if runtime.GOOS == "windows" {
+		root := os.Getenv("SystemRoot")
+		if root == "" {
+			root = `C:\Windows`
+		}
+		return []string{
+			filepath.Join(root, "System32"),
+			filepath.Join(root, "System32", "WindowsPowerShell", "v1.0"),
+			filepath.Join(root, "System32", "wbem"),
+		}
+	}
+	return []string{"/usr/sbin", "/usr/bin", "/sbin", "/bin"}
+}
+
+func trustedEnv() []string {
+	if runtime.GOOS == "windows" {
+		env := []string{"PATH=" + strings.Join(trustedDirs(), ";")}
+		for _, k := range []string{"SystemRoot", "SystemDrive", "windir", "ComputerName", "USERPROFILE", "TEMP", "TMP", "ProgramData", "ProgramFiles"} {
+			if v := os.Getenv(k); v != "" {
+				env = append(env, k+"="+v)
+			}
+		}
+		return env
+	}
+	return []string{"PATH=" + strings.Join(trustedDirs(), ":"), "LC_ALL=C", "LANG=C", "COLUMNS=512", "SYSTEMD_PAGER=", "PAGER=cat"}
+}
+
+func resolveBinary(name string) (string, error) {
+	if filepath.IsAbs(name) {
+		if _, err := os.Stat(name); err != nil {
+			return "", fmt.Errorf("executável não encontrado: %s", name)
+		}
+		return name, nil
+	}
+	for _, d := range trustedDirs() {
+		for _, ext := range exeExts() {
+			p := filepath.Join(d, name+ext)
+			if st, err := os.Stat(p); err == nil && !st.IsDir() {
+				return p, nil
+			}
+		}
+	}
+	return "", fmt.Errorf("executável %q não encontrado nos diretórios confiáveis", name)
+}
+
+func exeExts() []string {
+	if runtime.GOOS == "windows" {
+		return []string{".exe", ""}
+	}
+	return []string{""}
+}
+
+// expandEnv expande %VAR% (estilo Windows) e $VAR.
+func expandEnv(s string) string {
+	for {
+		i := strings.Index(s, "%")
+		if i < 0 {
+			break
+		}
+		j := strings.Index(s[i+1:], "%")
+		if j < 0 {
+			break
+		}
+		name := s[i+1 : i+1+j]
+		s = s[:i] + os.Getenv(name) + s[i+2+j:]
+	}
+	return os.ExpandEnv(s)
+}
+
+func joinErr(a, b error, stderr string) string {
+	var parts []string
+	for _, e := range []error{a, b} {
+		if e != nil {
+			parts = append(parts, e.Error())
+		}
+	}
+	if stderr != "" {
+		parts = append(parts, stderr)
+	}
+	return strings.Join(parts, "; ")
+}
+
+func oneLine(s string) string {
+	s = strings.ReplaceAll(s, "\r", "")
+	s = strings.ReplaceAll(s, "\n", " | ")
+	if len(s) > 300 {
+		s = s[:300] + "..."
+	}
+	return s
+}
+
+// limitedBuffer guarda no máximo max bytes de stderr, descartando o resto.
+type limitedBuffer struct {
+	buf *bytes.Buffer
+	max int
+}
+
+func (l *limitedBuffer) Write(p []byte) (int, error) {
+	if room := l.max - l.buf.Len(); room > 0 {
+		if len(p) > room {
+			l.buf.Write(p[:room])
+		} else {
+			l.buf.Write(p)
+		}
+	}
+	return len(p), nil
+}
