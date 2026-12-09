@@ -1,0 +1,101 @@
+#!/bin/sh
+# Simula, de forma INOFENSIVA, técnicas de ataque comuns em Linux para validar
+# se a coleta do triagem-forense as revela. Todos os rastros levam o marcador
+# TRIAGEM-LAB / triagem-lab. Desfaça tudo com limpar.sh (ou reverta o snapshot).
+#
+# Uso (somente em VM de laboratório, como root):
+#   sudo sh simular.sh --sim-estou-no-laboratorio
+set -u
+
+if [ "${1:-}" != "--sim-estou-no-laboratorio" ]; then
+  echo "Este script altera o sistema. Execute apenas em VM de laboratório:"
+  echo "  sudo sh $0 --sim-estou-no-laboratorio"
+  exit 1
+fi
+if [ "$(id -u)" -ne 0 ]; then
+  echo "Execute como root."; exit 1
+fi
+
+ok()   { echo "  [ok]    $*"; }
+pula() { echo "  [pulou] $*"; }
+
+echo "== Simulando cenários (marcador TRIAGEM-LAB) =="
+
+# L1. Persistência via cron (T1053.003)
+cat > /etc/cron.d/triagem-lab <<'EOF'
+# TRIAGEM-LAB: cenário L1 (cron)
+*/30 * * * * root /bin/true triagem-lab-cron
+EOF
+chmod 644 /etc/cron.d/triagem-lab
+ok "L1 cron em /etc/cron.d/triagem-lab"
+
+# L2. Persistência via serviço systemd (T1543.002)
+if command -v systemctl >/dev/null 2>&1 && [ -d /run/systemd/system ]; then
+  cat > /etc/systemd/system/triagem-lab.service <<'EOF'
+[Unit]
+Description=TRIAGEM-LAB cenario L2 (servico persistente)
+
+[Service]
+ExecStart=/bin/sleep 86400
+
+[Install]
+WantedBy=multi-user.target
+EOF
+  systemctl daemon-reload && systemctl enable --now triagem-lab.service >/dev/null 2>&1
+  ok "L2 serviço systemd triagem-lab.service ativo"
+else
+  pula "L2 systemd não está em uso nesta máquina"
+fi
+
+# L3. Chave SSH adicionada para acesso persistente (T1098.004)
+mkdir -p /root/.ssh && chmod 700 /root/.ssh
+[ -f /root/.ssh/authorized_keys ] && cp -p /root/.ssh/authorized_keys /root/.ssh/authorized_keys.triagem-lab.bak
+# Chave pública de exemplo, sem chave privada correspondente: não dá acesso a ninguém.
+echo "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFRSSUFHRU0tTEFCLWNoYXZlLWZhbHNhLXNlbS11c28tcmVhbA TRIAGEM-LAB-cenario-L3" >> /root/.ssh/authorized_keys
+chmod 600 /root/.ssh/authorized_keys
+ok "L3 chave adicionada a /root/.ssh/authorized_keys"
+
+# L4. Processo cujo binário foi apagado do disco (T1070.004)
+cp /bin/sleep /dev/shm/triagem-lab-implante
+/dev/shm/triagem-lab-implante 86400 &
+echo $! > /run/triagem-lab-l4.pid
+sleep 1
+rm -f /dev/shm/triagem-lab-implante
+ok "L4 processo PID $(cat /run/triagem-lab-l4.pid) rodando a partir de binário apagado em /dev/shm"
+
+# L5. Porta em escuta, como backdoor (T1571)
+if command -v python3 >/dev/null 2>&1; then
+  (cd /tmp && exec python3 -m http.server 4444 --bind 127.0.0.1 >/dev/null 2>&1) &
+  echo $! > /run/triagem-lab-l5.pid
+  ok "L5 serviço escutando em 127.0.0.1:4444 (PID $(cat /run/triagem-lab-l5.pid))"
+else
+  pula "L5 python3 não encontrado"
+fi
+
+# L6. Conta local nova com privilégio (T1136.001)
+if ! id labtriagem >/dev/null 2>&1; then
+  useradd -m -c "TRIAGEM-LAB cenario L6" -s /bin/bash labtriagem
+  for g in sudo wheel; do getent group "$g" >/dev/null && usermod -aG "$g" labtriagem; done
+  passwd -l labtriagem >/dev/null 2>&1
+fi
+ok "L6 conta labtriagem criada (bloqueada para login) e adicionada a sudo/wheel"
+
+# L7. Ferramenta deixada em diretório temporário oculto (T1074.001)
+mkdir -p /tmp/.triagem-lab
+printf '#!/bin/sh\n# TRIAGEM-LAB cenario L7\necho inofensivo\n' > /tmp/.triagem-lab/payload.sh
+chmod 755 /tmp/.triagem-lab/payload.sh
+ok "L7 arquivo /tmp/.triagem-lab/payload.sh"
+
+# L8. Binário SUID plantado (T1548.001). Usa uma cópia de `id`, que é inofensiva.
+cp "$(command -v id)" /var/tmp/triagem-lab-suid
+chmod 4755 /var/tmp/triagem-lab-suid
+ok "L8 binário SUID /var/tmp/triagem-lab-suid"
+
+# L9. Evento de autenticação suspeito nos logs (T1110)
+for i in 1 2 3; do
+  logger -p auth.warning -t sshd "TRIAGEM-LAB Failed password for invalid user admin from 203.0.113.50 port 5555$i ssh2"
+done
+ok "L9 3 eventos de falha de login registrados no log de autenticação"
+
+echo
+echo "Pronto. Agora rode a coleta (perfil completo) e depois: python3 lab/conferir.py <coleta.zip>"

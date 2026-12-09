@@ -1,0 +1,120 @@
+<#
+.SYNOPSIS
+  Simula, de forma INOFENSIVA, técnicas de ataque comuns em Windows para validar
+  se a coleta do triagem-forense as revela.
+
+.DESCRIPTION
+  Todos os rastros levam o marcador TriagemLab / TRIAGEM-LAB. Nenhum cenário baixa
+  nada da internet nem executa código malicioso: são só os vestígios que um atacante
+  deixaria. Desfaça tudo com limpar.ps1 (ou reverta o snapshot da VM).
+
+  Execute SOMENTE em VM de laboratório, num PowerShell aberto como administrador:
+    powershell -ExecutionPolicy Bypass -File .\simular.ps1 -EstouNoLaboratorio
+#>
+param([switch]$EstouNoLaboratorio)
+
+$ErrorActionPreference = 'Stop'
+if (-not $EstouNoLaboratorio) {
+    Write-Host 'Este script altera o sistema. Execute apenas em VM de laboratório:'
+    Write-Host '  powershell -ExecutionPolicy Bypass -File .\simular.ps1 -EstouNoLaboratorio'
+    exit 1
+}
+$admin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
+if (-not $admin) { Write-Host 'Execute num PowerShell aberto como administrador.'; exit 1 }
+
+$estadoArq = "$env:ProgramData\triagem-lab-estado.json"
+$estado = @{}
+$pasta = "$env:PUBLIC\triagem-lab"
+New-Item -ItemType Directory -Force -Path $pasta | Out-Null
+
+function Cenario($id, $descricao, [scriptblock]$acao) {
+    try { & $acao; Write-Host "  [ok]    $id $descricao" }
+    catch { Write-Host "  [falhou] $id $descricao : $($_.Exception.Message)" -ForegroundColor Yellow }
+}
+
+Write-Host '== Simulando cenários (marcador TriagemLab) =='
+
+# W1. Ferramenta deixada em pasta pública (T1074.001)
+Cenario 'W1' "arquivo em $pasta" {
+    Set-Content -Path "$pasta\payload.ps1" -Value "# TRIAGEM-LAB cenario W1`nWrite-Output 'inofensivo'" -Encoding UTF8
+}
+
+# W2. Persistência por chave Run (T1547.001)
+Cenario 'W2' 'chave HKLM\...\Run\TriagemLab' {
+    New-ItemProperty -Path 'HKLM:\Software\Microsoft\Windows\CurrentVersion\Run' -Name 'TriagemLab' -Force `
+        -Value "powershell.exe -WindowStyle Hidden -File `"$pasta\payload.ps1`"" | Out-Null
+}
+
+# W3. Persistência por tarefa agendada (T1053.005)
+Cenario 'W3' 'tarefa agendada TriagemLab' {
+    $acao = New-ScheduledTaskAction -Execute 'cmd.exe' -Argument '/c echo TRIAGEM-LAB'
+    $gatilho = New-ScheduledTaskTrigger -Daily -At '03:00'
+    Register-ScheduledTask -TaskName 'TriagemLab' -Action $acao -Trigger $gatilho -Description 'TRIAGEM-LAB cenario W3' -Force | Out-Null
+}
+
+# W4. Serviço novo com binário fora do System32 (T1543.003). Não é iniciado.
+Cenario 'W4' 'serviço TriagemLab (gera evento 7045)' {
+    New-Service -Name 'TriagemLab' -DisplayName 'TriagemLab Update' -StartupType Manual `
+        -BinaryPathName "$pasta\atualizador.exe" -Description 'TRIAGEM-LAB cenario W4' | Out-Null
+}
+
+# W5. PowerShell com comando codificado (T1059.001 / T1027), visível no evento 4104
+Cenario 'W5' 'PowerShell -EncodedCommand (evento 4104)' {
+    $k = 'HKLM:\Software\Policies\Microsoft\Windows\PowerShell\ScriptBlockLogging'
+    $estado.ScriptBlockLoggingExistia = Test-Path $k
+    New-Item -Path $k -Force | Out-Null
+    Set-ItemProperty -Path $k -Name EnableScriptBlockLogging -Value 1 -Type DWord
+    $cmd = "Write-Output 'TRIAGEM-LAB-W5 comando codificado'"
+    $enc = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($cmd))
+    & powershell.exe -NoProfile -EncodedCommand $enc | Out-Null
+}
+
+# W6. Exclusão adicionada ao Microsoft Defender (T1562.001)
+Cenario 'W6' 'exclusão C:\TriagemLab no Defender' {
+    if (-not (Get-Command Add-MpPreference -ErrorAction SilentlyContinue)) { throw 'Defender não disponível' }
+    Add-MpPreference -ExclusionPath 'C:\TriagemLab'
+}
+
+# W7. Porta em escuta, como backdoor (T1571)
+Cenario 'W7' 'processo escutando em 127.0.0.1:4444' {
+    $script = '$l=[Net.Sockets.TcpListener]::new([Net.IPAddress]::Loopback,4444);$l.Start();Start-Sleep 86400'
+    $p = Start-Process powershell.exe -ArgumentList '-NoProfile','-WindowStyle','Hidden','-Command',$script -PassThru
+    $estado.PidW7 = $p.Id
+    Start-Sleep 3
+}
+
+# W8. Persistência por assinatura de evento WMI (T1546.003). O filtro nunca dispara (Hour = 99).
+Cenario 'W8' 'assinatura WMI TriagemLab' {
+    $ns = 'root\subscription'
+    $filtro = Set-WmiInstance -Namespace $ns -Class __EventFilter -Arguments @{
+        Name = 'TriagemLab'; EventNamespace = 'root\cimv2'; QueryLanguage = 'WQL'
+        Query = "SELECT * FROM __InstanceModificationEvent WITHIN 3600 WHERE TargetInstance ISA 'Win32_LocalTime' AND TargetInstance.Hour = 99" }
+    $consumidor = Set-WmiInstance -Namespace $ns -Class CommandLineEventConsumer -Arguments @{
+        Name = 'TriagemLab'; CommandLineTemplate = 'cmd.exe /c echo TRIAGEM-LAB' }
+    Set-WmiInstance -Namespace $ns -Class __FilterToConsumerBinding -Arguments @{ Filter = $filtro; Consumer = $consumidor } | Out-Null
+}
+
+# W9. Conta local nova no grupo Administradores (T1136.001)
+Cenario 'W9' 'conta labtriagem no grupo Administradores' {
+    $senha = ConvertTo-SecureString ([Guid]::NewGuid().ToString() + 'Aa1!') -AsPlainText -Force
+    New-LocalUser -Name 'labtriagem' -Password $senha -Description 'TRIAGEM-LAB cenario W9' | Out-Null
+    Add-LocalGroupMember -SID 'S-1-5-32-544' -Member 'labtriagem'
+}
+
+# W10. Consulta DNS a domínio suspeito (T1071.004)
+Cenario 'W10' 'consulta DNS a triagem-lab.example.com' {
+    Resolve-DnsName 'triagem-lab.example.com' -ErrorAction SilentlyContinue | Out-Null
+}
+
+# W11. Tentativas de login com falha (T1110), visíveis no evento 4625
+Cenario 'W11' 'falhas de login de labtriagem-falso (evento 4625)' {
+    # Liga a auditoria de falhas de logon pelo GUID da subcategoria (independe do idioma do Windows).
+    $antes = (& auditpol /get /subcategory:'{0CCE9215-69AE-11D9-BED3-505054503030}' /r | ConvertFrom-Csv).'Inclusion Setting'
+    $estado.AuditoriaLogonAntes = $antes
+    & auditpol /set /subcategory:'{0CCE9215-69AE-11D9-BED3-505054503030}' /failure:enable | Out-Null
+    1..3 | ForEach-Object { & net use \\127.0.0.1\IPC$ /user:labtriagem-falso 'senha-errada' 2>$null | Out-Null }
+}
+
+$estado | ConvertTo-Json | Set-Content -Path $estadoArq -Encoding UTF8
+Write-Host ''
+Write-Host 'Pronto. Agora rode a coleta (perfil completo) e depois: python3 lab\conferir.py <coleta.zip>'

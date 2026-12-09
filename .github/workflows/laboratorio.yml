@@ -1,0 +1,76 @@
+name: Laboratório
+
+# Executa os cenários de ataque simulados em máquinas descartáveis do GitHub
+# e confere se a coleta os revela. Roda sob demanda e quando lab/ ou o coletor mudam.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["lab/**", "internal/**", "cmd/**", ".github/workflows/laboratorio.yml"]
+
+jobs:
+  cenarios:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compilar
+        run: go build -o triagem${{ runner.os == 'Windows' && '.exe' || '' }} ./cmd/triagem
+      - name: Coleta de linha de base (antes da simulação)
+        run: |
+          SUDO=""; [ "$RUNNER_OS" = "Linux" ] && SUDO="sudo"
+          $SUDO ./triagem coletar -caso BASE -responsavel "GitHub Actions" -perfil completo -saida base > /dev/null
+          [ -n "$SUDO" ] && sudo chown -R "$(id -u):$(id -g)" base
+          true
+      - name: Simular cenários (Linux)
+        if: runner.os == 'Linux'
+        run: sudo sh lab/linux/simular.sh --sim-estou-no-laboratorio
+      - name: Simular cenários (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File lab\windows\simular.ps1 -EstouNoLaboratorio
+      - name: Coleta após a simulação
+        run: |
+          SUDO=""; [ "$RUNNER_OS" = "Linux" ] && SUDO="sudo"
+          $SUDO ./triagem coletar -caso SIMULADO -responsavel "GitHub Actions" -perfil completo -saida sim | tail -4
+          [ -n "$SUDO" ] && sudo chown -R "$(id -u):$(id -g)" sim
+          ./triagem verificar sim/*.zip
+      - name: Conferir cenários
+        run: |
+          echo "### Linha de base (${{ runner.os }})" >> "$GITHUB_STEP_SUMMARY"
+          python lab/conferir.py base/*.zip --markdown | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "### Após a simulação (${{ runner.os }})" >> "$GITHUB_STEP_SUMMARY"
+          python lab/conferir.py sim/*.zip --markdown | tee -a "$GITHUB_STEP_SUMMARY"
+          python lab/conferir.py sim/*.zip --json > resultado.json
+          python - <<'PY'
+          import json, subprocess, sys
+          base = json.loads(subprocess.run([sys.executable, "lab/conferir.py", *__import__("glob").glob("base/*.zip"), "--json"], capture_output=True, text=True).stdout)
+          if base["detectados"]:
+              sys.exit(f"falso positivo: {base['detectados']} cenário(s) aparecem na linha de base")
+          PY
+      - name: Desfazer simulação (Linux)
+        if: always() && runner.os == 'Linux'
+        run: sudo sh lab/linux/limpar.sh
+      - name: Desfazer simulação (Windows)
+        if: always() && runner.os == 'Windows'
+        shell: pwsh
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File lab\windows\limpar.ps1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: laboratorio-${{ matrix.os }}
+          path: |
+            resultado.json
+            sim/*/manifesto.json
