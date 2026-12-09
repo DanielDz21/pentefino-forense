@@ -8,6 +8,7 @@ on:
 jobs:
   testes:
     strategy:
+      fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest]
     runs-on: ${{ matrix.os }}
@@ -25,11 +26,11 @@ jobs:
           mkdir -p saida
           SUDO=""; [ "$RUNNER_OS" = "Linux" ] && SUDO="sudo"
           $SUDO ./triagem coletar -caso CI-${{ github.run_number }} -responsavel "GitHub Actions" -perfil completo -saida saida
+          [ -n "$SUDO" ] && sudo chown -R "$(id -u):$(id -g)" saida
           ./triagem verificar saida/*.zip
       - name: Resumo dos artefatos
         shell: bash
         run: |
-          sudo chmod -R a+rX saida 2>/dev/null || true
           python3 -c "import json,glob,collections; m=json.load(open(glob.glob('saida/*/manifesto.json')[0], encoding='utf-8')); print(collections.Counter(e['status'] for e in m['artefatos'])); [print(e['status'], e['artefato'], e.get('origem','')[:80], '|', e.get('erro','')[:200]) for e in m['artefatos'] if e['status'] not in ('ok',)]"
       - uses: actions/upload-artifact@v4
         if: always()
