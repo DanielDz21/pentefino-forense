@@ -33,7 +33,7 @@ jobs:
       - name: Coleta de linha de base (antes da simulação)
         run: |
           SUDO=""; [ "$RUNNER_OS" = "Linux" ] && SUDO="sudo"
-          $SUDO ./triagem coletar -caso BASE -responsavel "GitHub Actions" -perfil completo -saida base > /dev/null
+          $SUDO ./triagem coletar -caso BASE -responsavel "GitHub Actions" -perfil completo -saida base -analisar=false > /dev/null
           [ -n "$SUDO" ] && sudo chown -R "$(id -u):$(id -g)" base
           true
       - name: Simular cenários (Linux)
@@ -46,9 +46,21 @@ jobs:
       - name: Coleta após a simulação
         run: |
           SUDO=""; [ "$RUNNER_OS" = "Linux" ] && SUDO="sudo"
-          $SUDO ./triagem coletar -caso SIMULADO -responsavel "GitHub Actions" -perfil completo -saida sim | tail -4
+          $SUDO ./triagem coletar -caso SIMULADO -responsavel "GitHub Actions" -perfil completo -saida sim -base base/*.zip | sed -n "/ANÁLISE/,\$p"
           [ -n "$SUDO" ] && sudo chown -R "$(id -u):$(id -g)" sim
           ./triagem verificar sim/*.zip
+      - name: Resumo da análise automática
+        run: |
+          echo "### Análise automática com linha de base (${{ runner.os }})" >> "$GITHUB_STEP_SUMMARY"
+          python - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import json, glob
+          r = json.load(open(glob.glob("sim/*_analise/achados.json")[0], encoding="utf-8"))
+          print(f"**{r['veredito']}**\n")
+          print("| Severidade | Achado | Técnica |\n|---|---|---|")
+          for a in r["achados"]:
+              if a["severidade"] in ("crítica", "alta", "média"):
+                  print(f"| {a['severidade']} | {a['titulo']} | {a.get('tecnica','')} |")
+          PY
       - name: Conferir cenários
         run: |
           echo "### Linha de base (${{ runner.os }})" >> "$GITHUB_STEP_SUMMARY"
@@ -75,4 +87,5 @@ jobs:
           name: laboratorio-${{ matrix.os }}
           path: |
             resultado.json
+            sim/*_analise/
             sim/*/manifesto.json
