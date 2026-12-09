@@ -112,7 +112,9 @@ Cenario 'W11' 'falhas de login de labtriagem-falso (evento 4625)' {
     $antes = (& auditpol /get /subcategory:'{0CCE9215-69AE-11D9-BED3-505054503030}' /r | ConvertFrom-Csv).'Inclusion Setting'
     $estado.AuditoriaLogonAntes = $antes
     & auditpol /set /subcategory:'{0CCE9215-69AE-11D9-BED3-505054503030}' /failure:enable | Out-Null
-    1..3 | ForEach-Object { & net use \\127.0.0.1\IPC$ /user:labtriagem-falso 'senha-errada' 2>$null | Out-Null }
+    # O erro 1326 (usuário ou senha incorretos) é justamente o resultado esperado.
+    $ErrorActionPreference = 'Continue'
+    1..3 | ForEach-Object { cmd.exe /c "net use \\127.0.0.1\IPC$ /user:labtriagem-falso senha-errada >nul 2>&1" }
 }
 
 $estado | ConvertTo-Json | Set-Content -Path $estadoArq -Encoding UTF8

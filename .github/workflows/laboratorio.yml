@@ -18,6 +18,8 @@ jobs:
     defaults:
       run:
         shell: bash
+    env:
+      PYTHONIOENCODING: utf-8
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v5
@@ -47,6 +49,11 @@ jobs:
           $SUDO ./triagem coletar -caso SIMULADO -responsavel "GitHub Actions" -perfil completo -saida sim | tail -4
           [ -n "$SUDO" ] && sudo chown -R "$(id -u):$(id -g)" sim
           ./triagem verificar sim/*.zip
+          if [ "$RUNNER_OS" = "Linux" ]; then
+            echo "--- diagnóstico L4"; ps -eo pid,cmd | grep -i implante | grep -v grep || true
+            grep -h implante sim/*/processos/*.csv sim/*/processos/ps_forest.txt || echo "L4 não está nos arquivos de processos"
+            mount | grep /dev/shm || true
+          fi
       - name: Conferir cenários
         run: |
           echo "### Linha de base (${{ runner.os }})" >> "$GITHUB_STEP_SUMMARY"

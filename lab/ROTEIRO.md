@@ -1,0 +1,151 @@
+# Roteiro do laboratório de validação
+
+Este roteiro valida, em ambiente controlado, se o **triagem-forense** revela as técnicas de ataque mais comuns em endpoints Windows e Linux. Ele corresponde à ação 3 do plano de ação (5W2H) do Processo 1 do Projeto de Aplicação, "validar o coletor em laboratório", e produz as métricas e evidências usadas no relatório.
+
+> [!CAUTION]
+> Os scripts **alteram o sistema** (criam contas, serviços, tarefas e chaves de registro). Use somente em **máquinas virtuais de laboratório**, isoladas da rede corporativa e com snapshot. Nenhum cenário executa código malicioso: os scripts só deixam os vestígios que um atacante deixaria.
+
+## 1. Objetivo e perguntas de validação
+
+| # | Pergunta | Como é medida |
+|---|---|---|
+| P1 | A coleta revela as técnicas de ataque mais usadas? | Taxa de detecção = cenários detectados ÷ cenários simulados |
+| P2 | A coleta gera falsos positivos? | Cenários "detectados" na coleta de linha de base, feita antes da simulação (o esperado é zero) |
+| P3 | A coleta é rápida o bastante para a triagem? | Duração por perfil (`rapido` e `completo`), tirada do manifesto |
+| P4 | A coleta é confiável? | Artefatos com status `falha` ou `parcial` |
+| P5 | A integridade se mantém e a adulteração é detectada? | `verificar` íntegro após o transporte; `verificar` acusa um arquivo alterado de propósito |
+
+## 2. Ambiente
+
+| Máquina | Sistema | Recursos sugeridos | Função |
+|---|---|---|---|
+| VM-WIN | Windows 11 ou Windows 10 22H2 | 2 vCPU, 4 GB, 60 GB | Endpoint Windows de usuário |
+| VM-SRV (opcional) | Windows Server 2022 (avaliação gratuita) | 2 vCPU, 4 GB, 60 GB | Servidor Windows |
+| VM-LNX | Ubuntu 24.04 LTS | 2 vCPU, 2 GB, 25 GB | Servidor Linux (Debian/Ubuntu) |
+| VM-RHEL (opcional) | Rocky Linux 9 | 2 vCPU, 2 GB, 25 GB | Servidor Linux (RHEL) |
+
+- Hipervisor: VirtualBox, VMware Workstation Player ou Hyper-V, todos gratuitos para este uso.
+- Imagens de avaliação do Windows: [Microsoft Evaluation Center](https://www.microsoft.com/evalcenter).
+- Rede das VMs: **somente host** (host-only) ou NAT sem compartilhamento de pastas com o computador real.
+- Um **disco virtual extra** ou pasta compartilhada de leitura e escrita faz o papel do "pendrive" de coleta.
+- Opcional, mas recomendado no Windows: instalar o [Sysmon](https://learn.microsoft.com/sysinternals/downloads/sysmon) com uma configuração pública (ex.: SwiftOnSecurity) para avaliar também o log do Sysmon.
+
+## 3. Cenários simulados
+
+### Windows (`lab/windows/simular.ps1`)
+
+| ID | Técnica (MITRE ATT&CK) | O que o script faz | Onde deve aparecer na coleta |
+|---|---|---|---|
+| W1 | T1074.001 Staging local | Cria `C:\Users\Public\triagem-lab\payload.ps1` | `arquivos/temporarios.csv` |
+| W2 | T1547.001 Chave Run | Cria o valor `TriagemLab` em `HKLM\...\Run` | `persistencia/run_keys.csv` |
+| W3 | T1053.005 Tarefa agendada | Registra a tarefa `TriagemLab` | `persistencia/tarefas.csv` |
+| W4 | T1543.003 Serviço Windows | Cria o serviço `TriagemLab` com binário em pasta pública | `persistencia/servicos.csv`, evento 7045 em `System.evtx` |
+| W5 | T1059.001 PowerShell | Executa `powershell -EncodedCommand` com o *script block logging* ligado | Evento 4104 em `PowerShell_Operational.evtx` |
+| W6 | T1562.001 Desativar defesas | Adiciona `C:\TriagemLab` às exclusões do Defender | `sistema/defender.txt` |
+| W7 | T1571 Porta não padrão | Processo escutando em `127.0.0.1:4444` | `rede/netstat_ano.txt` |
+| W8 | T1546.003 Assinatura WMI | Cria filtro, consumidor e vínculo `TriagemLab` (o filtro nunca dispara) | `persistencia/wmi_subscriptions.txt` |
+| W9 | T1136.001 Conta local | Cria `labtriagem` e a coloca em Administradores | `contas/administradores.csv` |
+| W10 | T1071.004 DNS | Consulta `triagem-lab.example.com` | `rede/dns_cache.txt` |
+| W11 | T1110 Força bruta | 3 logins com falha como `labtriagem-falso` | Evento 4625 em `Security.evtx` |
+
+### Linux (`lab/linux/simular.sh`)
+
+| ID | Técnica (MITRE ATT&CK) | O que o script faz | Onde deve aparecer na coleta |
+|---|---|---|---|
+| L1 | T1053.003 Cron | Cria `/etc/cron.d/triagem-lab` | `arquivos/etc/cron.d/triagem-lab` |
+| L2 | T1543.002 Serviço systemd | Cria e ativa `triagem-lab.service` | `arquivos/etc/systemd/system/`, `persistencia/systemd_units.txt` |
+| L3 | T1098.004 Chave SSH | Acrescenta uma chave (sem par privado) a `/root/.ssh/authorized_keys` | `arquivos/root/.ssh/authorized_keys` |
+| L4 | T1070.004 Remoção de indícios | Roda um binário a partir de `/dev/shm` e o apaga | `processos/processos_proc.csv` com `exe_apagado=true` e hash |
+| L5 | T1571 Porta não padrão | Serviço escutando em `127.0.0.1:4444` | `rede/conexoes_proc.csv` |
+| L6 | T1136.001 Conta local | Cria `labtriagem` (bloqueada) nos grupos `sudo`/`wheel` | `arquivos/etc/passwd`, `arquivos/etc/group` |
+| L7 | T1074.001 Staging local | Cria `/tmp/.triagem-lab/payload.sh` | `arquivos/temporarios.csv` |
+| L8 | T1548.001 SUID | Cópia de `id` com bit SUID em `/var/tmp` | `arquivos/suid_sgid.txt` |
+| L9 | T1110 Força bruta | 3 falhas de login do sshd no log de autenticação | `auth.log`/`secure` ou `logs/journal_7d.txt` |
+
+## 4. Procedimento
+
+Repita para cada VM. Anote os tempos e resultados na planilha da seção 6.
+
+**Preparação**
+1. Instale o sistema, aplique as atualizações e desligue a VM.
+2. Tire o snapshot **"limpo"**.
+3. Ligue a VM e copie para o disco de coleta: o executável do triagem-forense (da [release](https://github.com/DanielDz21/triagem-forense/releases)) e a pasta `lab/`.
+4. Confira o hash do executável com o `SHA256SUMS` da release.
+
+**Linha de base**
+
+5. Rode a coleta antes de simular qualquer coisa:
+   ```powershell
+   # Windows (PowerShell como administrador)
+   E:\triagem_windows_amd64.exe coletar -caso LAB-BASE -responsavel "Daniel" -perfil completo -saida E:\coletas
+   ```
+   ```bash
+   # Linux
+   sudo /mnt/coleta/triagem_linux_amd64 coletar -caso LAB-BASE -responsavel "Daniel" -perfil completo -saida /mnt/coleta/coletas
+   ```
+
+**Simulação e coleta**
+
+6. Execute a simulação:
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File E:\lab\windows\simular.ps1 -EstouNoLaboratorio
+   ```
+   ```bash
+   sudo sh /mnt/coleta/lab/linux/simular.sh --sim-estou-no-laboratorio
+   ```
+7. Rode a coleta **rápida** (caso `LAB-RAPIDO`) e depois a **completa** (caso `LAB-COMPLETO`), com os mesmos comandos do passo 5.
+8. Desligue a VM e volte ao snapshot "limpo". Se preferir manter a VM, use `limpar.ps1` ou `limpar.sh`.
+
+**Análise** (no seu computador, com Python 3.8 ou superior)
+
+9. Verifique a integridade das três coletas:
+   ```bash
+   triagem verificar coletas/<pacote>.zip
+   ```
+10. Confira os cenários:
+    ```bash
+    python3 lab/conferir.py coletas/<LAB-BASE>.zip       # esperado: 0 detectados
+    python3 lab/conferir.py coletas/<LAB-RAPIDO>.zip
+    python3 lab/conferir.py coletas/<LAB-COMPLETO>.zip --markdown > resultado.md
+    ```
+11. **Teste de adulteração:** extraia a coleta completa, altere uma linha de qualquer arquivo e rode `triagem verificar` na pasta. O resultado deve acusar `hash divergente`.
+
+## 5. Critérios de aceitação
+
+| Critério | Meta |
+|---|---|
+| Taxa de detecção no perfil completo | 100% dos cenários aplicáveis ao sistema |
+| Falsos positivos na linha de base | 0 |
+| Duração do perfil rápido | até 5 minutos |
+| Duração do perfil completo | até 15 minutos |
+| Artefatos com `falha` | 0. Os itens `indisponivel` devem ter justificativa, como o Sysmon não instalado |
+| Integridade | `verificar` íntegro em todas as coletas e adulteração detectada no teste do passo 11 |
+
+Notas de interpretação:
+- No perfil **rápido**, os cenários W4 (só pelo evento 7045), L8 (SUID) e as hives do registro não são coletados por definição. Registre a diferença entre perfis; ela é um resultado em si.
+- W11 depende da auditoria de falhas de logon, que o script liga. Em ambientes corporativos ela costuma vir da GPO, o que vale citar no relatório como requisito de configuração (Processo 2, logs).
+
+## 6. Planilha de resultados
+
+| VM | Perfil | Duração | ok | parcial | falha | indisponível | Detectados | Falsos positivos | Verificar íntegro | Adulteração detectada |
+|---|---|---|---|---|---|---|---|---|---|---|
+| VM-WIN | base | | | | | | — | | | — |
+| VM-WIN | rápido | | | | | | /11 | — | | — |
+| VM-WIN | completo | | | | | | /11 | — | | |
+| VM-LNX | base | | | | | | — | | | — |
+| VM-LNX | rápido | | | | | | /9 | — | | — |
+| VM-LNX | completo | | | | | | /9 | — | | |
+
+A duração e as contagens por status aparecem na primeira linha da saída do `conferir.py`, e também no `cadeia_de_custodia.txt` de cada coleta.
+
+## 7. Evidências para o relatório
+
+Guarde, para cada VM:
+- O `resultado.md` do perfil completo (tabela de cenários × evidência).
+- O `cadeia_de_custodia.txt` e o hash do pacote de cada coleta.
+- Capturas de tela da simulação, da coleta e do `verificar` (íntegro e com adulteração).
+- Um ou dois trechos de evidência, como a linha do processo com binário apagado (L4) ou o evento 4104 com o comando decodificado (W5).
+
+## 8. Validação automática (GitHub Actions)
+
+O workflow [`laboratorio.yml`](../.github/workflows/laboratorio.yml) executa este mesmo roteiro (linha de base, simulação, coleta, conferência e limpeza) em máquinas descartáveis com Windows Server e Ubuntu, a cada mudança no coletor ou nos cenários. A tabela de resultados aparece no resumo de cada execução, na aba **Actions**. Isso não substitui o laboratório com Windows 10/11 de usuário, mas garante que nenhuma alteração no código quebre a detecção.
