@@ -11,6 +11,7 @@ na ordem certa, com hash de tudo e registro de cadeia de custódia.
 ![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011%20%7C%20Server%202016%2B-0078D6?logo=windows&logoColor=white)
 ![Linux](https://img.shields.io/badge/Linux-Debian%20%7C%20Ubuntu%20%7C%20RHEL-FCC624?logo=linux&logoColor=black)
 ![Dependências](https://img.shields.io/badge/depend%C3%AAncias-nenhuma-success)
+[![CI](https://github.com/DanielDz21/triagem-forense/actions/workflows/ci.yml/badge.svg)](https://github.com/DanielDz21/triagem-forense/actions/workflows/ci.yml)
 ![Versão](https://img.shields.io/badge/vers%C3%A3o-0.1.0-blue)
 ![Status](https://img.shields.io/badge/status-prova%20de%20conceito-orange)
 
@@ -442,6 +443,11 @@ go test ./...          # roda os testes automatizados
 ./build.sh v0.1.0      # gera dist/ para Windows e Linux (amd64 e arm64) com SHA256SUMS
 ```
 
+### Integração contínua e releases
+
+- **CI** ([ci.yml](.github/workflows/ci.yml)): a cada push, roda os testes e executa uma coleta completa de verdade em Windows e Linux, seguida do `verificar`. O manifesto de cada coleta fica disponível como artefato da execução.
+- **Release** ([release.yml](.github/workflows/release.yml)): ao publicar uma release no GitHub (ex.: tag `v0.2.0`), os binários de todas as plataformas são compilados e anexados automaticamente, com o `SHA256SUMS`.
+
 Para compilar só para o seu sistema: `go build -o triagem ./cmd/triagem`.
 
 ## ⚠️ Limitações conhecidas
@@ -450,7 +456,7 @@ Para compilar só para o seu sistema: `go build -o triagem ./cmd/triagem`.
 - **Arquivos bloqueados pelo Windows** (`$MFT`, `Amcache.hve`, `NTUSER.DAT` de usuários logados e `UsrClass.dat`) exigem leitura do NTFS em modo bruto e ainda não são coletados. As hives do sistema são exportadas com `reg save`.
 - A coleta no Windows usa o Windows PowerShell 5.1, presente desde o Windows 10 e o Server 2016.
 - Como toda coleta *live*, a ferramenta roda sobre um sistema possivelmente comprometido. Um rootkit de kernel pode esconder processos e conexões de qualquer coletor que rode em modo usuário.
-- A versão 0.1 foi testada no Linux. A coleta no Windows ainda está em validação em laboratório.
+- A cada alteração, a [CI](.github/workflows/ci.yml) executa a coleta completa num Windows Server e num Ubuntu reais (GitHub Actions) e confere a integridade do resultado. A validação com cenários de ataque simulados em laboratório ainda está em andamento.
 
 ## 🗺️ Próximos passos
 
