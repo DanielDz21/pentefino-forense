@@ -22,6 +22,7 @@ na ordem certa, com hash de tudo e registro de cadeia de custódia.
 [Integridade](#-integridade-e-cadeia-de-custódia) •
 [Arquitetura](#%EF%B8%8F-arquitetura) •
 [Normas](#-aderência-às-normas) •
+[Laboratório](#-laboratório-de-validação) •
 [Limitações](#%EF%B8%8F-limitações-conhecidas)
 
 </div>
@@ -450,17 +451,34 @@ go test ./...          # roda os testes automatizados
 
 Para compilar só para o seu sistema: `go build -o triagem ./cmd/triagem`.
 
+## 🧪 Laboratório de validação
+
+A pasta [`lab/`](lab/) traz um laboratório completo para provar que a coleta revela técnicas reais de ataque:
+
+- **20 cenários inofensivos** que imitam técnicas do MITRE ATT&CK, 11 no Windows e 9 no Linux: chave Run, tarefa agendada, serviço, PowerShell codificado, exclusão no Defender, assinatura WMI, conta administradora nova, cron, systemd, chave SSH, processo com binário apagado, SUID, força bruta e outros.
+- Scripts para **simular** e para **desfazer** cada cenário (`simular.ps1`/`limpar.ps1` e `simular.sh`/`limpar.sh`).
+- O [`conferir.py`](lab/conferir.py), que lê uma coleta e mostra quais cenários aparecem e em qual arquivo está a evidência.
+- O [roteiro passo a passo](lab/ROTEIRO.md), com o ambiente, os critérios de aceitação e a planilha de métricas.
+
+O workflow [`laboratorio.yml`](.github/workflows/laboratorio.yml) executa o roteiro inteiro em Windows Server e Ubuntu reais a cada mudança no código. Resultado atual:
+
+| Sistema | Cenários detectados | Falsos positivos na linha de base |
+|---|---|---|
+| Windows Server (GitHub Actions) | **11 de 11** (100%) | 0 |
+| Ubuntu (GitHub Actions) | **9 de 9** (100%) | 0 |
+
 ## ⚠️ Limitações conhecidas
 
 - **Não captura a memória RAM.** Se houver suspeita de malware que só existe em memória, capture a RAM **antes** com uma ferramenta dedicada, como [WinPmem](https://github.com/Velocidex/WinPmem), [AVML](https://github.com/microsoft/avml) ou [LiME](https://github.com/504ensicsLabs/LiME).
 - **Arquivos bloqueados pelo Windows** (`$MFT`, `Amcache.hve`, `NTUSER.DAT` de usuários logados e `UsrClass.dat`) exigem leitura do NTFS em modo bruto e ainda não são coletados. As hives do sistema são exportadas com `reg save`.
 - A coleta no Windows usa o Windows PowerShell 5.1, presente desde o Windows 10 e o Server 2016.
 - Como toda coleta *live*, a ferramenta roda sobre um sistema possivelmente comprometido. Um rootkit de kernel pode esconder processos e conexões de qualquer coletor que rode em modo usuário.
-- A cada alteração, a [CI](.github/workflows/ci.yml) executa a coleta completa num Windows Server e num Ubuntu reais (GitHub Actions) e confere a integridade do resultado. A validação com cenários de ataque simulados em laboratório ainda está em andamento.
+- A cada alteração, a [CI](.github/workflows/ci.yml) executa a coleta completa num Windows Server e num Ubuntu reais (GitHub Actions) e confere a integridade do resultado. Os cenários de ataque simulados também rodam automaticamente, como descrito em [Laboratório de validação](#-laboratório-de-validação).
 
 ## 🗺️ Próximos passos
 
-- [ ] Validação em laboratório com cenários de ataque simulados (Windows 11, Server 2022, Ubuntu 24.04, Rocky Linux 9)
+- [x] Cenários de ataque simulados com conferência automática (Windows Server e Ubuntu, via GitHub Actions)
+- [ ] Validação em VMs de usuário (Windows 10/11) e Rocky Linux, seguindo o [roteiro](lab/ROTEIRO.md)
 - [ ] Integração opcional com captura de memória RAM
 - [ ] Leitura de NTFS bruto para `$MFT`, `Amcache.hve`, `NTUSER.DAT` e `UsrClass.dat`
 - [ ] Relatório HTML de triagem destacando achados suspeitos

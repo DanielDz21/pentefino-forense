@@ -175,6 +175,8 @@ Gerado por `triagem listar -markdown`. A coluna Fase segue a ordem de volatilida
 
 ## 8. Plano de validação em laboratório (ação 3 do 5W2H, Processo 1)
 
+O roteiro executável, com scripts de simulação, conferência automática e planilha de métricas, está em [lab/ROTEIRO.md](../lab/ROTEIRO.md). Esta seção resume o plano original.
+
 **Ambiente**: VMs isoladas, sem acesso à rede corporativa: Windows 11, Windows Server 2022, Ubuntu 24.04 e Rocky Linux 9.
 
 **Cenários simulados** (comportamentos benignos que imitam técnicas MITRE ATT&CK):
