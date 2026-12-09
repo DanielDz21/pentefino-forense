@@ -56,16 +56,28 @@ chmod 600 /root/.ssh/authorized_keys
 ok "L3 chave adicionada a /root/.ssh/authorized_keys"
 
 # L4. Processo cujo binário foi apagado do disco (T1070.004)
-cp /bin/sleep /dev/shm/triagem-lab-implante
-/dev/shm/triagem-lab-implante 86400 &
-echo $! > /run/triagem-lab-l4.pid
-sleep 1
-rm -f /dev/shm/triagem-lab-implante
-ok "L4 processo PID $(cat /run/triagem-lab-l4.pid) rodando a partir de binário apagado em /dev/shm"
+# Usa uma cópia de `sleep`; se ela não se mantiver de pé (ex.: coreutils multi-call,
+# que depende do nome do executável), usa uma cópia do python3.
+l4_iniciar() {
+  cp "$(readlink -f "$1")" /dev/shm/triagem-lab-implante && chmod 755 /dev/shm/triagem-lab-implante
+  shift
+  nohup /dev/shm/triagem-lab-implante "$@" >/dev/null 2>&1 &
+  echo $! > /run/triagem-lab-l4.pid
+  sleep 1
+  kill -0 "$(cat /run/triagem-lab-l4.pid)" 2>/dev/null
+}
+if l4_iniciar "$(command -v sleep)" 86400 || \
+   { command -v python3 >/dev/null 2>&1 && l4_iniciar "$(command -v python3)" -c 'import time; time.sleep(86400)'; }; then
+  rm -f /dev/shm/triagem-lab-implante
+  ok "L4 processo PID $(cat /run/triagem-lab-l4.pid) rodando a partir de binário apagado em /dev/shm"
+else
+  rm -f /dev/shm/triagem-lab-implante
+  pula "L4 não foi possível manter o processo em execução"
+fi
 
 # L5. Porta em escuta, como backdoor (T1571)
 if command -v python3 >/dev/null 2>&1; then
-  (cd /tmp && exec python3 -m http.server 4444 --bind 127.0.0.1 >/dev/null 2>&1) &
+  (cd /tmp && exec nohup python3 -m http.server 4444 --bind 127.0.0.1 >/dev/null 2>&1) &
   echo $! > /run/triagem-lab-l5.pid
   ok "L5 serviço escutando em 127.0.0.1:4444 (PID $(cat /run/triagem-lab-l5.pid))"
 else
