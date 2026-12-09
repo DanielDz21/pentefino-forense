@@ -7,6 +7,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime"
 	"testing"
 )
 
@@ -42,8 +43,8 @@ func TestAssinarVerificar(t *testing.T) {
 
 // TestCarimboComOpenSSL sobe uma TSA local com o openssl, se disponível.
 func TestCarimboComOpenSSL(t *testing.T) {
-	if _, err := exec.LookPath("openssl"); err != nil {
-		t.Skip("openssl não disponível")
+	if _, err := exec.LookPath("openssl"); err != nil || runtime.GOOS == "windows" {
+		t.Skip("openssl não disponível (ou Windows, onde o openssl do Git não lida com os caminhos da configuração)")
 	}
 	d := t.TempDir()
 	cnf := `[ tsa ]
