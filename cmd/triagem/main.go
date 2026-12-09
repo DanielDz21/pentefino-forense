@@ -9,6 +9,7 @@ package main
 
 import (
 	"context"
+	"crypto/ed25519"
 	"flag"
 	"fmt"
 	"io"
@@ -24,6 +25,7 @@ import (
 	"time"
 
 	"github.com/DanielDz21/triagem-forense/internal/analysis"
+	"github.com/DanielDz21/triagem-forense/internal/assinatura"
 	"github.com/DanielDz21/triagem-forense/internal/collector"
 	"github.com/DanielDz21/triagem-forense/internal/evidence"
 )
@@ -48,6 +50,10 @@ func main() {
 		err = cmdList(os.Args[2:])
 	case "analisar":
 		err = cmdAnalyze(os.Args[2:])
+	case "chaves":
+		err = cmdKeys(os.Args[2:])
+	case "assinar":
+		err = cmdSign(os.Args[2:])
 	case "versao", "-v", "--version":
 		fmt.Println(toolName, version, runtime.GOOS+"/"+runtime.GOARCH)
 	case "ajuda", "-h", "--help":
@@ -69,6 +75,8 @@ Comandos:
   coletar     executa a coleta no equipamento atual
   verificar   confere a integridade de uma coleta (pasta ou .zip)
   analisar    gera relatório de triagem, linha do tempo e rascunho ANPD de uma coleta
+  chaves      gera o par de chaves para assinar pacotes de evidência
+  assinar     assina um pacote e, opcionalmente, obtém carimbo do tempo (RFC 3161)
   listar      mostra os artefatos coletados por sistema e perfil
   versao      mostra a versão
 
@@ -86,7 +94,9 @@ func parseProfile(s string) (collector.Profile, error) {
 	return 0, fmt.Errorf("perfil inválido %q (use rapido ou completo)", s)
 }
 
-func cmdCollect(args []string) error {
+const tsaPadrao = "http://timestamp.digicert.com"
+
+func cmdCollect(args []string) (err error) {
 	fs := flag.NewFlagSet("coletar", flag.ExitOnError)
 	caseID := fs.String("caso", "", "identificador do caso/incidente (obrigatório)")
 	examiner := fs.String("responsavel", "", "nome de quem executa a coleta (obrigatório)")
@@ -98,7 +108,15 @@ func cmdCollect(args []string) error {
 	noZip := fs.Bool("sem-zip", false, "não empacotar a coleta em .zip")
 	analisar := fs.Bool("analisar", true, "gerar o relatório de triagem ao final (fora do pacote de evidência)")
 	base := fs.String("base", "", "coleta de linha de base para comparação no relatório (pasta ou .zip)")
+	chave := fs.String("chave", "", "chave privada (triagem chaves) para assinar o pacote ao final")
+	tsa := fs.String("tsa", "", "URL de carimbo do tempo RFC 3161 (\"padrao\" = "+tsaPadrao+"); requer internet")
 	_ = fs.Parse(args)
+	var priv ed25519.PrivateKey
+	if *chave != "" {
+		if priv, err = assinatura.LerPrivada(*chave); err != nil {
+			return fmt.Errorf("chave de assinatura: %w", err)
+		}
+	}
 
 	if strings.TrimSpace(*caseID) == "" || strings.TrimSpace(*examiner) == "" {
 		return fmt.Errorf("-caso e -responsavel são obrigatórios (registro de cadeia de custódia)")
@@ -184,6 +202,11 @@ func cmdCollect(args []string) error {
 		}
 		fmt.Printf("pacote: %s\nsha256 do pacote: %s\nRegistre este hash no formulário de cadeia de custódia.\n", zipPath, zipSum)
 		alvo = zipPath
+		if priv != nil {
+			if err := sign(zipPath, priv, *examiner, *tsa); err != nil {
+				fmt.Fprintln(os.Stderr, "aviso: assinatura não concluída:", err)
+			}
+		}
 	}
 	if *analisar {
 		// A análise é gravada ao lado do pacote, nunca dentro dele.
@@ -226,6 +249,59 @@ func cmdAnalyze(args []string) error {
 	return runAnalysis(pos[0], out, analysis.Opcoes{Base: *base, IOC: *ioc, YARA: *yara})
 }
 
+func sign(pacote string, priv ed25519.PrivateKey, responsavel, tsa string) error {
+	if tsa == "padrao" || tsa == "padrão" {
+		tsa = tsaPadrao
+	}
+	a, err := assinatura.Assinar(pacote, priv, responsavel, tsa)
+	if err != nil {
+		return err
+	}
+	fmt.Printf("assinatura: %s.sig (Ed25519, chave %s)\n", pacote, a.ImpressaoChave)
+	if !a.CarimboHorario.IsZero() {
+		fmt.Printf("carimbo do tempo: %s UTC por %s (%s.tsr)\n", a.CarimboHorario.Format(time.RFC3339), a.CarimboTSA, pacote)
+	}
+	return nil
+}
+
+func cmdKeys(args []string) error {
+	fs := flag.NewFlagSet("chaves", flag.ExitOnError)
+	dir := fs.String("saida", ".", "pasta onde gravar o par de chaves")
+	_ = fs.Parse(args)
+	priv, pub, err := assinatura.GerarChaves(*dir)
+	if err != nil {
+		return err
+	}
+	k, _ := assinatura.LerPublica(pub)
+	fmt.Printf("chave privada: %s  (guarde com segurança; não leve para o equipamento investigado se puder assinar depois)\n", priv)
+	fmt.Printf("chave pública: %s\nimpressão digital: %s  (publique para quem for verificar)\n", pub, assinatura.ImpressaoDigital(k))
+	return nil
+}
+
+func cmdSign(args []string) error {
+	fs := flag.NewFlagSet("assinar", flag.ExitOnError)
+	chave := fs.String("chave", "", "chave privada gerada por \"triagem chaves\" (obrigatório)")
+	tsa := fs.String("tsa", "", "URL de carimbo do tempo RFC 3161 (\"padrao\" = "+tsaPadrao+")")
+	resp := fs.String("responsavel", "", "nome de quem assina")
+	var pos []string
+	for len(args) > 0 {
+		_ = fs.Parse(args)
+		if fs.NArg() == 0 {
+			break
+		}
+		pos = append(pos, fs.Arg(0))
+		args = fs.Args()[1:]
+	}
+	if *chave == "" || len(pos) != 1 {
+		return fmt.Errorf("uso: triagem assinar -chave triagem_chave_privada.pem [-tsa padrao] <pacote.zip>")
+	}
+	priv, err := assinatura.LerPrivada(*chave)
+	if err != nil {
+		return err
+	}
+	return sign(pos[0], priv, *resp, *tsa)
+}
+
 func runAnalysis(alvo, saida string, op analysis.Opcoes) error {
 	r, err := analysis.Analisar(alvo, op, version)
 	if err != nil {
@@ -253,6 +329,7 @@ func runAnalysis(alvo, saida string, op analysis.Opcoes) error {
 
 func cmdVerify(args []string) error {
 	fs := flag.NewFlagSet("verificar", flag.ExitOnError)
+	pubKey := fs.String("chave-publica", "", "chave pública da equipe para confirmar quem assinou")
 	_ = fs.Parse(args)
 	if fs.NArg() != 1 {
 		return fmt.Errorf("uso: triagem verificar <pasta ou arquivo .zip>")
@@ -272,15 +349,50 @@ func cmdVerify(args []string) error {
 			}
 		}
 	}
+	sigFalhou := false
+	if _, err := os.Stat(target + ".sig"); err == nil {
+		var pub ed25519.PublicKey
+		if *pubKey != "" {
+			if pub, err = assinatura.LerPublica(*pubKey); err != nil {
+				return err
+			}
+		}
+		rv, err := assinatura.Verificar(target, pub)
+		switch {
+		case err != nil:
+			fmt.Println("assinatura: ERRO", err)
+			sigFalhou = true
+		case !rv.AssinaturaOK:
+			fmt.Println("assinatura: INVÁLIDA (pacote alterado ou assinatura de outra chave)")
+			sigFalhou = true
+		case pub != nil && rv.ChaveConfiavel:
+			fmt.Printf("assinatura: válida, feita pela chave informada (%s) em %s\n", rv.Assinatura.ImpressaoChave, rv.Assinatura.AssinadoEm.Format(time.RFC3339))
+		case pub != nil:
+			fmt.Println("assinatura: feita por OUTRA chave, diferente da informada")
+			sigFalhou = true
+		default:
+			fmt.Printf("assinatura: válida, chave %s. Confira se esta impressão digital é a da sua equipe (ou use -chave-publica)\n", rv.Assinatura.ImpressaoChave)
+		}
+		if rv != nil && rv.Carimbo != nil {
+			fmt.Printf("carimbo do tempo: o pacote existia em %s UTC (TSA %s, série %s)\n", rv.Carimbo.Horario.Format(time.RFC3339), rv.Assinatura.CarimboTSA, rv.Carimbo.Serial)
+		} else if rv != nil && rv.ErroCarimbo != "" {
+			fmt.Println("carimbo do tempo: INVÁLIDO:", rv.ErroCarimbo)
+			sigFalhou = true
+		}
+	}
 	res, err := evidence.Verify(target)
 	if err != nil {
 		return err
 	}
+
 	m := res.Manifest
 	fmt.Printf("caso %s | host %s | coleta %s | %d arquivos conferidos\n",
 		m.CaseID, m.Hostname, m.Started.Format(time.RFC3339), res.Checked)
 	if res.OK() {
 		fmt.Println("RESULTADO: íntegro, todos os hashes conferem")
+		if sigFalhou {
+			return fmt.Errorf("a verificação da assinatura falhou")
+		}
 		return nil
 	}
 	for _, p := range res.Problems {
