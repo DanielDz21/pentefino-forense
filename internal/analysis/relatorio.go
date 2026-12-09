@@ -123,7 +123,7 @@ footer{color:var(--mut);font-size:12px;text-align:center;padding:20px}
   </ul></details>
 </section>
 
-{{if .R.Avisos}}<section class="card aviso"><h2>Avisos sobre a coleta</h2><ul>{{range .R.Avisos}}<li>{{.}}</li>{{end}}</ul></section>{{end}}
+{{if .R.Avisos}}<details class="card aviso"><summary><b>Avisos sobre a coleta ({{len .R.Avisos}})</b>: artefatos que falharam ou não puderam ser coletados</summary><ul>{{range .R.Avisos}}<li>{{.}}</li>{{end}}</ul></details>{{end}}
 
 <section id="achados"><h2>Achados ({{len .R.Achados}})</h2>
 {{if not .R.Achados}}<div class="card">Nenhum achado.</div>{{end}}

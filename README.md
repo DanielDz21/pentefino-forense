@@ -4,18 +4,19 @@
 
 **Coletor de triagem forense automatizada para endpoints Windows e Linux**
 
-Um único executável que, em minutos, coleta as evidências de que o time de resposta a incidentes precisa,<br>
-na ordem certa, com hash de tudo e registro de cadeia de custódia.
+Um único executável que, em minutos, coleta as evidências de um incidente na ordem certa, com hash e cadeia de custódia,<br>
+e entrega um <b>relatório de triagem em português</b> que diz o que é suspeito, por quê e o que fazer.
 
 ![Go](https://img.shields.io/badge/Go-1.22%2B-00ADD8?logo=go&logoColor=white)
 ![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011%20%7C%20Server%202016%2B-0078D6?logo=windows&logoColor=white)
 ![Linux](https://img.shields.io/badge/Linux-Debian%20%7C%20Ubuntu%20%7C%20RHEL-FCC624?logo=linux&logoColor=black)
 ![Dependências](https://img.shields.io/badge/depend%C3%AAncias-nenhuma-success)
 [![CI](https://github.com/DanielDz21/triagem-forense/actions/workflows/ci.yml/badge.svg)](https://github.com/DanielDz21/triagem-forense/actions/workflows/ci.yml)
-![Versão](https://img.shields.io/badge/vers%C3%A3o-0.1.0-blue)
+![Versão](https://img.shields.io/badge/vers%C3%A3o-0.2.0-blue)
 ![Status](https://img.shields.io/badge/status-prova%20de%20conceito-orange)
 
 [O problema](#-o-problema) •
+[Diferenciais](#-o-que-o-torna-diferente) •
 [Recursos](#-recursos) •
 [Início rápido](#-início-rápido) •
 [O que é coletado](#-o-que-é-coletado) •
@@ -39,6 +40,24 @@ O **triagem-forense** automatiza essa primeira etapa da resposta a incidentes. E
 
 > [!IMPORTANT]
 > Ferramenta **defensiva**, para uso por equipes de segurança e resposta a incidentes em equipamentos sob sua responsabilidade ou com **autorização formal**.
+
+## 🌟 O que o torna diferente
+
+Ferramentas consagradas como KAPE, Velociraptor, CyLR e UAC são excelentes para **coletar**. Transformar a coleta em decisão, porém, costuma exigir um especialista e várias outras ferramentas. O triagem-forense foi pensado para a realidade de equipes brasileiras pequenas e médias, que nem sempre têm esse especialista:
+
+| Diferencial | O que entrega |
+|---|---|
+| 📊 **Relatório de triagem automático** | Ao final da coleta, um relatório HTML (abre offline) com a conclusão em uma frase, achados por severidade, técnica MITRE ATT&CK, explicação em linguagem simples e o que fazer em cada caso. [Saiba mais](docs/ANALISE.md) |
+| 🔁 **Comparação com a linha de base** | Colete a máquina saudável antes; no incidente, o relatório mostra **só o que mudou** em 24 categorias (contas, serviços, tarefas, chaves Run, cron, SUID, portas...). O que já existia perde prioridade e o ruído cai. |
+| ⚖️ **Pronto para a LGPD** | Gera o rascunho da comunicação de incidente à ANPD conforme a Resolução CD/ANPD nº 15/2024, já preenchido com os fatos técnicos, a data provável da ocorrência, os sistemas afetados e as medidas tomadas. |
+| ✍️ **Cadeia de custódia com valor probatório** | Assinatura digital Ed25519 do pacote e carimbo do tempo RFC 3161 de uma autoridade independente, com guia para assinar também com certificado ICP-Brasil. [Saiba mais](docs/ASSINATURA.md) |
+| 🕒 **Linha do tempo unificada** | Processos, eventos do Windows, journal, Prefetch, arquivos modificados e achados numa única linha do tempo em UTC, filtrável. |
+| 🎯 **IOCs e YARA** | Procura hashes, IPs e domínios de inteligência de ameaças (aceita a notação `1.2.3[.]4`) e roda regras YARA sobre os arquivos coletados. |
+| 🧠 **Do volátil ao bloqueado** | Captura de RAM integrada (AVML/WinPmem), `$MFT` lida direto do disco e arquivos que o Windows mantém travados (NTUSER.DAT, UsrClass.dat, Amcache, SRUM) via cópia de sombra temporária. |
+| 🇧🇷 **Feito em português, para quem não é especialista** | Interface, relatório, registros e um [guia passo a passo](docs/GUIA_EQUIPES.md) para equipes sem analista forense, alinhado à NIST SP 800-61, NIST SP 800-86 e ISO/IEC 27037. |
+
+<p align="center"><img src="docs/img/relatorio.png" alt="Relatório de triagem gerado após um ataque simulado em laboratório" width="820"></p>
+<p align="center"><sub>Relatório gerado pelo laboratório de validação: força bruta com login bem-sucedido, implante com binário apagado e persistências novas desde a linha de base.</sub></p>
 
 ## ✨ Recursos
 
@@ -87,7 +106,7 @@ E:\triagem_windows_amd64.exe coletar -caso INC-2027-001 -responsavel "Daniel" -s
 sudo /media/usb/triagem_linux_amd64 coletar -caso INC-2027-001 -responsavel "Daniel" -saida /media/usb/coletas
 ```
 
-A coleta mostra o progresso na tela (exemplo ilustrativo):
+A coleta mostra o progresso na tela e termina com a conclusão da análise (exemplo ilustrativo):
 
 ```text
 2027-01-15T12:00:00.000Z triagem-forense v0.1.0 | caso INC-2027-001 | responsável Daniel
@@ -100,6 +119,13 @@ A coleta mostra o progresso na tela (exemplo ilustrativo):
 pacote: /media/usb/coletas/SRV-WEB01_INC-2027-001_20270115T120000Z.zip
 sha256 do pacote: 9f2c41d07a8e6b35c1f04e2a7d9b8c63e5a1f0d2b47c86e93a5d0f1b2c3e4a57
 Registre este hash no formulário de cadeia de custódia.
+
+ANÁLISE: Comprometimento provável: isole o equipamento da rede e acione o plano de resposta a incidentes.
+achados: 2 crítica, 3 alta, 2 média, 1 baixa, 0 info | 9 mudanças desde a linha de base
+  [crítica] Força bruta seguida de login bem-sucedido a partir de 203.0.113.77
+  [crítica] Processo com executável apagado: kdevtmpfsi
+  [alta] Chaves SSH autorizadas: 1 item novo desde a linha de base
+relatório: /media/usb/coletas/SRV-WEB01_INC-2027-001_20270115T120000Z_analise/relatorio.html
 ```
 
 ### 4. Anote o hash e verifique quando receber
@@ -129,7 +155,10 @@ erro: RESULTADO: 2 divergência(s) encontrada(s)
 | Comando | O que faz |
 |---|---|
 | `triagem coletar [opções]` | Executa a coleta no equipamento atual |
-| `triagem verificar <pasta ou .zip>` | Confere a integridade de uma coleta |
+| `triagem verificar [-chave-publica chave.pem] <pasta ou .zip>` | Confere a integridade de uma coleta e, se houver, a assinatura e o carimbo do tempo |
+| `triagem analisar [-base BASE.zip] [-ioc iocs.txt] [-yara regras.yar] <coleta>` | Gera relatório, linha do tempo e rascunho ANPD de uma coleta (o `coletar` já faz isso ao final) |
+| `triagem chaves -saida pasta` | Gera o par de chaves da equipe para assinar pacotes |
+| `triagem assinar -chave chave.pem [-tsa padrao] <pacote.zip>` | Assina um pacote e obtém carimbo do tempo RFC 3161 |
 | `triagem listar [-so windows\|linux] [-perfil rapido\|completo] [-markdown]` | Lista os artefatos que serão coletados |
 | `triagem versao` | Mostra a versão, o sistema e a arquitetura |
 
@@ -145,13 +174,18 @@ erro: RESULTADO: 2 divergência(s) encontrada(s)
 | `-max-arquivo` | `512` | Tamanho máximo, em MB, de arquivo copiado ou com hash calculado |
 | `-timeout` | `2m` | Tempo limite padrão por artefato |
 | `-sem-zip` | desligado | Não empacota a coleta em `.zip` |
+| `-analisar` | ligado | Gera o relatório de triagem ao final, numa pasta `_analise` ao lado do pacote (use `-analisar=false` para desligar) |
+| `-base` | | Coleta de linha de base para o relatório mostrar o que mudou |
+| `-memoria` | | Captura a RAM antes de tudo: caminho do AVML/WinPmem, ou `auto` para procurar ao lado do executável |
+| `-chave` | | Chave privada da equipe para assinar o pacote ao final |
+| `-tsa` | | URL de carimbo do tempo RFC 3161 (`padrao` = DigiCert). Requer internet |
 
 ### Perfis
 
 | Perfil | Quando usar | O que inclui |
 |---|---|---|
 | **`rapido`** | Primeira resposta, quando é preciso decidir sobre isolamento em minutos | Processos, conexões, sessões, rede, contas, persistência, logs principais e arquivos em pastas temporárias |
-| **`completo`** | Incidente confirmado ou equipamento crítico | Tudo do rápido, mais hives do registro do Windows, logs de eventos adicionais, regras de firewall, `lsof`, logs web, binários SUID e executáveis alterados recentemente |
+| **`completo`** | Incidente confirmado ou equipamento crítico | Tudo do rápido, mais hives do registro, `$MFT`, arquivos bloqueados via cópia de sombra (NTUSER.DAT, UsrClass.dat, Amcache, SRUM), logs de eventos adicionais, regras de firewall, `lsof`, logs web, binários SUID e executáveis alterados recentemente |
 
 ## 📋 O que é coletado
 
@@ -304,11 +338,21 @@ SRV-WEB01_INC-2027-001_20270115T120000Z/
 ├── persistencia/             ← serviços, tarefas, Run keys, cron, systemd, WMI
 ├── logs/                     ← EVTX, journal, syslog, auth.log, históricos
 ├── registro/                 ← hives SYSTEM, SOFTWARE, SAM e SECURITY (perfil completo)
+├── ntfs/MFT                  ← $MFT lida do disco em modo bruto (perfil completo)
+├── memoria/                  ← imagem da RAM (com -memoria)
 └── arquivos/                 ← cópias de arquivos, preservando o caminho original
     ├── etc/passwd
     └── C/Users/ana/AppData/Roaming/Microsoft/Windows/PowerShell/PSReadLine/ConsoleHost_history.txt
 SRV-WEB01_INC-2027-001_20270115T120000Z.zip
 SRV-WEB01_INC-2027-001_20270115T120000Z.zip.sha256
+SRV-WEB01_INC-2027-001_20270115T120000Z.zip.sig        ← assinatura (com -chave)
+SRV-WEB01_INC-2027-001_20270115T120000Z.zip.tsr        ← carimbo do tempo (com -tsa)
+SRV-WEB01_INC-2027-001_20270115T120000Z_analise/       ← fora do pacote de evidência
+├── relatorio.html                ← relatório de triagem
+├── achados.json
+├── linha_do_tempo.csv
+├── mudancas_linha_de_base.csv    ← com -base
+└── comunicado_anpd_rascunho.html ← e .md
 ```
 
 Cada artefato recebe um **status** no manifesto:
@@ -392,29 +436,38 @@ ________________________________________________________________________
 ## 🏗️ Arquitetura
 
 ```text
-cmd/triagem/              interface de linha de comando (coletar, verificar, listar)
+cmd/triagem/              interface de linha de comando
 internal/collector/       definição dos artefatos e execução da coleta
   ├── collector.go        tipos: Artifact, Profile, fases de volatilidade
   ├── runner.go           executa comandos, exportações e cópias e registra tudo no manifesto
   ├── native.go           coletores nativos: host, processos via /proc, varredura de pastas
   ├── netconn.go          conexões de rede via /proc/net
+  ├── ntfs.go             leitura da $MFT direto do volume NTFS
+  ├── vss.go              cópia de sombra temporária para arquivos bloqueados
   ├── windows.go          tabela de artefatos do Windows
   └── linux.go            tabela de artefatos do Linux
-internal/evidence/        integridade e custódia
-  ├── manifest.go         manifesto, SHA256SUMS e hash durante a gravação
-  ├── custody.go          registro de cadeia de custódia
-  ├── archive.go          empacotamento .zip com hash
-  └── verify.go           verificação posterior de pasta ou .zip
+internal/evidence/        integridade e custódia: manifesto, custódia, .zip e verificação
+internal/assinatura/      assinatura Ed25519 e carimbo do tempo RFC 3161
+internal/analysis/        análise pós-coleta
+  ├── regras_win.go       regras do Windows (processos, persistência, Defender, eventos)
+  ├── regras_lnx.go       regras do Linux (/proc, cron, systemd, SUID, SSH, logs)
+  ├── padroes.go          padrões de linha de comando maliciosa com técnica ATT&CK
+  ├── linha_base.go       inventário de 24 categorias e comparação
+  ├── linha_tempo.go      linha do tempo unificada
+  ├── ioc.go              IOCs e YARA
+  ├── relatorio.go        relatório HTML
+  └── anpd.go             rascunho de comunicação à ANPD
 ```
 
-Cada artefato é **uma linha declarativa** em `windows.go` ou `linux.go`, com um de quatro tipos:
+Cada artefato é **uma linha declarativa** em `windows.go` ou `linux.go`, com um de cinco tipos:
 
 | Tipo | O que faz | Exemplo |
 |---|---|---|
 | `Cmd` | Executa um comando e grava a saída | `netstat -ano` |
 | `Export` | Executa uma ferramenta que grava o próprio arquivo | `wevtutil epl Security`, `reg save HKLM\SYSTEM` |
 | `Paths` | Copia arquivos por padrão de nome, preservando caminho e data | `/home/*/.bash_history` |
-| `Func` | Coletor nativo escrito em Go | processos lidos de `/proc` |
+| `Func` | Coletor nativo escrito em Go | processos lidos de `/proc`, `$MFT` |
+| `Shadow` | Copia arquivos bloqueados a partir de uma cópia de sombra (VSS) temporária | `Users\*\NTUSER.DAT` |
 
 Para acrescentar um artefato basta acrescentar uma linha. Os testes automatizados garantem que identificadores e destinos são únicos e que a ordem de volatilidade é respeitada.
 
@@ -469,8 +522,9 @@ O workflow [`laboratorio.yml`](.github/workflows/laboratorio.yml) executa o rote
 
 ## ⚠️ Limitações conhecidas
 
-- **Não captura a memória RAM.** Se houver suspeita de malware que só existe em memória, capture a RAM **antes** com uma ferramenta dedicada, como [WinPmem](https://github.com/Velocidex/WinPmem), [AVML](https://github.com/microsoft/avml) ou [LiME](https://github.com/504ensicsLabs/LiME).
-- **Arquivos bloqueados pelo Windows** (`$MFT`, `Amcache.hve`, `NTUSER.DAT` de usuários logados e `UsrClass.dat`) exigem leitura do NTFS em modo bruto e ainda não são coletados. As hives do sistema são exportadas com `reg save`.
+- **A captura de RAM usa ferramenta externa**: [WinPmem](https://github.com/Velocidex/WinPmem) ou [AVML](https://github.com/microsoft/avml), colocada ao lado do executável (`-memoria auto`). Ela não é embutida para manter o binário pequeno e sem drivers.
+- A leitura da `$MFT` não trata MFTs extremamente fragmentadas (com `$ATTRIBUTE_LIST`); nesse caso o artefato é registrado como parcial. Os arquivos bloqueados dependem do serviço de cópias de sombra (VSS) do Windows, e a cópia criada é removida ao final.
+- A análise automática é heurística: pode ter falsos positivos e falsos negativos. Ela prioriza a investigação, não a substitui.
 - A coleta no Windows usa o Windows PowerShell 5.1, presente desde o Windows 10 e o Server 2016.
 - Como toda coleta *live*, a ferramenta roda sobre um sistema possivelmente comprometido. Um rootkit de kernel pode esconder processos e conexões de qualquer coletor que rode em modo usuário.
 - A cada alteração, a [CI](.github/workflows/ci.yml) executa a coleta completa num Windows Server e num Ubuntu reais (GitHub Actions) e confere a integridade do resultado. Os cenários de ataque simulados também rodam automaticamente, como descrito em [Laboratório de validação](#-laboratório-de-validação).
@@ -479,11 +533,15 @@ O workflow [`laboratorio.yml`](.github/workflows/laboratorio.yml) executa o rote
 
 - [x] Cenários de ataque simulados com conferência automática (Windows Server e Ubuntu, via GitHub Actions)
 - [ ] Validação em VMs de usuário (Windows 10/11) e Rocky Linux, seguindo o [roteiro](lab/ROTEIRO.md)
-- [ ] Integração opcional com captura de memória RAM
-- [ ] Leitura de NTFS bruto para `$MFT`, `Amcache.hve`, `NTUSER.DAT` e `UsrClass.dat`
-- [ ] Relatório HTML de triagem destacando achados suspeitos
+- [x] Captura de memória RAM integrada (AVML/WinPmem)
+- [x] `$MFT` em modo bruto e `Amcache.hve`, `NTUSER.DAT`, `UsrClass.dat` e SRUM via cópia de sombra
+- [x] Relatório HTML de triagem com achados, ATT&CK, linha do tempo e comparação com a linha de base
+- [x] Rascunho de comunicação à ANPD (Res. CD/ANPD 15/2024)
+- [x] Assinatura do pacote e carimbo do tempo RFC 3161
+- [ ] Análise da imagem de memória (integração com Volatility 3)
+- [ ] Parser nativo de Amcache, Shimcache e `$MFT` para a linha do tempo
 - [ ] Arquivo de configuração para acrescentar artefatos sem recompilar
-- [ ] Assinatura digital do executável e do pacote de evidência
+- [ ] Assinatura de código do executável (Authenticode)
 
 ## 🎓 Contexto acadêmico
 
