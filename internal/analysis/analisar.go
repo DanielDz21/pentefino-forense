@@ -1,0 +1,216 @@
+package analysis
+
+import (
+	"encoding/csv"
+	"encoding/json"
+	"fmt"
+	"os"
+	"path/filepath"
+	"strings"
+	"time"
+
+	"github.com/DanielDz21/triagem-forense/internal/evidence"
+)
+
+// Opcoes da análise.
+type Opcoes struct {
+	Base string // coleta de linha de base (opcional)
+	IOC  string // arquivo de indicadores (opcional)
+	YARA string // arquivo ou pasta de regras YARA (opcional)
+}
+
+// Resultado completo de uma análise.
+type Resultado struct {
+	Ferramenta   string             `json:"ferramenta"`
+	GeradoEm     time.Time          `json:"gerado_em_utc"`
+	Coleta       *evidence.Manifest `json:"-"`
+	Arquivo      string             `json:"coleta"`
+	Base         *evidence.Manifest `json:"-"`
+	ArquivoBase  string             `json:"linha_de_base,omitempty"`
+	Integro      bool               `json:"integridade_ok"`
+	Divergencias []string           `json:"divergencias,omitempty"`
+	Veredito     string             `json:"veredito"`
+	Nivel        Severidade         `json:"nivel"`
+	Contagem     map[string]int     `json:"contagem_por_severidade"`
+	Achados      []Achado           `json:"achados"`
+	Mudancas     []Mudanca          `json:"mudancas_linha_de_base,omitempty"`
+	Eventos      []Evento           `json:"-"`
+	Avisos       []string           `json:"avisos,omitempty"`
+	TotalIOCs    int                `json:"total_iocs,omitempty"`
+	Host         map[string]any     `json:"host,omitempty"`
+}
+
+// Analisar executa todas as regras sobre a coleta.
+func Analisar(caminho string, op Opcoes, versao string) (*Resultado, error) {
+	c, err := Abrir(caminho)
+	if err != nil {
+		return nil, err
+	}
+	defer c.Fechar()
+	r := &Resultado{Ferramenta: "triagem-forense " + versao, GeradoEm: time.Now().UTC(), Coleta: c.Manifest, Arquivo: filepath.Base(caminho)}
+	_ = json.Unmarshal(c.Ler("sistema/host.json"), &r.Host)
+
+	if v, err := evidence.Verify(caminho); err == nil {
+		r.Integro = v.OK()
+		for _, p := range v.Problems {
+			r.Divergencias = append(r.Divergencias, p.File+": "+p.Reason)
+		}
+	} else {
+		r.Avisos = append(r.Avisos, "verificação de integridade falhou: "+err.Error())
+	}
+	if !r.Integro {
+		r.Avisos = append(r.Avisos, "A coleta NÃO está íntegra: as conclusões abaixo podem ter sido afetadas por alteração dos arquivos.")
+	}
+
+	switch c.SO() {
+	case "windows":
+		r.Achados = regrasWindows(c)
+	case "linux":
+		r.Achados = regrasLinux(c)
+	default:
+		return nil, fmt.Errorf("sistema %q não suportado na análise", c.SO())
+	}
+	for _, e := range c.Manifest.Entries {
+		if e.Status == evidence.StatusFalha || e.Status == evidence.StatusParcial {
+			r.Avisos = append(r.Avisos, fmt.Sprintf("Artefato %s com status %s: %s", e.ArtifactID, e.Status, resumir(e.Error, 160)))
+		}
+	}
+	if !c.Manifest.Privileged {
+		r.Avisos = append(r.Avisos, "A coleta foi feita sem privilégio administrativo; vários artefatos não foram coletados.")
+	}
+
+	if op.IOC != "" {
+		iocs, err := CarregarIOCs(op.IOC)
+		if err != nil {
+			return nil, fmt.Errorf("lendo IOCs: %w", err)
+		}
+		r.TotalIOCs = iocs.Total()
+		r.Achados = append(r.Achados, regrasIOC(c, iocs)...)
+	}
+	if op.YARA != "" {
+		ys, err := regrasYARA(c, op.YARA)
+		if err != nil {
+			r.Avisos = append(r.Avisos, "YARA não executado: "+err.Error())
+		}
+		r.Achados = append(r.Achados, ys...)
+	}
+
+	if op.Base != "" {
+		b, err := Abrir(op.Base)
+		if err != nil {
+			return nil, fmt.Errorf("abrindo linha de base: %w", err)
+		}
+		defer b.Fechar()
+		if b.SO() != c.SO() || !strings.EqualFold(b.Manifest.Hostname, c.Manifest.Hostname) {
+			r.Avisos = append(r.Avisos, fmt.Sprintf("A linha de base é de outro equipamento (%s/%s); a comparação pode não fazer sentido.", b.Manifest.Hostname, b.SO()))
+		}
+		r.Base, r.ArquivoBase = b.Manifest, filepath.Base(op.Base)
+		r.Mudancas = Comparar(b, c)
+		// Achados que já existiam na máquina saudável perdem prioridade.
+		var noBase []Achado
+		if b.SO() == "windows" {
+			noBase = regrasWindows(b)
+		} else {
+			noBase = regrasLinux(b)
+		}
+		existentes := map[string]bool{}
+		for _, a := range noBase {
+			if a.Chave != "" {
+				existentes[a.Chave] = true
+			}
+		}
+		for i := range r.Achados {
+			if a := &r.Achados[i]; a.Chave != "" && existentes[a.Chave] {
+				a.NaLinhaBase = true
+				if a.Severidade > Baixa {
+					a.Severidade = Baixa
+				}
+				a.Explicacao += " Este item já existia na linha de base, por isso teve a prioridade reduzida."
+			}
+		}
+		r.Achados = append(r.Achados, achadosDeMudancas(r.Mudancas)...)
+	}
+
+	ordenar(r.Achados)
+	r.Eventos = LinhaDoTempo(c, r.Achados)
+	r.Contagem = map[string]int{}
+	for _, a := range r.Achados {
+		r.Contagem[a.Severidade.String()]++
+		r.Nivel = max(r.Nivel, a.Severidade)
+	}
+	r.Veredito = veredito(r.Nivel)
+	return r, nil
+}
+
+func veredito(s Severidade) string {
+	switch s {
+	case Critica:
+		return "Comprometimento provável: isole o equipamento da rede e acione o plano de resposta a incidentes."
+	case Alta:
+		return "Atividade suspeita: investigue os achados de severidade alta com prioridade antes de devolver o equipamento ao uso."
+	case Media:
+		return "Pontos de atenção: revise os achados; nenhum indício forte de comprometimento foi encontrado."
+	default:
+		return "Nenhum indício relevante nos artefatos analisados. Isso não garante que o equipamento esteja limpo."
+	}
+}
+
+// Gravar escreve todos os produtos da análise na pasta indicada.
+func (r *Resultado) Gravar(dir string, coleta string) ([]string, error) {
+	if err := os.MkdirAll(dir, 0o750); err != nil {
+		return nil, err
+	}
+	var gerados []string
+	grava := func(nome string, fn func(*os.File) error) error {
+		p := filepath.Join(dir, nome)
+		f, err := os.Create(p)
+		if err != nil {
+			return err
+		}
+		if err := fn(f); err != nil {
+			f.Close()
+			return err
+		}
+		gerados = append(gerados, p)
+		return f.Close()
+	}
+	if err := grava("relatorio.html", func(f *os.File) error { return r.HTML(f) }); err != nil {
+		return gerados, err
+	}
+	if err := grava("achados.json", func(f *os.File) error {
+		e := json.NewEncoder(f)
+		e.SetIndent("", "  ")
+		return e.Encode(r)
+	}); err != nil {
+		return gerados, err
+	}
+	if err := grava("linha_do_tempo.csv", func(f *os.File) error { return EscreverLinhaTempoCSV(f, r.Eventos) }); err != nil {
+		return gerados, err
+	}
+	if len(r.Mudancas) > 0 {
+		if err := grava("mudancas_linha_de_base.csv", func(f *os.File) error {
+			w := csv.NewWriter(f)
+			_ = w.Write([]string{"categoria", "tipo", "item", "arquivo", "peso"})
+			for _, m := range r.Mudancas {
+				_ = w.Write([]string{m.Categoria, m.Tipo, m.Item, m.Arquivo, m.Peso.String()})
+			}
+			w.Flush()
+			return w.Error()
+		}); err != nil {
+			return gerados, err
+		}
+	}
+	var md strings.Builder
+	if err := r.ComunicadoANPD(&md); err != nil {
+		return gerados, err
+	}
+	if err := grava("comunicado_anpd_rascunho.md", func(f *os.File) error { _, err := f.WriteString(md.String()); return err }); err != nil {
+		return gerados, err
+	}
+	if err := grava("comunicado_anpd_rascunho.html", func(f *os.File) error {
+		return mdParaHTML(f, "Rascunho de comunicação à ANPD: "+r.Coleta.CaseID, md.String())
+	}); err != nil {
+		return gerados, err
+	}
+	return gerados, nil
+}

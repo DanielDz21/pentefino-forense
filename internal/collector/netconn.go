@@ -30,6 +30,9 @@ func linuxConnections(ctx context.Context, _ Env, w io.Writer) error {
 	for _, proto := range []string{"tcp", "tcp6", "udp", "udp6"} {
 		f, err := os.Open("/proc/net/" + proto)
 		if err != nil {
+			if os.IsNotExist(err) {
+				continue // ex.: IPv6 desativado no kernel
+			}
 			if firstErr == nil {
 				firstErr = err
 			}

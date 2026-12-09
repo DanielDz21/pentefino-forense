@@ -82,7 +82,30 @@ foreach ($k in $keys) { $i = Get-ItemProperty -LiteralPath $k -ErrorAction Silen
 
 const processesPS = `$h=@{}; Get-CimInstance Win32_Process | ForEach-Object { $p=$_.ExecutablePath; $s=''
  if ($p) { if (-not $h.ContainsKey($p)) { $h[$p]=(Get-FileHash -LiteralPath $p -Algorithm SHA256 -ErrorAction SilentlyContinue).Hash }; $s=$h[$p] }
- [pscustomobject]@{PID=$_.ProcessId; PPID=$_.ParentProcessId; Nome=$_.Name; Inicio=$_.CreationDate; Caminho=$p; SHA256=$s; LinhaDeComando=$_.CommandLine} }`
+ [pscustomobject]@{PID=$_.ProcessId; PPID=$_.ParentProcessId; Nome=$_.Name; Inicio=$(if ($_.CreationDate) { $_.CreationDate.ToUniversalTime().ToString('o') }); Caminho=$p; SHA256=$s; LinhaDeComando=$_.CommandLine} }`
+
+// tasksPS lista tarefas agendadas com nomes de coluna fixos (o CSV do schtasks
+// muda de cabeçalho conforme o idioma do Windows).
+const tasksPS = `Get-ScheduledTask | ForEach-Object { $t=$_; $i=$t | Get-ScheduledTaskInfo -ErrorAction SilentlyContinue
+ [pscustomobject]@{Caminho=$t.TaskPath; Nome=$t.TaskName; Estado=[string]$t.State; Autor=$t.Author; UsuarioExecucao=$t.Principal.UserId
+  Acoes=(($t.Actions | ForEach-Object { ($_.Execute + ' ' + $_.Arguments).Trim() }) -join ' || ')
+  Criada=$t.Date; UltimaExecucao=$(if ($i.LastRunTime) { $i.LastRunTime.ToUniversalTime().ToString('o') }); Descricao=$t.Description } }`
+
+// keyEventsPS extrai, dos últimos 30 dias, os eventos mais úteis para a triagem,
+// em CSV com horário UTC. Complementa os .evtx completos.
+const keyEventsPS = `$ini=(Get-Date).AddDays(-30)
+$filtros=@(
+ @{LogName='Security'; Id=1102,4624,4625,4648,4672,4688,4697,4698,4702,4720,4722,4724,4728,4732,4738,4740,4756; StartTime=$ini},
+ @{LogName='System'; Id=104,7036,7040,7045; StartTime=$ini},
+ @{LogName='Microsoft-Windows-PowerShell/Operational'; Id=4103,4104; StartTime=$ini},
+ @{LogName='Microsoft-Windows-TaskScheduler/Operational'; Id=106,140,141,200; StartTime=$ini},
+ @{LogName='Microsoft-Windows-Windows Defender/Operational'; Id=1006,1007,1116,1117,5001,5007; StartTime=$ini},
+ @{LogName='Microsoft-Windows-TerminalServices-LocalSessionManager/Operational'; Id=21,22,24,25; StartTime=$ini})
+foreach ($f in $filtros) { Get-WinEvent -FilterHashtable $f -MaxEvents 20000 -ErrorAction SilentlyContinue | ForEach-Object {
+ $m = $_.Message; if (-not $m) { $m = ($_.Properties | ForEach-Object { [string]$_.Value }) -join ' | ' }
+ [pscustomobject]@{HorarioUTC=$_.TimeCreated.ToUniversalTime().ToString('o'); Log=$_.LogName; Id=$_.Id; Nivel=$_.LevelDisplayName
+  Provedor=$_.ProviderName; Dados=(($_.Properties | ForEach-Object { [string]$_.Value }) -join ' | ')
+  Mensagem=($m -replace '\s+',' ').Substring(0, [Math]::Min(1500, ($m -replace '\s+',' ').Length)) } } }`
 
 const servicesPS = `Get-CimInstance Win32_Service | Select-Object Name,DisplayName,State,StartMode,StartName,ProcessId,PathName`
 
@@ -153,6 +176,8 @@ func windowsArtifacts() []Artifact {
 		// ---- 4. Persistência ----
 		{ID: "persistencia.tarefas", Description: "Tarefas agendadas", Category: "persistencia",
 			Order: OrdemPersistencia, Cmd: []string{"schtasks", "/query", "/fo", "csv", "/v"}, Output: "persistencia/tarefas.csv"},
+		{ID: "persistencia.tarefas_detalhe", Description: "Tarefas agendadas com ações e última execução", Category: "persistencia",
+			Order: OrdemPersistencia, Cmd: ps(csvOut(tasksPS)), Output: "persistencia/tarefas_detalhe.csv", Timeout: 5 * time.Minute},
 		{ID: "persistencia.servicos", Description: "Serviços e binários", Category: "persistencia",
 			Order: OrdemPersistencia, Cmd: ps(csvOut(servicesPS)), Output: "persistencia/servicos.csv"},
 		{ID: "persistencia.run_keys", Description: "Chaves Run/RunOnce, Winlogon e Session Manager", Category: "persistencia",
@@ -164,6 +189,8 @@ func windowsArtifacts() []Artifact {
 				`%SystemDrive%\Users\*\AppData\Roaming\Microsoft\Windows\Start Menu\Programs\Startup\*`}},
 
 		// ---- 5. Logs e históricos ----
+		{ID: "logs.eventos_chave", Description: "Eventos-chave dos últimos 30 dias (logon, contas, serviços, PowerShell, Defender) em CSV", Category: "logs",
+			Order: OrdemLogs, NeedsAdmin: true, Cmd: ps(csvOut(keyEventsPS)), Output: "logs/eventos_chave.csv", Timeout: 10 * time.Minute},
 		evtx("Security", Rapido),
 		evtx("System", Rapido),
 		evtx("Microsoft-Windows-PowerShell/Operational", Rapido),

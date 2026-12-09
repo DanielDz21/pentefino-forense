@@ -23,6 +23,7 @@ import (
 	"text/tabwriter"
 	"time"
 
+	"github.com/DanielDz21/triagem-forense/internal/analysis"
 	"github.com/DanielDz21/triagem-forense/internal/collector"
 	"github.com/DanielDz21/triagem-forense/internal/evidence"
 )
@@ -45,6 +46,8 @@ func main() {
 		err = cmdVerify(os.Args[2:])
 	case "listar":
 		err = cmdList(os.Args[2:])
+	case "analisar":
+		err = cmdAnalyze(os.Args[2:])
 	case "versao", "-v", "--version":
 		fmt.Println(toolName, version, runtime.GOOS+"/"+runtime.GOARCH)
 	case "ajuda", "-h", "--help":
@@ -65,6 +68,7 @@ func usage() {
 Comandos:
   coletar     executa a coleta no equipamento atual
   verificar   confere a integridade de uma coleta (pasta ou .zip)
+  analisar    gera relatório de triagem, linha do tempo e rascunho ANPD de uma coleta
   listar      mostra os artefatos coletados por sistema e perfil
   versao      mostra a versão
 
@@ -92,6 +96,8 @@ func cmdCollect(args []string) error {
 	maxMB := fs.Int64("max-arquivo", 512, "tamanho máximo, em MB, de cada arquivo copiado ou com hash calculado")
 	timeout := fs.Duration("timeout", 2*time.Minute, "tempo limite padrão por artefato")
 	noZip := fs.Bool("sem-zip", false, "não empacotar a coleta em .zip")
+	analisar := fs.Bool("analisar", true, "gerar o relatório de triagem ao final (fora do pacote de evidência)")
+	base := fs.String("base", "", "coleta de linha de base para comparação no relatório (pasta ou .zip)")
 	_ = fs.Parse(args)
 
 	if strings.TrimSpace(*caseID) == "" || strings.TrimSpace(*examiner) == "" {
@@ -169,15 +175,79 @@ func cmdCollect(args []string) error {
 		c[evidence.StatusFalha], c[evidence.StatusIndisponivel], c[evidence.StatusIgnorado])
 	lg.Printf("sha256 do manifesto: %s", manSum)
 
-	if *noZip {
-		return nil
+	alvo := dir
+	if !*noZip {
+		logFile.Close() // o log entra no pacote; mensagens seguintes vão só ao console
+		zipPath, zipSum, err := evidence.Zip(dir)
+		if err != nil {
+			return fmt.Errorf("empacotando: %w", err)
+		}
+		fmt.Printf("pacote: %s\nsha256 do pacote: %s\nRegistre este hash no formulário de cadeia de custódia.\n", zipPath, zipSum)
+		alvo = zipPath
 	}
-	logFile.Close() // o log entra no pacote; mensagens seguintes vão só ao console
-	zipPath, zipSum, err := evidence.Zip(dir)
+	if *analisar {
+		// A análise é gravada ao lado do pacote, nunca dentro dele.
+		saida := strings.TrimSuffix(strings.TrimRight(dir, `/\`), filepath.Ext(dir)) + "_analise"
+		if err := runAnalysis(alvo, saida, analysis.Opcoes{Base: *base}); err != nil {
+			fmt.Fprintln(os.Stderr, "aviso: análise não concluída:", err)
+		}
+	}
+	return nil
+}
+
+func cmdAnalyze(args []string) error {
+	fs := flag.NewFlagSet("analisar", flag.ExitOnError)
+	base := fs.String("base", "", "coleta de linha de base (máquina saudável) para comparação")
+	ioc := fs.String("ioc", "", "arquivo com indicadores (hashes, IPs, domínios), um por linha")
+	yara := fs.String("yara", "", "arquivo de regras YARA (requer o binário yara instalado)")
+	saida := fs.String("saida", "", "pasta do relatório (padrão: <coleta>_analise ao lado da coleta)")
+	fs.Usage = func() {
+		fmt.Fprintln(os.Stderr, "uso: triagem analisar [opções] <coleta.zip ou pasta>")
+		fs.PrintDefaults()
+	}
+	// aceita opções antes ou depois do caminho
+	var pos []string
+	for len(args) > 0 {
+		_ = fs.Parse(args)
+		if fs.NArg() == 0 {
+			break
+		}
+		pos = append(pos, fs.Arg(0))
+		args = fs.Args()[1:]
+	}
+	if len(pos) != 1 {
+		fs.Usage()
+		return fmt.Errorf("informe uma coleta")
+	}
+	out := *saida
+	if out == "" {
+		out = strings.TrimSuffix(strings.TrimRight(pos[0], `/\`), ".zip") + "_analise"
+	}
+	return runAnalysis(pos[0], out, analysis.Opcoes{Base: *base, IOC: *ioc, YARA: *yara})
+}
+
+func runAnalysis(alvo, saida string, op analysis.Opcoes) error {
+	r, err := analysis.Analisar(alvo, op, version)
 	if err != nil {
-		return fmt.Errorf("empacotando: %w", err)
+		return err
 	}
-	fmt.Printf("pacote: %s\nsha256 do pacote: %s\nRegistre este hash no formulário de cadeia de custódia.\n", zipPath, zipSum)
+	arqs, err := r.Gravar(saida, alvo)
+	if err != nil {
+		return err
+	}
+	fmt.Printf("\nANÁLISE: %s\n", r.Veredito)
+	fmt.Printf("achados: %d crítica, %d alta, %d média, %d baixa, %d info",
+		r.Contagem["crítica"], r.Contagem["alta"], r.Contagem["média"], r.Contagem["baixa"], r.Contagem["info"])
+	if len(r.Mudancas) > 0 {
+		fmt.Printf(" | %d mudanças desde a linha de base", len(r.Mudancas))
+	}
+	fmt.Println()
+	for _, a := range r.Achados {
+		if a.Severidade >= analysis.Alta {
+			fmt.Printf("  [%s] %s\n", a.Severidade, a.Titulo)
+		}
+	}
+	fmt.Println("relatório:", arqs[0])
 	return nil
 }
 

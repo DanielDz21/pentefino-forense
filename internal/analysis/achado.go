@@ -1,0 +1,139 @@
+package analysis
+
+import (
+	"sort"
+	"time"
+)
+
+// Severidade de um achado.
+type Severidade int
+
+const (
+	Info Severidade = iota
+	Baixa
+	Media
+	Alta
+	Critica
+)
+
+func (s Severidade) String() string {
+	return [...]string{"info", "baixa", "média", "alta", "crítica"}[s]
+}
+
+// MarshalText permite serializar a severidade pelo nome.
+func (s Severidade) MarshalText() ([]byte, error) { return []byte(s.String()), nil }
+
+// Evidencia aponta onde, na coleta, está o vestígio.
+type Evidencia struct {
+	Arquivo string `json:"arquivo"`
+	Trecho  string `json:"trecho"`
+}
+
+// Achado é um ponto que merece a atenção do analista.
+type Achado struct {
+	Regra        string      `json:"regra"`
+	Severidade   Severidade  `json:"severidade"`
+	Titulo       string      `json:"titulo"`
+	Explicacao   string      `json:"explicacao"`   // o que significa, em linguagem simples
+	Recomendacao string      `json:"recomendacao"` // o que fazer
+	Tecnica      string      `json:"tecnica,omitempty"`
+	TecnicaNome  string      `json:"tecnica_nome,omitempty"`
+	Categoria    string      `json:"categoria"` // persistencia, execucao, rede, contas, evasao, credenciais, exfiltracao, ioc...
+	Evidencias   []Evidencia `json:"evidencias"`
+	Horario      *time.Time  `json:"horario_utc,omitempty"`
+	Chave        string      `json:"-"` // identifica o item para comparação com a linha de base
+	NaLinhaBase  bool        `json:"presente_na_linha_de_base,omitempty"`
+	NovoNaBase   bool        `json:"novo_desde_linha_de_base,omitempty"`
+}
+
+// URL do ATT&CK para a técnica.
+func (a Achado) URLTecnica() string {
+	if a.Tecnica == "" {
+		return ""
+	}
+	id := a.Tecnica
+	for i, ch := range id {
+		if ch == '.' {
+			return "https://attack.mitre.org/techniques/" + id[:i] + "/" + id[i+1:] + "/"
+		}
+	}
+	return "https://attack.mitre.org/techniques/" + id + "/"
+}
+
+// ordenar coloca os achados do mais grave para o menos grave.
+func ordenar(as []Achado) {
+	sort.SliceStable(as, func(i, j int) bool {
+		if as[i].Severidade != as[j].Severidade {
+			return as[i].Severidade > as[j].Severidade
+		}
+		return as[i].Titulo < as[j].Titulo
+	})
+}
+
+// tecnicas traz o nome em português das técnicas ATT&CK usadas nas regras.
+var tecnicas = map[string]string{
+	"T1003":     "Extração de credenciais do sistema",
+	"T1003.001": "Extração de credenciais da memória do LSASS",
+	"T1027":     "Ofuscação de comandos ou arquivos",
+	"T1036":     "Disfarce (masquerading)",
+	"T1053.003": "Tarefa agendada: cron",
+	"T1053.005": "Tarefa agendada do Windows",
+	"T1059.001": "Execução via PowerShell",
+	"T1059.004": "Execução via shell Unix",
+	"T1070.001": "Limpeza de logs de eventos do Windows",
+	"T1070.003": "Limpeza do histórico de comandos",
+	"T1070.004": "Remoção de arquivos para apagar rastros",
+	"T1071":     "Comunicação por protocolo de aplicação (C2)",
+	"T1074.001": "Preparação de ferramentas e dados no disco local",
+	"T1078":     "Uso de contas válidas",
+	"T1098":     "Manipulação de contas",
+	"T1098.004": "Chaves SSH autorizadas",
+	"T1105":     "Transferência de ferramentas para a máquina",
+	"T1110":     "Força bruta de senhas",
+	"T1136.001": "Criação de conta local",
+	"T1218":     "Execução por binários assinados do sistema (LOLBins)",
+	"T1219":     "Software de acesso remoto",
+	"T1490":     "Inibição da recuperação do sistema",
+	"T1496":     "Sequestro de recursos (mineração)",
+	"T1543.002": "Serviço systemd",
+	"T1543.003": "Serviço do Windows",
+	"T1546.003": "Assinatura de eventos WMI",
+	"T1546.004": "Arquivos de inicialização do shell",
+	"T1547.001": "Chaves Run e pasta Inicializar",
+	"T1547.004": "Winlogon (Shell e Userinit)",
+	"T1548.001": "Bits SUID e SGID",
+	"T1569.002": "Execução como serviço (PsExec)",
+	"T1571":     "Porta não padrão",
+	"T1560":     "Compactação de dados coletados",
+	"T1562.001": "Desativação ou alteração de defesas",
+	"T1567":     "Exfiltração para serviço web",
+	"T1572":     "Tunelamento de protocolo",
+	"T1574.006": "Sequestro do carregador dinâmico (LD_PRELOAD)",
+	"T1620":     "Carregamento reflexivo de código (sem arquivo)",
+}
+
+func novo(regra string, sev Severidade, cat, tecnica, titulo, explicacao, recomendacao string) Achado {
+	return Achado{Regra: regra, Severidade: sev, Categoria: cat, Tecnica: tecnica, TecnicaNome: tecnicas[tecnica],
+		Titulo: titulo, Explicacao: explicacao, Recomendacao: recomendacao}
+}
+
+func (a Achado) com(arquivo, trecho string) Achado {
+	if len(trecho) > 600 {
+		trecho = trecho[:600] + "…"
+	}
+	a.Evidencias = append(a.Evidencias, Evidencia{Arquivo: arquivo, Trecho: trecho})
+	return a
+}
+
+func (a Achado) em(t time.Time) Achado {
+	if !t.IsZero() {
+		t = t.UTC()
+		a.Horario = &t
+	}
+	return a
+}
+
+func (a Achado) chave(k string) Achado {
+	a.Chave = k
+	return a
+}

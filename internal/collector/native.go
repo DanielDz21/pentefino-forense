@@ -68,8 +68,9 @@ func linuxProcesses(ctx context.Context, env Env, w io.Writer) error {
 		return err
 	}
 	cw := csv.NewWriter(w)
-	_ = cw.Write([]string{"pid", "ppid", "nome", "uid", "inicio_ticks", "exe", "exe_apagado", "sha256_exe", "cmdline", "cwd"})
+	_ = cw.Write([]string{"pid", "ppid", "nome", "uid", "inicio_utc", "exe", "exe_apagado", "sha256_exe", "cmdline", "cwd"})
 	cache := map[string]string{}
+	btime := bootTime()
 	var pids []int
 	for _, e := range entries {
 		if pid, err := strconv.Atoi(e.Name()); err == nil {
@@ -88,13 +89,16 @@ func linuxProcesses(ctx context.Context, env Env, w io.Writer) error {
 		cwd, _ := os.Readlink(base + "/cwd")
 		cmdline, _ := os.ReadFile(base + "/cmdline")
 		cmd := strings.TrimSpace(string(bytes.ReplaceAll(cmdline, []byte{0}, []byte{' '})))
-		startTicks := ""
+		start := ""
 		if stat, err := os.ReadFile(base + "/stat"); err == nil {
 			// campo 22 (starttime); o nome do processo (campo 2) pode conter espaços
 			if i := bytes.LastIndexByte(stat, ')'); i > 0 {
 				f := strings.Fields(string(stat[i+1:]))
 				if len(f) > 19 {
-					startTicks = f[19]
+					if t, err := strconv.ParseInt(f[19], 10, 64); err == nil && btime > 0 {
+						// USER_HZ é 100 em praticamente todas as distribuições
+						start = time.Unix(btime, 0).Add(time.Duration(t) * 10 * time.Millisecond).UTC().Format(time.RFC3339)
+					}
 				}
 			}
 		}
@@ -112,7 +116,7 @@ func linuxProcesses(ctx context.Context, env Env, w io.Writer) error {
 			}
 		}
 		_ = cw.Write([]string{strconv.Itoa(pid), status["PPid"], status["Name"], firstField(status["Uid"]),
-			startTicks, exe, strconv.FormatBool(deleted), sum, cmd, cwd})
+			start, exe, strconv.FormatBool(deleted), sum, cmd, cwd})
 	}
 	cw.Flush()
 	return cw.Error()
@@ -215,4 +219,19 @@ func sameDir(a, b string) bool {
 		return strings.EqualFold(aa, bb)
 	}
 	return aa == bb
+}
+
+// bootTime lê o horário de boot (btime) de /proc/stat, em segundos Unix.
+func bootTime() int64 {
+	b, err := os.ReadFile("/proc/stat")
+	if err != nil {
+		return 0
+	}
+	for _, line := range strings.Split(string(b), "\n") {
+		if strings.HasPrefix(line, "btime ") {
+			v, _ := strconv.ParseInt(strings.TrimSpace(line[6:]), 10, 64)
+			return v
+		}
+	}
+	return 0
 }
