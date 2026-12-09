@@ -4,6 +4,7 @@ package collector
 
 import (
 	"context"
+	"fmt"
 	"io"
 	"sort"
 	"time"
@@ -83,4 +84,23 @@ func ForOS(goos string) []Artifact {
 	}
 	sort.SliceStable(list, func(i, j int) bool { return list[i].Order < list[j].Order })
 	return list
+}
+
+// PhaseName devolve o nome legível da fase de coleta.
+func PhaseName(order int) string {
+	switch order {
+	case OrdemMemoria:
+		return "1. Memória e processos"
+	case OrdemRede:
+		return "2. Rede"
+	case OrdemSistema:
+		return "3. Sistema e contas"
+	case OrdemPersistencia:
+		return "4. Persistência"
+	case OrdemLogs:
+		return "5. Logs e execução"
+	case OrdemArquivos:
+		return "6. Arquivos e registro"
+	}
+	return fmt.Sprint(order)
 }

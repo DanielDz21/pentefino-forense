@@ -74,104 +74,104 @@ Acrescentar um artefato é acrescentar uma linha; os testes garantem que IDs e d
 
 ## 7. Artefatos coletados
 
-Gerado por `triagem listar -markdown`. Ordem: 10 memória/processos, 20 rede, 30 sistema, 40 persistência, 50 logs, 60 arquivos e registro.
+Gerado por `triagem listar -markdown`. A coluna Fase segue a ordem de volatilidade, da mais volátil (1) para a menos volátil (6).
 
 ### Linux
 
-| Ordem | Artefato | Descrição | Perfil | Admin |
+| Fase | Artefato | Descrição | Perfil | Admin |
 |---|---|---|---|---|
-| 10 | `sistema.host` | Identificação do host, relógio e interfaces | rapido |  |
-| 10 | `processos.proc` | Processos lidos de /proc, com hash do executável | rapido |  |
-| 10 | `processos.ps` | Árvore de processos (ps) | rapido |  |
-| 10 | `rede.conexoes_proc` | Conexões lidas de /proc/net, com processo dono | rapido |  |
-| 10 | `rede.conexoes` | Conexões e sockets em escuta, com processo (ss) | rapido |  |
-| 10 | `processos.arquivos_abertos` | Arquivos e sockets abertos (lsof) | completo |  |
-| 10 | `sessoes.ativas` | Usuários com sessão ativa | rapido |  |
-| 10 | `sistema.modulos` | Módulos do kernel carregados | rapido |  |
-| 20 | `rede.interfaces` | Endereços das interfaces | rapido |  |
-| 20 | `rede.rotas` | Tabela de rotas | rapido |  |
-| 20 | `rede.vizinhos` | Tabela ARP/vizinhos | rapido |  |
-| 20 | `rede.firewall_nft` | Regras de firewall (nftables) | rapido | sim |
-| 20 | `rede.firewall_iptables` | Regras de firewall (iptables) | rapido | sim |
-| 20 | `rede.config` | hosts, resolv.conf e nsswitch | rapido |  |
-| 30 | `sistema.uname` | Kernel e versão | rapido |  |
-| 30 | `sistema.release` | Distribuição | rapido |  |
-| 30 | `sistema.uptime` | Tempo ligado e carga | rapido |  |
-| 30 | `sistema.montagens` | Sistemas de arquivos montados | rapido |  |
-| 30 | `sistema.disco` | Uso de disco | rapido |  |
-| 30 | `contas.arquivos` | passwd, group e sudoers | rapido |  |
-| 30 | `contas.ultimos_logins` | Últimos logins (wtmp) | rapido |  |
-| 30 | `contas.logins_falhos` | Logins falhos (btmp) | rapido | sim |
-| 30 | `contas.lastlog` | Último login por conta | rapido |  |
-| 30 | `sistema.pacotes` | Pacotes instalados | rapido |  |
-| 40 | `persistencia.cron` | Crontabs do sistema e de usuários | rapido |  |
-| 40 | `persistencia.systemd_units` | Unidades systemd ativas | rapido |  |
-| 40 | `persistencia.systemd_arquivos` | Unidades systemd habilitadas | rapido |  |
-| 40 | `persistencia.systemd_timers` | Timers systemd | rapido |  |
-| 40 | `persistencia.systemd_locais` | Unidades criadas localmente (/etc e usuários) | rapido |  |
-| 40 | `persistencia.preload` | ld.so.preload (indício de rootkit em userland) | rapido |  |
-| 40 | `persistencia.ssh` | authorized_keys e configuração do sshd | rapido |  |
-| 40 | `persistencia.shell_rc` | Arquivos de inicialização de shell | rapido |  |
-| 50 | `logs.historico_shell` | Histórico de comandos dos usuários | rapido |  |
-| 50 | `logs.autenticacao` | Logs de autenticação | rapido |  |
-| 50 | `logs.sistema` | Logs gerais do sistema | rapido |  |
-| 50 | `logs.web` | Logs de servidores web | completo |  |
-| 50 | `logs.journal_recente` | Journal dos últimos 7 dias | rapido |  |
-| 50 | `logs.dmesg` | Mensagens do kernel | rapido |  |
-| 60 | `arquivos.temporarios` | Arquivos em /tmp, /var/tmp e /dev/shm, com hash | rapido |  |
-| 60 | `arquivos.suid` | Binários SUID/SGID | completo |  |
-| 60 | `arquivos.modificados_7d` | Executáveis modificados nos últimos 7 dias em diretórios de sistema | completo |  |
+| 1. Memória e processos | `sistema.host` | Identificação do host, relógio e interfaces | rapido |  |
+| 1. Memória e processos | `processos.proc` | Processos lidos de /proc, com hash do executável | rapido |  |
+| 1. Memória e processos | `processos.ps` | Árvore de processos (ps) | rapido |  |
+| 1. Memória e processos | `rede.conexoes_proc` | Conexões lidas de /proc/net, com processo dono | rapido |  |
+| 1. Memória e processos | `rede.conexoes` | Conexões e sockets em escuta, com processo (ss) | rapido |  |
+| 1. Memória e processos | `processos.arquivos_abertos` | Arquivos e sockets abertos (lsof) | completo |  |
+| 1. Memória e processos | `sessoes.ativas` | Usuários com sessão ativa | rapido |  |
+| 1. Memória e processos | `sistema.modulos` | Módulos do kernel carregados | rapido |  |
+| 2. Rede | `rede.interfaces` | Endereços das interfaces | rapido |  |
+| 2. Rede | `rede.rotas` | Tabela de rotas | rapido |  |
+| 2. Rede | `rede.vizinhos` | Tabela ARP/vizinhos | rapido |  |
+| 2. Rede | `rede.firewall_nft` | Regras de firewall (nftables) | rapido | sim |
+| 2. Rede | `rede.firewall_iptables` | Regras de firewall (iptables) | rapido | sim |
+| 2. Rede | `rede.config` | hosts, resolv.conf e nsswitch | rapido |  |
+| 3. Sistema e contas | `sistema.uname` | Kernel e versão | rapido |  |
+| 3. Sistema e contas | `sistema.release` | Distribuição | rapido |  |
+| 3. Sistema e contas | `sistema.uptime` | Tempo ligado e carga | rapido |  |
+| 3. Sistema e contas | `sistema.montagens` | Sistemas de arquivos montados | rapido |  |
+| 3. Sistema e contas | `sistema.disco` | Uso de disco | rapido |  |
+| 3. Sistema e contas | `contas.arquivos` | passwd, group e sudoers | rapido |  |
+| 3. Sistema e contas | `contas.ultimos_logins` | Últimos logins (wtmp) | rapido |  |
+| 3. Sistema e contas | `contas.logins_falhos` | Logins falhos (btmp) | rapido | sim |
+| 3. Sistema e contas | `contas.lastlog` | Último login por conta | rapido |  |
+| 3. Sistema e contas | `sistema.pacotes` | Pacotes instalados | rapido |  |
+| 4. Persistência | `persistencia.cron` | Crontabs do sistema e de usuários | rapido |  |
+| 4. Persistência | `persistencia.systemd_units` | Unidades systemd ativas | rapido |  |
+| 4. Persistência | `persistencia.systemd_arquivos` | Unidades systemd habilitadas | rapido |  |
+| 4. Persistência | `persistencia.systemd_timers` | Timers systemd | rapido |  |
+| 4. Persistência | `persistencia.systemd_locais` | Unidades criadas localmente (/etc e usuários) | rapido |  |
+| 4. Persistência | `persistencia.preload` | ld.so.preload (indício de rootkit em userland) | rapido |  |
+| 4. Persistência | `persistencia.ssh` | authorized_keys e configuração do sshd | rapido |  |
+| 4. Persistência | `persistencia.shell_rc` | Arquivos de inicialização de shell | rapido |  |
+| 5. Logs e execução | `logs.historico_shell` | Histórico de comandos dos usuários | rapido |  |
+| 5. Logs e execução | `logs.autenticacao` | Logs de autenticação | rapido |  |
+| 5. Logs e execução | `logs.sistema` | Logs gerais do sistema | rapido |  |
+| 5. Logs e execução | `logs.web` | Logs de servidores web | completo |  |
+| 5. Logs e execução | `logs.journal_recente` | Journal dos últimos 7 dias | rapido |  |
+| 5. Logs e execução | `logs.dmesg` | Mensagens do kernel | rapido |  |
+| 6. Arquivos e registro | `arquivos.temporarios` | Arquivos em /tmp, /var/tmp e /dev/shm, com hash | rapido |  |
+| 6. Arquivos e registro | `arquivos.suid` | Binários SUID/SGID | completo |  |
+| 6. Arquivos e registro | `arquivos.modificados_7d` | Executáveis modificados nos últimos 7 dias em diretórios de sistema | completo |  |
 
 ### Windows
 
-| Ordem | Artefato | Descrição | Perfil | Admin |
+| Fase | Artefato | Descrição | Perfil | Admin |
 |---|---|---|---|---|
-| 10 | `sistema.host` | Identificação do host, relógio e interfaces | rapido |  |
-| 10 | `processos.cim` | Processos com linha de comando, pai e hash do executável | rapido |  |
-| 10 | `processos.tasklist` | Processos com usuário e janela (tasklist /v) | rapido |  |
-| 10 | `processos.servicos` | Serviços hospedados por processo (tasklist /svc) | rapido |  |
-| 10 | `rede.conexoes` | Conexões de rede com PID | rapido |  |
-| 10 | `rede.conexoes_binario` | Conexões de rede com executável (netstat -b) | rapido | sim |
-| 10 | `sessoes.usuarios` | Sessões de usuário (query user) | rapido |  |
-| 10 | `sessoes.smb_entrada` | Sessões SMB de entrada | rapido | sim |
-| 20 | `rede.dns_cache` | Cache de DNS | rapido |  |
-| 20 | `rede.arp` | Tabela ARP | rapido |  |
-| 20 | `rede.rotas` | Tabela de rotas | rapido |  |
-| 20 | `rede.interfaces` | Configuração IP | rapido |  |
-| 20 | `rede.unidades_mapeadas` | Unidades de rede mapeadas | rapido |  |
-| 20 | `rede.compartilhamentos` | Compartilhamentos locais | rapido |  |
-| 20 | `rede.firewall` | Estado do firewall | rapido |  |
-| 20 | `rede.firewall_regras` | Regras do firewall | completo |  |
-| 20 | `rede.hosts` | Arquivo hosts | rapido |  |
-| 30 | `sistema.systeminfo` | Informações do sistema e hotfixes | rapido |  |
-| 30 | `contas.usuarios_locais` | Contas locais | rapido |  |
-| 30 | `contas.administradores` | Membros do grupo Administradores | rapido |  |
-| 30 | `contas.whoami` | Contexto de execução da coleta | rapido |  |
-| 30 | `sistema.programas` | Programas instalados | rapido |  |
-| 30 | `sistema.defender` | Status, exclusões e detecções do Microsoft Defender | rapido |  |
-| 40 | `persistencia.tarefas` | Tarefas agendadas | rapido |  |
-| 40 | `persistencia.servicos` | Serviços e binários | rapido |  |
-| 40 | `persistencia.run_keys` | Chaves Run/RunOnce, Winlogon e Session Manager | rapido |  |
-| 40 | `persistencia.wmi` | Assinaturas de eventos WMI | rapido | sim |
-| 40 | `persistencia.inicializar` | Pastas Inicializar (Startup) | rapido |  |
-| 50 | `logs.evtx.security` | Log de eventos Security | rapido | sim |
-| 50 | `logs.evtx.system` | Log de eventos System | rapido | sim |
-| 50 | `logs.evtx.microsoft-windows-powershell_operational` | Log de eventos Microsoft-Windows-PowerShell/Operational | rapido | sim |
-| 50 | `logs.evtx.microsoft-windows-sysmon_operational` | Log de eventos Microsoft-Windows-Sysmon/Operational | rapido | sim |
-| 50 | `logs.evtx.microsoft-windows-windows_defender_operational` | Log de eventos Microsoft-Windows-Windows Defender/Operational | rapido | sim |
-| 50 | `logs.evtx.microsoft-windows-terminalservices-localsessionmanager_operational` | Log de eventos Microsoft-Windows-TerminalServices-LocalSessionManager/Operational | rapido | sim |
-| 50 | `logs.evtx.application` | Log de eventos Application | completo | sim |
-| 50 | `logs.evtx.windows_powershell` | Log de eventos Windows PowerShell | completo | sim |
-| 50 | `logs.evtx.microsoft-windows-taskscheduler_operational` | Log de eventos Microsoft-Windows-TaskScheduler/Operational | completo | sim |
-| 50 | `logs.evtx.microsoft-windows-terminalservices-remoteconnectionmanager_operational` | Log de eventos Microsoft-Windows-TerminalServices-RemoteConnectionManager/Operational | completo | sim |
-| 50 | `logs.evtx.microsoft-windows-wmi-activity_operational` | Log de eventos Microsoft-Windows-WMI-Activity/Operational | completo | sim |
-| 50 | `logs.historico_powershell` | Histórico PSReadLine dos usuários | rapido |  |
-| 50 | `execucao.prefetch` | Arquivos Prefetch (evidência de execução) | rapido | sim |
-| 60 | `registro.system` | Hive HKLM\SYSTEM | completo | sim |
-| 60 | `registro.software` | Hive HKLM\SOFTWARE | completo | sim |
-| 60 | `registro.sam` | Hive HKLM\SAM | completo | sim |
-| 60 | `registro.security` | Hive HKLM\SECURITY | completo | sim |
-| 60 | `arquivos.temporarios` | Arquivos em pastas temporárias e públicas, com hash | rapido |  |
+| 1. Memória e processos | `sistema.host` | Identificação do host, relógio e interfaces | rapido |  |
+| 1. Memória e processos | `processos.cim` | Processos com linha de comando, pai e hash do executável | rapido |  |
+| 1. Memória e processos | `processos.tasklist` | Processos com usuário e janela (tasklist /v) | rapido |  |
+| 1. Memória e processos | `processos.servicos` | Serviços hospedados por processo (tasklist /svc) | rapido |  |
+| 1. Memória e processos | `rede.conexoes` | Conexões de rede com PID | rapido |  |
+| 1. Memória e processos | `rede.conexoes_binario` | Conexões de rede com executável (netstat -b) | rapido | sim |
+| 1. Memória e processos | `sessoes.usuarios` | Sessões de usuário (query user) | rapido |  |
+| 1. Memória e processos | `sessoes.smb_entrada` | Sessões SMB de entrada | rapido | sim |
+| 2. Rede | `rede.dns_cache` | Cache de DNS | rapido |  |
+| 2. Rede | `rede.arp` | Tabela ARP | rapido |  |
+| 2. Rede | `rede.rotas` | Tabela de rotas | rapido |  |
+| 2. Rede | `rede.interfaces` | Configuração IP | rapido |  |
+| 2. Rede | `rede.unidades_mapeadas` | Unidades de rede mapeadas | rapido |  |
+| 2. Rede | `rede.compartilhamentos` | Compartilhamentos locais | rapido |  |
+| 2. Rede | `rede.firewall` | Estado do firewall | rapido |  |
+| 2. Rede | `rede.firewall_regras` | Regras do firewall | completo |  |
+| 2. Rede | `rede.hosts` | Arquivo hosts | rapido |  |
+| 3. Sistema e contas | `sistema.systeminfo` | Informações do sistema e hotfixes | rapido |  |
+| 3. Sistema e contas | `contas.usuarios_locais` | Contas locais | rapido |  |
+| 3. Sistema e contas | `contas.administradores` | Membros do grupo Administradores | rapido |  |
+| 3. Sistema e contas | `contas.whoami` | Contexto de execução da coleta | rapido |  |
+| 3. Sistema e contas | `sistema.programas` | Programas instalados | rapido |  |
+| 3. Sistema e contas | `sistema.defender` | Status, exclusões e detecções do Microsoft Defender | rapido |  |
+| 4. Persistência | `persistencia.tarefas` | Tarefas agendadas | rapido |  |
+| 4. Persistência | `persistencia.servicos` | Serviços e binários | rapido |  |
+| 4. Persistência | `persistencia.run_keys` | Chaves Run/RunOnce, Winlogon e Session Manager | rapido |  |
+| 4. Persistência | `persistencia.wmi` | Assinaturas de eventos WMI | rapido | sim |
+| 4. Persistência | `persistencia.inicializar` | Pastas Inicializar (Startup) | rapido |  |
+| 5. Logs e execução | `logs.evtx.security` | Log de eventos Security | rapido | sim |
+| 5. Logs e execução | `logs.evtx.system` | Log de eventos System | rapido | sim |
+| 5. Logs e execução | `logs.evtx.microsoft-windows-powershell_operational` | Log de eventos Microsoft-Windows-PowerShell/Operational | rapido | sim |
+| 5. Logs e execução | `logs.evtx.microsoft-windows-sysmon_operational` | Log de eventos Microsoft-Windows-Sysmon/Operational | rapido | sim |
+| 5. Logs e execução | `logs.evtx.microsoft-windows-windows_defender_operational` | Log de eventos Microsoft-Windows-Windows Defender/Operational | rapido | sim |
+| 5. Logs e execução | `logs.evtx.microsoft-windows-terminalservices-localsessionmanager_operational` | Log de eventos Microsoft-Windows-TerminalServices-LocalSessionManager/Operational | rapido | sim |
+| 5. Logs e execução | `logs.evtx.application` | Log de eventos Application | completo | sim |
+| 5. Logs e execução | `logs.evtx.windows_powershell` | Log de eventos Windows PowerShell | completo | sim |
+| 5. Logs e execução | `logs.evtx.microsoft-windows-taskscheduler_operational` | Log de eventos Microsoft-Windows-TaskScheduler/Operational | completo | sim |
+| 5. Logs e execução | `logs.evtx.microsoft-windows-terminalservices-remoteconnectionmanager_operational` | Log de eventos Microsoft-Windows-TerminalServices-RemoteConnectionManager/Operational | completo | sim |
+| 5. Logs e execução | `logs.evtx.microsoft-windows-wmi-activity_operational` | Log de eventos Microsoft-Windows-WMI-Activity/Operational | completo | sim |
+| 5. Logs e execução | `logs.historico_powershell` | Histórico PSReadLine dos usuários | rapido |  |
+| 5. Logs e execução | `execucao.prefetch` | Arquivos Prefetch (evidência de execução) | rapido | sim |
+| 6. Arquivos e registro | `registro.system` | Hive HKLM\SYSTEM | completo | sim |
+| 6. Arquivos e registro | `registro.software` | Hive HKLM\SOFTWARE | completo | sim |
+| 6. Arquivos e registro | `registro.sam` | Hive HKLM\SAM | completo | sim |
+| 6. Arquivos e registro | `registro.security` | Hive HKLM\SECURITY | completo | sim |
+| 6. Arquivos e registro | `arquivos.temporarios` | Arquivos em pastas temporárias e públicas, com hash | rapido |  |
 
 ## 8. Plano de validação em laboratório (ação 3 do 5W2H, Processo 1)
 

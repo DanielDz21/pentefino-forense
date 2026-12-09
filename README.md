@@ -1,91 +1,480 @@
-# triagem-forense
+<div align="center">
 
-Coletor de **triagem forense automatizada** para endpoints **Windows** e **Linux**, voltado à resposta a incidentes. Em poucos minutos, e com um único executável sem dependências, ele coleta os artefatos voláteis e não voláteis que o analista precisa para decidir sobre contenção, na **ordem de volatilidade**, com **hash SHA-256 de cada evidência** e **registro de cadeia de custódia**.
+# 🔎 triagem-forense
 
-O desenho segue a NIST SP 800-86 (coleta, exame, análise e relato), a ISO/IEC 27037 (identificação, coleta, aquisição e preservação de evidência digital) e a RFC 3227 (ordem de volatilidade). Detalhes em [docs/DESENHO.md](docs/DESENHO.md).
+**Coletor de triagem forense automatizada para endpoints Windows e Linux**
 
-> Ferramenta defensiva. Use somente em equipamentos sob sua responsabilidade ou com autorização formal.
+Um único executável que, em minutos, coleta as evidências de que o time de resposta a incidentes precisa,<br>
+na ordem certa, com hash de tudo e registro de cadeia de custódia.
 
-## Uso rápido
+![Go](https://img.shields.io/badge/Go-1.22%2B-00ADD8?logo=go&logoColor=white)
+![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011%20%7C%20Server%202016%2B-0078D6?logo=windows&logoColor=white)
+![Linux](https://img.shields.io/badge/Linux-Debian%20%7C%20Ubuntu%20%7C%20RHEL-FCC624?logo=linux&logoColor=black)
+![Dependências](https://img.shields.io/badge/depend%C3%AAncias-nenhuma-success)
+![Versão](https://img.shields.io/badge/vers%C3%A3o-0.1.0-blue)
+![Status](https://img.shields.io/badge/status-prova%20de%20conceito-orange)
 
-Baixe o binário do seu sistema em `dist/` (ou compile, veja abaixo), copie para um pendrive ou compartilhamento de rede e execute **como administrador/root**:
+[O problema](#-o-problema) •
+[Recursos](#-recursos) •
+[Início rápido](#-início-rápido) •
+[O que é coletado](#-o-que-é-coletado) •
+[Integridade](#-integridade-e-cadeia-de-custódia) •
+[Arquitetura](#%EF%B8%8F-arquitetura) •
+[Normas](#-aderência-às-normas) •
+[Limitações](#%EF%B8%8F-limitações-conhecidas)
+
+</div>
+
+---
+
+## 🎯 O problema
+
+Quando um alerta dispara em uma estação ou servidor, a primeira pergunta é: **isto é um incidente real e preciso isolar a máquina agora?** Para responder, o analista precisa ver quais processos estão rodando, para onde a máquina está se conectando, quem está logado, o que foi configurado para iniciar sozinho e o que os logs mostram.
+
+Sem um procedimento padronizado, essa coleta costuma ser manual e incompleta: comandos digitados de memória, em ordem aleatória, com saída colada em um bloco de notas e sem nenhuma garantia de integridade. Informação volátil se perde, a evidência fica sem valor probatório e cada analista coleta de um jeito diferente.
+
+O **triagem-forense** automatiza essa primeira etapa da resposta a incidentes. Ele segue a metodologia da **NIST SP 800-86**, os princípios de preservação da **ISO/IEC 27037** e a ordem de volatilidade da **RFC 3227**.
+
+> [!IMPORTANT]
+> Ferramenta **defensiva**, para uso por equipes de segurança e resposta a incidentes em equipamentos sob sua responsabilidade ou com **autorização formal**.
+
+## ✨ Recursos
+
+| | |
+|---|---|
+| 📦 **Binário único, sem instalação** | Escrito em Go, só com a biblioteca padrão. Roda a partir de um pendrive, sem Python, sem .NET e sem instalar nada no equipamento investigado. |
+| ⏱️ **Ordem de volatilidade** | Coleta primeiro o que se perde mais rápido (processos e conexões) e por último o que persiste (logs e arquivos). |
+| 🔐 **SHA-256 de tudo** | Cada evidência tem seu hash calculado no momento em que é gravada. O manifesto, o pacote final e o próprio executável da ferramenta também têm hash. |
+| 📝 **Cadeia de custódia** | Gera o registro com caso, responsável, equipamento, horários em UTC, ferramenta e hashes, além de campos para assinar as transferências. |
+| ✅ **Verificação posterior** | O comando `verificar` recalcula os hashes e aponta qualquer arquivo alterado, removido ou acrescentado depois da coleta. |
+| 🛡️ **Resistente a adulteração local** | Só executa programas de diretórios do sistema, com `PATH` controlado. No Linux, processos e conexões são lidos direto do `/proc`, sem depender de `ps` ou `ss`, que um atacante pode ter trocado. |
+| 👻 **Detecta binários apagados** | No Linux, calcula o hash do executável de cada processo via `/proc/<pid>/exe`, o que funciona mesmo depois que o malware apagou o próprio arquivo do disco. |
+| 🧩 **Falha isolada e transparente** | Um artefato que falha não interrompe a coleta, e tudo o que não pôde ser coletado fica registrado com o motivo. |
+| 🇧🇷 **Em português** | Interface, nomes de pastas e registro de custódia em português. |
+
+## 🚀 Início rápido
+
+### 1. Obtenha o executável
+
+Baixe o binário do seu sistema na página de [Releases](../../releases) e confira o hash com o arquivo `SHA256SUMS` publicado junto:
+
+| Sistema | Arquivo |
+|---|---|
+| Windows 64 bits | `triagem_windows_amd64.exe` |
+| Windows ARM | `triagem_windows_arm64.exe` |
+| Linux 64 bits | `triagem_linux_amd64` |
+| Linux ARM (ex.: Graviton, Raspberry Pi 64 bits) | `triagem_linux_arm64` |
+
+Ou compile a partir do código, como explicado em [Compilar a partir do código](#-compilar-a-partir-do-código).
+
+### 2. Copie para uma mídia externa
+
+Leve o executável num pendrive ou compartilhamento de rede e grave a coleta **nesse mesmo destino**. Assim você evita escrever no disco do equipamento investigado, onde poderia sobrescrever arquivos apagados que ainda são recuperáveis.
+
+### 3. Execute como administrador
+
+**Windows**, num PowerShell aberto como administrador:
 
 ```powershell
-# Windows (PowerShell elevado), gravando direto na mídia externa E:
 E:\triagem_windows_amd64.exe coletar -caso INC-2027-001 -responsavel "Daniel" -saida E:\coletas
 ```
 
+**Linux**:
+
 ```bash
-# Linux
 sudo /media/usb/triagem_linux_amd64 coletar -caso INC-2027-001 -responsavel "Daniel" -saida /media/usb/coletas
 ```
 
-Ao final, a ferramenta imprime o caminho do pacote `.zip` e o seu SHA-256, que deve ser anotado no formulário de cadeia de custódia.
+A coleta mostra o progresso na tela (exemplo ilustrativo):
 
-### Comandos
+```text
+2027-01-15T12:00:00.000Z triagem-forense v0.1.0 | caso INC-2027-001 | responsável Daniel
+2027-01-15T12:00:00.000Z host SRV-WEB01 (linux/amd64) | perfil rapido | privilegiado: true
+2027-01-15T12:00:00.001Z sha256 da ferramenta: 7fdbe07b...
+2027-01-15T12:00:00.001Z [1/37] sistema.host: Identificação do host, relógio e interfaces
+2027-01-15T12:00:00.004Z [2/37] processos.proc: Processos lidos de /proc, com hash do executável
+...
+2027-01-15T12:00:41.210Z concluído em 41s: 52 ok, 0 parciais, 0 falhas, 6 indisponíveis, 0 ignorados
+pacote: /media/usb/coletas/SRV-WEB01_INC-2027-001_20270115T120000Z.zip
+sha256 do pacote: 9f2c41d07a8e6b35c1f04e2a7d9b8c63e5a1f0d2b47c86e93a5d0f1b2c3e4a57
+Registre este hash no formulário de cadeia de custódia.
+```
+
+### 4. Anote o hash e verifique quando receber
+
+Anote o SHA-256 do pacote no formulário de custódia. Quem receber a evidência confere a integridade com:
+
+```bash
+triagem verificar SRV-WEB01_INC-2027-001_20270115T120000Z.zip
+```
+
+```text
+pacote: hash confere com SRV-WEB01_INC-2027-001_20270115T120000Z.zip.sha256
+caso INC-2027-001 | host SRV-WEB01 | coleta 2027-01-15T12:00:00Z | 58 arquivos conferidos
+RESULTADO: íntegro, todos os hashes conferem
+```
+
+Se algo foi alterado, a saída aponta exatamente o quê:
+
+```text
+  sistema/uname.txt                                            hash divergente
+  intruso.txt                                                  não consta do manifesto
+erro: RESULTADO: 2 divergência(s) encontrada(s)
+```
+
+## 🧰 Comandos e opções
 
 | Comando | O que faz |
 |---|---|
-| `coletar` | Executa a coleta no equipamento atual |
-| `verificar <pasta ou .zip>` | Recalcula todos os hashes e aponta arquivos alterados, ausentes ou estranhos ao manifesto |
-| `listar [-so windows\|linux] [-perfil rapido\|completo] [-markdown]` | Lista os artefatos coletados |
-| `versao` | Mostra a versão |
+| `triagem coletar [opções]` | Executa a coleta no equipamento atual |
+| `triagem verificar <pasta ou .zip>` | Confere a integridade de uma coleta |
+| `triagem listar [-so windows\|linux] [-perfil rapido\|completo] [-markdown]` | Lista os artefatos que serão coletados |
+| `triagem versao` | Mostra a versão, o sistema e a arquitetura |
 
-### Opções de `coletar`
+**Opções de `coletar`:**
 
 | Opção | Padrão | Descrição |
 |---|---|---|
-| `-caso` | (obrigatório) | Identificador do caso ou incidente |
-| `-responsavel` | (obrigatório) | Quem executa a coleta |
-| `-saida` | `.` | Pasta de destino. Prefira mídia externa ou rede para não sobrescrever espaço livre do disco investigado |
-| `-perfil` | `rapido` | `rapido` (essencial, minutos) ou `completo` (inclui hives do registro, logs adicionais e varreduras de disco) |
-| `-obs` | | Observações para a cadeia de custódia |
-| `-max-arquivo` | `512` | Tamanho máximo (MB) de arquivo copiado ou com hash calculado |
+| `-caso` | **obrigatório** | Identificador do caso ou incidente (ex.: número do chamado) |
+| `-responsavel` | **obrigatório** | Nome de quem executa a coleta |
+| `-saida` | pasta atual | Pasta de destino. Prefira mídia externa ou rede |
+| `-perfil` | `rapido` | `rapido` ou `completo` (veja abaixo) |
+| `-obs` | | Observações que vão para o registro de custódia |
+| `-max-arquivo` | `512` | Tamanho máximo, em MB, de arquivo copiado ou com hash calculado |
 | `-timeout` | `2m` | Tempo limite padrão por artefato |
-| `-sem-zip` | `false` | Não empacotar em `.zip` |
+| `-sem-zip` | desligado | Não empacota a coleta em `.zip` |
 
-## O que é gerado
+### Perfis
 
+| Perfil | Quando usar | O que inclui |
+|---|---|---|
+| **`rapido`** | Primeira resposta, quando é preciso decidir sobre isolamento em minutos | Processos, conexões, sessões, rede, contas, persistência, logs principais e arquivos em pastas temporárias |
+| **`completo`** | Incidente confirmado ou equipamento crítico | Tudo do rápido, mais hives do registro do Windows, logs de eventos adicionais, regras de firewall, `lsof`, logs web, binários SUID e executáveis alterados recentemente |
+
+## 📋 O que é coletado
+
+A coleta acontece em seis fases, da mais volátil para a menos volátil:
+
+```mermaid
+flowchart LR
+    A["1. Memória e processos<br/><sub>processos, conexões, sessões</sub>"] --> B["2. Rede<br/><sub>ARP, rotas, DNS, firewall</sub>"]
+    B --> C["3. Sistema e contas<br/><sub>SO, usuários, logins</sub>"]
+    C --> D["4. Persistência<br/><sub>serviços, tarefas, autostart</sub>"]
+    D --> E["5. Logs e execução<br/><sub>EVTX, syslog, históricos</sub>"]
+    E --> F["6. Arquivos e registro<br/><sub>hives, temporários, SUID</sub>"]
+    style A fill:#e74c3c,color:#fff
+    style B fill:#e67e22,color:#fff
+    style C fill:#f1c40f,color:#000
+    style D fill:#2ecc71,color:#000
+    style E fill:#3498db,color:#fff
+    style F fill:#9b59b6,color:#fff
 ```
-HOST_INC-2027-001_20270115T120000Z/
-├── manifesto.json          # cada artefato: origem, comando, horários UTC, status, SHA-256
-├── SHA256SUMS              # compatível com `sha256sum -c`
-├── cadeia_de_custodia.txt  # registro ISO/IEC 27037, com campos de transferência para assinatura
-├── coleta.log              # log com horário UTC de cada passo
-├── processos/  rede/  sessoes/  sistema/  contas/
-├── persistencia/  logs/  registro/
-└── arquivos/               # cópias de arquivos, preservando o caminho original
-HOST_INC-2027-001_20270115T120000Z.zip
-HOST_INC-2027-001_20270115T120000Z.zip.sha256
+
+<details>
+<summary><b>🪟 Windows (46 artefatos)</b></summary>
+
+| Fase | Artefato | Descrição | Perfil | Admin |
+|---|---|---|---|---|
+| 1. Memória e processos | `sistema.host` | Identificação do host, relógio e interfaces | rapido |  |
+| 1. Memória e processos | `processos.cim` | Processos com linha de comando, pai e hash do executável | rapido |  |
+| 1. Memória e processos | `processos.tasklist` | Processos com usuário e janela (tasklist /v) | rapido |  |
+| 1. Memória e processos | `processos.servicos` | Serviços hospedados por processo (tasklist /svc) | rapido |  |
+| 1. Memória e processos | `rede.conexoes` | Conexões de rede com PID | rapido |  |
+| 1. Memória e processos | `rede.conexoes_binario` | Conexões de rede com executável (netstat -b) | rapido | sim |
+| 1. Memória e processos | `sessoes.usuarios` | Sessões de usuário (query user) | rapido |  |
+| 1. Memória e processos | `sessoes.smb_entrada` | Sessões SMB de entrada | rapido | sim |
+| 2. Rede | `rede.dns_cache` | Cache de DNS | rapido |  |
+| 2. Rede | `rede.arp` | Tabela ARP | rapido |  |
+| 2. Rede | `rede.rotas` | Tabela de rotas | rapido |  |
+| 2. Rede | `rede.interfaces` | Configuração IP | rapido |  |
+| 2. Rede | `rede.unidades_mapeadas` | Unidades de rede mapeadas | rapido |  |
+| 2. Rede | `rede.compartilhamentos` | Compartilhamentos locais | rapido |  |
+| 2. Rede | `rede.firewall` | Estado do firewall | rapido |  |
+| 2. Rede | `rede.firewall_regras` | Regras do firewall | completo |  |
+| 2. Rede | `rede.hosts` | Arquivo hosts | rapido |  |
+| 3. Sistema e contas | `sistema.systeminfo` | Informações do sistema e hotfixes | rapido |  |
+| 3. Sistema e contas | `contas.usuarios_locais` | Contas locais | rapido |  |
+| 3. Sistema e contas | `contas.administradores` | Membros do grupo Administradores | rapido |  |
+| 3. Sistema e contas | `contas.whoami` | Contexto de execução da coleta | rapido |  |
+| 3. Sistema e contas | `sistema.programas` | Programas instalados | rapido |  |
+| 3. Sistema e contas | `sistema.defender` | Status, exclusões e detecções do Microsoft Defender | rapido |  |
+| 4. Persistência | `persistencia.tarefas` | Tarefas agendadas | rapido |  |
+| 4. Persistência | `persistencia.servicos` | Serviços e binários | rapido |  |
+| 4. Persistência | `persistencia.run_keys` | Chaves Run/RunOnce, Winlogon e Session Manager | rapido |  |
+| 4. Persistência | `persistencia.wmi` | Assinaturas de eventos WMI | rapido | sim |
+| 4. Persistência | `persistencia.inicializar` | Pastas Inicializar (Startup) | rapido |  |
+| 5. Logs e execução | `logs.evtx.security` | Log de eventos Security | rapido | sim |
+| 5. Logs e execução | `logs.evtx.system` | Log de eventos System | rapido | sim |
+| 5. Logs e execução | `logs.evtx.microsoft-windows-powershell_operational` | Log de eventos Microsoft-Windows-PowerShell/Operational | rapido | sim |
+| 5. Logs e execução | `logs.evtx.microsoft-windows-sysmon_operational` | Log de eventos Microsoft-Windows-Sysmon/Operational | rapido | sim |
+| 5. Logs e execução | `logs.evtx.microsoft-windows-windows_defender_operational` | Log de eventos Microsoft-Windows-Windows Defender/Operational | rapido | sim |
+| 5. Logs e execução | `logs.evtx.microsoft-windows-terminalservices-localsessionmanager_operational` | Log de eventos Microsoft-Windows-TerminalServices-LocalSessionManager/Operational | rapido | sim |
+| 5. Logs e execução | `logs.evtx.application` | Log de eventos Application | completo | sim |
+| 5. Logs e execução | `logs.evtx.windows_powershell` | Log de eventos Windows PowerShell | completo | sim |
+| 5. Logs e execução | `logs.evtx.microsoft-windows-taskscheduler_operational` | Log de eventos Microsoft-Windows-TaskScheduler/Operational | completo | sim |
+| 5. Logs e execução | `logs.evtx.microsoft-windows-terminalservices-remoteconnectionmanager_operational` | Log de eventos Microsoft-Windows-TerminalServices-RemoteConnectionManager/Operational | completo | sim |
+| 5. Logs e execução | `logs.evtx.microsoft-windows-wmi-activity_operational` | Log de eventos Microsoft-Windows-WMI-Activity/Operational | completo | sim |
+| 5. Logs e execução | `logs.historico_powershell` | Histórico PSReadLine dos usuários | rapido |  |
+| 5. Logs e execução | `execucao.prefetch` | Arquivos Prefetch (evidência de execução) | rapido | sim |
+| 6. Arquivos e registro | `registro.system` | Hive HKLM\SYSTEM | completo | sim |
+| 6. Arquivos e registro | `registro.software` | Hive HKLM\SOFTWARE | completo | sim |
+| 6. Arquivos e registro | `registro.sam` | Hive HKLM\SAM | completo | sim |
+| 6. Arquivos e registro | `registro.security` | Hive HKLM\SECURITY | completo | sim |
+| 6. Arquivos e registro | `arquivos.temporarios` | Arquivos em pastas temporárias e públicas, com hash | rapido |  |
+
+</details>
+
+<details>
+<summary><b>🐧 Linux (41 artefatos)</b></summary>
+
+| Fase | Artefato | Descrição | Perfil | Admin |
+|---|---|---|---|---|
+| 1. Memória e processos | `sistema.host` | Identificação do host, relógio e interfaces | rapido |  |
+| 1. Memória e processos | `processos.proc` | Processos lidos de /proc, com hash do executável | rapido |  |
+| 1. Memória e processos | `processos.ps` | Árvore de processos (ps) | rapido |  |
+| 1. Memória e processos | `rede.conexoes_proc` | Conexões lidas de /proc/net, com processo dono | rapido |  |
+| 1. Memória e processos | `rede.conexoes` | Conexões e sockets em escuta, com processo (ss) | rapido |  |
+| 1. Memória e processos | `processos.arquivos_abertos` | Arquivos e sockets abertos (lsof) | completo |  |
+| 1. Memória e processos | `sessoes.ativas` | Usuários com sessão ativa | rapido |  |
+| 1. Memória e processos | `sistema.modulos` | Módulos do kernel carregados | rapido |  |
+| 2. Rede | `rede.interfaces` | Endereços das interfaces | rapido |  |
+| 2. Rede | `rede.rotas` | Tabela de rotas | rapido |  |
+| 2. Rede | `rede.vizinhos` | Tabela ARP/vizinhos | rapido |  |
+| 2. Rede | `rede.firewall_nft` | Regras de firewall (nftables) | rapido | sim |
+| 2. Rede | `rede.firewall_iptables` | Regras de firewall (iptables) | rapido | sim |
+| 2. Rede | `rede.config` | hosts, resolv.conf e nsswitch | rapido |  |
+| 3. Sistema e contas | `sistema.uname` | Kernel e versão | rapido |  |
+| 3. Sistema e contas | `sistema.release` | Distribuição | rapido |  |
+| 3. Sistema e contas | `sistema.uptime` | Tempo ligado e carga | rapido |  |
+| 3. Sistema e contas | `sistema.montagens` | Sistemas de arquivos montados | rapido |  |
+| 3. Sistema e contas | `sistema.disco` | Uso de disco | rapido |  |
+| 3. Sistema e contas | `contas.arquivos` | passwd, group e sudoers | rapido |  |
+| 3. Sistema e contas | `contas.ultimos_logins` | Últimos logins (wtmp) | rapido |  |
+| 3. Sistema e contas | `contas.logins_falhos` | Logins falhos (btmp) | rapido | sim |
+| 3. Sistema e contas | `contas.lastlog` | Último login por conta | rapido |  |
+| 3. Sistema e contas | `sistema.pacotes` | Pacotes instalados | rapido |  |
+| 4. Persistência | `persistencia.cron` | Crontabs do sistema e de usuários | rapido |  |
+| 4. Persistência | `persistencia.systemd_units` | Unidades systemd ativas | rapido |  |
+| 4. Persistência | `persistencia.systemd_arquivos` | Unidades systemd habilitadas | rapido |  |
+| 4. Persistência | `persistencia.systemd_timers` | Timers systemd | rapido |  |
+| 4. Persistência | `persistencia.systemd_locais` | Unidades criadas localmente (/etc e usuários) | rapido |  |
+| 4. Persistência | `persistencia.preload` | ld.so.preload (indício de rootkit em userland) | rapido |  |
+| 4. Persistência | `persistencia.ssh` | authorized_keys e configuração do sshd | rapido |  |
+| 4. Persistência | `persistencia.shell_rc` | Arquivos de inicialização de shell | rapido |  |
+| 5. Logs e execução | `logs.historico_shell` | Histórico de comandos dos usuários | rapido |  |
+| 5. Logs e execução | `logs.autenticacao` | Logs de autenticação | rapido |  |
+| 5. Logs e execução | `logs.sistema` | Logs gerais do sistema | rapido |  |
+| 5. Logs e execução | `logs.web` | Logs de servidores web | completo |  |
+| 5. Logs e execução | `logs.journal_recente` | Journal dos últimos 7 dias | rapido |  |
+| 5. Logs e execução | `logs.dmesg` | Mensagens do kernel | rapido |  |
+| 6. Arquivos e registro | `arquivos.temporarios` | Arquivos em /tmp, /var/tmp e /dev/shm, com hash | rapido |  |
+| 6. Arquivos e registro | `arquivos.suid` | Binários SUID/SGID | completo |  |
+| 6. Arquivos e registro | `arquivos.modificados_7d` | Executáveis modificados nos últimos 7 dias em diretórios de sistema | completo |  |
+
+</details>
+
+A coluna **Admin** indica artefatos que exigem privilégio administrativo. Sem ele, esses itens são registrados como `ignorado` e o restante da coleta continua normalmente.
+
+### Destaques para a triagem
+
+Alguns artefatos foram escolhidos por revelarem técnicas comuns de ataque (referências ao [MITRE ATT&CK](https://attack.mitre.org/)):
+
+- **Processos com linha de comando, processo pai e hash do executável**: revelam PowerShell ofuscado, processos filhos estranhos (como Word abrindo `cmd.exe`) e binários conhecidos por inteligência de ameaças.
+- **Chaves Run/RunOnce, Winlogon, serviços, tarefas agendadas e assinaturas WMI**: os mecanismos de persistência mais usados no Windows (T1547, T1543, T1053, T1546.003).
+- **Exclusões do Microsoft Defender**: atacantes costumam adicionar exclusões antes de soltar o malware (T1562.001).
+- **Cache DNS e conexões com PID**: mostram comunicação com servidores de comando e controle.
+- **`ld.so.preload`, `authorized_keys`, crontabs e unidades systemd locais**: persistência e rootkits de userland no Linux (T1574.006, T1098.004, T1053.003, T1543.002).
+- **Arquivos em `/tmp`, `/dev/shm`, `%TEMP%` e `C:\Users\Public`**: locais preferidos para deixar ferramentas e cargas maliciosas.
+
+## 📁 Estrutura da coleta
+
+```text
+SRV-WEB01_INC-2027-001_20270115T120000Z/
+├── manifesto.json            ← registro completo: cada artefato, comando, horários, status e SHA-256
+├── SHA256SUMS                ← hashes no formato do sha256sum
+├── cadeia_de_custodia.txt    ← registro de custódia para imprimir e assinar
+├── coleta.log                ← log com horário UTC de cada passo
+├── processos/                ← lista de processos, árvore, arquivos abertos
+├── rede/                     ← conexões, interfaces, rotas, ARP, DNS, firewall
+├── sessoes/                  ← usuários logados, sessões SMB
+├── sistema/                  ← host, SO, montagens, pacotes, Defender
+├── contas/                   ← usuários, administradores, últimos logins
+├── persistencia/             ← serviços, tarefas, Run keys, cron, systemd, WMI
+├── logs/                     ← EVTX, journal, syslog, auth.log, históricos
+├── registro/                 ← hives SYSTEM, SOFTWARE, SAM e SECURITY (perfil completo)
+└── arquivos/                 ← cópias de arquivos, preservando o caminho original
+    ├── etc/passwd
+    └── C/Users/ana/AppData/Roaming/Microsoft/Windows/PowerShell/PSReadLine/ConsoleHost_history.txt
+SRV-WEB01_INC-2027-001_20270115T120000Z.zip
+SRV-WEB01_INC-2027-001_20270115T120000Z.zip.sha256
 ```
 
-Cada artefato recebe um status: `ok`, `parcial` (saiu algo, mas com erro), `falha`, `indisponivel` (ferramenta ou arquivo não existe no sistema) ou `ignorado` (fora do perfil, sem privilégio ou acima do limite de tamanho). Nada é omitido em silêncio: a ausência de um artefato também fica registrada.
+Cada artefato recebe um **status** no manifesto:
 
-## Princípios de projeto
+| Status | Significado |
+|---|---|
+| `ok` | Coletado com sucesso |
+| `parcial` | Gerou saída, mas com erro ou tempo limite excedido |
+| `falha` | Não gerou saída utilizável |
+| `indisponivel` | A ferramenta ou o arquivo não existe neste sistema |
+| `ignorado` | Fora do perfil escolhido, sem privilégio ou acima do limite de tamanho |
 
-- **Binário único e estático (Go)**: nada é instalado no equipamento investigado.
-- **Ordem de volatilidade**: processos e conexões primeiro, cópia de arquivos por último.
-- **Executáveis confiáveis**: comandos do sistema são chamados só a partir de `System32` (Windows) ou `/usr/bin`, `/bin`, `/usr/sbin`, `/sbin` (Linux), com `PATH` controlado, para não executar binários plantados pelo atacante.
-- **Coletores nativos** para o que mais importa: no Linux, processos e conexões são lidos direto de `/proc`, sem depender de `ps`/`ss`, e o executável de cada processo tem seu hash calculado via `/proc/<pid>/exe`, o que funciona mesmo se o binário foi apagado do disco.
-- **Hash durante a gravação**: o SHA-256 é calculado no mesmo fluxo em que a evidência é escrita.
-- **Falha isolada**: um artefato com erro não interrompe a coleta.
+Nada é omitido em silêncio. Saber o que **não** foi coletado, e por quê, também faz parte da documentação da evidência.
 
-## Compilar
+## 🔐 Integridade e cadeia de custódia
 
-Requer Go 1.22 ou superior.
+A integridade é garantida em camadas:
+
+```mermaid
+flowchart TB
+    T["SHA-256 do executável da ferramenta"] --> M
+    E1["evidência 1 + SHA-256"] --> M["manifesto.json + SHA256SUMS"]
+    E2["evidência 2 + SHA-256"] --> M
+    E3["evidência N + SHA-256"] --> M
+    M --> H["SHA-256 do manifesto<br/>(no registro de custódia)"]
+    H --> Z["pacote .zip"]
+    Z --> ZH["SHA-256 do pacote<br/>(anotado fora da coleta)"]
+```
+
+1. **Cada evidência** tem o SHA-256 calculado no mesmo fluxo em que é gravada, sem reler o arquivo depois.
+2. O **manifesto** reúne todos os hashes, e o hash do manifesto vai para o registro de custódia.
+3. O **pacote `.zip`** recebe um hash próprio, gravado ao lado dele e mostrado na tela para ser anotado num registro externo, como o formulário em papel ou o chamado do incidente.
+4. O **hash da ferramenta** comprova qual versão exata do coletor foi usada.
+
+Os hashes também podem ser conferidos sem a ferramenta, com utilitários padrão:
 
 ```bash
-go test ./...
-./build.sh v0.1.0      # gera dist/ para windows e linux (amd64 e arm64) com SHA256SUMS
+cd SRV-WEB01_INC-2027-001_20270115T120000Z && sha256sum -c SHA256SUMS
 ```
 
-## Limitações conhecidas (v0.1)
+<details>
+<summary><b>Exemplo de <code>cadeia_de_custodia.txt</code></b></summary>
 
-- **Não captura a memória RAM.** Para isso, use antes uma ferramenta dedicada (WinPmem, AVML ou LiME). Integração prevista para versão futura.
-- **Arquivos bloqueados pelo Windows** (`$MFT`, `Amcache.hve`, `NTUSER.DAT` de usuários logados, `UsrClass.dat`) exigem leitura do NTFS em modo bruto e ficam para versão futura. Hives do sistema são exportadas com `reg save`.
-- A coleta no Windows depende do Windows PowerShell 5.1 (presente desde o Windows 10 / Server 2016).
-- A ferramenta roda sobre o sistema possivelmente comprometido. Um rootkit de kernel pode ocultar processos e conexões de qualquer coletor em modo usuário (limitação inerente à coleta *live*).
+```text
+REGISTRO DE CADEIA DE CUSTÓDIA: COLETA DE TRIAGEM
+========================================================================
 
-## Status
+1. IDENTIFICAÇÃO
+Caso / incidente:                INC-2027-001
+Responsável pela coleta:         Daniel
 
-Projeto em desenvolvimento, criado como prova de conceito do Projeto de Aplicação da pós-graduação em Segurança da Informação (PUC-Campinas).
+2. EQUIPAMENTO DE ORIGEM
+Hostname:                        SRV-WEB01
+Sistema operacional:             linux / amd64
+Usuário de execução:             root
+Privilégio administrativo:       sim
+Fuso horário do equipamento:     -03
+
+3. AQUISIÇÃO
+Ferramenta:                      triagem-forense v0.1.0
+SHA-256 da ferramenta:           7fdbe07bf488f02ece2c8f13c7c10cea35b23d06347e1102ff28ac865f73680d
+Perfil de coleta:                rapido
+Início (UTC):                    2027-01-15T12:00:00Z
+Fim (UTC):                       2027-01-15T12:00:41Z
+Duração:                         41s
+Artefatos:                       52 ok, 0 parciais, 0 falhas, 6 indisponíveis, 0 ignorados
+
+4. INTEGRIDADE
+SHA-256 de manifesto.json:       cb974c2ccdc863035381f2f972c8e17702bc571214cbb94c3f4ab8e4f0c16f37
+Os hashes individuais de cada arquivo estão em SHA256SUMS e em manifesto.json.
+O hash do pacote .zip é gravado ao lado dele, em <pacote>.zip.sha256.
+Verificação: triagem verificar <pasta ou .zip>   (ou: sha256sum -c SHA256SUMS)
+
+5. TRANSFERÊNCIAS DE CUSTÓDIA (preencher à mão)
+Data/hora | Entregue por | Recebido por | Finalidade | Assinaturas
+________________________________________________________________________
+```
+
+</details>
+
+## 🏗️ Arquitetura
+
+```text
+cmd/triagem/              interface de linha de comando (coletar, verificar, listar)
+internal/collector/       definição dos artefatos e execução da coleta
+  ├── collector.go        tipos: Artifact, Profile, fases de volatilidade
+  ├── runner.go           executa comandos, exportações e cópias e registra tudo no manifesto
+  ├── native.go           coletores nativos: host, processos via /proc, varredura de pastas
+  ├── netconn.go          conexões de rede via /proc/net
+  ├── windows.go          tabela de artefatos do Windows
+  └── linux.go            tabela de artefatos do Linux
+internal/evidence/        integridade e custódia
+  ├── manifest.go         manifesto, SHA256SUMS e hash durante a gravação
+  ├── custody.go          registro de cadeia de custódia
+  ├── archive.go          empacotamento .zip com hash
+  └── verify.go           verificação posterior de pasta ou .zip
+```
+
+Cada artefato é **uma linha declarativa** em `windows.go` ou `linux.go`, com um de quatro tipos:
+
+| Tipo | O que faz | Exemplo |
+|---|---|---|
+| `Cmd` | Executa um comando e grava a saída | `netstat -ano` |
+| `Export` | Executa uma ferramenta que grava o próprio arquivo | `wevtutil epl Security`, `reg save HKLM\SYSTEM` |
+| `Paths` | Copia arquivos por padrão de nome, preservando caminho e data | `/home/*/.bash_history` |
+| `Func` | Coletor nativo escrito em Go | processos lidos de `/proc` |
+
+Para acrescentar um artefato basta acrescentar uma linha. Os testes automatizados garantem que identificadores e destinos são únicos e que a ordem de volatilidade é respeitada.
+
+O desenho completo, com as decisões de projeto e o plano de validação em laboratório, está em [docs/DESENHO.md](docs/DESENHO.md).
+
+## 📐 Aderência às normas
+
+| Requisito | Referência | Como a ferramenta atende |
+|---|---|---|
+| Coletar na ordem de volatilidade | RFC 3227 (seção 2.1); NIST SP 800-86 (seção 3.1) | Fases fixas de 1 a 6, executadas em sequência |
+| Registrar data, hora, responsável e ferramenta | ISO/IEC 27037 | Manifesto e registro de custódia, com horários em UTC e fuso local |
+| Preservar a integridade com hash | NIST SP 800-86 (seção 3.1); ISO/IEC 27037 | SHA-256 de cada evidência, do manifesto, do pacote e da ferramenta |
+| Minimizar alterações no sistema | ISO/IEC 27037 | Binário único, sem instalação, com gravação em mídia externa |
+| Usar ferramentas confiáveis | RFC 3227 (seção 5); NIST SP 800-86 (seção 3.1) | Executáveis só de diretórios do sistema; coletores nativos para processos e rede |
+| Documentar o que não pôde ser coletado | NIST SP 800-86 (seção 3.1) | Status `indisponivel`, `ignorado` e `falha` no manifesto |
+| Permitir verificação por terceiros | ISO/IEC 27037 (auditabilidade e repetibilidade) | Comando `verificar` e `SHA256SUMS` compatível com `sha256sum -c` |
+
+## 🔨 Compilar a partir do código
+
+Requer [Go](https://go.dev/dl/) 1.22 ou superior. Não há dependências externas.
+
+```bash
+git clone https://github.com/DanielDz21/triagem-forense.git
+cd triagem-forense
+
+go test ./...          # roda os testes automatizados
+./build.sh v0.1.0      # gera dist/ para Windows e Linux (amd64 e arm64) com SHA256SUMS
+```
+
+Para compilar só para o seu sistema: `go build -o triagem ./cmd/triagem`.
+
+## ⚠️ Limitações conhecidas
+
+- **Não captura a memória RAM.** Se houver suspeita de malware que só existe em memória, capture a RAM **antes** com uma ferramenta dedicada, como [WinPmem](https://github.com/Velocidex/WinPmem), [AVML](https://github.com/microsoft/avml) ou [LiME](https://github.com/504ensicsLabs/LiME).
+- **Arquivos bloqueados pelo Windows** (`$MFT`, `Amcache.hve`, `NTUSER.DAT` de usuários logados e `UsrClass.dat`) exigem leitura do NTFS em modo bruto e ainda não são coletados. As hives do sistema são exportadas com `reg save`.
+- A coleta no Windows usa o Windows PowerShell 5.1, presente desde o Windows 10 e o Server 2016.
+- Como toda coleta *live*, a ferramenta roda sobre um sistema possivelmente comprometido. Um rootkit de kernel pode esconder processos e conexões de qualquer coletor que rode em modo usuário.
+- A versão 0.1 foi testada no Linux. A coleta no Windows ainda está em validação em laboratório.
+
+## 🗺️ Próximos passos
+
+- [ ] Validação em laboratório com cenários de ataque simulados (Windows 11, Server 2022, Ubuntu 24.04, Rocky Linux 9)
+- [ ] Integração opcional com captura de memória RAM
+- [ ] Leitura de NTFS bruto para `$MFT`, `Amcache.hve`, `NTUSER.DAT` e `UsrClass.dat`
+- [ ] Relatório HTML de triagem destacando achados suspeitos
+- [ ] Arquivo de configuração para acrescentar artefatos sem recompilar
+- [ ] Assinatura digital do executável e do pacote de evidência
+
+## 🎓 Contexto acadêmico
+
+Este projeto nasceu como prova de conceito do **Projeto de Aplicação** da pós-graduação em **Segurança da Informação** da **PUC-Campinas**. O trabalho propõe a padronização da triagem forense em endpoints de uma organização, com base na NIST SP 800-86 e na ISO/IEC 27037. Esta ferramenta é a parte prática da proposta: ela automatiza a coleta descrita no procedimento e é validada em ambiente de laboratório.
+
+## 📚 Referências
+
+- KENT, K. et al. **NIST SP 800-86**: Guide to Integrating Forensic Techniques into Incident Response. NIST, 2006.
+- ISO/IEC. **ISO/IEC 27037:2012**: Guidelines for identification, collection, acquisition and preservation of digital evidence.
+- BREZINSKI, D.; KILLALEA, T. **RFC 3227**: Guidelines for Evidence Collection and Archiving. IETF, 2002.
+- NIST. **SP 800-61 Rev. 3**: Incident Response Recommendations and Considerations for Cybersecurity Risk Management. 2025.
+- MITRE. **ATT&CK®**: https://attack.mitre.org/
+
+---
+
+<div align="center">
+<sub>Desenvolvido por <a href="https://github.com/DanielDz21">Daniel</a> · Segurança da Informação · PUC-Campinas</sub>
+</div>

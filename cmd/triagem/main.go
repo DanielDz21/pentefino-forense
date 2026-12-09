@@ -234,7 +234,7 @@ func cmdList(args []string) error {
 		return fmt.Errorf("sistema %s não suportado", *goos)
 	}
 	if *md {
-		fmt.Println("| Ordem | Artefato | Descrição | Perfil | Admin |")
+		fmt.Println("| Fase | Artefato | Descrição | Perfil | Admin |")
 		fmt.Println("|---|---|---|---|---|")
 	}
 	tw := tabwriter.NewWriter(os.Stdout, 0, 2, 2, ' ', 0)
@@ -247,7 +247,7 @@ func cmdList(args []string) error {
 			admin = "sim"
 		}
 		if *md {
-			fmt.Printf("| %d | `%s` | %s | %s | %s |\n", a.Order, a.ID, a.Description, a.Profile, admin)
+			fmt.Printf("| %s | `%s` | %s | %s | %s |\n", collector.PhaseName(a.Order), a.ID, a.Description, a.Profile, admin)
 		} else {
 			fmt.Fprintf(tw, "%d\t%s\t%s\t%s\t%s\n", a.Order, a.ID, a.Profile, admin, a.Description)
 		}
