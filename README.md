@@ -54,7 +54,7 @@ Ferramentas consagradas como KAPE, Velociraptor, CyLR e UAC são excelentes para
 | ✍️ **Cadeia de custódia com valor probatório** | Assinatura digital Ed25519 do pacote e carimbo do tempo RFC 3161 de uma autoridade independente, com guia para assinar também com certificado ICP-Brasil. [Saiba mais](docs/ASSINATURA.md) |
 | 🕒 **Linha do tempo unificada** | Processos, eventos do Windows, journal, Prefetch, arquivos modificados e achados numa única linha do tempo em UTC, filtrável. |
 | 🎯 **IOCs e YARA** | Procura hashes, IPs e domínios de inteligência de ameaças (aceita a notação `1.2.3[.]4`) e roda regras YARA sobre os arquivos coletados. |
-| 🧠 **Do volátil ao bloqueado** | Captura de RAM integrada (AVML/WinPmem), `$MFT` lida direto do disco e arquivos que o Windows mantém travados (NTUSER.DAT, UsrClass.dat, Amcache, SRUM) via cópia de sombra temporária. |
+| 🧠 **Do volátil ao bloqueado** | Captura de RAM integrada (AVML/WinPmem), leitor NTFS próprio que copia direto do disco a `$MFT`, o `$UsnJrnl:$J` e o `$LogFile` (mesmo com a MFT muito fragmentada), e arquivos que o Windows mantém travados (NTUSER.DAT, UsrClass.dat, Amcache, SRUM) via cópia de sombra temporária. |
 | 🇧🇷 **Feito em português, para quem não é especialista** | Interface, relatório, registros e um [guia passo a passo](docs/GUIA_EQUIPES.md) para equipes sem analista forense, alinhado à NIST SP 800-61, NIST SP 800-86 e ISO/IEC 27037. |
 
 <p align="center"><img src="docs/img/relatorio.png" alt="Relatório de triagem gerado após um ataque simulado em laboratório" width="820"></p>
@@ -190,7 +190,7 @@ erro: RESULTADO: 2 divergência(s) encontrada(s)
 | Perfil | Quando usar | O que inclui |
 |---|---|---|
 | **`rapido`** | Primeira resposta, quando é preciso decidir sobre isolamento em minutos | Processos, conexões, sessões, rede, contas, persistência, logs principais e arquivos em pastas temporárias |
-| **`completo`** | Incidente confirmado ou equipamento crítico | Tudo do rápido, mais hives do registro, `$MFT`, arquivos bloqueados via cópia de sombra (NTUSER.DAT, UsrClass.dat, Amcache, SRUM), logs de eventos adicionais, regras de firewall, `lsof`, logs web, binários SUID e executáveis alterados recentemente |
+| **`completo`** | Incidente confirmado ou equipamento crítico | Tudo do rápido, mais hives do registro, `$MFT`, `$UsnJrnl:$J` e `$LogFile` lidos do disco em modo bruto, arquivos bloqueados via cópia de sombra (NTUSER.DAT, UsrClass.dat, Amcache, SRUM), logs de eventos adicionais, regras de firewall, `lsof`, logs web, binários SUID e executáveis alterados recentemente |
 
 ## 📋 O que é coletado
 
@@ -344,6 +344,7 @@ SRV-WEB01_INC-2027-001_20270115T120000Z/
 ├── logs/                     ← EVTX, journal, syslog, auth.log, históricos
 ├── registro/                 ← hives SYSTEM, SOFTWARE, SAM e SECURITY (perfil completo)
 ├── ntfs/MFT                  ← $MFT lida do disco em modo bruto (perfil completo)
+├── arquivos/C/$Extend/$UsnJrnl%3A$J ← diário de alterações do NTFS (perfil completo)
 ├── memoria/                  ← imagem da RAM (com -memoria)
 └── arquivos/                 ← cópias de arquivos, preservando o caminho original
     ├── etc/passwd
@@ -447,7 +448,8 @@ internal/collector/       definição dos artefatos e execução da coleta
   ├── runner.go           executa comandos, exportações e cópias e registra tudo no manifesto
   ├── native.go           coletores nativos: host, processos via /proc, varredura de pastas
   ├── netconn.go          conexões de rede via /proc/net
-  ├── ntfs.go             leitura da $MFT direto do volume NTFS
+  ├── ntfs.go             leitor NTFS em modo bruto: MFT, $ATTRIBUTE_LIST, índices, streams
+  ├── ntfs_coleta.go      cópia de arquivos e metarquivos pelo leitor NTFS
   ├── vss.go              cópia de sombra temporária para arquivos bloqueados
   ├── definicoes.go       leitura e validação das definições YAML
   └── windows.go          montagem das chamadas ao PowerShell
@@ -477,6 +479,7 @@ Cada artefato é **uma definição em YAML** na pasta [`definicoes/`](definicoes
 | `arquivos` | Copia arquivos por padrão de nome, preservando caminho e data | `/home/*/.bash_history` |
 | `nativo` | Coletor escrito em Go | processos lidos de `/proc`, `$MFT` |
 | `sombra` | Copia arquivos bloqueados a partir de uma cópia de sombra (VSS) temporária | `Users\*\NTUSER.DAT` |
+| `ntfs` | Lê direto do volume NTFS em modo bruto, inclusive metarquivos e streams nomeados | `\$Extend\$UsnJrnl:$J` |
 
 ```yaml
 artefatos:
@@ -554,7 +557,8 @@ O workflow [`laboratorio.yml`](.github/workflows/laboratorio.yml) executa o rote
 - [x] Cenários de ataque simulados com conferência automática (Windows Server e Ubuntu, via GitHub Actions)
 - [ ] Validação em VMs de usuário (Windows 10/11) e Rocky Linux, seguindo o [roteiro](lab/ROTEIRO.md)
 - [x] Captura de memória RAM integrada (AVML/WinPmem)
-- [x] `$MFT` em modo bruto e `Amcache.hve`, `NTUSER.DAT`, `UsrClass.dat` e SRUM via cópia de sombra
+- [x] Leitor NTFS próprio com `$ATTRIBUTE_LIST`: `$MFT`, `$UsnJrnl:$J` e `$LogFile` em modo bruto
+- [x] `Amcache.hve`, `NTUSER.DAT`, `UsrClass.dat` e SRUM via cópia de sombra
 - [x] Relatório HTML de triagem com achados, ATT&CK, linha do tempo e comparação com a linha de base
 - [x] Rascunho de comunicação à ANPD (Res. CD/ANPD 15/2024)
 - [x] Assinatura do pacote e carimbo do tempo RFC 3161

@@ -26,7 +26,7 @@ func TestArtifactTables(t *testing.T) {
 			}
 			ids[a.ID] = true
 			kinds := 0
-			for _, k := range []bool{len(a.Cmd) > 0, len(a.Paths) > 0, a.Func != nil, len(a.Export) > 0, len(a.Shadow) > 0} {
+			for _, k := range []bool{len(a.Cmd) > 0, len(a.Paths) > 0, a.Func != nil, len(a.Export) > 0, len(a.Shadow) > 0, len(a.NTFS) > 0} {
 				if k {
 					kinds++
 				}
@@ -34,7 +34,7 @@ func TestArtifactTables(t *testing.T) {
 			if kinds != 1 {
 				t.Errorf("%s/%s: deve ter exatamente um tipo de coleta, tem %d", goos, a.ID, kinds)
 			}
-			if len(a.Paths) == 0 && len(a.Shadow) == 0 {
+			if len(a.Paths) == 0 && len(a.Shadow) == 0 && len(a.NTFS) == 0 {
 				if a.Output == "" {
 					t.Errorf("%s/%s: sem Output", goos, a.ID)
 				}
@@ -160,5 +160,13 @@ func TestRunnerLimites(t *testing.T) {
 	}
 	if ok != 2 {
 		t.Errorf("esperava 2 arquivos dentro do limite de 1500 bytes, vieram %d", ok)
+	}
+}
+
+func TestExpandPercent(t *testing.T) {
+	t.Setenv("TRIAGEM_X", "%TRIAGEM_X%")
+	t.Setenv("SystemDrive", "C:")
+	if got := expandPercent(`%SystemDrive%\$Extend\$UsnJrnl:$J %TRIAGEM_X% 50%`); got != `C:\$Extend\$UsnJrnl:$J %TRIAGEM_X% 50%` {
+		t.Fatal(got)
 	}
 }

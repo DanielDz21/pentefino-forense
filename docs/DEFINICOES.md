@@ -44,6 +44,7 @@ artefatos:
     admin: true                 # opcional: só coleta com privilégio administrativo
     tempo_limite: 5m            # opcional: padrão é o -timeout da coleta (2m)
     max_arquivo_mb: 2048        # opcional: substitui -max-arquivo para este artefato
+    omitir_esparso_inicial: true # opcional, só com ntfs
     # ... exatamente um tipo de coleta (tabela abaixo)
     saida: persistencia/x.txt   # caminho relativo com /; obrigatório exceto em arquivos e sombra
 ```
@@ -60,6 +61,7 @@ Campos desconhecidos são rejeitados, para que um erro de digitação não vire 
 | `exportar: [prog, ..., '{OUT}']` | Executa uma ferramenta que grava o próprio arquivo; `{OUT}` vira o caminho de `saida` | Ambos |
 | `arquivos: ['padrão', ...]` | Copia os arquivos que casam com os padrões, preservando caminho e data. Aceita `*` e variáveis `%VAR%` ou `$VAR` | Ambos |
 | `sombra: ['Users\*\NTUSER.DAT']` | Copia arquivos bloqueados a partir de uma cópia de sombra (VSS) temporária. Caminhos relativos à raiz da unidade do sistema | Windows |
+| `ntfs: ['\$Extend\$UsnJrnl:$J']` | Lê os arquivos direto do volume NTFS do sistema em modo bruto, sem passar pela API do Windows: copia metarquivos (`$LogFile`, `$UsnJrnl`), arquivos bloqueados e streams nomeados (`arquivo:stream`). Aceita `*` e `?` por componente, sem diferenciar maiúsculas. Com `omitir_esparso_inicial: true`, o trecho esparso do início não é gravado e o tamanho omitido fica no manifesto. Arquivos comprimidos ou cifrados pelo NTFS (inclusive CompactOS) são recusados com erro explícito | Windows |
 | `nativo: nome` | Coletor escrito em Go, listado abaixo | Conforme o coletor |
 
 ### Coletores nativos

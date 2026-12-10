@@ -42,6 +42,9 @@ type definicao struct {
 	Arquivos   []string `yaml:"arquivos,omitempty"`
 	Sombra     []string `yaml:"sombra,omitempty"`
 	Exportar   []string `yaml:"exportar,omitempty"`
+	NTFS       []string `yaml:"ntfs,omitempty"`
+
+	OmitirEsparsoInicial bool `yaml:"omitir_esparso_inicial,omitempty"` // só com ntfs
 
 	Nativo       string   `yaml:"nativo,omitempty"`
 	Pastas       []string `yaml:"pastas,omitempty"`       // nativo varrer_pastas
@@ -86,7 +89,8 @@ func Nativos() []string {
 
 func (d definicao) artefato(goos string) (Artifact, error) {
 	a := Artifact{ID: d.ID, Description: d.Descricao, Category: d.Categoria, NeedsAdmin: d.Admin,
-		Output: d.Saida, Paths: d.Arquivos, Shadow: d.Sombra, Export: d.Exportar}
+		Output: d.Saida, Paths: d.Arquivos, Shadow: d.Sombra, Export: d.Exportar,
+		NTFS: d.NTFS, SkipLeadingSparse: d.OmitirEsparsoInicial}
 	if d.ID == "" || d.Descricao == "" || d.Categoria == "" {
 		return a, fmt.Errorf("id, descricao e categoria são obrigatórios")
 	}
@@ -116,13 +120,19 @@ func (d definicao) artefato(goos string) (Artifact, error) {
 	}
 	tipos := 0
 	for _, v := range []bool{len(d.Comando) > 0, d.Shell != "", d.PowerShell != "", len(d.Arquivos) > 0,
-		len(d.Sombra) > 0, len(d.Exportar) > 0, d.Nativo != ""} {
+		len(d.Sombra) > 0, len(d.Exportar) > 0, d.Nativo != "", len(d.NTFS) > 0} {
 		if v {
 			tipos++
 		}
 	}
 	if tipos != 1 {
-		return a, fmt.Errorf("defina exatamente um entre comando, shell, powershell, arquivos, sombra, exportar e nativo (há %d)", tipos)
+		return a, fmt.Errorf("defina exatamente um entre comando, shell, powershell, arquivos, sombra, ntfs, exportar e nativo (há %d)", tipos)
+	}
+	if d.OmitirEsparsoInicial && len(d.NTFS) == 0 {
+		return a, fmt.Errorf("omitir_esparso_inicial só vale com ntfs")
+	}
+	if len(d.NTFS) > 0 && goos != "windows" {
+		return a, fmt.Errorf("ntfs só vale para Windows")
 	}
 	if d.Formato != "" && (d.PowerShell == "" || d.Formato != "csv") {
 		return a, fmt.Errorf("formato só aceita \"csv\" e só vale para powershell")
@@ -155,7 +165,7 @@ func (d definicao) artefato(goos string) (Artifact, error) {
 		}
 		a.Func, a.Native = f, d.Nativo
 	}
-	if len(a.Paths) == 0 && len(a.Shadow) == 0 && a.Output == "" {
+	if len(a.Paths) == 0 && len(a.Shadow) == 0 && len(a.NTFS) == 0 && a.Output == "" {
 		return a, fmt.Errorf("saida é obrigatória para este tipo de coleta")
 	}
 	if a.Output != "" {

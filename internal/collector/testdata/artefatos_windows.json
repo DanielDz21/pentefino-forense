@@ -549,6 +549,35 @@
   },
   {
     "admin": true,
+    "categoria": "ntfs",
+    "descricao": "Diário de alterações do NTFS ($UsnJrnl:$J): criação, renomeação e exclusão de arquivos",
+    "id": "ntfs.usnjrnl",
+    "max_arquivo": 4294967296,
+    "ntfs": [
+      "\\$Extend\\$UsnJrnl:$J"
+    ],
+    "omitir_esparso_inicial": true,
+    "ordem": 60,
+    "perfil": "completo",
+    "saida": "",
+    "tempo_limite": "20m0s"
+  },
+  {
+    "admin": true,
+    "categoria": "ntfs",
+    "descricao": "Log de transações do NTFS ($LogFile)",
+    "id": "ntfs.logfile",
+    "max_arquivo": 1073741824,
+    "ntfs": [
+      "\\$LogFile"
+    ],
+    "ordem": 60,
+    "perfil": "completo",
+    "saida": "",
+    "tempo_limite": "10m0s"
+  },
+  {
+    "admin": true,
     "categoria": "registro",
     "descricao": "Arquivos bloqueados (NTUSER.DAT, UsrClass.dat, Amcache, SRUM) via cópia de sombra temporária",
     "id": "arquivos.bloqueados",

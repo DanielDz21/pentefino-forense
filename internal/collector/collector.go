@@ -58,6 +58,11 @@ type Artifact struct {
 	// (VSS) temporária. Padrões relativos à raiz da unidade do sistema; "*" vale
 	// por um nível de pasta. Ex.: `Users\*\NTUSER.DAT`.
 	Shadow []string
+	// NTFS copia arquivos lidos direto do volume do sistema em modo bruto, inclusive
+	// metarquivos e streams nomeados. Ex.: `\$Extend\$UsnJrnl:$J`, `\Users\*\NTUSER.DAT`.
+	NTFS []string
+	// SkipLeadingSparse omite o trecho esparso do início (útil no $UsnJrnl:$J).
+	SkipLeadingSparse bool
 	// Func executa um coletor nativo e grava a saída em Output.
 	Func FuncCollector
 	// Export executa um comando que grava ele mesmo o arquivo em Output

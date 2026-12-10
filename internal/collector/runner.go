@@ -32,6 +32,8 @@ type Runner struct {
 	// Atingido o limite, os artefatos seguintes são ignorados e o corte fica
 	// registrado no manifesto.
 	MaxTotal int64
+	// AbrirVolume abre o volume NTFS em modo bruto (nil = volume do sistema no Windows).
+	AbrirVolume AbridorVolume
 
 	gravados int64
 }
@@ -71,6 +73,8 @@ func (r *Runner) Run(ctx context.Context, arts []Artifact) {
 			r.copyPaths(a)
 		case len(a.Shadow) > 0:
 			r.copyShadow(ctx, a)
+		case len(a.NTFS) > 0:
+			r.copyNTFS(ctx, a)
 		case a.Func != nil:
 			r.runFunc(ctx, a)
 		case len(a.Export) > 0:
@@ -408,6 +412,12 @@ func exeExts() []string {
 
 // expandEnv expande %VAR% (estilo Windows) e $VAR.
 func expandEnv(s string) string {
+	return os.ExpandEnv(expandPercent(s))
+}
+
+// expandPercent expande só %VAR%, preservando nomes com $ (metarquivos NTFS como $MFT e $J).
+func expandPercent(s string) string {
+	var b strings.Builder
 	for {
 		i := strings.Index(s, "%")
 		if i < 0 {
@@ -417,10 +427,12 @@ func expandEnv(s string) string {
 		if j < 0 {
 			break
 		}
-		name := s[i+1 : i+1+j]
-		s = s[:i] + os.Getenv(name) + s[i+2+j:]
+		b.WriteString(s[:i])
+		b.WriteString(os.Getenv(s[i+1 : i+1+j]))
+		s = s[i+2+j:]
 	}
-	return os.ExpandEnv(s)
+	b.WriteString(s)
+	return b.String()
 }
 
 func joinErr(a, b error, stderr string) string {

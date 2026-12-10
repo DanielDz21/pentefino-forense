@@ -12,6 +12,27 @@ artefatos:
     nativo: mft
     saida: ntfs/MFT
 
+  - id: ntfs.usnjrnl
+    descricao: 'Diário de alterações do NTFS ($UsnJrnl:$J): criação, renomeação e exclusão de arquivos'
+    categoria: ntfs
+    fase: arquivos
+    perfil: completo
+    admin: true
+    tempo_limite: 20m
+    max_arquivo_mb: 4096
+    ntfs: ['\$Extend\$UsnJrnl:$J']
+    omitir_esparso_inicial: true
+
+  - id: ntfs.logfile
+    descricao: 'Log de transações do NTFS ($LogFile)'
+    categoria: ntfs
+    fase: arquivos
+    perfil: completo
+    admin: true
+    tempo_limite: 10m
+    max_arquivo_mb: 1024
+    ntfs: ['\$LogFile']
+
   - id: arquivos.bloqueados
     descricao: 'Arquivos bloqueados (NTUSER.DAT, UsrClass.dat, Amcache, SRUM) via cópia de sombra temporária'
     categoria: registro

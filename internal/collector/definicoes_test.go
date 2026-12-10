@@ -21,7 +21,10 @@ func instantaneo(arts []Artifact) []map[string]any {
 		if len(a.Cmd) > 0 {
 			m["comando"] = describeCmd(a.Cmd)
 		}
-		for k, v := range map[string][]string{"arquivos": a.Paths, "sombra": a.Shadow, "exportar": a.Export} {
+		if a.SkipLeadingSparse {
+			m["omitir_esparso_inicial"] = true
+		}
+		for k, v := range map[string][]string{"arquivos": a.Paths, "sombra": a.Shadow, "exportar": a.Export, "ntfs": a.NTFS} {
 			if len(v) > 0 {
 				m[k] = v
 			}
