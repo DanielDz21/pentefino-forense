@@ -1,0 +1,62 @@
+# Artefatos de triagem para linux, fase 1-memoria da ordem de volatilidade.
+# Formato descrito em docs/DEFINICOES.md.
+
+artefatos:
+  - id: sistema.host
+    descricao: 'Identificação do host, relógio e interfaces'
+    categoria: sistema
+    fase: memoria
+    nativo: host
+    saida: sistema/host.json
+
+  - id: processos.proc
+    descricao: 'Processos lidos de /proc, com hash do executável'
+    categoria: processos
+    fase: memoria
+    tempo_limite: 5m
+    nativo: processos_proc
+    saida: processos/processos_proc.csv
+
+  - id: processos.ps
+    descricao: 'Árvore de processos (ps)'
+    categoria: processos
+    fase: memoria
+    comando: ['ps', '-eo', 'pid,ppid,user,lstart,etime,stat,cmd', '--forest']
+    saida: processos/ps_forest.txt
+
+  - id: rede.conexoes_proc
+    descricao: 'Conexões lidas de /proc/net, com processo dono'
+    categoria: rede
+    fase: memoria
+    nativo: conexoes_proc
+    saida: rede/conexoes_proc.csv
+
+  - id: rede.conexoes
+    descricao: 'Conexões e sockets em escuta, com processo (ss)'
+    categoria: rede
+    fase: memoria
+    comando: ['ss', '-tunapew']
+    saida: rede/ss.txt
+
+  - id: processos.arquivos_abertos
+    descricao: 'Arquivos e sockets abertos (lsof)'
+    categoria: processos
+    fase: memoria
+    perfil: completo
+    tempo_limite: 5m
+    comando: ['lsof', '-nP']
+    saida: processos/lsof.txt
+
+  - id: sessoes.ativas
+    descricao: 'Usuários com sessão ativa'
+    categoria: sessoes
+    fase: memoria
+    comando: ['w']
+    saida: sessoes/w.txt
+
+  - id: sistema.modulos
+    descricao: 'Módulos do kernel carregados'
+    categoria: sistema
+    fase: memoria
+    comando: ['cat', '/proc/modules']
+    saida: sistema/modules.txt

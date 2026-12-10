@@ -28,6 +28,28 @@ type Runner struct {
 	Log      Logger
 	// DefaultTimeout é usado quando o artefato não define o seu.
 	DefaultTimeout time.Duration
+	// MaxTotal limita, em bytes, o tamanho somado da coleta (0 = sem limite).
+	// Atingido o limite, os artefatos seguintes são ignorados e o corte fica
+	// registrado no manifesto.
+	MaxTotal int64
+
+	gravados int64
+}
+
+// add registra a entrada no manifesto e contabiliza o volume gravado.
+func (r *Runner) add(e evidence.Entry) {
+	if e.File != "" {
+		r.gravados += e.Size
+	}
+	r.Manifest.Add(e)
+}
+
+func (r *Runner) semEspaco(extra int64) bool {
+	return r.MaxTotal > 0 && r.gravados+extra > r.MaxTotal
+}
+
+func (r *Runner) motivoLimite() string {
+	return fmt.Sprintf("limite total da coleta atingido (%d MB)", r.MaxTotal>>20)
 }
 
 // Run coleta, em sequência e na ordem de volatilidade, todos os artefatos aplicáveis.
@@ -43,6 +65,8 @@ func (r *Runner) Run(ctx context.Context, arts []Artifact) {
 			r.skip(a, "fora do perfil "+r.Env.Profile.String())
 		case a.NeedsAdmin && !r.Env.Privileged:
 			r.skip(a, "requer privilégio administrativo")
+		case r.semEspaco(0):
+			r.skip(a, r.motivoLimite())
 		case len(a.Paths) > 0:
 			r.copyPaths(a)
 		case len(a.Shadow) > 0:
@@ -66,7 +90,7 @@ func (r *Runner) skip(a Artifact, why string) {
 	e := r.base(a)
 	e.Status = evidence.StatusIgnorado
 	e.Error = why
-	r.Manifest.Add(e)
+	r.add(e)
 	r.Log.Printf("    ignorado: %s", why)
 }
 
@@ -102,7 +126,7 @@ func (r *Runner) runCmd(ctx context.Context, a Artifact) {
 		e.Status = evidence.StatusIndisponivel
 		e.Error = err.Error()
 		e.Finished = time.Now().UTC()
-		r.Manifest.Add(e)
+		r.add(e)
 		r.Log.Printf("    indisponível: %v", err)
 		return
 	}
@@ -144,7 +168,7 @@ func (r *Runner) runCmd(ctx context.Context, a Artifact) {
 			r.Log.Printf("    stderr: %s", oneLine(msg))
 		}
 	}
-	r.Manifest.Add(e)
+	r.add(e)
 	r.Log.Printf("    %s (%d bytes) sha256=%s", e.Status, e.Size, e.SHA256)
 	if e.Error != "" && e.Status != evidence.StatusOK {
 		r.Log.Printf("    erro: %s", oneLine(e.Error))
@@ -164,7 +188,7 @@ func (r *Runner) runExport(ctx context.Context, a Artifact) {
 	bin, err := resolveBinary(args[0])
 	if err != nil {
 		e.Status, e.Error = evidence.StatusIndisponivel, err.Error()
-		r.Manifest.Add(e)
+		r.add(e)
 		r.Log.Printf("    indisponível: %v", err)
 		return
 	}
@@ -185,14 +209,14 @@ func (r *Runner) runExport(ctx context.Context, a Artifact) {
 	sum, n, hashErr := evidence.HashFile(full)
 	if hashErr != nil && os.IsNotExist(hashErr) && notFoundOutput(string(out)) {
 		e.Status, e.Error = evidence.StatusIndisponivel, oneLine(strings.TrimSpace(string(out)))
-		r.Manifest.Add(e)
+		r.add(e)
 		r.Log.Printf("    indisponível: %s", e.Error)
 		return
 	}
 	if hashErr != nil {
 		e.Status = evidence.StatusFalha
 		e.Error = joinErr(runErr, hashErr, strings.TrimSpace(string(out)))
-		r.Manifest.Add(e)
+		r.add(e)
 		r.Log.Printf("    falha: %s", oneLine(e.Error))
 		return
 	}
@@ -202,7 +226,7 @@ func (r *Runner) runExport(ctx context.Context, a Artifact) {
 		e.Status = evidence.StatusParcial
 		e.Error = joinErr(runErr, nil, strings.TrimSpace(string(out)))
 	}
-	r.Manifest.Add(e)
+	r.add(e)
 	r.Log.Printf("    %s (%d bytes) sha256=%s", e.Status, e.Size, e.SHA256)
 }
 
@@ -226,7 +250,7 @@ func (r *Runner) runFunc(ctx context.Context, a Artifact) {
 		e.Status = evidence.StatusParcial
 		e.Error = joinErr(runErr, closeErr, "")
 	}
-	r.Manifest.Add(e)
+	r.add(e)
 	r.Log.Printf("    %s (%d bytes) sha256=%s", e.Status, e.Size, e.SHA256)
 }
 
@@ -242,7 +266,7 @@ func (r *Runner) copyPaths(a Artifact) {
 		e.Source = strings.Join(a.Paths, ", ")
 		e.Status = evidence.StatusIndisponivel
 		e.Error = "nenhum arquivo encontrado"
-		r.Manifest.Add(e)
+		r.add(e)
 		r.Log.Printf("    nenhum arquivo encontrado")
 		return
 	}
@@ -267,11 +291,22 @@ func (r *Runner) copyOne(a Artifact, src, destRel, display string) bool {
 		return false // diretórios e dispositivos não são copiados
 	}
 	e.SourceMTime = info.ModTime().UTC()
-	if r.Env.MaxFileSize > 0 && info.Size() > r.Env.MaxFileSize {
+	limite := r.Env.MaxFileSize
+	if a.MaxFileSize > 0 {
+		limite = a.MaxFileSize
+	}
+	if limite > 0 && info.Size() > limite {
 		e.Status = evidence.StatusIgnorado
 		e.Size = info.Size()
-		e.Error = fmt.Sprintf("acima do limite de %d MB", r.Env.MaxFileSize>>20)
-		r.Manifest.Add(e)
+		e.Error = fmt.Sprintf("acima do limite de %d MB", limite>>20)
+		r.add(e)
+		return false
+	}
+	if r.semEspaco(info.Size()) {
+		e.Status = evidence.StatusIgnorado
+		e.Size = info.Size()
+		e.Error = r.motivoLimite()
+		r.add(e)
 		return false
 	}
 	in, err := os.Open(src)
@@ -296,7 +331,7 @@ func (r *Runner) copyOne(a Artifact, src, destRel, display string) bool {
 		e.Status = evidence.StatusParcial
 		e.Error = joinErr(cpErr, clErr, "")
 	}
-	r.Manifest.Add(e)
+	r.add(e)
 	return e.Status == evidence.StatusOK
 }
 
@@ -304,7 +339,7 @@ func (r *Runner) fail(e evidence.Entry, err error) {
 	e.Status = evidence.StatusFalha
 	e.Error = err.Error()
 	e.Finished = time.Now().UTC()
-	r.Manifest.Add(e)
+	r.add(e)
 	r.Log.Printf("    falha: %v", err)
 }
 

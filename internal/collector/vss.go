@@ -46,7 +46,7 @@ func (r *Runner) copyShadow(ctx context.Context, a Artifact) {
 	if err != nil || !ok || !strings.Contains(dev, "HarddiskVolumeShadowCopy") {
 		e := r.base(a)
 		e.Status, e.Error = evidence.StatusFalha, "não foi possível criar a cópia de sombra: "+oneLine(out)
-		r.Manifest.Add(e)
+		r.add(e)
 		r.Log.Printf("    falha: %s", e.Error)
 		return
 	}
@@ -76,7 +76,7 @@ func (r *Runner) copyShadow(ctx context.Context, a Artifact) {
 	if total == 0 {
 		e := r.base(a)
 		e.Status, e.Error = evidence.StatusIndisponivel, "nenhum arquivo encontrado na cópia de sombra"
-		r.Manifest.Add(e)
+		r.add(e)
 	}
 	r.Log.Printf("    %d de %d arquivo(s) copiado(s) da cópia de sombra", ok2, total)
 }

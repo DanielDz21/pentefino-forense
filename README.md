@@ -10,7 +10,8 @@ e entrega um <b>relatório de triagem em português</b> que diz o que é suspeit
 ![Go](https://img.shields.io/badge/Go-1.22%2B-00ADD8?logo=go&logoColor=white)
 ![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011%20%7C%20Server%202016%2B-0078D6?logo=windows&logoColor=white)
 ![Linux](https://img.shields.io/badge/Linux-Debian%20%7C%20Ubuntu%20%7C%20RHEL-FCC624?logo=linux&logoColor=black)
-![Dependências](https://img.shields.io/badge/depend%C3%AAncias-nenhuma-success)
+![Dependências](https://img.shields.io/badge/depend%C3%AAncias-1%20(yaml.v3)-success)
+![Licença](https://img.shields.io/badge/licen%C3%A7a-Apache%202.0-blue)
 [![CI](https://github.com/DanielDz21/triagem-forense/actions/workflows/ci.yml/badge.svg)](https://github.com/DanielDz21/triagem-forense/actions/workflows/ci.yml)
 ![Versão](https://img.shields.io/badge/vers%C3%A3o-0.2.0-blue)
 ![Status](https://img.shields.io/badge/status-prova%20de%20conceito-orange)
@@ -63,7 +64,7 @@ Ferramentas consagradas como KAPE, Velociraptor, CyLR e UAC são excelentes para
 
 | | |
 |---|---|
-| 📦 **Binário único, sem instalação** | Escrito em Go, só com a biblioteca padrão. Roda a partir de um pendrive, sem Python, sem .NET e sem instalar nada no equipamento investigado. |
+| 📦 **Binário único, sem instalação** | Escrito em Go, com uma única dependência externa. Roda a partir de um pendrive, sem Python, sem .NET e sem instalar nada no equipamento investigado. |
 | ⏱️ **Ordem de volatilidade** | Coleta primeiro o que se perde mais rápido (processos e conexões) e por último o que persiste (logs e arquivos). |
 | 🔐 **SHA-256 de tudo** | Cada evidência tem seu hash calculado no momento em que é gravada. O manifesto, o pacote final e o próprio executável da ferramenta também têm hash. |
 | 📝 **Cadeia de custódia** | Gera o registro com caso, responsável, equipamento, horários em UTC, ferramenta e hashes, além de campos para assinar as transferências. |
@@ -159,7 +160,8 @@ erro: RESULTADO: 2 divergência(s) encontrada(s)
 | `triagem analisar [-base BASE.zip] [-ioc iocs.txt] [-yara regras.yar] <coleta>` | Gera relatório, linha do tempo e rascunho ANPD de uma coleta (o `coletar` já faz isso ao final) |
 | `triagem chaves -saida pasta` | Gera o par de chaves da equipe para assinar pacotes |
 | `triagem assinar -chave chave.pem [-tsa padrao] <pacote.zip>` | Assina um pacote e obtém carimbo do tempo RFC 3161 |
-| `triagem listar [-so windows\|linux] [-perfil rapido\|completo] [-markdown]` | Lista os artefatos que serão coletados |
+| `triagem listar [-so windows\|linux] [-perfil rapido\|completo] [-definicoes pasta] [-markdown]` | Lista os artefatos que serão coletados |
+| `triagem definicoes -exportar pasta` / `-validar pasta` | Exporta as definições embutidas como ponto de partida, ou valida as definições da equipe |
 | `triagem versao` | Mostra a versão, o sistema e a arquitetura |
 
 **Opções de `coletar`:**
@@ -179,6 +181,9 @@ erro: RESULTADO: 2 divergência(s) encontrada(s)
 | `-memoria` | | Captura a RAM antes de tudo: caminho do AVML/WinPmem, ou `auto` para procurar ao lado do executável |
 | `-chave` | | Chave privada da equipe para assinar o pacote ao final |
 | `-tsa` | | URL de carimbo do tempo RFC 3161 (`padrao` = DigiCert). Requer internet |
+| `-definicoes` | | Pasta com definições de artefatos da equipe (`*.yaml`), somadas às embutidas. Veja [docs/DEFINICOES.md](docs/DEFINICOES.md) |
+| `-max-total` | `0` (sem limite) | Tamanho máximo, em MB, da coleta inteira. Atingido o limite, o restante é ignorado e o corte fica no manifesto |
+| `-silencioso` | desligado | Não escreve no console, para disparo por GPO, Intune ou agendador. O progresso fica em `coleta.log` |
 
 ### Perfis
 
@@ -444,8 +449,11 @@ internal/collector/       definição dos artefatos e execução da coleta
   ├── netconn.go          conexões de rede via /proc/net
   ├── ntfs.go             leitura da $MFT direto do volume NTFS
   ├── vss.go              cópia de sombra temporária para arquivos bloqueados
-  ├── windows.go          tabela de artefatos do Windows
-  └── linux.go            tabela de artefatos do Linux
+  ├── definicoes.go       leitura e validação das definições YAML
+  └── windows.go          montagem das chamadas ao PowerShell
+definicoes/               artefatos em YAML, embutidos no binário
+  ├── linux/              um arquivo por fase (1-memoria.yaml ... 6-arquivos.yaml)
+  └── windows/
 internal/evidence/        integridade e custódia: manifesto, custódia, .zip e verificação
 internal/assinatura/      assinatura Ed25519 e carimbo do tempo RFC 3161
 internal/analysis/        análise pós-coleta
@@ -459,17 +467,29 @@ internal/analysis/        análise pós-coleta
   └── anpd.go             rascunho de comunicação à ANPD
 ```
 
-Cada artefato é **uma linha declarativa** em `windows.go` ou `linux.go`, com um de cinco tipos:
+Cada artefato é **uma definição em YAML** na pasta [`definicoes/`](definicoes/), embutida no binário, com um de sete tipos:
 
 | Tipo | O que faz | Exemplo |
 |---|---|---|
-| `Cmd` | Executa um comando e grava a saída | `netstat -ano` |
-| `Export` | Executa uma ferramenta que grava o próprio arquivo | `wevtutil epl Security`, `reg save HKLM\SYSTEM` |
-| `Paths` | Copia arquivos por padrão de nome, preservando caminho e data | `/home/*/.bash_history` |
-| `Func` | Coletor nativo escrito em Go | processos lidos de `/proc`, `$MFT` |
-| `Shadow` | Copia arquivos bloqueados a partir de uma cópia de sombra (VSS) temporária | `Users\*\NTUSER.DAT` |
+| `comando` | Executa um comando e grava a saída | `netstat -ano` |
+| `shell` / `powershell` | Executa um script (`sh -c` no Linux, Windows PowerShell 5.1 no Windows), com saída opcional em CSV | lista de tarefas agendadas |
+| `exportar` | Executa uma ferramenta que grava o próprio arquivo | `wevtutil epl Security`, `reg save HKLM\SYSTEM` |
+| `arquivos` | Copia arquivos por padrão de nome, preservando caminho e data | `/home/*/.bash_history` |
+| `nativo` | Coletor escrito em Go | processos lidos de `/proc`, `$MFT` |
+| `sombra` | Copia arquivos bloqueados a partir de uma cópia de sombra (VSS) temporária | `Users\*\NTUSER.DAT` |
 
-Para acrescentar um artefato basta acrescentar uma linha. Os testes automatizados garantem que identificadores e destinos são únicos e que a ordem de volatilidade é respeitada.
+```yaml
+artefatos:
+  - id: persistencia.ssh
+    descricao: authorized_keys e configuração do sshd
+    categoria: persistencia
+    fase: persistencia
+    arquivos: ['/root/.ssh/authorized_keys*', '/home/*/.ssh/authorized_keys*']
+```
+
+A equipe pode **acrescentar, substituir ou desativar artefatos sem recompilar**, com uma pasta própria passada em `-definicoes`. Os arquivos usados, com o SHA-256 de cada um, ficam registrados no manifesto e no registro de custódia. O formato completo está em [docs/DEFINICOES.md](docs/DEFINICOES.md).
+
+Os testes automatizados garantem que identificadores e destinos são únicos, que a ordem de volatilidade é respeitada e que a lista de artefatos só muda de propósito: ela é comparada com uma referência em `internal/collector/testdata/`.
 
 O desenho completo, com as decisões de projeto e o plano de validação em laboratório, está em [docs/DESENHO.md](docs/DESENHO.md).
 
@@ -487,7 +507,7 @@ O desenho completo, com as decisões de projeto e o plano de validação em labo
 
 ## 🔨 Compilar a partir do código
 
-Requer [Go](https://go.dev/dl/) 1.22 ou superior. Não há dependências externas.
+Requer [Go](https://go.dev/dl/) 1.22 ou superior. A única dependência externa é [`gopkg.in/yaml.v3`](https://github.com/go-yaml/yaml) (licenças MIT e Apache 2.0), para ler as definições de artefatos.
 
 ```bash
 git clone https://github.com/DanielDz21/triagem-forense.git
@@ -523,7 +543,7 @@ O workflow [`laboratorio.yml`](.github/workflows/laboratorio.yml) executa o rote
 ## ⚠️ Limitações conhecidas
 
 - **A captura de RAM usa ferramenta externa**: [WinPmem](https://github.com/Velocidex/WinPmem) ou [AVML](https://github.com/microsoft/avml), colocada ao lado do executável (`-memoria auto`). Ela não é embutida para manter o binário pequeno e sem drivers.
-- A leitura da `$MFT` não trata MFTs extremamente fragmentadas (com `$ATTRIBUTE_LIST`); nesse caso o artefato é registrado como parcial. Os arquivos bloqueados dependem do serviço de cópias de sombra (VSS) do Windows, e a cópia criada é removida ao final.
+- Os arquivos bloqueados dependem do serviço de cópias de sombra (VSS) do Windows, e a cópia criada é removida ao final.
 - A análise automática é heurística: pode ter falsos positivos e falsos negativos. Ela prioriza a investigação, não a substitui.
 - A coleta no Windows usa o Windows PowerShell 5.1, presente desde o Windows 10 e o Server 2016.
 - Como toda coleta *live*, a ferramenta roda sobre um sistema possivelmente comprometido. Um rootkit de kernel pode esconder processos e conexões de qualquer coletor que rode em modo usuário.
@@ -540,12 +560,16 @@ O workflow [`laboratorio.yml`](.github/workflows/laboratorio.yml) executa o rote
 - [x] Assinatura do pacote e carimbo do tempo RFC 3161
 - [ ] Análise da imagem de memória (integração com Volatility 3)
 - [ ] Parser nativo de Amcache, Shimcache e `$MFT` para a linha do tempo
-- [ ] Arquivo de configuração para acrescentar artefatos sem recompilar
+- [x] Definições de artefatos em YAML, personalizáveis pela equipe sem recompilar
 - [ ] Assinatura de código do executável (Authenticode)
 
 ## 🎓 Contexto acadêmico
 
 Este projeto nasceu como prova de conceito do **Projeto de Aplicação** da pós-graduação em **Segurança da Informação** da **PUC-Campinas**. O trabalho propõe a padronização da triagem forense em endpoints de uma organização, com base na NIST SP 800-86 e na ISO/IEC 27037. Esta ferramenta é a parte prática da proposta: ela automatiza a coleta descrita no procedimento e é validada em ambiente de laboratório.
+
+## 📄 Licença
+
+Distribuído sob a [Licença Apache 2.0](LICENSE). Veja também [NOTICE](NOTICE), o [guia de contribuição](CONTRIBUTING.md), a [política de segurança](SECURITY.md) e o [histórico de mudanças](CHANGELOG.md).
 
 ## 📚 Referências
 

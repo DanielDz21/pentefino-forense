@@ -1,0 +1,61 @@
+# Artefatos de triagem para linux, fase 5-logs da ordem de volatilidade.
+# Formato descrito em docs/DEFINICOES.md.
+
+artefatos:
+  - id: logs.historico_shell
+    descricao: 'Histórico de comandos dos usuários'
+    categoria: logs
+    fase: logs
+    arquivos:
+      - '/root/.bash_history'
+      - '/root/.zsh_history'
+      - '/home/*/.bash_history'
+      - '/home/*/.zsh_history'
+      - '/root/.python_history'
+      - '/home/*/.python_history'
+      - '/root/.mysql_history'
+      - '/home/*/.mysql_history'
+
+  - id: logs.autenticacao
+    descricao: 'Logs de autenticação'
+    categoria: logs
+    fase: logs
+    arquivos:
+      - '/var/log/auth.log*'
+      - '/var/log/secure*'
+
+  - id: logs.sistema
+    descricao: 'Logs gerais do sistema'
+    categoria: logs
+    fase: logs
+    arquivos:
+      - '/var/log/syslog*'
+      - '/var/log/messages*'
+      - '/var/log/kern.log*'
+      - '/var/log/audit/audit.log*'
+      - '/var/log/cron*'
+
+  - id: logs.web
+    descricao: 'Logs de servidores web'
+    categoria: logs
+    fase: logs
+    perfil: completo
+    arquivos:
+      - '/var/log/apache2/*'
+      - '/var/log/httpd/*'
+      - '/var/log/nginx/*'
+
+  - id: logs.journal_recente
+    descricao: 'Journal dos últimos 7 dias'
+    categoria: logs
+    fase: logs
+    tempo_limite: 5m
+    comando: ['journalctl', '--no-pager', '-o', 'short-iso-precise', '--since', '-7d']
+    saida: logs/journal_7d.txt
+
+  - id: logs.dmesg
+    descricao: 'Mensagens do kernel'
+    categoria: logs
+    fase: logs
+    comando: ['dmesg', '-T']
+    saida: logs/dmesg.txt

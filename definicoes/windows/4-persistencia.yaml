@@ -1,0 +1,71 @@
+# Artefatos de triagem para windows, fase 4-persistencia da ordem de volatilidade.
+# Formato descrito em docs/DEFINICOES.md.
+
+artefatos:
+  - id: persistencia.tarefas
+    descricao: 'Tarefas agendadas'
+    categoria: persistencia
+    fase: persistencia
+    comando: ['schtasks', '/query', '/fo', 'csv', '/v']
+    saida: persistencia/tarefas.csv
+
+  - id: persistencia.tarefas_detalhe
+    descricao: 'Tarefas agendadas com ações e última execução'
+    categoria: persistencia
+    fase: persistencia
+    tempo_limite: 5m
+    powershell: |-
+      Get-ScheduledTask | ForEach-Object { $t=$_; $i=$t | Get-ScheduledTaskInfo -ErrorAction SilentlyContinue
+       [pscustomobject]@{Caminho=$t.TaskPath; Nome=$t.TaskName; Estado=[string]$t.State; Autor=$t.Author; UsuarioExecucao=$t.Principal.UserId
+        Acoes=(($t.Actions | ForEach-Object { ($_.Execute + ' ' + $_.Arguments).Trim() }) -join ' || ')
+        Criada=$t.Date; UltimaExecucao=$(if ($i.LastRunTime) { $i.LastRunTime.ToUniversalTime().ToString('o') }); Descricao=$t.Description } }
+    formato: csv
+    saida: persistencia/tarefas_detalhe.csv
+
+  - id: persistencia.servicos
+    descricao: 'Serviços e binários'
+    categoria: persistencia
+    fase: persistencia
+    powershell: 'Get-CimInstance Win32_Service | Select-Object Name,DisplayName,State,StartMode,StartName,ProcessId,PathName'
+    formato: csv
+    saida: persistencia/servicos.csv
+
+  - id: persistencia.run_keys
+    descricao: 'Chaves Run/RunOnce, Winlogon e Session Manager'
+    categoria: persistencia
+    fase: persistencia
+    powershell: |-
+      $keys = @(
+       'HKLM:\Software\Microsoft\Windows\CurrentVersion\Run',
+       'HKLM:\Software\Microsoft\Windows\CurrentVersion\RunOnce',
+       'HKLM:\Software\Wow6432Node\Microsoft\Windows\CurrentVersion\Run',
+       'HKLM:\Software\Wow6432Node\Microsoft\Windows\CurrentVersion\RunOnce',
+       'HKLM:\Software\Microsoft\Windows\CurrentVersion\Policies\Explorer\Run',
+       'HKLM:\Software\Microsoft\Windows NT\CurrentVersion\Winlogon',
+       'HKLM:\System\CurrentControlSet\Control\Session Manager')
+      Get-ChildItem Registry::HKEY_USERS -ErrorAction SilentlyContinue | ForEach-Object {
+       $keys += "Registry::$($_.Name)\Software\Microsoft\Windows\CurrentVersion\Run"
+       $keys += "Registry::$($_.Name)\Software\Microsoft\Windows\CurrentVersion\RunOnce" }
+      foreach ($k in $keys) { $i = Get-ItemProperty -LiteralPath $k -ErrorAction SilentlyContinue
+       if ($i) { $i.PSObject.Properties | Where-Object { $_.Name -notlike 'PS*' } | ForEach-Object {
+        [pscustomobject]@{Chave=$k; Valor=$_.Name; Dados=[string]$_.Value} } } }
+    formato: csv
+    saida: persistencia/run_keys.csv
+
+  - id: persistencia.wmi
+    descricao: 'Assinaturas de eventos WMI'
+    categoria: persistencia
+    fase: persistencia
+    admin: true
+    powershell: |-
+      foreach ($c in '__EventFilter','__EventConsumer','__FilterToConsumerBinding') {
+       "===== $c ====="; Get-CimInstance -Namespace root\subscription -ClassName $c -ErrorAction SilentlyContinue | Format-List * | Out-String -Width 4096 }
+    saida: persistencia/wmi_subscriptions.txt
+
+  - id: persistencia.inicializar
+    descricao: 'Pastas Inicializar (Startup)'
+    categoria: persistencia
+    fase: persistencia
+    arquivos:
+      - '%ProgramData%\Microsoft\Windows\Start Menu\Programs\StartUp\*'
+      - '%SystemDrive%\Users\*\AppData\Roaming\Microsoft\Windows\Start Menu\Programs\Startup\*'

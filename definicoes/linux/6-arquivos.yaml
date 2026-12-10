@@ -1,0 +1,61 @@
+# Artefatos de triagem para linux, fase 6-arquivos da ordem de volatilidade.
+# Formato descrito em docs/DEFINICOES.md.
+
+artefatos:
+  - id: arquivos.temporarios
+    descricao: 'Arquivos em /tmp, /var/tmp e /dev/shm, com hash'
+    categoria: arquivos
+    fase: arquivos
+    nativo: varrer_pastas
+    pastas:
+      - '/tmp'
+      - '/var/tmp'
+      - '/dev/shm'
+    profundidade: 4
+    saida: arquivos/temporarios.csv
+
+  - id: arquivos.suid
+    descricao: 'Binários SUID/SGID'
+    categoria: arquivos
+    fase: arquivos
+    perfil: completo
+    tempo_limite: 10m
+    comando:
+      - 'find'
+      - '/'
+      - '-xdev'
+      - '-type'
+      - 'f'
+      - '('
+      - '-perm'
+      - '-4000'
+      - '-o'
+      - '-perm'
+      - '-2000'
+      - ')'
+      - '-printf'
+      - '%M %u %g %s %TY-%Tm-%Td %TT %p\n'
+    saida: arquivos/suid_sgid.txt
+
+  - id: arquivos.modificados_7d
+    descricao: 'Executáveis modificados nos últimos 7 dias em diretórios de sistema'
+    categoria: arquivos
+    fase: arquivos
+    perfil: completo
+    tempo_limite: 10m
+    comando:
+      - 'find'
+      - '/bin'
+      - '/sbin'
+      - '/usr/bin'
+      - '/usr/sbin'
+      - '/usr/local/bin'
+      - '/etc'
+      - '-xdev'
+      - '-type'
+      - 'f'
+      - '-mtime'
+      - '-7'
+      - '-printf'
+      - '%TY-%Tm-%Td %TT %M %u %s %p\n'
+    saida: arquivos/modificados_7d.txt

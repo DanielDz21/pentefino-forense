@@ -6,7 +6,6 @@ import (
 	"context"
 	"fmt"
 	"io"
-	"sort"
 	"time"
 )
 
@@ -65,6 +64,12 @@ type Artifact struct {
 	// (ex.: wevtutil epl, reg save). {OUT} no comando é substituído pelo destino.
 	Export []string
 
+	// Native é o nome do coletor nativo usado em Func (ex.: "varrer_pastas").
+	Native string
+
+	// MaxFileSize, se > 0, substitui o limite global por arquivo copiado (bytes).
+	MaxFileSize int64
+
 	Output  string // caminho relativo de saída (Cmd, Func, Export)
 	Timeout time.Duration
 }
@@ -76,19 +81,6 @@ type Env struct {
 	Privileged  bool
 	MaxFileSize int64  // bytes; arquivos maiores são ignorados na cópia e no hash
 	OutDir      string // pasta da própria coleta, excluída das varreduras
-}
-
-// ForOS devolve os artefatos do sistema operacional, ordenados por volatilidade.
-func ForOS(goos string) []Artifact {
-	var list []Artifact
-	switch goos {
-	case "linux":
-		list = linuxArtifacts()
-	case "windows":
-		list = windowsArtifacts()
-	}
-	sort.SliceStable(list, func(i, j int) bool { return list[i].Order < list[j].Order })
-	return list
 }
 
 // PhaseName devolve o nome legível da fase de coleta.

@@ -34,6 +34,17 @@ func WriteCustody(dir string, m *Manifest, manifestSHA string) error {
 	line("Ferramenta", m.Tool+" "+m.Version)
 	line("SHA-256 da ferramenta", m.ToolSHA256)
 	line("Perfil de coleta", m.Profile)
+	externas := 0
+	for _, d := range m.Definicoes {
+		if d.Externa {
+			externas++
+			line("Definições externas", d.Arquivo)
+			line("  SHA-256", d.SHA256)
+		}
+	}
+	if externas == 0 {
+		line("Definições de artefatos", "embutidas na ferramenta")
+	}
 	line("Início (UTC)", m.Started.UTC().Format(time.RFC3339))
 	line("Fim (UTC)", m.Finished.UTC().Format(time.RFC3339))
 	line("Duração", m.Finished.Sub(m.Started).Round(time.Second).String())

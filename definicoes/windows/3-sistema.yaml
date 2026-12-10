@@ -1,0 +1,53 @@
+# Artefatos de triagem para windows, fase 3-sistema da ordem de volatilidade.
+# Formato descrito em docs/DEFINICOES.md.
+
+artefatos:
+  - id: sistema.systeminfo
+    descricao: 'Informações do sistema e hotfixes'
+    categoria: sistema
+    fase: sistema
+    comando: ['systeminfo', '/fo', 'list']
+    saida: sistema/systeminfo.txt
+
+  - id: contas.usuarios_locais
+    descricao: 'Contas locais'
+    categoria: contas
+    fase: sistema
+    powershell: 'Get-LocalUser | Select-Object Name,Enabled,LastLogon,PasswordLastSet,PasswordRequired,SID,Description'
+    formato: csv
+    saida: contas/usuarios_locais.csv
+
+  - id: contas.administradores
+    descricao: 'Membros do grupo Administradores'
+    categoria: contas
+    fase: sistema
+    powershell: 'Get-LocalGroupMember -SID S-1-5-32-544 | Select-Object Name,ObjectClass,PrincipalSource,SID'
+    formato: csv
+    saida: contas/administradores.csv
+
+  - id: contas.whoami
+    descricao: 'Contexto de execução da coleta'
+    categoria: contas
+    fase: sistema
+    comando: ['whoami', '/all']
+    saida: contas/whoami.txt
+
+  - id: sistema.programas
+    descricao: 'Programas instalados'
+    categoria: sistema
+    fase: sistema
+    powershell: |-
+      Get-ItemProperty 'HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*','HKLM:\Software\Wow6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*' -ErrorAction SilentlyContinue |
+       Where-Object DisplayName | Select-Object DisplayName,DisplayVersion,Publisher,InstallDate,InstallLocation
+    formato: csv
+    saida: sistema/programas.csv
+
+  - id: sistema.defender
+    descricao: 'Status, exclusões e detecções do Microsoft Defender'
+    categoria: sistema
+    fase: sistema
+    powershell: |-
+      "===== Status ====="; Get-MpComputerStatus | Format-List * | Out-String -Width 4096
+      "===== Exclusoes e preferencias ====="; Get-MpPreference | Select-Object Exclusion*,Disable* | Format-List | Out-String -Width 4096
+      "===== Deteccoes ====="; Get-MpThreatDetection | Format-List * | Out-String -Width 4096
+    saida: sistema/defender.txt

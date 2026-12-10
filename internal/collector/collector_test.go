@@ -126,3 +126,39 @@ func TestEncodedPowerShellRoundTrip(t *testing.T) {
 		t.Fatalf("script não sobreviveu à codificação: %s", got)
 	}
 }
+
+func TestRunnerLimites(t *testing.T) {
+	src := t.TempDir()
+	for _, n := range []string{"a.bin", "b.bin", "c.bin"} {
+		os.WriteFile(filepath.Join(src, n), make([]byte, 600), 0o644)
+	}
+	os.WriteFile(filepath.Join(src, "grande.dat"), make([]byte, 3<<20), 0o644)
+	out := t.TempDir()
+	m := &evidence.Manifest{}
+	r := &Runner{Dir: out, Manifest: m, Log: nopLog{}, MaxTotal: 1500,
+		Env: Env{Profile: Rapido, MaxFileSize: 1 << 20}}
+	r.Run(context.Background(), []Artifact{
+		{ID: "grande", Order: 10, MaxFileSize: 4 << 20, Paths: []string{filepath.Join(src, "grande.dat")}},
+		{ID: "copia", Order: 20, Paths: []string{filepath.Join(src, "*.bin")}},
+	})
+	st := map[string]evidence.Entry{}
+	for _, e := range m.Sorted() {
+		st[e.ArtifactID+":"+filepath.Base(e.Source)] = e
+	}
+	// grande.dat passa pelo limite próprio do artefato, mas estoura o total.
+	if e := st["grande:grande.dat"]; e.Status != evidence.StatusIgnorado || !strings.Contains(e.Error, "limite total") {
+		t.Errorf("grande.dat: %+v", e)
+	}
+	ok := 0
+	for _, n := range []string{"a.bin", "b.bin", "c.bin"} {
+		e := st["copia:"+n]
+		if e.Status == evidence.StatusOK {
+			ok++
+		} else if !strings.Contains(e.Error, "limite total") {
+			t.Errorf("%s: %+v", n, e)
+		}
+	}
+	if ok != 2 {
+		t.Errorf("esperava 2 arquivos dentro do limite de 1500 bytes, vieram %d", ok)
+	}
+}

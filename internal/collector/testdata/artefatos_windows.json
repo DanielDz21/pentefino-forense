@@ -1,0 +1,656 @@
+[
+  {
+    "admin": false,
+    "categoria": "sistema",
+    "descricao": "Identificação do host, relógio e interfaces",
+    "id": "sistema.host",
+    "nativo": "host",
+    "ordem": 10,
+    "perfil": "rapido",
+    "saida": "sistema/host.json",
+    "tempo_limite": "0s"
+  },
+  {
+    "admin": false,
+    "categoria": "processos",
+    "comando": "powershell -NoProfile -NonInteractive -ExecutionPolicy Bypass -Command [Console]::OutputEncoding=[Text.Encoding]::UTF8; $ErrorActionPreference='Continue'; $ProgressPreference='SilentlyContinue'; \u0026 {\n$h=@{}; Get-CimInstance Win32_Process | ForEach-Object { $p=$_.ExecutablePath; $s=''\n if ($p) { if (-not $h.ContainsKey($p)) { $h[$p]=(Get-FileHash -LiteralPath $p -Algorithm SHA256 -ErrorAction SilentlyContinue).Hash }; $s=$h[$p] }\n [pscustomobject]@{PID=$_.ProcessId; PPID=$_.ParentProcessId; Nome=$_.Name; Inicio=$(if ($_.CreationDate) { $_.CreationDate.ToUniversalTime().ToString('o') }); Caminho=$p; SHA256=$s; LinhaDeComando=$_.CommandLine} }\n} | ConvertTo-Csv -NoTypeInformation",
+    "descricao": "Processos com linha de comando, pai e hash do executável",
+    "id": "processos.cim",
+    "ordem": 10,
+    "perfil": "rapido",
+    "saida": "processos/processos.csv",
+    "tempo_limite": "5m0s"
+  },
+  {
+    "admin": false,
+    "categoria": "processos",
+    "comando": "tasklist /v /fo csv",
+    "descricao": "Processos com usuário e janela (tasklist /v)",
+    "id": "processos.tasklist",
+    "ordem": 10,
+    "perfil": "rapido",
+    "saida": "processos/tasklist_v.csv",
+    "tempo_limite": "0s"
+  },
+  {
+    "admin": false,
+    "categoria": "processos",
+    "comando": "tasklist /svc /fo csv",
+    "descricao": "Serviços hospedados por processo (tasklist /svc)",
+    "id": "processos.servicos",
+    "ordem": 10,
+    "perfil": "rapido",
+    "saida": "processos/tasklist_svc.csv",
+    "tempo_limite": "0s"
+  },
+  {
+    "admin": false,
+    "categoria": "rede",
+    "comando": "netstat -ano",
+    "descricao": "Conexões de rede com PID",
+    "id": "rede.conexoes",
+    "ordem": 10,
+    "perfil": "rapido",
+    "saida": "rede/netstat_ano.txt",
+    "tempo_limite": "0s"
+  },
+  {
+    "admin": true,
+    "categoria": "rede",
+    "comando": "netstat -anob",
+    "descricao": "Conexões de rede com executável (netstat -b)",
+    "id": "rede.conexoes_binario",
+    "ordem": 10,
+    "perfil": "rapido",
+    "saida": "rede/netstat_anob.txt",
+    "tempo_limite": "5m0s"
+  },
+  {
+    "admin": false,
+    "categoria": "sessoes",
+    "comando": "quser",
+    "descricao": "Sessões de usuário (query user)",
+    "id": "sessoes.usuarios",
+    "ordem": 10,
+    "perfil": "rapido",
+    "saida": "sessoes/quser.txt",
+    "tempo_limite": "0s"
+  },
+  {
+    "admin": true,
+    "categoria": "sessoes",
+    "comando": "net session",
+    "descricao": "Sessões SMB de entrada",
+    "id": "sessoes.smb_entrada",
+    "ordem": 10,
+    "perfil": "rapido",
+    "saida": "sessoes/net_session.txt",
+    "tempo_limite": "0s"
+  },
+  {
+    "admin": false,
+    "categoria": "rede",
+    "comando": "ipconfig /displaydns",
+    "descricao": "Cache de DNS",
+    "id": "rede.dns_cache",
+    "ordem": 20,
+    "perfil": "rapido",
+    "saida": "rede/dns_cache.txt",
+    "tempo_limite": "0s"
+  },
+  {
+    "admin": false,
+    "categoria": "rede",
+    "comando": "arp -a",
+    "descricao": "Tabela ARP",
+    "id": "rede.arp",
+    "ordem": 20,
+    "perfil": "rapido",
+    "saida": "rede/arp.txt",
+    "tempo_limite": "0s"
+  },
+  {
+    "admin": false,
+    "categoria": "rede",
+    "comando": "route print",
+    "descricao": "Tabela de rotas",
+    "id": "rede.rotas",
+    "ordem": 20,
+    "perfil": "rapido",
+    "saida": "rede/route.txt",
+    "tempo_limite": "0s"
+  },
+  {
+    "admin": false,
+    "categoria": "rede",
+    "comando": "ipconfig /all",
+    "descricao": "Configuração IP",
+    "id": "rede.interfaces",
+    "ordem": 20,
+    "perfil": "rapido",
+    "saida": "rede/ipconfig_all.txt",
+    "tempo_limite": "0s"
+  },
+  {
+    "admin": false,
+    "categoria": "rede",
+    "comando": "net use",
+    "descricao": "Unidades de rede mapeadas",
+    "id": "rede.unidades_mapeadas",
+    "ordem": 20,
+    "perfil": "rapido",
+    "saida": "rede/net_use.txt",
+    "tempo_limite": "0s"
+  },
+  {
+    "admin": false,
+    "categoria": "rede",
+    "comando": "net share",
+    "descricao": "Compartilhamentos locais",
+    "id": "rede.compartilhamentos",
+    "ordem": 20,
+    "perfil": "rapido",
+    "saida": "rede/net_share.txt",
+    "tempo_limite": "0s"
+  },
+  {
+    "admin": false,
+    "categoria": "rede",
+    "comando": "netsh advfirewall show allprofiles",
+    "descricao": "Estado do firewall",
+    "id": "rede.firewall",
+    "ordem": 20,
+    "perfil": "rapido",
+    "saida": "rede/firewall_perfis.txt",
+    "tempo_limite": "0s"
+  },
+  {
+    "admin": false,
+    "categoria": "rede",
+    "comando": "netsh advfirewall firewall show rule name=all verbose",
+    "descricao": "Regras do firewall",
+    "id": "rede.firewall_regras",
+    "ordem": 20,
+    "perfil": "completo",
+    "saida": "rede/firewall_regras.txt",
+    "tempo_limite": "0s"
+  },
+  {
+    "admin": false,
+    "arquivos": [
+      "%SystemRoot%\\System32\\drivers\\etc\\hosts"
+    ],
+    "categoria": "rede",
+    "descricao": "Arquivo hosts",
+    "id": "rede.hosts",
+    "ordem": 20,
+    "perfil": "rapido",
+    "saida": "",
+    "tempo_limite": "0s"
+  },
+  {
+    "admin": false,
+    "categoria": "sistema",
+    "comando": "systeminfo /fo list",
+    "descricao": "Informações do sistema e hotfixes",
+    "id": "sistema.systeminfo",
+    "ordem": 30,
+    "perfil": "rapido",
+    "saida": "sistema/systeminfo.txt",
+    "tempo_limite": "0s"
+  },
+  {
+    "admin": false,
+    "categoria": "contas",
+    "comando": "powershell -NoProfile -NonInteractive -ExecutionPolicy Bypass -Command [Console]::OutputEncoding=[Text.Encoding]::UTF8; $ErrorActionPreference='Continue'; $ProgressPreference='SilentlyContinue'; \u0026 {\nGet-LocalUser | Select-Object Name,Enabled,LastLogon,PasswordLastSet,PasswordRequired,SID,Description\n} | ConvertTo-Csv -NoTypeInformation",
+    "descricao": "Contas locais",
+    "id": "contas.usuarios_locais",
+    "ordem": 30,
+    "perfil": "rapido",
+    "saida": "contas/usuarios_locais.csv",
+    "tempo_limite": "0s"
+  },
+  {
+    "admin": false,
+    "categoria": "contas",
+    "comando": "powershell -NoProfile -NonInteractive -ExecutionPolicy Bypass -Command [Console]::OutputEncoding=[Text.Encoding]::UTF8; $ErrorActionPreference='Continue'; $ProgressPreference='SilentlyContinue'; \u0026 {\nGet-LocalGroupMember -SID S-1-5-32-544 | Select-Object Name,ObjectClass,PrincipalSource,SID\n} | ConvertTo-Csv -NoTypeInformation",
+    "descricao": "Membros do grupo Administradores",
+    "id": "contas.administradores",
+    "ordem": 30,
+    "perfil": "rapido",
+    "saida": "contas/administradores.csv",
+    "tempo_limite": "0s"
+  },
+  {
+    "admin": false,
+    "categoria": "contas",
+    "comando": "whoami /all",
+    "descricao": "Contexto de execução da coleta",
+    "id": "contas.whoami",
+    "ordem": 30,
+    "perfil": "rapido",
+    "saida": "contas/whoami.txt",
+    "tempo_limite": "0s"
+  },
+  {
+    "admin": false,
+    "categoria": "sistema",
+    "comando": "powershell -NoProfile -NonInteractive -ExecutionPolicy Bypass -Command [Console]::OutputEncoding=[Text.Encoding]::UTF8; $ErrorActionPreference='Continue'; $ProgressPreference='SilentlyContinue'; \u0026 {\nGet-ItemProperty 'HKLM:\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\*','HKLM:\\Software\\Wow6432Node\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\*' -ErrorAction SilentlyContinue |\n Where-Object DisplayName | Select-Object DisplayName,DisplayVersion,Publisher,InstallDate,InstallLocation\n} | ConvertTo-Csv -NoTypeInformation",
+    "descricao": "Programas instalados",
+    "id": "sistema.programas",
+    "ordem": 30,
+    "perfil": "rapido",
+    "saida": "sistema/programas.csv",
+    "tempo_limite": "0s"
+  },
+  {
+    "admin": false,
+    "categoria": "sistema",
+    "comando": "powershell -NoProfile -NonInteractive -ExecutionPolicy Bypass -Command [Console]::OutputEncoding=[Text.Encoding]::UTF8; $ErrorActionPreference='Continue'; $ProgressPreference='SilentlyContinue'; \"===== Status =====\"; Get-MpComputerStatus | Format-List * | Out-String -Width 4096\n\"===== Exclusoes e preferencias =====\"; Get-MpPreference | Select-Object Exclusion*,Disable* | Format-List | Out-String -Width 4096\n\"===== Deteccoes =====\"; Get-MpThreatDetection | Format-List * | Out-String -Width 4096",
+    "descricao": "Status, exclusões e detecções do Microsoft Defender",
+    "id": "sistema.defender",
+    "ordem": 30,
+    "perfil": "rapido",
+    "saida": "sistema/defender.txt",
+    "tempo_limite": "0s"
+  },
+  {
+    "admin": false,
+    "categoria": "persistencia",
+    "comando": "schtasks /query /fo csv /v",
+    "descricao": "Tarefas agendadas",
+    "id": "persistencia.tarefas",
+    "ordem": 40,
+    "perfil": "rapido",
+    "saida": "persistencia/tarefas.csv",
+    "tempo_limite": "0s"
+  },
+  {
+    "admin": false,
+    "categoria": "persistencia",
+    "comando": "powershell -NoProfile -NonInteractive -ExecutionPolicy Bypass -Command [Console]::OutputEncoding=[Text.Encoding]::UTF8; $ErrorActionPreference='Continue'; $ProgressPreference='SilentlyContinue'; \u0026 {\nGet-ScheduledTask | ForEach-Object { $t=$_; $i=$t | Get-ScheduledTaskInfo -ErrorAction SilentlyContinue\n [pscustomobject]@{Caminho=$t.TaskPath; Nome=$t.TaskName; Estado=[string]$t.State; Autor=$t.Author; UsuarioExecucao=$t.Principal.UserId\n  Acoes=(($t.Actions | ForEach-Object { ($_.Execute + ' ' + $_.Arguments).Trim() }) -join ' || ')\n  Criada=$t.Date; UltimaExecucao=$(if ($i.LastRunTime) { $i.LastRunTime.ToUniversalTime().ToString('o') }); Descricao=$t.Description } }\n} | ConvertTo-Csv -NoTypeInformation",
+    "descricao": "Tarefas agendadas com ações e última execução",
+    "id": "persistencia.tarefas_detalhe",
+    "ordem": 40,
+    "perfil": "rapido",
+    "saida": "persistencia/tarefas_detalhe.csv",
+    "tempo_limite": "5m0s"
+  },
+  {
+    "admin": false,
+    "categoria": "persistencia",
+    "comando": "powershell -NoProfile -NonInteractive -ExecutionPolicy Bypass -Command [Console]::OutputEncoding=[Text.Encoding]::UTF8; $ErrorActionPreference='Continue'; $ProgressPreference='SilentlyContinue'; \u0026 {\nGet-CimInstance Win32_Service | Select-Object Name,DisplayName,State,StartMode,StartName,ProcessId,PathName\n} | ConvertTo-Csv -NoTypeInformation",
+    "descricao": "Serviços e binários",
+    "id": "persistencia.servicos",
+    "ordem": 40,
+    "perfil": "rapido",
+    "saida": "persistencia/servicos.csv",
+    "tempo_limite": "0s"
+  },
+  {
+    "admin": false,
+    "categoria": "persistencia",
+    "comando": "powershell -NoProfile -NonInteractive -ExecutionPolicy Bypass -Command [Console]::OutputEncoding=[Text.Encoding]::UTF8; $ErrorActionPreference='Continue'; $ProgressPreference='SilentlyContinue'; \u0026 {\n$keys = @(\n 'HKLM:\\Software\\Microsoft\\Windows\\CurrentVersion\\Run',\n 'HKLM:\\Software\\Microsoft\\Windows\\CurrentVersion\\RunOnce',\n 'HKLM:\\Software\\Wow6432Node\\Microsoft\\Windows\\CurrentVersion\\Run',\n 'HKLM:\\Software\\Wow6432Node\\Microsoft\\Windows\\CurrentVersion\\RunOnce',\n 'HKLM:\\Software\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer\\Run',\n 'HKLM:\\Software\\Microsoft\\Windows NT\\CurrentVersion\\Winlogon',\n 'HKLM:\\System\\CurrentControlSet\\Control\\Session Manager')\nGet-ChildItem Registry::HKEY_USERS -ErrorAction SilentlyContinue | ForEach-Object {\n $keys += \"Registry::$($_.Name)\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\"\n $keys += \"Registry::$($_.Name)\\Software\\Microsoft\\Windows\\CurrentVersion\\RunOnce\" }\nforeach ($k in $keys) { $i = Get-ItemProperty -LiteralPath $k -ErrorAction SilentlyContinue\n if ($i) { $i.PSObject.Properties | Where-Object { $_.Name -notlike 'PS*' } | ForEach-Object {\n  [pscustomobject]@{Chave=$k; Valor=$_.Name; Dados=[string]$_.Value} } } }\n} | ConvertTo-Csv -NoTypeInformation",
+    "descricao": "Chaves Run/RunOnce, Winlogon e Session Manager",
+    "id": "persistencia.run_keys",
+    "ordem": 40,
+    "perfil": "rapido",
+    "saida": "persistencia/run_keys.csv",
+    "tempo_limite": "0s"
+  },
+  {
+    "admin": true,
+    "categoria": "persistencia",
+    "comando": "powershell -NoProfile -NonInteractive -ExecutionPolicy Bypass -Command [Console]::OutputEncoding=[Text.Encoding]::UTF8; $ErrorActionPreference='Continue'; $ProgressPreference='SilentlyContinue'; foreach ($c in '__EventFilter','__EventConsumer','__FilterToConsumerBinding') {\n \"===== $c =====\"; Get-CimInstance -Namespace root\\subscription -ClassName $c -ErrorAction SilentlyContinue | Format-List * | Out-String -Width 4096 }",
+    "descricao": "Assinaturas de eventos WMI",
+    "id": "persistencia.wmi",
+    "ordem": 40,
+    "perfil": "rapido",
+    "saida": "persistencia/wmi_subscriptions.txt",
+    "tempo_limite": "0s"
+  },
+  {
+    "admin": false,
+    "arquivos": [
+      "%ProgramData%\\Microsoft\\Windows\\Start Menu\\Programs\\StartUp\\*",
+      "%SystemDrive%\\Users\\*\\AppData\\Roaming\\Microsoft\\Windows\\Start Menu\\Programs\\Startup\\*"
+    ],
+    "categoria": "persistencia",
+    "descricao": "Pastas Inicializar (Startup)",
+    "id": "persistencia.inicializar",
+    "ordem": 40,
+    "perfil": "rapido",
+    "saida": "",
+    "tempo_limite": "0s"
+  },
+  {
+    "admin": true,
+    "categoria": "logs",
+    "comando": "powershell -NoProfile -NonInteractive -ExecutionPolicy Bypass -Command [Console]::OutputEncoding=[Text.Encoding]::UTF8; $ErrorActionPreference='Continue'; $ProgressPreference='SilentlyContinue'; \u0026 {\n$ini=(Get-Date).AddDays(-30)\n$filtros=@(\n @{LogName='Security'; Id=1102,4624,4625,4648,4672,4688,4697,4698,4702,4720,4722,4724,4728,4732,4738,4740,4756; StartTime=$ini},\n @{LogName='System'; Id=104,7036,7040,7045; StartTime=$ini},\n @{LogName='Microsoft-Windows-PowerShell/Operational'; Id=4103,4104; StartTime=$ini},\n @{LogName='Microsoft-Windows-TaskScheduler/Operational'; Id=106,140,141,200; StartTime=$ini},\n @{LogName='Microsoft-Windows-Windows Defender/Operational'; Id=1006,1007,1116,1117,5001,5007; StartTime=$ini},\n @{LogName='Microsoft-Windows-TerminalServices-LocalSessionManager/Operational'; Id=21,22,24,25; StartTime=$ini})\nforeach ($f in $filtros) { Get-WinEvent -FilterHashtable $f -MaxEvents 20000 -ErrorAction SilentlyContinue | ForEach-Object {\n $m = $_.Message; if (-not $m) { $m = ($_.Properties | ForEach-Object { [string]$_.Value }) -join ' | ' }\n [pscustomobject]@{HorarioUTC=$_.TimeCreated.ToUniversalTime().ToString('o'); Log=$_.LogName; Id=$_.Id; Nivel=$_.LevelDisplayName\n  Provedor=$_.ProviderName; Dados=(($_.Properties | ForEach-Object { [string]$_.Value }) -join ' | ')\n  Mensagem=($m -replace '\\s+',' ').Substring(0, [Math]::Min(1500, ($m -replace '\\s+',' ').Length)) } } }\n} | ConvertTo-Csv -NoTypeInformation",
+    "descricao": "Eventos-chave dos últimos 30 dias (logon, contas, serviços, PowerShell, Defender) em CSV",
+    "id": "logs.eventos_chave",
+    "ordem": 50,
+    "perfil": "rapido",
+    "saida": "logs/eventos_chave.csv",
+    "tempo_limite": "10m0s"
+  },
+  {
+    "admin": true,
+    "categoria": "logs",
+    "descricao": "Log de eventos Security",
+    "exportar": [
+      "wevtutil",
+      "epl",
+      "Security",
+      "{OUT}"
+    ],
+    "id": "logs.evtx.security",
+    "ordem": 50,
+    "perfil": "rapido",
+    "saida": "logs/evtx/Security.evtx",
+    "tempo_limite": "10m0s"
+  },
+  {
+    "admin": true,
+    "categoria": "logs",
+    "descricao": "Log de eventos System",
+    "exportar": [
+      "wevtutil",
+      "epl",
+      "System",
+      "{OUT}"
+    ],
+    "id": "logs.evtx.system",
+    "ordem": 50,
+    "perfil": "rapido",
+    "saida": "logs/evtx/System.evtx",
+    "tempo_limite": "10m0s"
+  },
+  {
+    "admin": true,
+    "categoria": "logs",
+    "descricao": "Log de eventos Microsoft-Windows-PowerShell/Operational",
+    "exportar": [
+      "wevtutil",
+      "epl",
+      "Microsoft-Windows-PowerShell/Operational",
+      "{OUT}"
+    ],
+    "id": "logs.evtx.microsoft-windows-powershell_operational",
+    "ordem": 50,
+    "perfil": "rapido",
+    "saida": "logs/evtx/Microsoft-Windows-PowerShell_Operational.evtx",
+    "tempo_limite": "10m0s"
+  },
+  {
+    "admin": true,
+    "categoria": "logs",
+    "descricao": "Log de eventos Microsoft-Windows-Sysmon/Operational",
+    "exportar": [
+      "wevtutil",
+      "epl",
+      "Microsoft-Windows-Sysmon/Operational",
+      "{OUT}"
+    ],
+    "id": "logs.evtx.microsoft-windows-sysmon_operational",
+    "ordem": 50,
+    "perfil": "rapido",
+    "saida": "logs/evtx/Microsoft-Windows-Sysmon_Operational.evtx",
+    "tempo_limite": "10m0s"
+  },
+  {
+    "admin": true,
+    "categoria": "logs",
+    "descricao": "Log de eventos Microsoft-Windows-Windows Defender/Operational",
+    "exportar": [
+      "wevtutil",
+      "epl",
+      "Microsoft-Windows-Windows Defender/Operational",
+      "{OUT}"
+    ],
+    "id": "logs.evtx.microsoft-windows-windows_defender_operational",
+    "ordem": 50,
+    "perfil": "rapido",
+    "saida": "logs/evtx/Microsoft-Windows-Windows_Defender_Operational.evtx",
+    "tempo_limite": "10m0s"
+  },
+  {
+    "admin": true,
+    "categoria": "logs",
+    "descricao": "Log de eventos Microsoft-Windows-TerminalServices-LocalSessionManager/Operational",
+    "exportar": [
+      "wevtutil",
+      "epl",
+      "Microsoft-Windows-TerminalServices-LocalSessionManager/Operational",
+      "{OUT}"
+    ],
+    "id": "logs.evtx.microsoft-windows-terminalservices-localsessionmanager_operational",
+    "ordem": 50,
+    "perfil": "rapido",
+    "saida": "logs/evtx/Microsoft-Windows-TerminalServices-LocalSessionManager_Operational.evtx",
+    "tempo_limite": "10m0s"
+  },
+  {
+    "admin": true,
+    "categoria": "logs",
+    "descricao": "Log de eventos Application",
+    "exportar": [
+      "wevtutil",
+      "epl",
+      "Application",
+      "{OUT}"
+    ],
+    "id": "logs.evtx.application",
+    "ordem": 50,
+    "perfil": "completo",
+    "saida": "logs/evtx/Application.evtx",
+    "tempo_limite": "10m0s"
+  },
+  {
+    "admin": true,
+    "categoria": "logs",
+    "descricao": "Log de eventos Windows PowerShell",
+    "exportar": [
+      "wevtutil",
+      "epl",
+      "Windows PowerShell",
+      "{OUT}"
+    ],
+    "id": "logs.evtx.windows_powershell",
+    "ordem": 50,
+    "perfil": "completo",
+    "saida": "logs/evtx/Windows_PowerShell.evtx",
+    "tempo_limite": "10m0s"
+  },
+  {
+    "admin": true,
+    "categoria": "logs",
+    "descricao": "Log de eventos Microsoft-Windows-TaskScheduler/Operational",
+    "exportar": [
+      "wevtutil",
+      "epl",
+      "Microsoft-Windows-TaskScheduler/Operational",
+      "{OUT}"
+    ],
+    "id": "logs.evtx.microsoft-windows-taskscheduler_operational",
+    "ordem": 50,
+    "perfil": "completo",
+    "saida": "logs/evtx/Microsoft-Windows-TaskScheduler_Operational.evtx",
+    "tempo_limite": "10m0s"
+  },
+  {
+    "admin": true,
+    "categoria": "logs",
+    "descricao": "Log de eventos Microsoft-Windows-TerminalServices-RemoteConnectionManager/Operational",
+    "exportar": [
+      "wevtutil",
+      "epl",
+      "Microsoft-Windows-TerminalServices-RemoteConnectionManager/Operational",
+      "{OUT}"
+    ],
+    "id": "logs.evtx.microsoft-windows-terminalservices-remoteconnectionmanager_operational",
+    "ordem": 50,
+    "perfil": "completo",
+    "saida": "logs/evtx/Microsoft-Windows-TerminalServices-RemoteConnectionManager_Operational.evtx",
+    "tempo_limite": "10m0s"
+  },
+  {
+    "admin": true,
+    "categoria": "logs",
+    "descricao": "Log de eventos Microsoft-Windows-WMI-Activity/Operational",
+    "exportar": [
+      "wevtutil",
+      "epl",
+      "Microsoft-Windows-WMI-Activity/Operational",
+      "{OUT}"
+    ],
+    "id": "logs.evtx.microsoft-windows-wmi-activity_operational",
+    "ordem": 50,
+    "perfil": "completo",
+    "saida": "logs/evtx/Microsoft-Windows-WMI-Activity_Operational.evtx",
+    "tempo_limite": "10m0s"
+  },
+  {
+    "admin": false,
+    "arquivos": [
+      "%SystemDrive%\\Users\\*\\AppData\\Roaming\\Microsoft\\Windows\\PowerShell\\PSReadLine\\*.txt"
+    ],
+    "categoria": "logs",
+    "descricao": "Histórico PSReadLine dos usuários",
+    "id": "logs.historico_powershell",
+    "ordem": 50,
+    "perfil": "rapido",
+    "saida": "",
+    "tempo_limite": "0s"
+  },
+  {
+    "admin": true,
+    "arquivos": [
+      "%SystemRoot%\\Prefetch\\*.pf"
+    ],
+    "categoria": "execucao",
+    "descricao": "Arquivos Prefetch (evidência de execução)",
+    "id": "execucao.prefetch",
+    "ordem": 50,
+    "perfil": "rapido",
+    "saida": "",
+    "tempo_limite": "0s"
+  },
+  {
+    "admin": true,
+    "categoria": "ntfs",
+    "descricao": "$MFT do volume do sistema, lida do disco em modo bruto",
+    "id": "ntfs.mft",
+    "nativo": "mft",
+    "ordem": 60,
+    "perfil": "completo",
+    "saida": "ntfs/MFT",
+    "tempo_limite": "30m0s"
+  },
+  {
+    "admin": true,
+    "categoria": "registro",
+    "descricao": "Arquivos bloqueados (NTUSER.DAT, UsrClass.dat, Amcache, SRUM) via cópia de sombra temporária",
+    "id": "arquivos.bloqueados",
+    "ordem": 60,
+    "perfil": "completo",
+    "saida": "",
+    "sombra": [
+      "Windows\\AppCompat\\Programs\\Amcache.hve",
+      "Windows\\AppCompat\\Programs\\Amcache.hve.LOG1",
+      "Windows\\AppCompat\\Programs\\Amcache.hve.LOG2",
+      "Users\\*\\NTUSER.DAT",
+      "Users\\*\\ntuser.dat.LOG1",
+      "Users\\*\\ntuser.dat.LOG2",
+      "Users\\*\\AppData\\Local\\Microsoft\\Windows\\UsrClass.dat",
+      "Users\\*\\AppData\\Local\\Microsoft\\Windows\\UsrClass.dat.LOG1",
+      "Users\\*\\AppData\\Local\\Microsoft\\Windows\\UsrClass.dat.LOG2",
+      "Windows\\System32\\sru\\SRUDB.dat",
+      "Windows\\System32\\config\\SYSTEM.LOG1",
+      "Windows\\System32\\config\\SYSTEM.LOG2",
+      "Windows\\System32\\config\\SOFTWARE.LOG1",
+      "Windows\\System32\\config\\SOFTWARE.LOG2",
+      "Users\\*\\AppData\\Roaming\\Microsoft\\Windows\\Recent\\*.lnk"
+    ],
+    "tempo_limite": "20m0s"
+  },
+  {
+    "admin": true,
+    "categoria": "registro",
+    "descricao": "Hive HKLM\\SYSTEM",
+    "exportar": [
+      "reg",
+      "save",
+      "HKLM\\SYSTEM",
+      "{OUT}",
+      "/y"
+    ],
+    "id": "registro.system",
+    "ordem": 60,
+    "perfil": "completo",
+    "saida": "registro/SYSTEM",
+    "tempo_limite": "0s"
+  },
+  {
+    "admin": true,
+    "categoria": "registro",
+    "descricao": "Hive HKLM\\SOFTWARE",
+    "exportar": [
+      "reg",
+      "save",
+      "HKLM\\SOFTWARE",
+      "{OUT}",
+      "/y"
+    ],
+    "id": "registro.software",
+    "ordem": 60,
+    "perfil": "completo",
+    "saida": "registro/SOFTWARE",
+    "tempo_limite": "0s"
+  },
+  {
+    "admin": true,
+    "categoria": "registro",
+    "descricao": "Hive HKLM\\SAM",
+    "exportar": [
+      "reg",
+      "save",
+      "HKLM\\SAM",
+      "{OUT}",
+      "/y"
+    ],
+    "id": "registro.sam",
+    "ordem": 60,
+    "perfil": "completo",
+    "saida": "registro/SAM",
+    "tempo_limite": "0s"
+  },
+  {
+    "admin": true,
+    "categoria": "registro",
+    "descricao": "Hive HKLM\\SECURITY",
+    "exportar": [
+      "reg",
+      "save",
+      "HKLM\\SECURITY",
+      "{OUT}",
+      "/y"
+    ],
+    "id": "registro.security",
+    "ordem": 60,
+    "perfil": "completo",
+    "saida": "registro/SECURITY",
+    "tempo_limite": "0s"
+  },
+  {
+    "admin": false,
+    "categoria": "arquivos",
+    "descricao": "Arquivos em pastas temporárias e públicas, com hash",
+    "id": "arquivos.temporarios",
+    "nativo": "varrer_pastas",
+    "ordem": 60,
+    "perfil": "rapido",
+    "saida": "arquivos/temporarios.csv",
+    "tempo_limite": "10m0s"
+  }
+]
