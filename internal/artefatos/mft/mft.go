@@ -9,6 +9,7 @@ import (
 	"errors"
 	"io"
 	"strings"
+	"time"
 	"unicode/utf16"
 )
 
@@ -22,6 +23,62 @@ type Registro struct {
 	Diretorio bool
 	EmUso     bool
 	Extensao  bool // nome achado num registro de extensão ($ATTRIBUTE_LIST); Diretorio não é confiável
+
+	// Datas do atributo $STANDARD_INFORMATION (as que o Explorer mostra) e
+	// tamanho do conteúdo ($DATA sem nome). Zeradas quando o registro não as tem.
+	Criacao     time.Time
+	Modificacao time.Time
+	MudancaMFT  time.Time
+	Acesso      time.Time
+	Tamanho     uint64
+}
+
+const (
+	atrPadrao = 0x10
+	atrDados  = 0x80
+)
+
+// filetime converte o horário do NTFS (intervalos de 100 ns desde 1601) em UTC.
+func filetime(v uint64) time.Time {
+	const epoca = 116444736000000000
+	if v < epoca || v > 1<<62 {
+		return time.Time{}
+	}
+	v -= epoca
+	return time.Unix(int64(v/10000000), int64(v%10000000)*100).UTC()
+}
+
+// datas preenche as datas e o tamanho a partir dos atributos do registro.
+func datas(reg []byte, x *Registro) {
+	le := binary.LittleEndian
+	off := int(le.Uint16(reg[0x14:]))
+	for off+16 <= len(reg) {
+		tipo := le.Uint32(reg[off:])
+		if tipo == atrFim {
+			return
+		}
+		tam := int(le.Uint32(reg[off+4:]))
+		if tam < 16 || off+tam > len(reg) {
+			return
+		}
+		a := reg[off : off+tam]
+		off += tam
+		residente := a[8] == 0
+		switch {
+		case tipo == atrPadrao && residente && tam >= 0x18:
+			vt, vo := int(le.Uint32(a[0x10:])), int(le.Uint16(a[0x14:]))
+			if vt >= 32 && vo+vt <= tam {
+				v := a[vo:]
+				x.Criacao, x.Modificacao, x.MudancaMFT, x.Acesso = filetime(le.Uint64(v)), filetime(le.Uint64(v[8:])), filetime(le.Uint64(v[16:])), filetime(le.Uint64(v[24:]))
+			}
+		case tipo == atrDados && a[9] == 0: // fluxo principal, sem nome
+			if residente && tam >= 0x18 {
+				x.Tamanho = uint64(le.Uint32(a[0x10:]))
+			} else if !residente && tam >= 0x38 && le.Uint64(a[0x10:]) == 0 {
+				x.Tamanho = le.Uint64(a[0x30:])
+			}
+		}
+	}
 }
 
 const (
@@ -63,6 +120,9 @@ func Percorrer(r io.Reader, fn func(Registro) error) error {
 		}
 		if !nome(reg, &x) {
 			continue
+		}
+		if !x.Extensao {
+			datas(reg, &x)
 		}
 		if err := fn(x); err != nil {
 			return err

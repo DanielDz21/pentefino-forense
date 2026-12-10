@@ -59,6 +59,14 @@ jobs:
               max_arquivo_mb: 4096
               ntfs: ['\$Extend\$UsnJrnl:$J']
               omitir_esparso_inicial: true
+            - id: conf.mft
+              descricao: '$MFT do volume do sistema (perfil completo), para conferir o bodyfile exportado'
+              categoria: ntfs
+              fase: arquivos
+              admin: true
+              tempo_limite: 30m
+              nativo: mft
+              saida: ntfs/MFT
           EOF
           ./triagem.exe coletar -caso EZ-${{ github.run_number }} -responsavel "GitHub Actions" -saida saida -analisar=false -definicoes conf-def
       - name: Interpretar com o triagem e com as ferramentas de referência
@@ -94,6 +102,11 @@ jobs:
             Copy-Item -LiteralPath $j -Destination 'usn\$J'
             ./triagem.exe interpretar -tipo usn -saida nosso\usn.jsonl 'usn\$J'
             & (exe MFTECmd) -f 'usn\$J' --csv ezout\usn
+          }
+          # bodyfile exportado da $MFT x MFTECmd sobre a mesma $MFT
+          if (Test-Path -LiteralPath (Join-Path $d 'ntfs\MFT')) {
+            ./triagem.exe exportar -formato bodyfile -sem-sigma -saida nosso $d
+            & (exe MFTECmd) -f (Join-Path $d 'ntfs\MFT') --csv ezout\mft
           }
           # atalhos do menu Iniciar: existem em toda instalação do Windows
           New-Item -ItemType Directory lnks | Out-Null

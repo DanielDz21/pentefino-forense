@@ -199,6 +199,53 @@ if nj or mj:
 else:
     print("AVISO Jump Lists: o usuário da CI não tem Jump Lists automáticas")
 
+# ---- Bodyfile exportado da $MFT: MFTECmd ----
+corpo = os.path.join(nosso, "bodyfile.txt")
+mm = [r for r in csv_com("LastRecordChange0x10") if r.get("IsAds", "False") != "True"]
+if os.path.exists(corpo) and mm:
+    deles = {}
+    for r in mm:
+        deles.setdefault((int(r["EntryNumber"]), int(r["SequenceNumber"])), []).append(r)
+
+    def seg(s):
+        t = ts(s)
+        return int(t.timestamp()) if t else 0
+
+    dif, vistos = [], set()
+    with open(corpo, encoding="utf-8") as f:
+        for linha in f:
+            c = linha.rstrip("\n").split("|")
+            ent, seq = (int(v) for v in c[2].split("-"))
+            vistos.add((ent, seq))
+            candidatos = deles.get((ent, seq))
+            if not candidatos:
+                dif.append(f"registro {ent}-{seq} ({c[1]}) ausente no MFTECmd")
+                continue
+            nosso_reg = (int(c[7]), int(c[8]), int(c[9]), int(c[10]))
+            caminho = c[1].replace(" (deleted)", "")[2:].replace("/", "\\").lower()
+            ok = False
+            for r in candidatos:
+                dele = (seg(r["LastAccess0x10"]), seg(r["LastModified0x10"]), seg(r["LastRecordChange0x10"]), seg(r["Created0x10"]))
+                pai = r["ParentPath"].lstrip(".").lower()
+                caminho_dele = (pai.rstrip("\\") + "\\" + r["FileName"]).lower()
+                desconhecido = "pathunknown" in pai or caminho.startswith("\\?")
+                if dele == nosso_reg and (desconhecido or caminho_dele == caminho or ent == 5) \
+                        and (c[3].startswith("d") == (r["IsDirectory"] == "True")) \
+                        and (c[3].startswith("d") or int(r["FileSize"] or 0) == int(c[6])) \
+                        and (("(deleted)" in c[1]) == (r["InUse"] != "True")):
+                    ok = True
+                    break
+            if not ok:
+                r = candidatos[0]
+                dif.append(f"{ent}-{seq}: nós {linha.strip()} | MFTECmd {r['ParentPath']}\\{r['FileName']} tam {r['FileSize']} "
+                           f"A {r['LastAccess0x10']} M {r['LastModified0x10']} C {r['LastRecordChange0x10']} B {r['Created0x10']} dir {r['IsDirectory']} uso {r['InUse']}")
+    faltam = [k for k in deles if k not in vistos]
+    confere("Bodyfile da $MFT x MFTECmd", not dif and not faltam,
+            f"{len(vistos)} registros nossos, {len(deles)} do MFTECmd" + (f"; {len(faltam)} só no MFTECmd, ex.: {faltam[:3]}" if faltam else "")
+            + ("; " + "; ".join(dif[:6]) + f" (total {len(dif)})" if dif else ""))
+else:
+    print("AVISO Bodyfile: $MFT não coletada ou MFTECmd sem saída")
+
 if falhas:
     print("\nDivergências em: " + ", ".join(falhas))
     sys.exit(1)

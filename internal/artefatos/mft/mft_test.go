@@ -1,0 +1,107 @@
+package mft
+
+import (
+	"bytes"
+	"encoding/binary"
+	"testing"
+	"time"
+	"unicode/utf16"
+)
+
+// registro monta um registro FILE de 1024 bytes com $STANDARD_INFORMATION,
+// $FILE_NAME e $DATA, com a marca de fixup aplicada como no disco.
+func registro(seq uint16, flags uint16, pai uint64, nome string, datas [4]uint64, residente bool, tam uint64) []byte {
+	le := binary.LittleEndian
+	r := make([]byte, 1024)
+	copy(r, "FILE")
+	le.PutUint16(r[4:], 0x30) // posição do vetor de fixup
+	le.PutUint16(r[6:], 3)    // marca + 2 setores
+	le.PutUint16(r[0x10:], seq)
+	le.PutUint16(r[0x14:], 0x38)
+	le.PutUint16(r[0x16:], flags)
+	le.PutUint32(r[0x1C:], 1024)
+	off := 0x38
+	atributo := func(tipo uint32, valor []byte) {
+		t := (0x18 + len(valor) + 7) &^ 7
+		le.PutUint32(r[off:], tipo)
+		le.PutUint32(r[off+4:], uint32(t))
+		le.PutUint32(r[off+0x10:], uint32(len(valor)))
+		le.PutUint16(r[off+0x14:], 0x18)
+		copy(r[off+0x18:], valor)
+		off += t
+	}
+	si := make([]byte, 48)
+	for i, d := range datas {
+		le.PutUint64(si[8*i:], d)
+	}
+	atributo(0x10, si)
+	u := utf16.Encode([]rune(nome))
+	fn := make([]byte, 66+2*len(u))
+	le.PutUint64(fn, pai|1<<48)
+	fn[64], fn[65] = byte(len(u)), 1
+	for i, c := range u {
+		le.PutUint16(fn[66+2*i:], c)
+	}
+	atributo(0x30, fn)
+	if residente {
+		atributo(0x80, make([]byte, tam))
+	} else {
+		le.PutUint32(r[off:], 0x80)
+		le.PutUint32(r[off+4:], 0x48)
+		r[off+8] = 1
+		le.PutUint64(r[off+0x30:], tam)
+		off += 0x48
+	}
+	le.PutUint32(r[off:], 0xFFFFFFFF)
+	// fixup: o fim de cada setor recebe a marca e o valor original vai para o vetor
+	le.PutUint16(r[0x30:], 0xBEEF)
+	for i := 1; i <= 2; i++ {
+		copy(r[0x30+2*i:], r[i*512-2:i*512])
+		le.PutUint16(r[i*512-2:], 0xBEEF)
+	}
+	return r
+}
+
+func ft(t time.Time) uint64 { return uint64(t.UnixNano()/100) + 116444736000000000 }
+
+func TestDatasETamanho(t *testing.T) {
+	cr := time.Date(2026, 11, 3, 10, 0, 0, 123456700, time.UTC)
+	mo, mu, ac := cr.Add(time.Hour), cr.Add(2*time.Hour), cr.Add(3*time.Hour)
+	var img bytes.Buffer
+	img.Write(registro(1, 3, 5, "Users", [4]uint64{ft(cr), ft(cr), ft(cr), ft(cr)}, true, 0))               // 0: diretório
+	img.Write(registro(2, 1, 0, "relatório.docx", [4]uint64{ft(cr), ft(mo), ft(mu), ft(ac)}, false, 5<<30)) // 1: arquivo grande
+	img.Write(registro(7, 0, 0, "apagado.exe", [4]uint64{ft(cr), ft(mo), 0, 1}, true, 300))                 // 2: apagado, datas inválidas
+	img.Write(make([]byte, 1024))                                                                           // 3: vazio
+	var rs []Registro
+	if err := Percorrer(&img, func(x Registro) error { rs = append(rs, x); return nil }); err != nil {
+		t.Fatal(err)
+	}
+	if len(rs) != 3 {
+		t.Fatalf("%d registros", len(rs))
+	}
+	if d := rs[0]; !d.Diretorio || !d.EmUso || d.Nome != "Users" || d.Tamanho != 0 || !d.Criacao.Equal(cr) {
+		t.Errorf("diretório: %+v", d)
+	}
+	if a := rs[1]; a.Diretorio || a.Nome != "relatório.docx" || a.Tamanho != 5<<30 || !a.Criacao.Equal(cr) || !a.Modificacao.Equal(mo) || !a.MudancaMFT.Equal(mu) || !a.Acesso.Equal(ac) || a.Sequencia != 2 {
+		t.Errorf("arquivo: %+v", a)
+	}
+	if a := rs[2]; a.EmUso || a.Tamanho != 300 || !a.MudancaMFT.IsZero() || !a.Acesso.IsZero() || !a.Modificacao.Equal(mo) {
+		t.Errorf("apagado: %+v", a)
+	}
+}
+
+func FuzzPercorrer(f *testing.F) {
+	d := [4]uint64{ft(time.Now()), 0, 1 << 63, 5}
+	f.Add(registro(1, 1, 5, "a.txt", d, true, 10))
+	f.Add(registro(1, 3, 5, "pasta", d, false, 1<<40))
+	f.Fuzz(func(t *testing.T, b []byte) {
+		_ = Percorrer(bytes.NewReader(b), func(x Registro) error {
+			for _, h := range []time.Time{x.Criacao, x.Modificacao, x.MudancaMFT, x.Acesso} {
+				if !h.IsZero() && (h.Year() < 1970 || h.Year() > 60000) {
+					t.Fatalf("data fora do intervalo: %v", h)
+				}
+			}
+			return nil
+		})
+	})
+}

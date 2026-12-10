@@ -371,7 +371,8 @@ func analisarNavegacao(ns []Navegacao, execs []Execucao) ([]Achado, []Evento) {
 				continue
 			}
 			if !n.Horario.IsZero() {
-				linha = append(linha, Evento{Horario: n.Horario, Fonte: "navegador", Tipo: "página visitada", Descricao: resumir(n.URL+" "+n.Titulo+" ("+quem+")", 400), Arquivo: n.Arquivo})
+				linha = append(linha, Evento{Horario: n.Horario, Fonte: "navegador", Tipo: "página visitada", Descricao: resumir(n.URL+" "+n.Titulo+" ("+quem+")", 400), Arquivo: n.Arquivo,
+					Campos: campos("url", n.URL, "usuario", n.Usuario, "navegador", n.Navegador, "titulo", n.Titulo)})
 			}
 			continue
 		}
@@ -382,7 +383,8 @@ func analisarNavegacao(ns []Navegacao, execs []Execucao) ([]Achado, []Evento) {
 		if n.Origem != "" && n.Origem != n.URL {
 			trecho += " | página de origem: " + n.Origem
 		}
-		ev := Evento{Horario: n.Horario, Fonte: "navegador", Tipo: "download", Descricao: resumir(n.URL+" -> "+n.Destino+" ("+quem+", "+n.Estado+")", 400), Arquivo: n.Arquivo}
+		ev := Evento{Horario: n.Horario, Fonte: "navegador", Tipo: "download", Descricao: resumir(n.URL+" -> "+n.Destino+" ("+quem+", "+n.Estado+")", 400), Arquivo: n.Arquivo,
+			Campos: campos("url", n.URL, "usuario", n.Usuario, "navegador", n.Navegador, "destino", n.Destino, "sha256", n.SHA256, "origem", n.Origem)}
 		chave := "navdl|" + strings.ToLower(n.URL) + "|" + strings.ToLower(n.Destino)
 		nome := baseNome(strings.ReplaceAll(n.Destino, "/", `\`))
 		if n.Sinalizado != "" {

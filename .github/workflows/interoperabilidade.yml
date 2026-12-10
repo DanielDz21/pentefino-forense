@@ -1,0 +1,79 @@
+name: Interoperabilidade
+
+# Importa as exportações do triagem em ferramentas de verdade, em contêiner:
+# Elasticsearch (ECS com mapeamento oficial em modo estrito), OpenSearch e
+# Timesketch. Roda sob demanda e quando a exportação muda.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["internal/analysis/exportar*.go", "internal/analysis/linha_tempo.go", "lab/conferir_ecs.py", "lab/conferir_timesketch.py", ".github/workflows/interoperabilidade.yml"]
+
+permissions:
+  contents: read
+
+env:
+  VERSAO_ECS: v8.11.0
+  VERSAO_TIMESKETCH: "20261014"
+
+jobs:
+  importar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: Atacar a máquina (cenários do laboratório), coletar e exportar
+        run: |
+          go build -o triagem ./cmd/triagem
+          sudo apt-get update -qq && sudo apt-get install -y -qq auditd || true
+          sudo systemctl start auditd || true
+          sudo sh lab/linux/simular.sh --sim-estou-no-laboratorio
+          sudo ./triagem coletar -caso INTEROP-${{ github.run_number }} -responsavel "GitHub Actions" -perfil completo -saida coleta -analisar=false > /dev/null
+          sudo chown -R "$(id -u)" coleta
+          ./triagem exportar -saida exportado coleta/*.zip
+          wc -l exportado/*
+          test -s exportado/timesketch.jsonl && test -s exportado/ecs_bulk.ndjson && test -s exportado/linha_do_tempo_l2t.csv && test -s exportado/bodyfile.txt
+      - name: Elasticsearch com o mapeamento oficial do ECS em modo estrito
+        run: |
+          curl -fsSL -o modelo_ecs.json "https://raw.githubusercontent.com/elastic/ecs/$VERSAO_ECS/generated/elasticsearch/legacy/template.json"
+          docker run -d --name es -p 127.0.0.1:9200:9200 -e discovery.type=single-node -e xpack.security.enabled=false \
+            -e ES_JAVA_OPTS="-Xms1g -Xmx1g" docker.elastic.co/elasticsearch/elasticsearch:8.15.3
+          for i in $(seq 1 60); do curl -fs http://127.0.0.1:9200 >/dev/null && break; sleep 3; done
+          python3 lab/conferir_ecs.py http://127.0.0.1:9200 modelo_ecs.json exportado/ecs_bulk.ndjson
+          docker rm -f es
+      - name: Linha do tempo em CSV (l2tcsv) e bodyfile abrem nas ferramentas de referência
+        run: |
+          sudo apt-get install -y -qq sleuthkit
+          mactime -b exportado/bodyfile.txt -d 2020-01-01 > mactime.csv
+          echo "mactime: $(wc -l < mactime.csv) linhas a partir de $(wc -l < exportado/bodyfile.txt) arquivos"
+          test "$(wc -l < mactime.csv)" -gt "$(wc -l < exportado/bodyfile.txt)"
+          python3 - <<'PY'
+          import csv
+          linhas = list(csv.DictReader(open("exportado/linha_do_tempo_l2t.csv", encoding="utf-8")))
+          colunas = ["date", "time", "timezone", "MACB", "source", "sourcetype", "type", "user", "host", "short", "desc", "version", "filename", "inode", "notes", "format", "extra"]
+          assert list(linhas[0].keys()) == colunas, list(linhas[0].keys())
+          assert all(l["timezone"] == "UTC" and len(l["MACB"]) == 4 and l["desc"] for l in linhas)
+          print("l2tcsv:", len(linhas), "linhas com as 17 colunas do log2timeline")
+          PY
+      - name: Timesketch (importação real pela API)
+        run: |
+          git clone -q --depth 1 --branch "$VERSAO_TIMESKETCH" https://github.com/google/timesketch.git ts
+          (cd ts/docker/e2e && docker compose up -d --build --quiet-pull 2>&1 | tail -5)
+          for i in $(seq 1 90); do curl -fs -o /dev/null http://127.0.0.1/login/ && break; sleep 5; done
+          curl -fs -o /dev/null http://127.0.0.1/login/ || { (cd ts/docker/e2e && docker compose logs --tail 60 timesketch); exit 1; }
+          python3 -m venv venv && ./venv/bin/pip install -q ./ts/api_client/python ./ts/importer_client/python
+          ./venv/bin/python lab/conferir_timesketch.py http://127.0.0.1 test test exportado/timesketch.jsonl \
+            || { (cd ts/docker/e2e && docker compose logs --tail 80 timesketch); exit 1; }
+      - name: OpenSearch (o mesmo do Timesketch e do indexador do Wazuh) aceita o ECS
+        run: |
+          rede=$(docker inspect -f '{{range $k, $v := .NetworkSettings.Networks}}{{$k}}{{end}}' "$(cd ts/docker/e2e && docker compose ps -q opensearch)")
+          docker run --rm --network "$rede" -v "$PWD:/t" -w /t python:3.12-slim python lab/conferir_ecs.py http://opensearch:9200 - exportado/ecs_bulk.ndjson
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: exportacoes
+          path: exportado/
+          retention-days: 7
