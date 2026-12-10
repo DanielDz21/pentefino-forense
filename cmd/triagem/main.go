@@ -55,6 +55,8 @@ func main() {
 		err = cmdKeys(os.Args[2:])
 	case "assinar":
 		err = cmdSign(os.Args[2:])
+	case "interpretar":
+		err = cmdInterpretar(os.Args[2:])
 	case "definicoes", "definições":
 		err = cmdDefinicoes(os.Args[2:])
 	case "versao", "-v", "--version":
@@ -80,6 +82,7 @@ Comandos:
   analisar    gera relatório de triagem, linha do tempo e rascunho ANPD de uma coleta
   chaves      gera o par de chaves para assinar pacotes de evidência
   assinar     assina um pacote e, opcionalmente, obtém carimbo do tempo (RFC 3161)
+  interpretar lê .evtx, .pf e hives do registro avulsos e escreve JSON (um objeto por linha)
   listar      mostra os artefatos coletados por sistema e perfil
   definicoes  exporta ou valida as definições de artefatos (YAML)
   versao      mostra a versão
