@@ -73,6 +73,31 @@ A assinatura pode ser conferida no **Verificador de Conformidade do ITI** (<http
 
 Para ter também o carimbo de uma ACT credenciada na ICP-Brasil, informe a URL da ACT contratada em `-tsa`.
 
-## 5. Onde registrar
+## 5. Cifrar o pacote
+
+A assinatura prova quem fez a coleta e que ela não mudou; ela não esconde o
+conteúdo. Quando o pacote vai ficar no equipamento investigado, numa pasta de
+rede ou num armazenamento de terceiros, cifre-o com a chave pública da equipe:
+
+```bash
+# uma vez: a privada fica com a equipe, a pública vai com o coletor
+triagem chaves -cifragem -saida chaves/
+
+# na coleta (pode combinar com -chave e -tsa: a assinatura é feita antes de cifrar)
+triagem coletar -caso INC-2027-001 -responsavel "Daniel" -saida E:\coletas -cifrar E:\chaves\triagem_cifra_chave_publica.txt
+
+# na estação da equipe
+triagem decifrar -chave chaves/triagem_cifra_chave_privada.txt coletas/PACOTE.zip.age
+triagem verificar -chave-publica chaves/triagem_chave_publica.pem coletas/PACOTE.zip
+```
+
+- O resultado é `PACOTE.zip.age`, com `PACOTE.zip.age.sha256` para conferir a transferência. O `.sha256`, o `.sig` e o `.tsr` do pacote original continuam ao lado: são eles que o `decifrar` e o `verificar` usam depois.
+- A pasta da coleta e o `.zip` em claro são apagados depois que o pacote cifrado é gravado e relido. O apagamento é o comum do sistema de arquivos, não uma sobrescrita: em disco do próprio equipamento, o conteúdo pode ser recuperável por ferramenta forense. Prefira gravar em mídia da equipe.
+- O relatório de análise ficaria em claro ao lado do pacote, por isso não é gerado com `-cifrar`, a menos que `-analisar` seja pedido. Gere-o depois de decifrar, com `triagem analisar`.
+- `-cifrar` aceita várias chaves (separadas por vírgula ou uma por linha no arquivo): qualquer uma das privadas abre.
+- O formato é o [age](https://age-encryption.org/v1) com chaves X25519. O pacote também abre com `age --decrypt -i chave_privada.txt`, sem depender desta ferramenta.
+- Quem perde a chave privada perde o acesso aos pacotes. Guarde uma cópia fora da estação de trabalho.
+
+## 6. Onde registrar
 
 Anote no formulário de cadeia de custódia: o SHA-256 do pacote, a impressão digital da chave que assinou e o horário do carimbo do tempo. Guarde `.zip`, `.sha256`, `.sig`, `.tsr` e, se houver, `.p7s` juntos.

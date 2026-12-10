@@ -10,7 +10,7 @@ e entrega um <b>relatório de triagem em português</b> que diz o que é suspeit
 ![Go](https://img.shields.io/badge/Go-1.22%2B-00ADD8?logo=go&logoColor=white)
 ![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011%20%7C%20Server%202016%2B-0078D6?logo=windows&logoColor=white)
 ![Linux](https://img.shields.io/badge/Linux-Debian%20%7C%20Ubuntu%20%7C%20RHEL-FCC624?logo=linux&logoColor=black)
-![Dependências](https://img.shields.io/badge/depend%C3%AAncias-1%20(yaml.v3)-success)
+![Dependências](https://img.shields.io/badge/depend%C3%AAncias-2%20(yaml.v3%2C%20age)-success)
 ![Licença](https://img.shields.io/badge/licen%C3%A7a-Apache%202.0-blue)
 [![CI](https://github.com/DanielDz21/triagem-forense/actions/workflows/ci.yml/badge.svg)](https://github.com/DanielDz21/triagem-forense/actions/workflows/ci.yml)
 ![Versão](https://img.shields.io/badge/vers%C3%A3o-0.2.0-blue)
@@ -66,10 +66,11 @@ Ferramentas consagradas como KAPE, Velociraptor, CyLR e UAC são excelentes para
 
 | | |
 |---|---|
-| 📦 **Binário único, sem instalação** | Escrito em Go, com uma única dependência externa. Roda a partir de um pendrive, sem Python, sem .NET e sem instalar nada no equipamento investigado. |
+| 📦 **Binário único, sem instalação** | Escrito em Go, com duas dependências externas (YAML e cifragem age). Roda a partir de um pendrive, sem Python, sem .NET e sem instalar nada no equipamento investigado. |
 | ⏱️ **Ordem de volatilidade** | Coleta primeiro o que se perde mais rápido (processos e conexões) e por último o que persiste (logs e arquivos). |
 | 🔐 **SHA-256 de tudo** | Cada evidência tem seu hash calculado no momento em que é gravada. O manifesto, o pacote final e o próprio executável da ferramenta também têm hash. |
 | 📝 **Cadeia de custódia** | Gera o registro com caso, responsável, equipamento, horários em UTC, ferramenta e hashes, além de campos para assinar as transferências. |
+| 🔒 **Pacote cifrado** | Com `-cifrar`, o pacote sai cifrado com a chave pública da equipe (formato [age](https://age-encryption.org)) e as cópias em claro são apagadas: pode ficar no equipamento, numa pasta de rede ou num armazenamento de terceiros. Só a chave privada abre (`triagem decifrar`). |
 | ✅ **Verificação posterior** | O comando `verificar` recalcula os hashes e aponta qualquer arquivo alterado, removido ou acrescentado depois da coleta. |
 | 🛡️ **Resistente a adulteração local** | Só executa programas de diretórios do sistema, com `PATH` controlado. No Linux, processos e conexões são lidos direto do `/proc`, sem depender de `ps` ou `ss`, que um atacante pode ter trocado. |
 | 👻 **Detecta binários apagados** | No Linux, calcula o hash do executável de cada processo via `/proc/<pid>/exe`, o que funciona mesmo depois que o malware apagou o próprio arquivo do disco. |
@@ -165,6 +166,8 @@ erro: RESULTADO: 2 divergência(s) encontrada(s)
 | `triagem chaves -saida pasta` | Gera o par de chaves da equipe para assinar pacotes |
 | `triagem assinar -chave chave.pem [-tsa padrao] <pacote.zip>` | Assina um pacote e obtém carimbo do tempo RFC 3161 |
 | `triagem listar [-so windows\|linux] [-perfil rapido\|completo\|<cenário>] [-definicoes pasta] [-markdown]` | Lista os artefatos que serão coletados |
+| `triagem chaves -cifragem [-saida pasta]` | Gera o par de chaves de cifragem do pacote |
+| `triagem decifrar -chave <privada> [-saida pasta] <pacote.zip.age>` | Abre um pacote cifrado e confere o hash registrado na coleta |
 | `triagem perfis [-markdown] [-definicoes pasta]` | Mostra os perfis por cenário e as perguntas que cada um responde |
 | `triagem definicoes -exportar pasta` / `-validar pasta` | Exporta as definições embutidas como ponto de partida, ou valida as definições da equipe |
 | `triagem versao` | Mostra a versão, o sistema e a arquitetura |
@@ -188,6 +191,7 @@ erro: RESULTADO: 2 divergência(s) encontrada(s)
 | `-tsa` | | URL de carimbo do tempo RFC 3161 (`padrao` = DigiCert). Requer internet |
 | `-definicoes` | | Pasta com definições de artefatos da equipe (`*.yaml`), somadas às embutidas. Veja [docs/DEFINICOES.md](docs/DEFINICOES.md) |
 | `-max-total` | `0` (sem limite) | Tamanho máximo, em MB, da coleta inteira. Atingido o limite, o restante é ignorado e o corte fica no manifesto |
+| `-cifrar` | desligado | Chave pública de cifragem da equipe (`age1...` ou arquivo). O pacote sai como `.zip.age`, as cópias em claro são apagadas e o relatório só é gerado se `-analisar` for pedido |
 | `-silencioso` | desligado | Não escreve no console, para disparo por GPO, Intune ou agendador. O progresso fica em `coleta.log` |
 
 ### Perfis
@@ -559,7 +563,7 @@ O desenho completo, com as decisões de projeto e o plano de validação em labo
 
 ## 🔨 Compilar a partir do código
 
-Requer [Go](https://go.dev/dl/) 1.22 ou superior. A única dependência externa é [`gopkg.in/yaml.v3`](https://github.com/go-yaml/yaml) (licenças MIT e Apache 2.0), para ler as definições de artefatos.
+Requer [Go](https://go.dev/dl/) 1.22 ou superior. As dependências externas são [`filippo.io/age`](https://github.com/FiloSottile/age) (BSD) e [`gopkg.in/yaml.v3`](https://github.com/go-yaml/yaml) (licenças MIT e Apache 2.0), para ler as definições de artefatos.
 
 ```bash
 git clone https://github.com/DanielDz21/triagem-forense.git

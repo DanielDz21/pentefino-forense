@@ -25,7 +25,8 @@ fim deste arquivo).
   arquivos da coleta, mensagens de commit, nomes de identificadores novos.
 - **Licença Apache 2.0.** Dependência externa nova é permitida "com equilíbrio":
   só quando poupa muito trabalho, licença compatível, projeto mantido, versão
-  fixada, registrada no [NOTICE](NOTICE). Hoje a única é `gopkg.in/yaml.v3`.
+  fixada, registrada no [NOTICE](NOTICE). Hoje são `gopkg.in/yaml.v3` e `filippo.io/age` (cifragem do pacote; traz
+  `golang.org/x/crypto` e `x/sys`).
   Candidatas previstas: SSH (`golang.org/x/crypto/ssh`) e SQLite puro Go.
 - **Repositório privado.** Não tornar público sem o mantenedor decidir (é a
   última etapa da Fase 4).
@@ -48,7 +49,7 @@ go test ./internal/artefatos/evtx -fuzz FuzzChunk -fuzztime 60s   # fuzzing dos 
 
 Subcomandos: `coletar`, `verificar`, `listar` (`-so windows -markdown` gera a
 tabela de docs/DESENHO.md), `analisar`, `interpretar` (artefato solto para
-JSON lines), `chaves`, `assinar`, `definicoes`, `perfis`, `versao`.
+JSON lines), `chaves`, `assinar`, `decifrar`, `definicoes`, `perfis`, `versao`.
 
 ## Mapa do código
 
@@ -60,6 +61,7 @@ JSON lines), `chaves`, `assinar`, `definicoes`, `perfis`, `versao`.
 | `internal/collector/` | Execução da coleta, leitor NTFS bruto (`ntfs*.go`), VSS, limites |
 | `internal/evidence/` | Manifesto, hashes, cadeia de custódia, pacote .zip |
 | `internal/assinatura/` | Ed25519 e carimbo do tempo RFC 3161 |
+| `internal/cifra/` | Pacote cifrado no formato age (`coletar -cifrar`, `decifrar`, `chaves -cifragem`) |
 | `internal/artefatos/evtx/` | Leitor EVTX próprio (BinXML) |
 | `internal/artefatos/prefetch/` | Prefetch v17 a v31, incluindo MAM/LZXPRESS Huffman |
 | `internal/artefatos/registro/` | Leitor regf com replay de .LOG1/.LOG2; Shimcache, Amcache, UserAssist, BAM, serviços, autoexecução, USB |
@@ -101,7 +103,7 @@ JSON lines), `chaves`, `assinar`, `definicoes`, `perfis`, `versao`.
   PR #2, com os P1 e os três P2: USN/LNK/Jump Lists, navegadores e Linux).
 - Próximos passos de código, pela ordem do plano:
   1. Fase 3 (v0.5.0), em andamento na branch `fase3-escala`: perfis por
-     cenário prontos; faltam pacote cifrado + `decifrar`, envio
+     cenário e pacote cifrado + `decifrar` prontos; faltam envio
      HTTPS/pasta de rede, `triagem remoto` (SSH/WinRM), `triagem consolidar`.
   2. Fase 4 (v1.0.0): exportação Timesketch/ECS/bodyfile, PDF para laudo,
      SBOM e build reproduzível, docs PT/EN e início rápido.

@@ -44,6 +44,25 @@ jobs:
           ./triagem verificar -chave-publica chaves/triagem_chave_publica.pem saida/*.zip
           test -f saida/*.zip.sig && test -f saida/*.zip.tsr
           test -f saida/*_analise/relatorio.html && test -f saida/*_analise/comunicado_anpd_rascunho.html
+      - name: Pacote cifrado só abre com a chave privada
+        shell: bash
+        run: |
+          ./triagem chaves -cifragem -saida chaves
+          ./triagem chaves -cifragem -saida outra
+          ./triagem coletar -caso CIFRA-${{ github.run_number }} -responsavel "GitHub Actions" -perfil volateis -saida cifrada \
+            -chave chaves/triagem_chave_privada.pem -cifrar chaves/triagem_cifra_chave_publica.txt
+          # nada em claro sobra: nem a pasta da coleta, nem o .zip, nem o relatório
+          test "$(ls cifrada | grep -cv -e '\.zip\.age$' -e '\.zip\.age\.sha256$' -e '\.zip\.sha256$' -e '\.zip\.sig$')" = 0
+          if ./triagem verificar cifrada/*.zip.age; then echo "verificar deveria recusar o pacote cifrado"; exit 1; fi
+          if ./triagem decifrar -chave outra/triagem_cifra_chave_privada.txt -saida errada cifrada/*.zip.age; then echo "abriu com a chave errada"; exit 1; fi
+          ./triagem decifrar -chave chaves/triagem_cifra_chave_privada.txt -saida aberta cifrada/*.zip.age
+          ./triagem verificar -chave-publica chaves/triagem_chave_publica.pem aberta/*.zip
+      - name: O pacote cifrado abre com a ferramenta age (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get install -y -qq age
+          age --decrypt -i chaves/triagem_cifra_chave_privada.txt -o pelo-age.zip cifrada/*.zip.age
+          cmp pelo-age.zip aberta/*.zip
       - name: Conferir $MFT e arquivos bloqueados (Windows)
         if: runner.os == 'Windows'
         shell: pwsh
