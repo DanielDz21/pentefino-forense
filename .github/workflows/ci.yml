@@ -109,14 +109,15 @@ jobs:
           lab/remoto/subir.sh parar
       - name: Coleta remota por WinRM, sem sobrar nada na máquina (Windows)
         if: runner.os == 'Windows'
-        shell: pwsh
+        shell: powershell
         run: |
           $senha = "Tr1agem-" + [guid]::NewGuid().ToString("N").Substring(0, 16) + "!"
-          net user triagemlab $senha /add | Out-Null
-          net localgroup Administrators triagemlab /add | Out-Null
+          New-LocalUser -Name triagemlab -Password (ConvertTo-SecureString $senha -AsPlainText -Force) -PasswordNeverExpires | Out-Null
+          Add-LocalGroupMember -Group Administrators -Member triagemlab
           reg add HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System /v LocalAccountTokenFilterPolicy /t REG_DWORD /d 1 /f | Out-Null
           Enable-PSRemoting -Force -SkipNetworkProfileCheck | Out-Null
           $cert = New-SelfSignedCertificate -DnsName localhost -CertStoreLocation Cert:\LocalMachine\My
+          Get-ChildItem WSMan:\localhost\Listener | Where-Object { $_.Keys -contains "Transport=HTTPS" } | Remove-Item -Recurse -Force
           New-Item -Path WSMan:\localhost\Listener -Transport HTTPS -Address * -CertificateThumbPrint $cert.Thumbprint -Force | Out-Null
           $impressao = ([BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash($cert.RawData)) -replace '-', '').ToLower()
           $env:TRIAGEM_SENHA = $senha
