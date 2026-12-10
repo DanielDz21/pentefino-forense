@@ -58,8 +58,9 @@ def main():
         if any("[" in k or k.endswith("_len") for k, _ in args):
             pulados += 1  # argumento partido em pedaços: o ausearch mostra cada pedaço
             continue
-        esperado = " ".join(v for k, v in args if k != "argc")
-        candidatos = comandos.get(serial, [])
+        # o ausearch deixa um espaço (ou os campos do formato enriched) depois do último argumento
+        esperado = " ".join(v for k, v in args if k != "argc").split("\x1d")[0].rstrip()
+        candidatos = [c.rstrip() for c in comandos.get(serial, [])]
         comparados += 1
         if esperado not in candidatos and len(erros) < 10:
             erros.append(f"serial {serial}: ausearch {esperado!r}; nosso {candidatos!r}")

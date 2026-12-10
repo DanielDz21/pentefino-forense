@@ -575,8 +575,8 @@ O workflow [`laboratorio.yml`](.github/workflows/laboratorio.yml) executa o rote
 
 | Sistema | Cenários detectados | Falsos positivos na linha de base |
 |---|---|---|
-| Windows Server (GitHub Actions) | **11 de 11** (100%) | 0 |
-| Ubuntu (GitHub Actions) | **9 de 9** (100%) | 0 |
+| Windows Server (GitHub Actions) | **14 de 14** (100%) | 0 |
+| Ubuntu (GitHub Actions) | **12 de 12** (100%) | 0 |
 
 ## ⚠️ Limitações conhecidas
 
