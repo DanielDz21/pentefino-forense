@@ -2,3 +2,4 @@ dist/
 *.zip
 *.zip.sha256
 !internal/sigma/regras/sigmahq.zip
+__pycache__/
