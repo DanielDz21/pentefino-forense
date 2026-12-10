@@ -96,21 +96,14 @@ JSON lines), `chaves`, `assinar`, `definicoes`, `versao`.
 
 ## Onde paramos (2026-12-10)
 
-- Releases publicadas: v0.1.0, v0.2.0, v0.3.0 (Fase 1).
-- Fase 2 (v0.4.0) no PR #2, CI verde, aguardando merge. Depois do merge:
-  conferir o `laboratorio.yml` na main com Sigma ligado, atualizar o CHANGELOG
-  para 0.4.0 e pedir a release.
-- Os três P2 da Fase 2 entraram no mesmo PR #2: $UsnJrnl/LNK/Jump Lists,
-  histórico de navegadores (leitor próprio de SQLite, sem dependência nova) e
-  Linux (wtmp/btmp, auditd, bodyfile, Docker).
+- Releases publicadas: v0.1.0, v0.2.0, v0.3.0 (Fase 1) e v0.4.0 (Fase 2,
+  PR #2, com os P1 e os três P2: USN/LNK/Jump Lists, navegadores e Linux).
 - Próximos passos de código, pela ordem do plano:
-  1. Fechar a Fase 2: merge do PR #2, `laboratorio.yml` verde na main,
-     CHANGELOG para 0.4.0 e release.
-  2. Fase 3 (v0.5.0): perfis por cenário, pacote cifrado + `decifrar`, envio
+  1. Fase 3 (v0.5.0): perfis por cenário, pacote cifrado + `decifrar`, envio
      HTTPS/pasta de rede, `triagem remoto` (SSH/WinRM), `triagem consolidar`.
-  3. Fase 4 (v1.0.0): exportação Timesketch/ECS/bodyfile, PDF para laudo,
+  2. Fase 4 (v1.0.0): exportação Timesketch/ECS/bodyfile, PDF para laudo,
      SBOM e build reproduzível, docs PT/EN e início rápido.
-- Pendências do mantenedor: merge do PR #2 e release v0.4.0; rodar o roteiro
+- Pendências do mantenedor: rodar o roteiro
   `lab/ROTEIRO.md` numa VM Windows 10/11 (inclui WinPmem e conferência do NTFS
   com FTK Imager); para a Fase 3, subir 4 a 5 VMs com SSH/WinRM e um MinIO.
 

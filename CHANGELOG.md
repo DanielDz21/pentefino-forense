@@ -4,6 +4,10 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não publicado]
 
+## [0.4.0] - 2026-12-10
+
+Fase 2 do plano: análise profunda.
+
 ### Adicionado
 
 - Leitor próprio de EVTX (BinXML), sem depender do Windows: a análise de coletas do Windows roda também no Linux. Recupera eventos de logs "sujos" além do cabeçalho.
@@ -24,6 +28,16 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 - Workflow `conferencia.yml`: compara Prefetch, Shimcache, Amcache e EVTX com PECmd, AppCompatCacheParser, AmcacheParser e EvtxECmd na mesma máquina.
 - Perfil completo do Windows exporta também os logs de BITS, CodeIntegrity, Firewall e AppLocker.
 
+### Alterado
+
+- NTUSER.DAT, UsrClass.dat e Amcache.hve (com os logs) são lidos do NTFS em modo bruto já no perfil padrão, sem cópia de sombra. O hive SYSTEM também passou ao perfil padrão.
+
+## [0.3.0] - 2026-12-10
+
+Fase 1 do plano: base sólida.
+
+### Adicionado
+
 - Definições de artefatos em YAML (`definicoes/`), embutidas no binário. A equipe pode acrescentar, substituir ou desativar artefatos sem recompilar, com `-definicoes <pasta>` em `coletar` e `listar`.
 - Comando `definicoes`, para exportar as definições embutidas (`-exportar`) e validar as da equipe (`-validar`).
 - Arquivos de definição usados, com SHA-256, registrados no manifesto e no registro de custódia.
@@ -42,8 +56,6 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 - Expansão de `%VAR%` não entra mais em laço quando o valor da variável contém `%`.
 
 ### Alterado
-
-- NTUSER.DAT, UsrClass.dat e Amcache.hve (com os logs) são lidos do NTFS em modo bruto já no perfil padrão, sem cópia de sombra. O hive SYSTEM também passou ao perfil padrão.
 
 - A lista de artefatos saiu do código Go e foi para YAML sem nenhuma mudança no que é coletado; um teste compara a lista com uma referência.
 - Primeira dependência externa: `gopkg.in/yaml.v3`.
@@ -68,6 +80,8 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 - Manifesto com SHA-256 por arquivo, `SHA256SUMS`, registro de cadeia de custódia e pacote `.zip` com hash.
 - Comandos `coletar`, `verificar` e `listar`.
 
-[Não publicado]: https://github.com/DanielDz21/triagem-forense/compare/v0.2.0...HEAD
+[Não publicado]: https://github.com/DanielDz21/triagem-forense/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/DanielDz21/triagem-forense/compare/v0.3.0...v0.4.0
+[0.3.0]: https://github.com/DanielDz21/triagem-forense/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/DanielDz21/triagem-forense/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/DanielDz21/triagem-forense/releases/tag/v0.1.0
