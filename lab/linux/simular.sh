@@ -109,5 +109,20 @@ for i in 1 2 3; do
 done
 ok "L9 3 eventos de falha de login registrados no log de autenticação"
 
+# L10. Download de ferramenta pelo navegador (T1105): histórico do Firefox da conta labtriagem
+aqui="$(cd "$(dirname "$0")" && pwd)"
+if command -v python3 >/dev/null 2>&1 && [ -d /home/labtriagem ]; then
+  perfil=/home/labtriagem/.mozilla/firefox/triagem-lab.default
+  if python3 "$aqui/../gerar_historico.py" --firefox "$perfil/places.sqlite" --wal \
+       --destino /home/labtriagem/Downloads/ferramenta-lab.sh >/dev/null; then
+    chown -R labtriagem: /home/labtriagem/.mozilla 2>/dev/null
+    ok "L10 histórico do Firefox com download de ferramenta-lab.sh em $perfil"
+  else
+    pula "L10 não foi possível criar o histórico (python3 sem o módulo sqlite3?)"
+  fi
+else
+  pula "L10 python3 ou a conta labtriagem não estão disponíveis"
+fi
+
 echo
 echo "Pronto. Agora rode a coleta (perfil completo) e depois: python3 lab/conferir.py <coleta.zip>"

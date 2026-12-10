@@ -515,5 +515,36 @@
     "perfil": "completo",
     "saida": "arquivos/modificados_7d.txt",
     "tempo_limite": "10m0s"
+  },
+  {
+    "admin": false,
+    "arquivos": [
+      "/home/*/.config/google-chrome/*/History",
+      "/home/*/.config/google-chrome/*/History-wal",
+      "/home/*/.config/chromium/*/History",
+      "/home/*/.config/chromium/*/History-wal",
+      "/home/*/.config/microsoft-edge/*/History",
+      "/home/*/.config/microsoft-edge/*/History-wal",
+      "/home/*/.config/BraveSoftware/Brave-Browser/*/History",
+      "/home/*/.config/BraveSoftware/Brave-Browser/*/History-wal",
+      "/home/*/snap/chromium/common/chromium/*/History",
+      "/home/*/snap/chromium/common/chromium/*/History-wal",
+      "/home/*/.mozilla/firefox/*/places.sqlite",
+      "/home/*/.mozilla/firefox/*/places.sqlite-wal",
+      "/home/*/.config/mozilla/firefox/*/places.sqlite",
+      "/home/*/.config/mozilla/firefox/*/places.sqlite-wal",
+      "/home/*/snap/firefox/common/.mozilla/firefox/*/places.sqlite",
+      "/home/*/snap/firefox/common/.mozilla/firefox/*/places.sqlite-wal",
+      "/root/.mozilla/firefox/*/places.sqlite",
+      "/root/.mozilla/firefox/*/places.sqlite-wal"
+    ],
+    "categoria": "navegadores",
+    "descricao": "Histórico e downloads do Chrome, Chromium, Edge, Brave e Firefox de cada usuário",
+    "id": "navegadores.historico",
+    "max_arquivo": 536870912,
+    "ordem": 60,
+    "perfil": "completo",
+    "saida": "",
+    "tempo_limite": "0s"
   }
 ]

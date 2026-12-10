@@ -136,6 +136,15 @@ Cenario 'W13' 'atalho recente para documento-lab.txt' {
     $atalho.Save()
 }
 
+# W14. Download de ferramenta pelo navegador (T1105): histórico do Chrome num perfil de laboratório
+Cenario 'W14' 'histórico do Chrome com download de ferramenta-lab.exe' {
+    $py = (Get-Command python, python3, py -ErrorAction SilentlyContinue | Select-Object -First 1).Source
+    if (-not $py) { throw 'python não encontrado (cenário opcional)' }
+    $hist = "$env:SystemDrive\Users\triagem-lab-perfil\AppData\Local\Google\Chrome\User Data\Default\History"
+    & $py "$PSScriptRoot\..\gerar_historico.py" --chrome $hist --destino "$pasta\ferramenta-lab.exe" | Out-Null
+    if (-not (Test-Path $hist)) { throw 'o histórico não foi criado' }
+}
+
 $estado | ConvertTo-Json | Set-Content -Path $estadoArq -Encoding UTF8
 Write-Host ''
 Write-Host 'Pronto. Agora rode a coleta (perfil completo) e depois: python3 lab\conferir.py <coleta.zip>'

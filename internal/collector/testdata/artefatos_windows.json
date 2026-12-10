@@ -696,6 +696,27 @@
   },
   {
     "admin": true,
+    "categoria": "navegadores",
+    "descricao": "Histórico e downloads do Chrome, Edge, Brave e Firefox de cada usuário, lidos do NTFS em modo bruto (os bancos ficam bloqueados com o navegador aberto)",
+    "id": "navegadores.historico",
+    "max_arquivo": 536870912,
+    "ntfs": [
+      "\\Users\\*\\AppData\\Local\\Google\\Chrome\\User Data\\*\\History",
+      "\\Users\\*\\AppData\\Local\\Google\\Chrome\\User Data\\*\\History-wal",
+      "\\Users\\*\\AppData\\Local\\Microsoft\\Edge\\User Data\\*\\History",
+      "\\Users\\*\\AppData\\Local\\Microsoft\\Edge\\User Data\\*\\History-wal",
+      "\\Users\\*\\AppData\\Local\\BraveSoftware\\Brave-Browser\\User Data\\*\\History",
+      "\\Users\\*\\AppData\\Local\\BraveSoftware\\Brave-Browser\\User Data\\*\\History-wal",
+      "\\Users\\*\\AppData\\Roaming\\Mozilla\\Firefox\\Profiles\\*\\places.sqlite",
+      "\\Users\\*\\AppData\\Roaming\\Mozilla\\Firefox\\Profiles\\*\\places.sqlite-wal"
+    ],
+    "ordem": 60,
+    "perfil": "completo",
+    "saida": "",
+    "tempo_limite": "10m0s"
+  },
+  {
+    "admin": true,
     "categoria": "registro",
     "descricao": "Hive HKLM\\SYSTEM (Shimcache, BAM, serviços, USB)",
     "exportar": [

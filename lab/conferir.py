@@ -52,6 +52,8 @@ CENARIOS = {
         ("W13", "Documento aberto (atalho recente)", "T1005",
          [("arquivos/C/Users/*/AppData/Roaming/Microsoft/Windows/Recent/TRIAGEM-LAB*.lnk", r"documento-lab\.txt", "utf16"),
           ("arquivos/C/Users/*/AppData/Roaming/Microsoft/Windows/Recent/TRIAGEM-LAB*.lnk", r"documento-lab\.txt", "texto")]),
+        ("W14", "Download de ferramenta pelo navegador", "T1105",
+         [("arquivos/C/Users/*/AppData/Local/Google/Chrome/User Data/*/History", r"triagem-lab\.example\.com/ferramenta-lab\.exe", "texto")]),
     ],
     "linux": [
         ("L1", "Persistência por cron", "T1053.003",
@@ -77,6 +79,8 @@ CENARIOS = {
          [("arquivos/var/log/auth.log*", r"TRIAGEM-LAB Failed password", "texto"),
           ("arquivos/var/log/secure*", r"TRIAGEM-LAB Failed password", "texto"),
           ("logs/journal_7d.txt", r"TRIAGEM-LAB Failed password", "texto")]),
+        ("L10", "Download de ferramenta pelo navegador", "T1105",
+         [("arquivos/home/*/.mozilla/firefox/*/places.sqlite*", r"triagem-lab\.example\.com/ferramenta-lab\.exe", "texto")]),
     ],
 }
 

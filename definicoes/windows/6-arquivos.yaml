@@ -74,6 +74,24 @@ artefatos:
       - '%SystemDrive%\Users\*\AppData\Roaming\Microsoft\Windows\Recent\AutomaticDestinations\*.automaticDestinations-ms'
       - '%SystemDrive%\Users\*\AppData\Roaming\Microsoft\Windows\Recent\CustomDestinations\*.customDestinations-ms'
 
+  - id: navegadores.historico
+    descricao: 'Histórico e downloads do Chrome, Edge, Brave e Firefox de cada usuário, lidos do NTFS em modo bruto (os bancos ficam bloqueados com o navegador aberto)'
+    categoria: navegadores
+    fase: arquivos
+    perfil: completo
+    admin: true
+    tempo_limite: 10m
+    max_arquivo_mb: 512
+    ntfs:
+      - '\Users\*\AppData\Local\Google\Chrome\User Data\*\History'
+      - '\Users\*\AppData\Local\Google\Chrome\User Data\*\History-wal'
+      - '\Users\*\AppData\Local\Microsoft\Edge\User Data\*\History'
+      - '\Users\*\AppData\Local\Microsoft\Edge\User Data\*\History-wal'
+      - '\Users\*\AppData\Local\BraveSoftware\Brave-Browser\User Data\*\History'
+      - '\Users\*\AppData\Local\BraveSoftware\Brave-Browser\User Data\*\History-wal'
+      - '\Users\*\AppData\Roaming\Mozilla\Firefox\Profiles\*\places.sqlite'
+      - '\Users\*\AppData\Roaming\Mozilla\Firefox\Profiles\*\places.sqlite-wal'
+
   - id: registro.system
     descricao: 'Hive HKLM\SYSTEM (Shimcache, BAM, serviços, USB)'
     categoria: registro

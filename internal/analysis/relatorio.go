@@ -129,7 +129,7 @@ footer{color:var(--mut);font-size:12px;text-align:center;padding:20px}
 <header>
   <h1>Relatório de triagem forense</h1>
   <p>{{.M.Hostname}} · {{.M.OS}}/{{.M.Arch}} · caso <b>{{.M.CaseID}}</b> · coleta de {{t .M.Started}} UTC</p>
-  <nav style="margin-top:12px"><a href="#achados">Achados</a>{{if .R.Mudancas}}<a href="#mudancas">O que mudou</a>{{end}}{{if .R.Windows}}{{if .R.Windows.Execucoes}}<a href="#execucoes">Programas executados</a>{{end}}{{if .R.Windows.USB}}<a href="#usb">USB</a>{{end}}{{if .R.Windows.Recentes}}<a href="#recentes">Arquivos abertos</a>{{end}}{{end}}<a href="#linha">Linha do tempo</a><a href="#coleta">Coleta</a><a href="comunicado_anpd_rascunho.html">Rascunho ANPD</a></nav>
+  <nav style="margin-top:12px"><a href="#achados">Achados</a>{{if .R.Mudancas}}<a href="#mudancas">O que mudou</a>{{end}}{{if .R.Windows}}{{if .R.Windows.Execucoes}}<a href="#execucoes">Programas executados</a>{{end}}{{if .R.Windows.USB}}<a href="#usb">USB</a>{{end}}{{if .R.Windows.Recentes}}<a href="#recentes">Arquivos abertos</a>{{end}}{{end}}{{if .R.Downloads}}<a href="#downloads">Downloads</a>{{end}}<a href="#linha">Linha do tempo</a><a href="#coleta">Coleta</a><a href="comunicado_anpd_rascunho.html">Rascunho ANPD</a></nav>
 </header>
 <main>
 <section class="card veredito" style="--n:var(--{{cls .R.Nivel}})">
@@ -209,8 +209,15 @@ footer{color:var(--mut);font-size:12px;text-align:center;padding:20px}
 <p class="ajuda">{{.Registros}} registros entre {{t .Inicio}} e {{t .Fim}} UTC: {{.Criados}} criações, {{.Apagados}} exclusões e {{.Renomeados}} renomeações de arquivos e pastas. {{if .ComMFT}}Os caminhos foram reconstruídos com a $MFT da coleta.{{else}}A coleta não tem a $MFT; os caminhos vêm só do próprio diário.{{end}}{{if .SemCaminho}} {{.SemCaminho}} mudança(s) ficaram sem caminho completo (começam com ?\).{{end}} A lista completa está em usn.csv; a linha do tempo abaixo mostra as mudanças em programas, scripts, pacotes compactados e imagens de disco.{{if .Descartadas}} As {{.Descartadas}} mudanças mais antigas foram descartadas.{{end}}</p></section>
 {{end}}{{end}}
 
+{{with .R.Navegadores}}<section class="card" id="downloads"><h2>Navegadores: {{.Downloads}} download(s) e {{.Visitas}} visita(s)</h2>
+<p class="ajuda">Lido do histórico de {{len .Bancos}} perfil(is) de navegador (Chrome, Edge e derivados do Chromium; Firefox). O hash SHA-256 só existe nos navegadores baseados no Chromium. As visitas estão em navegacao.csv e, as mais recentes, na linha do tempo.</p>
+{{if $.R.Downloads}}<input type="search" data-alvo="tdown" placeholder="Filtrar downloads (ex.: .exe, nome do site, usuário)…">
+<div class="tabela"><table id="tdown"><thead><tr><th style="width:150px">Início (UTC)</th><th>Navegador</th><th>Usuário</th><th>URL</th><th>Arquivo gravado</th><th>Tamanho</th><th>Estado</th></tr></thead><tbody>
+{{range $i, $x := $.R.Downloads}}{{if lt $i 2000}}<tr><td>{{t $x.Horario}}</td><td>{{$x.Navegador}}</td><td>{{$x.Usuario}}</td><td class="d">{{$x.URL}}</td><td class="d">{{$x.Destino}}{{if $x.SHA256}}<br><small>sha256 {{$x.SHA256}}</small>{{end}}</td><td>{{$x.Bytes}}</td><td>{{$x.Estado}}{{if $x.Sinalizado}}<br><b>{{$x.Sinalizado}}</b>{{end}}</td></tr>{{end}}{{end}}
+</tbody></table></div>{{end}}</section>
+{{end}}
 <section class="card" id="linha"><h2>Linha do tempo (<span id="lt-total">{{len .Eventos}}</span> eventos)</h2>
-<p class="ajuda">Horários em UTC. Reúne processos, eventos do sistema, execuções (Prefetch, BAM, UserAssist, Amcache), detecções Sigma, dispositivos USB, arquivos abertos (atalhos e Jump Lists), criações e exclusões do diário USN, arquivos e achados. O gráfico mostra a quantidade de eventos por período (em laranja, os destaques); clique numa barra para ver só aquele período.{{if .Cortados}} {{.Cortados}} eventos mais antigos foram omitidos aqui; a lista completa está em linha_do_tempo.csv.{{end}}</p>
+<p class="ajuda">Horários em UTC. Reúne processos, eventos do sistema, execuções (Prefetch, BAM, UserAssist, Amcache), detecções Sigma, dispositivos USB, arquivos abertos (atalhos e Jump Lists), criações e exclusões do diário USN, navegação e downloads, arquivos e achados. O gráfico mostra a quantidade de eventos por período (em laranja, os destaques); clique numa barra para ver só aquele período.{{if .Cortados}} {{.Cortados}} eventos mais antigos foram omitidos aqui; a lista completa está em linha_do_tempo.csv.{{end}}</p>
 <div id="lt-hist" class="hist" title="clique para filtrar o período"></div><div class="eixo"><span id="lt-ini"></span><span id="lt-per"></span><span id="lt-fim"></span></div>
 <div class="chips" id="lt-fontes"></div>
 <input type="search" id="lt-busca" placeholder="Filtrar linha do tempo (ex.: powershell, 4625, mimikatz, nome do usuário)…">

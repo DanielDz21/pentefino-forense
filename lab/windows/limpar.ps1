@@ -21,6 +21,7 @@ Get-WmiObject -Namespace $ns -Class CommandLineEventConsumer -Filter "Name='Tria
 Remove-LocalUser -Name 'labtriagem'
 Remove-Item -Recurse -Force "$env:PUBLIC\triagem-lab"
 Remove-Item -Force "$env:APPDATA\Microsoft\Windows\Recent\TRIAGEM-LAB documento-lab.lnk"
+Remove-Item -Recurse -Force "$env:SystemDrive\Users\triagem-lab-perfil"
 
 if ($estado -and -not $estado.ScriptBlockLoggingExistia) {
     Remove-Item -Path 'HKLM:\Software\Policies\Microsoft\Windows\PowerShell\ScriptBlockLogging' -Recurse -Force

@@ -45,6 +45,9 @@ type Resultado struct {
 	Host         map[string]any     `json:"host,omitempty"`
 	Sigma        *ResumoSigma       `json:"sigma,omitempty"`
 	Windows      *ArtefatosWindows  `json:"artefatos_windows,omitempty"`
+	Navegadores  *ResumoNavegacao   `json:"navegadores,omitempty"`
+	Downloads    []Navegacao        `json:"downloads,omitempty"`
+	Navegacao    []Navegacao        `json:"-"` // visitas e downloads (navegacao.csv)
 	Risco        Risco              `json:"risco"`
 }
 
@@ -104,6 +107,23 @@ func Analisar(caminho string, op Opcoes, versao string) (*Resultado, error) {
 		r.Achados = regrasLinux(c)
 	default:
 		return nil, fmt.Errorf("sistema %q não suportado na análise", c.SO())
+	}
+	nav, resNav, avNav := historicoNavegadores(c)
+	r.Avisos = append(r.Avisos, avNav...)
+	if resNav != nil {
+		r.Navegadores, r.Navegacao = resNav, nav
+		for _, n := range nav {
+			if n.Tipo == "download" {
+				r.Downloads = append(r.Downloads, n)
+			}
+		}
+		var execs []Execucao
+		if r.Windows != nil {
+			execs = r.Windows.Execucoes
+		}
+		as, linha := analisarNavegacao(nav, execs)
+		r.Achados = append(r.Achados, as...)
+		linhaSigma = append(linhaSigma, linha...)
 	}
 	for _, e := range c.Manifest.Entries {
 		if e.Status == evidence.StatusFalha || e.Status == evidence.StatusParcial {
@@ -246,6 +266,21 @@ func (r *Resultado) Gravar(dir string, coleta string) ([]string, error) {
 					t = x.Horario.Format(time.RFC3339)
 				}
 				_ = w.Write([]string{t, x.TipoHorario, x.Fonte, x.Programa, x.Caminho, fmt.Sprint(x.Execucoes), x.Usuario, x.SHA1, x.Detalhe, x.Arquivo})
+			}
+			w.Flush()
+			return w.Error()
+		}); err != nil {
+			return gerados, err
+		}
+	}
+	if len(r.Navegacao) > 0 {
+		if err := grava("navegacao.csv", func(f *os.File) error {
+			w := csv.NewWriter(f)
+			_ = w.Write([]string{"horario_utc", "tipo", "navegador", "usuario", "perfil", "url", "titulo", "destino", "bytes", "estado",
+				"origem", "sha256", "sinalizado", "fim_utc", "arquivo"})
+			for _, n := range r.Navegacao {
+				_ = w.Write([]string{horaCSV(n.Horario), n.Tipo, n.Navegador, n.Usuario, n.Perfil, n.URL, n.Titulo, n.Destino, fmt.Sprint(n.Bytes),
+					n.Estado, n.Origem, n.SHA256, n.Sinalizado, horaCSV(n.Fim), n.Arquivo})
 			}
 			w.Flush()
 			return w.Error()
