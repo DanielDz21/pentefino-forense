@@ -721,6 +721,17 @@ func cmdVerify(args []string) error {
 			sigFalhou = true
 		}
 	}
+	// Arquivo avulso assinado com "triagem assinar" (por exemplo, o SHA256SUMS de
+	// uma release): não há manifesto para conferir, só a assinatura.
+	if info, err := os.Stat(target); err == nil && !info.IsDir() && !strings.HasSuffix(strings.ToLower(target), ".zip") {
+		if _, err := os.Stat(target + ".sig"); err == nil {
+			if sigFalhou {
+				return fmt.Errorf("a verificação da assinatura falhou")
+			}
+			fmt.Println("RESULTADO: assinatura confere (arquivo avulso, sem manifesto de coleta)")
+			return nil
+		}
+	}
 	res, err := evidence.Verify(target)
 	if err != nil {
 		return err

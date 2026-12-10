@@ -5,3 +5,8 @@ definicoes/** text eol=lf
 internal/collector/testdata/*.json text eol=lf
 internal/collector/testdata/ntfs/*.json text eol=lf
 *.gz binary
+# O script de build roda em sh também no Windows (Git Bash).
+*.sh text eol=lf
+go.mod text eol=lf
+go.sum text eol=lf
+*.zip binary
