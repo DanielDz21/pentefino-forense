@@ -563,7 +563,7 @@ O desenho completo, com as decisões de projeto e o plano de validação em labo
 
 ## 🔨 Compilar a partir do código
 
-Requer [Go](https://go.dev/dl/) 1.22 ou superior. As dependências externas são [`filippo.io/age`](https://github.com/FiloSottile/age) (BSD) e [`gopkg.in/yaml.v3`](https://github.com/go-yaml/yaml) (licenças MIT e Apache 2.0), para ler as definições de artefatos.
+Requer [Go](https://go.dev/dl/) 1.22 ou superior. As dependências externas são [`filippo.io/age`](https://github.com/FiloSottile/age) (BSD) e [`gopkg.in/yaml.v3`](https://github.com/go-yaml/yaml) (licenças MIT e Apache 2.0): a primeira cifra o pacote, a segunda lê as definições de artefatos.
 
 ```bash
 git clone https://github.com/DanielDz21/triagem-forense.git
