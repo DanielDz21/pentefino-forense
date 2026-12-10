@@ -57,6 +57,33 @@ jobs:
           if ./triagem decifrar -chave outra/triagem_cifra_chave_privada.txt -saida errada cifrada/*.zip.age; then echo "abriu com a chave errada"; exit 1; fi
           ./triagem decifrar -chave chaves/triagem_cifra_chave_privada.txt -saida aberta cifrada/*.zip.age
           ./triagem verificar -chave-publica chaves/triagem_chave_publica.pem aberta/*.zip
+      - name: Envio para armazenamento S3 com URL pré-assinada, com queda do servidor (Linux)
+        if: runner.os == 'Linux'
+        env:
+          AWS_ACCESS_KEY_ID: triagem-lab
+          AWS_SECRET_ACCESS_KEY: triagem-lab-segredo
+        run: |
+          pip install -q boto3
+          echo '{"identities":[{"name":"triagem","credentials":[{"accessKey":"triagem-lab","secretKey":"triagem-lab-segredo"}],"actions":["Admin","Read","Write","List","Tagging"]}]}' > s3.json
+          docker run -d --name s3 -p 127.0.0.1:8333:8333 -v "$PWD/s3.json:/etc/s3.json:ro" chrislusf/seaweedfs:latest server -s3 -s3.config=/etc/s3.json
+          for i in $(seq 1 60); do curl -s -o /dev/null --max-time 2 http://127.0.0.1:8333/ && break; sleep 2; done
+          python lab/s3_lab.py criar
+          pacote=$(ls cifrada/*.zip.age)
+          # 1) o servidor está fora do ar quando o envio começa e volta depois
+          url=$(python lab/s3_lab.py url casos/pacote.zip.age)
+          docker stop s3
+          (sleep 9; docker start s3) &
+          ./triagem enviar -http "$url" "$pacote"
+          wait
+          test "$(python lab/s3_lab.py sha256 casos/pacote.zip.age)" = "$(sha256sum "$pacote" | cut -c1-64)"
+          test -f "$pacote.envio.json"
+          # 2) URL com a assinatura alterada é recusada pelo servidor, sem repetir
+          if ./triagem enviar -http "${url}0" "$pacote"; then echo "URL adulterada foi aceita"; exit 1; fi
+          # 3) sem -http, um destino sem TLS é recusado antes de enviar qualquer coisa
+          if ./triagem enviar "$url" "$pacote"; then echo "http sem TLS foi aceito"; exit 1; fi
+          # 4) pasta de rede: o pacote e os arquivos que o acompanham, relidos e conferidos
+          ./triagem enviar "$PWD/rede/caso" "$pacote"
+          (cd cifrada && for f in *; do case "$f" in *.envio.json) ;; *) cmp "$f" "../rede/caso/$f" ;; esac; done)
       - name: O pacote cifrado abre com a ferramenta age (Linux)
         if: runner.os == 'Linux'
         run: |

@@ -71,6 +71,7 @@ Ferramentas consagradas como KAPE, Velociraptor, CyLR e UAC são excelentes para
 | 🔐 **SHA-256 de tudo** | Cada evidência tem seu hash calculado no momento em que é gravada. O manifesto, o pacote final e o próprio executável da ferramenta também têm hash. |
 | 📝 **Cadeia de custódia** | Gera o registro com caso, responsável, equipamento, horários em UTC, ferramenta e hashes, além de campos para assinar as transferências. |
 | 🔒 **Pacote cifrado** | Com `-cifrar`, o pacote sai cifrado com a chave pública da equipe (formato [age](https://age-encryption.org)) e as cópias em claro são apagadas: pode ficar no equipamento, numa pasta de rede ou num armazenamento de terceiros. Só a chave privada abre (`triagem decifrar`). |
+| 📤 **Envio do pacote** | Com `-enviar`, o pacote vai para uma URL pré-assinada (S3, MinIO, Azure Blob, GCS) ou para uma pasta de rede. Repete a tentativa quando a rede cai e confere o que chegou ao destino; a assinatura da URL nunca aparece em tela, log ou recibo. |
 | ✅ **Verificação posterior** | O comando `verificar` recalcula os hashes e aponta qualquer arquivo alterado, removido ou acrescentado depois da coleta. |
 | 🛡️ **Resistente a adulteração local** | Só executa programas de diretórios do sistema, com `PATH` controlado. No Linux, processos e conexões são lidos direto do `/proc`, sem depender de `ps` ou `ss`, que um atacante pode ter trocado. |
 | 👻 **Detecta binários apagados** | No Linux, calcula o hash do executável de cada processo via `/proc/<pid>/exe`, o que funciona mesmo depois que o malware apagou o próprio arquivo do disco. |
@@ -168,6 +169,7 @@ erro: RESULTADO: 2 divergência(s) encontrada(s)
 | `triagem listar [-so windows\|linux] [-perfil rapido\|completo\|<cenário>] [-definicoes pasta] [-markdown]` | Lista os artefatos que serão coletados |
 | `triagem chaves -cifragem [-saida pasta]` | Gera o par de chaves de cifragem do pacote |
 | `triagem decifrar -chave <privada> [-saida pasta] <pacote.zip.age>` | Abre um pacote cifrado e confere o hash registrado na coleta |
+| `triagem enviar [-tentativas N] <URL ou pasta> <pacote>` | Envia um pacote já coletado e grava o recibo (`.envio.json`) |
 | `triagem perfis [-markdown] [-definicoes pasta]` | Mostra os perfis por cenário e as perguntas que cada um responde |
 | `triagem definicoes -exportar pasta` / `-validar pasta` | Exporta as definições embutidas como ponto de partida, ou valida as definições da equipe |
 | `triagem versao` | Mostra a versão, o sistema e a arquitetura |
@@ -192,6 +194,7 @@ erro: RESULTADO: 2 divergência(s) encontrada(s)
 | `-definicoes` | | Pasta com definições de artefatos da equipe (`*.yaml`), somadas às embutidas. Veja [docs/DEFINICOES.md](docs/DEFINICOES.md) |
 | `-max-total` | `0` (sem limite) | Tamanho máximo, em MB, da coleta inteira. Atingido o limite, o restante é ignorado e o corte fica no manifesto |
 | `-cifrar` | desligado | Chave pública de cifragem da equipe (`age1...` ou arquivo). O pacote sai como `.zip.age`, as cópias em claro são apagadas e o relatório só é gerado se `-analisar` for pedido |
+| `-enviar` | desligado | Destino do pacote ao final: URL `https` pré-assinada para PUT ou pasta de rede. Com `{arquivo}` no caminho, manda também hash, assinatura e carimbo |
 | `-silencioso` | desligado | Não escreve no console, para disparo por GPO, Intune ou agendador. O progresso fica em `coleta.log` |
 
 ### Perfis

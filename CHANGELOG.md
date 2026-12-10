@@ -8,6 +8,7 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 - Perfis de coleta por cenário, além de `rapido` e `completo`: `volateis`, `ransomware`, `vazamento`, `conta-comprometida` e `servidor-web`. Cada um escolhe os artefatos pelo tipo de incidente e leva ao manifesto, à cadeia de custódia e ao relatório as perguntas a que se propõe responder. Novo comando `triagem perfis`; a equipe pode criar perfis próprios na pasta de `-definicoes` (docs/PERFIS.md).
 - Pacote cifrado: `coletar -cifrar <chave pública>` grava o pacote como `.zip.age` (formato age, X25519) e apaga as cópias em claro; `triagem decifrar` abre com a chave privada e confere o hash registrado na coleta; `triagem chaves -cifragem` gera o par. O pacote também abre com a ferramenta `age`. Nova dependência: `filippo.io/age` (BSD-3).
+- Envio do pacote: `coletar -enviar <destino>` e `triagem enviar` mandam o pacote por HTTPS para uma URL pré-assinada (S3, MinIO, Azure Blob, GCS) ou para uma pasta de rede, com novas tentativas quando a rede cai, conferência do que chegou (Content-MD5 e ETag; releitura com SHA-256 na pasta) e recibo em `.envio.json`. A assinatura da URL não é gravada nem exibida.
 - Artefatos `arquivos.web` (arquivos das pastas de sites, com data e hash) e `logs.iis`, no perfil completo, e achado "scripts alterados na pasta do site nos últimos 7 dias".
 - Laboratório: cenários W15 e L13 (script na pasta do site); o `laboratorio.yml` coleta com cada perfil por cenário e falha se um cenário prometido pelo perfil não aparecer.
 

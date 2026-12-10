@@ -49,7 +49,7 @@ go test ./internal/artefatos/evtx -fuzz FuzzChunk -fuzztime 60s   # fuzzing dos 
 
 Subcomandos: `coletar`, `verificar`, `listar` (`-so windows -markdown` gera a
 tabela de docs/DESENHO.md), `analisar`, `interpretar` (artefato solto para
-JSON lines), `chaves`, `assinar`, `decifrar`, `definicoes`, `perfis`, `versao`.
+JSON lines), `chaves`, `assinar`, `decifrar`, `enviar`, `definicoes`, `perfis`, `versao`.
 
 ## Mapa do código
 
@@ -61,6 +61,7 @@ JSON lines), `chaves`, `assinar`, `decifrar`, `definicoes`, `perfis`, `versao`.
 | `internal/collector/` | Execução da coleta, leitor NTFS bruto (`ntfs*.go`), VSS, limites |
 | `internal/evidence/` | Manifesto, hashes, cadeia de custódia, pacote .zip |
 | `internal/assinatura/` | Ed25519 e carimbo do tempo RFC 3161 |
+| `internal/envio/` | Envio do pacote por PUT em URL pré-assinada ou cópia para pasta de rede, com retentativa, conferência e recibo (`coletar -enviar`, `enviar`) |
 | `internal/cifra/` | Pacote cifrado no formato age (`coletar -cifrar`, `decifrar`, `chaves -cifragem`) |
 | `internal/artefatos/evtx/` | Leitor EVTX próprio (BinXML) |
 | `internal/artefatos/prefetch/` | Prefetch v17 a v31, incluindo MAM/LZXPRESS Huffman |
@@ -103,13 +104,14 @@ JSON lines), `chaves`, `assinar`, `decifrar`, `definicoes`, `perfis`, `versao`.
   PR #2, com os P1 e os três P2: USN/LNK/Jump Lists, navegadores e Linux).
 - Próximos passos de código, pela ordem do plano:
   1. Fase 3 (v0.5.0), em andamento na branch `fase3-escala`: perfis por
-     cenário e pacote cifrado + `decifrar` prontos; faltam envio
-     HTTPS/pasta de rede, `triagem remoto` (SSH/WinRM), `triagem consolidar`.
+     cenário, pacote cifrado + `decifrar` e envio (URL pré-assinada ou pasta de
+     rede) prontos; faltam `triagem remoto` (SSH/WinRM) e `triagem consolidar`.
   2. Fase 4 (v1.0.0): exportação Timesketch/ECS/bodyfile, PDF para laudo,
      SBOM e build reproduzível, docs PT/EN e início rápido.
 - Pendências do mantenedor: rodar o roteiro
   `lab/ROTEIRO.md` numa VM Windows 10/11 (inclui WinPmem e conferência do NTFS
-  com FTK Imager); para a Fase 3, subir 4 a 5 VMs com SSH/WinRM e um MinIO.
+  com FTK Imager); para a Fase 3, subir 4 a 5 VMs com SSH/WinRM e um armazenamento S3 (o MinIO
+  comunitário deixou de distribuir binários; a CI usa o SeaweedFS).
 
 ## Relação com o Projeto de Aplicação
 

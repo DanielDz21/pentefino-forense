@@ -29,6 +29,7 @@ import (
 	"github.com/DanielDz21/triagem-forense/internal/assinatura"
 	"github.com/DanielDz21/triagem-forense/internal/cifra"
 	"github.com/DanielDz21/triagem-forense/internal/collector"
+	"github.com/DanielDz21/triagem-forense/internal/envio"
 	"github.com/DanielDz21/triagem-forense/internal/evidence"
 
 	"filippo.io/age"
@@ -56,6 +57,8 @@ func main() {
 		err = cmdPerfis(os.Args[2:])
 	case "analisar":
 		err = cmdAnalyze(os.Args[2:])
+	case "enviar":
+		err = cmdEnviar(os.Args[2:])
 	case "decifrar":
 		err = cmdDecifrar(os.Args[2:])
 	case "chaves":
@@ -87,6 +90,7 @@ Comandos:
   coletar     executa a coleta no equipamento atual
   verificar   confere a integridade de uma coleta (pasta ou .zip)
   analisar    gera relatório de triagem, linha do tempo e rascunho ANPD de uma coleta
+  enviar      manda um pacote para uma URL pré-assinada (S3, MinIO, Azure, GCS) ou pasta de rede
   decifrar    abre um pacote cifrado (.zip.age) com a chave privada da equipe
   chaves      gera o par de chaves para assinar pacotes de evidência
   assinar     assina um pacote e, opcionalmente, obtém carimbo do tempo (RFC 3161)
@@ -154,6 +158,8 @@ func cmdCollect(args []string) (err error) {
 	defs := fs.String("definicoes", "", "pasta com definições de artefatos da equipe (*.yaml), somadas às embutidas")
 	maxTotal := fs.Int64("max-total", 0, "tamanho máximo, em MB, da coleta inteira (0 = sem limite); o corte fica no manifesto")
 	cifrar := fs.String("cifrar", "", "chave pública de cifragem da equipe (age1... ou arquivo, de \"triagem chaves -cifragem\"): o pacote sai cifrado (.zip.age) e as cópias em claro são apagadas")
+	enviar := fs.String("enviar", "", "ao final, envia o pacote: URL https pré-assinada para PUT (S3, MinIO, Azure Blob, GCS; use {arquivo} no caminho para mandar também hash e assinatura) ou pasta de rede")
+	enviarHTTP := fs.Bool("enviar-http", false, "aceita destino http://, sem TLS (só para laboratório)")
 	silencioso := fs.Bool("silencioso", false, "não escreve no console (para disparo por GPO, Intune ou agendador); o progresso fica em coleta.log")
 	_ = fs.Parse(args)
 	var priv ed25519.PrivateKey
@@ -163,6 +169,9 @@ func cmdCollect(args []string) (err error) {
 		}
 	}
 
+	if *enviar != "" && *noZip {
+		return fmt.Errorf("-enviar não combina com -sem-zip: o que é enviado é o pacote")
+	}
 	var destinatarios []age.Recipient
 	var chavesCifra []string
 	if *cifrar != "" {
@@ -323,8 +332,58 @@ func cmdCollect(args []string) (err error) {
 			return fmt.Errorf("apagando a pasta da coleta em claro: %w", err)
 		}
 		fmt.Fprintf(console, "pacote cifrado: %s\nsha256 do pacote cifrado: %s\nPara abrir: triagem decifrar -chave <chave privada> %s\n", cifrado, soma, filepath.Base(cifrado))
+		alvo = cifrado
+	}
+	if *enviar != "" {
+		if err := enviarPacote(ctx, console, *enviar, alvo, envio.Opcoes{PermitirHTTP: *enviarHTTP}); err != nil {
+			return fmt.Errorf("%w\nO pacote continua em %s; repita com: triagem enviar <destino> %s", err, filepath.Dir(alvo), filepath.Base(alvo))
+		}
 	}
 	return nil
+}
+
+// enviarPacote manda o pacote e os arquivos que o acompanham e grava o recibo.
+func enviarPacote(ctx context.Context, console io.Writer, destino, pacote string, o envio.Opcoes) error {
+	arqs := envio.ArquivosDoPacote(pacote)
+	if envio.EhURL(destino) && !strings.Contains(destino, envio.Marcador) && len(arqs) > 1 {
+		fmt.Fprintf(console, "aviso: a URL vale para um arquivo; só %s será enviado. Hash, assinatura e carimbo ficam ao lado do pacote (use %s na URL para mandar tudo)\n",
+			filepath.Base(pacote), envio.Marcador)
+		arqs = arqs[:1]
+	}
+	o.Log = func(f string, a ...any) { fmt.Fprintf(console, f+"\n", a...) }
+	fmt.Fprintf(console, "enviando %d arquivo(s) para %s\n", len(arqs), envio.SemSegredo(destino))
+	recibos, err := envio.Enviar(ctx, destino, arqs, o)
+	if len(recibos) > 0 {
+		if nome, e := envio.GravarRecibo(pacote, recibos); e == nil {
+			fmt.Fprintln(console, "recibo do envio:", nome)
+		}
+	}
+	return err
+}
+
+// cmdEnviar manda um pacote já coletado.
+func cmdEnviar(args []string) error {
+	fs := flag.NewFlagSet("enviar", flag.ExitOnError)
+	permitirHTTP := fs.Bool("http", false, "aceita destino http://, sem TLS (só para laboratório)")
+	tentativas := fs.Int("tentativas", 8, "tentativas por arquivo, com espera crescente entre elas")
+	var pos []string
+	for len(args) > 0 {
+		_ = fs.Parse(args)
+		if fs.NArg() == 0 {
+			break
+		}
+		pos = append(pos, fs.Arg(0))
+		args = fs.Args()[1:]
+	}
+	if len(pos) != 2 {
+		return fmt.Errorf("uso: triagem enviar [-tentativas N] <URL pré-assinada ou pasta de rede> <pacote.zip ou pacote.zip.age>")
+	}
+	if info, err := os.Stat(pos[1]); err != nil || info.IsDir() {
+		return fmt.Errorf("%s não é um pacote (.zip ou .zip.age)", pos[1])
+	}
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
+	defer stop()
+	return enviarPacote(ctx, os.Stdout, pos[0], pos[1], envio.Opcoes{PermitirHTTP: *permitirHTTP, Tentativas: *tentativas})
 }
 
 // cifrarPacote cifra o .zip para as chaves públicas da equipe, grava o
