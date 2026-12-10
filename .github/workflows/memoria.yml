@@ -94,6 +94,8 @@ jobs:
           ./triagem.exe verificar $d.FullName
           # O Volatility 3 nem sempre acha a tabela de páginas do kernel em VMs
           # Hyper-V com VBS (caso dos runners do GitHub): registrado, sem reprovar.
+          $ErrorActionPreference = 'Continue'
           vol -q -f $img windows.pslist 2>&1 | Tee-Object pslist.txt
+          $global:LASTEXITCODE = 0
           $vol = if (Select-String -Path pslist.txt -Pattern 'triagem.exe' -Quiet) { 'Volatility 3 listou os processos, incluindo o triagem.exe' } else { 'Volatility 3 não montou a camada do kernel nesta VM (ver log)' }
           "## WinPmem $env:WINPMEM_VERSAO`: imagem de $([math]::Round($e.tamanho_bytes/1GB,1)) GB com o identificador do caso na memória. $vol" >> $env:GITHUB_STEP_SUMMARY
