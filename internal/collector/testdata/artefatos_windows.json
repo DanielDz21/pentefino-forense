@@ -665,7 +665,7 @@
   {
     "admin": true,
     "categoria": "registro",
-    "descricao": "Arquivos bloqueados (SRUM, logs dos hives do sistema, atalhos recentes) via cópia de sombra temporária",
+    "descricao": "Arquivos bloqueados (SRUM e logs dos hives do sistema) via cópia de sombra temporária",
     "id": "arquivos.bloqueados",
     "ordem": 60,
     "perfil": "completo",
@@ -675,10 +675,24 @@
       "Windows\\System32\\config\\SYSTEM.LOG1",
       "Windows\\System32\\config\\SYSTEM.LOG2",
       "Windows\\System32\\config\\SOFTWARE.LOG1",
-      "Windows\\System32\\config\\SOFTWARE.LOG2",
-      "Users\\*\\AppData\\Roaming\\Microsoft\\Windows\\Recent\\*.lnk"
+      "Windows\\System32\\config\\SOFTWARE.LOG2"
     ],
     "tempo_limite": "20m0s"
+  },
+  {
+    "admin": false,
+    "arquivos": [
+      "%SystemDrive%\\Users\\*\\AppData\\Roaming\\Microsoft\\Windows\\Recent\\*.lnk",
+      "%SystemDrive%\\Users\\*\\AppData\\Roaming\\Microsoft\\Windows\\Recent\\AutomaticDestinations\\*.automaticDestinations-ms",
+      "%SystemDrive%\\Users\\*\\AppData\\Roaming\\Microsoft\\Windows\\Recent\\CustomDestinations\\*.customDestinations-ms"
+    ],
+    "categoria": "arquivos",
+    "descricao": "Atalhos de arquivos recentes e Jump Lists dos usuários (arquivos e pastas abertos, inclusive em mídia removível e na rede)",
+    "id": "arquivos.recentes",
+    "ordem": 60,
+    "perfil": "rapido",
+    "saida": "",
+    "tempo_limite": "0s"
   },
   {
     "admin": true,

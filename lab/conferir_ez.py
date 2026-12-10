@@ -1,5 +1,6 @@
 """Confere a saída de `triagem interpretar` com a das ferramentas de Eric
-Zimmerman (PECmd, AppCompatCacheParser, AmcacheParser e EvtxECmd) sobre os
+Zimmerman (PECmd, AppCompatCacheParser, AmcacheParser, EvtxECmd, MFTECmd,
+LECmd e JLECmd) sobre os
 mesmos arquivos. Usado pela CI do Windows (conferencia.yml).
 
 uso: python conferir_ez.py <pasta com CSVs do EZ> <pasta com JSONL do triagem>
@@ -133,6 +134,68 @@ for arq in sorted(glob.glob(os.path.join(nosso, "evtx_*.jsonl"))):
             dif.append(f"registro {e['registro']}: {r['EventId']} {r['TimeCreated']} {r['Computer']} | {e['event_id']} {e['horario_utc']} {e['computador']}")
     confere(f"EVTX {canal} x EvtxECmd", len(ev) == len(deles) and not dif,
             f"{len(ev)} eventos nossos, {len(deles)} do EvtxECmd" + ("; " + "; ".join(dif[:5]) if dif else ""))
+
+# ---- Diário USN: MFTECmd ----
+nu = jsonl("usn.jsonl")
+mu = csv_com("UpdateSequenceNumber")
+if nu or mu:
+    deles = {int(r["UpdateSequenceNumber"]): r for r in mu}
+    dif = []
+    for x in nu:
+        r = deles.get(x["usn"])
+        if r is None:
+            if len(dif) < 5:
+                dif.append(f"USN {x['usn']} ({x['nome']}) ausente no MFTECmd")
+            else:
+                dif.append("")
+        elif r["Name"] != x["nome"] or int(r["EntryNumber"]) != x["entrada_mft"] or \
+                int(r["ParentEntryNumber"]) != x["entrada_mft_pai"] or ts(r["UpdateTimestamp"]) != ts(x["horario_utc"]):
+            dif.append(f"USN {x['usn']}: {r['Name']} {r['EntryNumber']} {r['UpdateTimestamp']} | {x['nome']} {x['entrada_mft']} {x['horario_utc']}")
+    confere("Diário USN x MFTECmd", len(nu) == len(deles) and not dif,
+            f"{len(nu)} registros nossos, {len(deles)} do MFTECmd" + ("; " + "; ".join([d for d in dif if d][:5]) + f" ({len(dif)} divergências)" if dif else ""))
+
+# ---- Atalhos: LECmd ----
+nl = jsonl("lnk.jsonl")
+ml = csv_com("TargetIDAbsolutePath")
+if nl or ml:
+    deles = {os.path.basename(r["SourceFile"]).lower(): r for r in ml}
+    dif = []
+    for x in nl:
+        n = os.path.basename(x["arquivo_origem"]).lower()
+        r = deles.get(n)
+        if r is None:
+            dif.append(n + " ausente no LECmd")
+            continue
+        pares = [("LocalPath", x.get("caminho_local", "")), ("Arguments", x.get("argumentos", "")),
+                 ("RelativePath", x.get("caminho_relativo", "")), ("WorkingDirectory", x.get("pasta_trabalho", "")),
+                 ("MachineID", x.get("maquina", "")), ("VolumeSerialNumber", x.get("serie_volume", ""))]
+        for col, nosso_valor in pares:
+            if col in r and (r[col] or "").strip() != (nosso_valor or "").strip():
+                dif.append(f"{n} {col}: LECmd {r[col]!r} | nós {nosso_valor!r}")
+        if "TargetModified" in r and ts(r["TargetModified"]) != ts(x["modificacao_alvo_utc"]) and r["TargetModified"]:
+            dif.append(f"{n} TargetModified: LECmd {r['TargetModified']} | nós {x['modificacao_alvo_utc']}")
+    confere("Atalhos x LECmd", len(nl) == len(deles) and not dif,
+            f"{len(nl)} atalhos nossos, {len(deles)} do LECmd" + ("; " + "; ".join(dif[:5]) if dif else ""))
+
+# ---- Jump Lists: JLECmd ----
+nj = jsonl("jumplist.jsonl")
+mj = csv_com("EntryNumber")
+if nj or mj:
+    def chave_jl(arq, numero):
+        return os.path.basename(arq).lower() + "|" + str(numero).lower()
+    deles = {chave_jl(r["SourceFile"], int(r["EntryNumber"], 16) if not r["EntryNumber"].isdigit() else int(r["EntryNumber"])): r for r in mj}
+    nossos = {chave_jl(x["arquivo_origem"], x["numero"]): x for x in nj if x["artefato"] == "jumplist"}
+    dif = []
+    for k, x in nossos.items():
+        r = deles.get(k)
+        if r is None:
+            dif.append(k + " ausente no JLECmd")
+        elif "LastModified" in r and ts(r["LastModified"]) != ts(x["ultimo_uso_utc"]):
+            dif.append(f"{k}: JLECmd {r['LastModified']} | nós {x['ultimo_uso_utc']}")
+    confere("Jump Lists x JLECmd", len(nossos) == len(deles) and not dif,
+            f"{len(nossos)} itens nossos, {len(deles)} do JLECmd" + ("; " + "; ".join(dif[:5]) if dif else ""))
+else:
+    print("AVISO Jump Lists: o usuário da CI não tem Jump Lists automáticas")
 
 if falhas:
     print("\nDivergências em: " + ", ".join(falhas))

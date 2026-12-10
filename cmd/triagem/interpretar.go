@@ -12,8 +12,11 @@ import (
 	"strings"
 
 	"github.com/DanielDz21/triagem-forense/internal/artefatos/evtx"
+	"github.com/DanielDz21/triagem-forense/internal/artefatos/jumplist"
+	"github.com/DanielDz21/triagem-forense/internal/artefatos/lnk"
 	"github.com/DanielDz21/triagem-forense/internal/artefatos/prefetch"
 	"github.com/DanielDz21/triagem-forense/internal/artefatos/registro"
+	"github.com/DanielDz21/triagem-forense/internal/artefatos/usn"
 	"github.com/DanielDz21/triagem-forense/internal/sigma"
 )
 
@@ -21,11 +24,11 @@ import (
 // objeto JSON por linha, para uso em outras ferramentas ou para conferência.
 func cmdInterpretar(args []string) error {
 	fs := flag.NewFlagSet("interpretar", flag.ExitOnError)
-	tipo := fs.String("tipo", "auto", "auto, evtx, prefetch, amcache, shimcache, bam, servicos, usb, userassist, autoexec")
+	tipo := fs.String("tipo", "auto", "auto, evtx, prefetch, usn, lnk, jumplist, amcache, shimcache, bam, servicos, usb, userassist, autoexec")
 	aplicarSigma := fs.Bool("sigma", false, "para EVTX: escreve só os eventos que disparam regras Sigma, com a regra")
 	saida := fs.String("saida", "", "arquivo de saída (padrão: tela)")
 	fs.Usage = func() {
-		fmt.Fprintln(os.Stderr, "uso: triagem interpretar [opções] <arquivo>...\n\nLê .evtx, .pf e hives do registro (SYSTEM, SOFTWARE, NTUSER.DAT, Amcache.hve; os .LOG1/.LOG2 ao lado são aplicados) e escreve JSON, um objeto por linha.")
+		fmt.Fprintln(os.Stderr, "uso: triagem interpretar [opções] <arquivo>...\n\nLê .evtx, .pf, hives do registro (SYSTEM, SOFTWARE, NTUSER.DAT, Amcache.hve; os .LOG1/.LOG2 ao lado são aplicados), o diário USN ($UsnJrnl:$J), atalhos .lnk e Jump Lists, e escreve JSON, um objeto por linha.")
 		fs.PrintDefaults()
 	}
 	_ = fs.Parse(args)
@@ -82,6 +85,12 @@ func cmdInterpretar(args []string) error {
 				t = "prefetch"
 			case string(cab[:4]) == "regf":
 				t = "hive"
+			case string(cab) == string(lnk.Assinatura[:8]):
+				t = "lnk"
+			case string(cab) == "\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1" || strings.HasSuffix(strings.ToLower(arq), "destinations-ms"):
+				t = "jumplist"
+			case strings.Contains(arq, "UsnJrnl") || strings.HasSuffix(filepath.Base(arq), "$J"):
+				t = "usn"
 			default:
 				return fmt.Errorf("%s: tipo não reconhecido (use -tipo)", arq)
 			}
@@ -119,6 +128,72 @@ func cmdInterpretar(args []string) error {
 				Caminho string `json:"caminho"`
 			}{p, p.Caminho()}); err != nil {
 				return err
+			}
+		case "usn":
+			f, err := os.Open(arq)
+			if err != nil {
+				return err
+			}
+			st, err := usn.Ler(f, func(r usn.Registro) error {
+				return escrever("usn", arq, struct {
+					usn.Registro
+					Motivos string `json:"motivos"`
+				}{r, r.Motivos()})
+			})
+			f.Close()
+			fmt.Fprintf(os.Stderr, "%s: %d registros, %d V4 ignorados, %d posições inválidas\n", arq, st.Registros, st.V4, st.Invalidos)
+			if err != nil {
+				return err
+			}
+		case "lnk":
+			b, err := os.ReadFile(arq)
+			if err != nil {
+				return err
+			}
+			a, err := lnk.Ler(b)
+			if err != nil {
+				return fmt.Errorf("%s: %w", arq, err)
+			}
+			if err := escrever("lnk", arq, struct {
+				*lnk.Atalho
+				Destino string `json:"destino"`
+			}{a, a.Destino()}); err != nil {
+				return err
+			}
+		case "jumplist":
+			b, err := os.ReadFile(arq)
+			if err != nil {
+				return err
+			}
+			app := jumplist.Aplicativo(arq)
+			if strings.HasSuffix(strings.ToLower(arq), ".customdestinations-ms") {
+				as, err := jumplist.LerPersonalizada(b)
+				if err != nil {
+					return fmt.Errorf("%s: %w", arq, err)
+				}
+				for _, a := range as {
+					if err := escrever("jumplist_personalizada", arq, struct {
+						*lnk.Atalho
+						Destino    string `json:"destino"`
+						Aplicativo string `json:"aplicativo,omitempty"`
+					}{a, a.Destino(), app}); err != nil {
+						return err
+					}
+				}
+				continue
+			}
+			j, err := jumplist.LerAutomatica(b)
+			if err != nil {
+				return fmt.Errorf("%s: %w", arq, err)
+			}
+			for _, it := range j.Itens {
+				if err := escrever("jumplist", arq, struct {
+					jumplist.Item
+					Aplicativo string `json:"aplicativo,omitempty"`
+					Versao     uint32 `json:"versao_destlist"`
+				}{it, app, j.Versao}); err != nil {
+					return err
+				}
 			}
 		default:
 			if err := interpretarHive(arq, t, escrever); err != nil {

@@ -183,6 +183,14 @@ func Analisar(caminho string, op Opcoes, versao string) (*Resultado, error) {
 	return r, nil
 }
 
+// horaCSV formata um horário para CSV; vazio se não houver.
+func horaCSV(t time.Time) string {
+	if t.IsZero() {
+		return ""
+	}
+	return t.UTC().Format(time.RFC3339)
+}
+
 func veredito(s Severidade) string {
 	switch s {
 	case Critica:
@@ -238,6 +246,36 @@ func (r *Resultado) Gravar(dir string, coleta string) ([]string, error) {
 					t = x.Horario.Format(time.RFC3339)
 				}
 				_ = w.Write([]string{t, x.TipoHorario, x.Fonte, x.Programa, x.Caminho, fmt.Sprint(x.Execucoes), x.Usuario, x.SHA1, x.Detalhe, x.Arquivo})
+			}
+			w.Flush()
+			return w.Error()
+		}); err != nil {
+			return gerados, err
+		}
+	}
+	if r.Windows != nil && len(r.Windows.Recentes) > 0 {
+		if err := grava("arquivos_recentes.csv", func(f *os.File) error {
+			w := csv.NewWriter(f)
+			_ = w.Write([]string{"ultimo_uso_utc", "fonte", "usuario", "aplicativo", "destino", "argumentos", "aberturas", "fixado",
+				"criacao_alvo_utc", "modificacao_alvo_utc", "tamanho_alvo", "tipo_unidade", "serie_volume", "maquina", "mac", "arquivo"})
+			for _, x := range r.Windows.Recentes {
+				_ = w.Write([]string{horaCSV(x.Horario), x.Fonte, x.Usuario, x.Aplicativo, x.Destino, x.Argumentos, fmt.Sprint(x.Aberturas),
+					fmt.Sprint(x.Fixado), horaCSV(x.CriacaoAlvo), horaCSV(x.ModificacaoAlvo), fmt.Sprint(x.TamanhoAlvo), x.TipoUnidade,
+					x.SerieVolume, x.Maquina, x.MAC, x.Arquivo})
+			}
+			w.Flush()
+			return w.Error()
+		}); err != nil {
+			return gerados, err
+		}
+	}
+	if r.Windows != nil && len(r.Windows.Mudancas) > 0 {
+		if err := grava("usn.csv", func(f *os.File) error {
+			w := csv.NewWriter(f)
+			_ = w.Write([]string{"horario_utc", "tipo", "caminho", "caminho_anterior", "diretorio", "caminho_completo", "usn", "entrada_mft", "sequencia"})
+			for _, m := range r.Windows.Mudancas {
+				_ = w.Write([]string{m.Horario.Format(time.RFC3339Nano), m.Tipo, m.Caminho, m.NomeAntigo, fmt.Sprint(m.Diretorio),
+					fmt.Sprint(m.Completo), fmt.Sprint(m.USN), fmt.Sprint(m.Entrada), fmt.Sprint(m.Sequencia)})
 			}
 			w.Flush()
 			return w.Error()

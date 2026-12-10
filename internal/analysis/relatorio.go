@@ -129,7 +129,7 @@ footer{color:var(--mut);font-size:12px;text-align:center;padding:20px}
 <header>
   <h1>Relatório de triagem forense</h1>
   <p>{{.M.Hostname}} · {{.M.OS}}/{{.M.Arch}} · caso <b>{{.M.CaseID}}</b> · coleta de {{t .M.Started}} UTC</p>
-  <nav style="margin-top:12px"><a href="#achados">Achados</a>{{if .R.Mudancas}}<a href="#mudancas">O que mudou</a>{{end}}{{if .R.Windows}}{{if .R.Windows.Execucoes}}<a href="#execucoes">Programas executados</a>{{end}}{{if .R.Windows.USB}}<a href="#usb">USB</a>{{end}}{{end}}<a href="#linha">Linha do tempo</a><a href="#coleta">Coleta</a><a href="comunicado_anpd_rascunho.html">Rascunho ANPD</a></nav>
+  <nav style="margin-top:12px"><a href="#achados">Achados</a>{{if .R.Mudancas}}<a href="#mudancas">O que mudou</a>{{end}}{{if .R.Windows}}{{if .R.Windows.Execucoes}}<a href="#execucoes">Programas executados</a>{{end}}{{if .R.Windows.USB}}<a href="#usb">USB</a>{{end}}{{if .R.Windows.Recentes}}<a href="#recentes">Arquivos abertos</a>{{end}}{{end}}<a href="#linha">Linha do tempo</a><a href="#coleta">Coleta</a><a href="comunicado_anpd_rascunho.html">Rascunho ANPD</a></nav>
 </header>
 <main>
 <section class="card veredito" style="--n:var(--{{cls .R.Nivel}})">
@@ -197,10 +197,20 @@ footer{color:var(--mut);font-size:12px;text-align:center;padding:20px}
 <div class="tabela"><table><thead><tr><th>Dispositivo</th><th>Serial</th><th>Primeira conexão (UTC)</th><th>Última conexão (UTC)</th><th>Última remoção (UTC)</th></tr></thead><tbody>
 {{range .USB}}<tr><td class="d">{{if .Nome}}{{.Nome}}{{else}}{{.Dispositivo}}{{end}}</td><td>{{.Serial}}</td><td>{{t .Primeira}}</td><td>{{t .Ultima}}</td><td>{{t .Remocao}}</td></tr>{{end}}
 </tbody></table></div></section>
+{{end}}{{if .Recentes}}
+<section class="card" id="recentes"><h2>Arquivos e pastas abertos pelos usuários ({{len .Recentes}})</h2>
+<p class="ajuda">Vem dos atalhos da pasta Recent e das Jump Lists (as listas de recentes e fixados de cada aplicativo). Cada linha prova que o destino foi aberto naquela conta; a data e o tamanho do destino são os do momento em que o atalho foi gravado. Unidades removíveis e de rede ajudam a avaliar cópia de dados para fora da máquina.{{if gt (len .Recentes) 2000}} Aqui aparecem os 2.000 mais recentes; a lista completa está em arquivos_recentes.csv.{{end}}</p>
+<input type="search" data-alvo="trecentes" placeholder="Filtrar (ex.: nome do arquivo, usuário, removível)…">
+<div class="tabela"><table id="trecentes"><thead><tr><th style="width:150px">Último uso (UTC)</th><th>Fonte</th><th>Usuário</th><th>Destino</th><th>Unidade</th><th>Modificação do destino</th><th>Detalhe</th></tr></thead><tbody>
+{{range $i, $x := .Recentes}}{{if lt $i 2000}}<tr><td>{{t $x.Horario}}</td><td>{{$x.Fonte}}{{if $x.Aplicativo}}<br><small>{{$x.Aplicativo}}</small>{{end}}</td><td>{{$x.Usuario}}</td><td class="d">{{$x.Destino}}{{if $x.Argumentos}} {{$x.Argumentos}}{{end}}</td><td>{{$x.TipoUnidade}}{{if $x.SerieVolume}} {{$x.SerieVolume}}{{end}}</td><td>{{t $x.ModificacaoAlvo}}</td><td class="d">{{if $x.Aberturas}}{{$x.Aberturas}} abertura(s) {{end}}{{if $x.Fixado}}fixado {{end}}{{if $x.Maquina}}máquina {{$x.Maquina}}{{end}}</td></tr>{{end}}{{end}}
+</tbody></table></div></section>
+{{end}}{{range .USN}}
+<section class="card"><h2>Diário de alterações do NTFS ($UsnJrnl)</h2>
+<p class="ajuda">{{.Registros}} registros entre {{t .Inicio}} e {{t .Fim}} UTC: {{.Criados}} criações, {{.Apagados}} exclusões e {{.Renomeados}} renomeações de arquivos e pastas. {{if .ComMFT}}Os caminhos foram reconstruídos com a $MFT da coleta.{{else}}A coleta não tem a $MFT; os caminhos vêm só do próprio diário.{{end}}{{if .SemCaminho}} {{.SemCaminho}} mudança(s) ficaram sem caminho completo (começam com ?\).{{end}} A lista completa está em usn.csv; a linha do tempo abaixo mostra as mudanças em programas, scripts, pacotes compactados e imagens de disco.{{if .Descartadas}} As {{.Descartadas}} mudanças mais antigas foram descartadas.{{end}}</p></section>
 {{end}}{{end}}
 
 <section class="card" id="linha"><h2>Linha do tempo (<span id="lt-total">{{len .Eventos}}</span> eventos)</h2>
-<p class="ajuda">Horários em UTC. Reúne processos, eventos do sistema, execuções (Prefetch, BAM, UserAssist, Amcache), detecções Sigma, dispositivos USB, arquivos e achados. O gráfico mostra a quantidade de eventos por período (em laranja, os destaques); clique numa barra para ver só aquele período.{{if .Cortados}} {{.Cortados}} eventos mais antigos foram omitidos aqui; a lista completa está em linha_do_tempo.csv.{{end}}</p>
+<p class="ajuda">Horários em UTC. Reúne processos, eventos do sistema, execuções (Prefetch, BAM, UserAssist, Amcache), detecções Sigma, dispositivos USB, arquivos abertos (atalhos e Jump Lists), criações e exclusões do diário USN, arquivos e achados. O gráfico mostra a quantidade de eventos por período (em laranja, os destaques); clique numa barra para ver só aquele período.{{if .Cortados}} {{.Cortados}} eventos mais antigos foram omitidos aqui; a lista completa está em linha_do_tempo.csv.{{end}}</p>
 <div id="lt-hist" class="hist" title="clique para filtrar o período"></div><div class="eixo"><span id="lt-ini"></span><span id="lt-per"></span><span id="lt-fim"></span></div>
 <div class="chips" id="lt-fontes"></div>
 <input type="search" id="lt-busca" placeholder="Filtrar linha do tempo (ex.: powershell, 4625, mimikatz, nome do usuário)…">

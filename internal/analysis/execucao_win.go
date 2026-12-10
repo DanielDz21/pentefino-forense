@@ -34,6 +34,9 @@ type ArtefatosWindows struct {
 	Servicos  int                       `json:"servicos_lidos,omitempty"`
 	Autoexec  []registro.Autoexec       `json:"autoexecucao,omitempty"`
 	Hives     []string                  `json:"hives,omitempty"`
+	Recentes  []ArquivoRecente          `json:"arquivos_recentes,omitempty"`
+	USN       []ResumoUSN               `json:"diario_usn,omitempty"`
+	Mudancas  []MudancaArquivo          `json:"-"` // criações, exclusões e renomeações do diário USN (usn.csv)
 }
 
 func baseNome(p string) string {
@@ -232,6 +235,10 @@ func artefatosWindows(c *Coleta) (ArtefatosWindows, []Achado, []Evento, []string
 	sort.SliceStable(res.Execucoes, func(i, j int) bool { return res.Execucoes[i].Horario.After(res.Execucoes[j].Horario) })
 	as = append(as, regrasExecucao(res.Execucoes)...)
 	as = append(as, regrasAutoexecRegistro(c, res.Autoexec)...)
+	asArq, linhaArq, avArq := artefatosArquivos(c, &res)
+	as = append(as, asArq...)
+	linha = append(linha, linhaArq...)
+	avisos = append(avisos, avArq...)
 	return res, as, linha, avisos
 }
 

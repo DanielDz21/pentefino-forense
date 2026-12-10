@@ -188,3 +188,9 @@ func (c *Coleta) AbrirAleatorio(nome string) (io.ReaderAt, int64, func(), error)
 	}
 	return tmp, n, fim, nil
 }
+
+// AbrirFluxo abre um arquivo da coleta para leitura em sequência, sem
+// carregá-lo na memória (necessário para $MFT e $UsnJrnl, que passam de 1 GB).
+func (c *Coleta) AbrirFluxo(nome string) (io.ReadCloser, error) {
+	return c.fsys.Open(nome)
+}

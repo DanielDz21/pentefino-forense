@@ -1,7 +1,7 @@
 name: Conferência com ferramentas de referência
 
 # Coleta a máquina da CI e confere os leitores próprios (Prefetch, Shimcache,
-# Amcache e EVTX) com as ferramentas de Eric Zimmerman sobre os mesmos arquivos.
+# Amcache, EVTX, diário USN, atalhos e Jump Lists) com as ferramentas de Eric Zimmerman sobre os mesmos arquivos.
 
 on:
   pull_request:
@@ -37,7 +37,7 @@ jobs:
       - name: Baixar ferramentas de Eric Zimmerman
         shell: pwsh
         run: |
-          foreach ($t in 'PECmd','AppCompatCacheParser','AmcacheParser','EvtxECmd') {
+          foreach ($t in 'PECmd','AppCompatCacheParser','AmcacheParser','EvtxECmd','MFTECmd','LECmd','JLECmd') {
             Invoke-WebRequest "https://download.ericzimmermanstools.com/net9/$t.zip" -OutFile "$t.zip"
             Expand-Archive "$t.zip" "ez\$t" -Force
           }
@@ -46,7 +46,21 @@ jobs:
         shell: bash
         run: |
           go build -o triagem.exe ./cmd/triagem
-          ./triagem.exe coletar -caso EZ-${{ github.run_number }} -responsavel "GitHub Actions" -saida saida -analisar=false
+          # o diário USN é do perfil completo; aqui entra no padrão por uma definição da "equipe"
+          mkdir -p conf-def/windows
+          cat > conf-def/windows/usn.yaml <<'EOF'
+          artefatos:
+            - id: ntfs.usnjrnl
+              descricao: 'Diário de alterações do NTFS ($UsnJrnl:$J)'
+              categoria: ntfs
+              fase: arquivos
+              admin: true
+              tempo_limite: 20m
+              max_arquivo_mb: 4096
+              ntfs: ['\$Extend\$UsnJrnl:$J']
+              omitir_esparso_inicial: true
+          EOF
+          ./triagem.exe coletar -caso EZ-${{ github.run_number }} -responsavel "GitHub Actions" -saida saida -analisar=false -definicoes conf-def
       - name: Interpretar com o triagem e com as ferramentas de referência
         shell: pwsh
         run: |
@@ -73,6 +87,28 @@ jobs:
             $ev = Join-Path $d "logs\evtx\$c.evtx"
             ./triagem.exe interpretar -saida "nosso\evtx_$c.jsonl" $ev
             & (exe EvtxECmd) -f $ev --csv ezout\evtx --csvf "$c.csv"
+          }
+          $j = Join-Path $d 'arquivos\C\$Extend\$UsnJrnl%3A$J'
+          if (Test-Path -LiteralPath $j) {
+            New-Item -ItemType Directory usn | Out-Null
+            Copy-Item -LiteralPath $j -Destination 'usn\$J'
+            ./triagem.exe interpretar -tipo usn -saida nosso\usn.jsonl 'usn\$J'
+            & (exe MFTECmd) -f 'usn\$J' --csv ezout\usn
+          }
+          # atalhos do menu Iniciar: existem em toda instalação do Windows
+          New-Item -ItemType Directory lnks | Out-Null
+          Get-ChildItem "$env:ProgramData\Microsoft\Windows\Start Menu\Programs" -Recurse -Filter *.lnk |
+            Group-Object Name | ForEach-Object { Copy-Item -LiteralPath $_.Group[0].FullName -Destination lnks }
+          $lnks = Get-ChildItem lnks -Filter *.lnk | ForEach-Object FullName
+          ./triagem.exe interpretar -tipo lnk -saida nosso\lnk.jsonl @lnks
+          & (exe LECmd) -d lnks --csv ezout\lnk -q
+          $jl = Get-ChildItem (Join-Path $d 'arquivos\C\Users') -Recurse -Filter *.automaticDestinations-ms -ErrorAction SilentlyContinue
+          if ($jl) {
+            New-Item -ItemType Directory jls | Out-Null
+            $jl | Group-Object Name | ForEach-Object { Copy-Item -LiteralPath $_.Group[0].FullName -Destination jls }
+            $arqs = Get-ChildItem jls | ForEach-Object FullName
+            ./triagem.exe interpretar -tipo jumplist -saida nosso\jumplist.jsonl @arqs
+            & (exe JLECmd) -d jls --csv ezout\jumplist -q
           }
           Get-ChildItem ezout -Recurse -Filter *.csv | ForEach-Object { "$($_.Length)`t$($_.FullName)" }
           $global:LASTEXITCODE = 0

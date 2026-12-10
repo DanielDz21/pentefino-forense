@@ -52,7 +52,7 @@ artefatos:
       - '\Users\*\AppData\Local\Microsoft\Windows\UsrClass.dat.LOG2'
 
   - id: arquivos.bloqueados
-    descricao: 'Arquivos bloqueados (SRUM, logs dos hives do sistema, atalhos recentes) via cópia de sombra temporária'
+    descricao: 'Arquivos bloqueados (SRUM e logs dos hives do sistema) via cópia de sombra temporária'
     categoria: registro
     fase: arquivos
     perfil: completo
@@ -64,7 +64,15 @@ artefatos:
       - 'Windows\System32\config\SYSTEM.LOG2'
       - 'Windows\System32\config\SOFTWARE.LOG1'
       - 'Windows\System32\config\SOFTWARE.LOG2'
-      - 'Users\*\AppData\Roaming\Microsoft\Windows\Recent\*.lnk'
+
+  - id: arquivos.recentes
+    descricao: 'Atalhos de arquivos recentes e Jump Lists dos usuários (arquivos e pastas abertos, inclusive em mídia removível e na rede)'
+    categoria: arquivos
+    fase: arquivos
+    arquivos:
+      - '%SystemDrive%\Users\*\AppData\Roaming\Microsoft\Windows\Recent\*.lnk'
+      - '%SystemDrive%\Users\*\AppData\Roaming\Microsoft\Windows\Recent\AutomaticDestinations\*.automaticDestinations-ms'
+      - '%SystemDrive%\Users\*\AppData\Roaming\Microsoft\Windows\Recent\CustomDestinations\*.customDestinations-ms'
 
   - id: registro.system
     descricao: 'Hive HKLM\SYSTEM (Shimcache, BAM, serviços, USB)'

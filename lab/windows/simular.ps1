@@ -117,6 +117,25 @@ Cenario 'W11' 'falhas de login de labtriagem-falso (evento 4625)' {
     1..3 | ForEach-Object { cmd.exe /c "net use \\127.0.0.1\IPC$ /user:labtriagem-falso senha-errada >nul 2>&1" }
 }
 
+# W12. Ferramenta executada e apagada em seguida (T1070.004): o rastro fica no diário USN
+Cenario 'W12' "programa criado, executado e apagado em $pasta" {
+    $exe = "$pasta\triagem-lab-apagado.exe"
+    Copy-Item "$env:SystemRoot\System32\whoami.exe" $exe
+    & $exe | Out-Null
+    Start-Sleep -Seconds 2
+    Remove-Item $exe -Force
+}
+
+# W13. Documento aberto pelo usuário (atalho na pasta Recent), como num acesso a dados antes de um vazamento
+Cenario 'W13' 'atalho recente para documento-lab.txt' {
+    Set-Content -Path "$pasta\documento-lab.txt" -Value 'TRIAGEM-LAB cenario W13' -Encoding UTF8
+    $recent = "$env:APPDATA\Microsoft\Windows\Recent"
+    New-Item -ItemType Directory -Force -Path $recent | Out-Null
+    $atalho = (New-Object -ComObject WScript.Shell).CreateShortcut("$recent\TRIAGEM-LAB documento-lab.lnk")
+    $atalho.TargetPath = "$pasta\documento-lab.txt"
+    $atalho.Save()
+}
+
 $estado | ConvertTo-Json | Set-Content -Path $estadoArq -Encoding UTF8
 Write-Host ''
 Write-Host 'Pronto. Agora rode a coleta (perfil completo) e depois: python3 lab\conferir.py <coleta.zip>'

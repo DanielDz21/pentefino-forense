@@ -47,6 +47,11 @@ CENARIOS = {
          [("rede/dns_cache.txt", r"triagem-lab\.example\.com", "texto")]),
         ("W11", "Tentativas de login com falha", "T1110",
          [("logs/evtx/Security.evtx", r"labtriagem-falso", "utf16")]),
+        ("W12", "Programa executado e apagado (diário USN)", "T1070.004",
+         [("arquivos/C/$Extend/$UsnJrnl%3A$J", r"triagem-lab-apagado\.exe", "utf16")]),
+        ("W13", "Documento aberto (atalho recente)", "T1005",
+         [("arquivos/C/Users/*/AppData/Roaming/Microsoft/Windows/Recent/TRIAGEM-LAB*.lnk", r"documento-lab\.txt", "utf16"),
+          ("arquivos/C/Users/*/AppData/Roaming/Microsoft/Windows/Recent/TRIAGEM-LAB*.lnk", r"documento-lab\.txt", "texto")]),
     ],
     "linux": [
         ("L1", "Persistência por cron", "T1053.003",

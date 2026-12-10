@@ -61,6 +61,9 @@ func LinhaDoTempo(c *Coleta, achados []Achado) []Evento {
 			if strings.HasSuffix(strings.ToLower(e.File), ".pf") {
 				continue // as execuções vêm do conteúdo do Prefetch (até 8 horários por arquivo)
 			}
+			if n := strings.ToLower(e.File); strings.HasSuffix(n, ".lnk") || strings.HasSuffix(n, "destinations-ms") {
+				continue // atalhos e Jump Lists entram como "arquivo ou pasta aberto"
+			}
 			add(e.SourceMTime, "arquivos", tipo, e.Source, e.File)
 		}
 	}
