@@ -26,5 +26,6 @@ done
 # SBOM (CycloneDX) com as dependências que de fato entraram em cada binário
 GOOS= GOARCH= go run ./cmd/sbom -versao "$VERSION" $bins > "$SAIDA/triagem-forense.cdx.json"
 echo "gerado $SAIDA/triagem-forense.cdx.json"
-(cd "$SAIDA" && sha256sum triagem_* triagem-forense.cdx.json > SHA256SUMS)
+# No Windows (Git Bash) o sha256sum marca o modo binário com "*": o arquivo sai igual nos dois sistemas.
+(cd "$SAIDA" && sha256sum triagem_* triagem-forense.cdx.json | sed 's/ \*/  /' > SHA256SUMS)
 cat "$SAIDA/SHA256SUMS"

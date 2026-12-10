@@ -247,13 +247,14 @@ jobs:
         shell: bash
         run: |
           ./build.sh v0.0.0-ci
-          copia="$RUNNER_TEMP/outra pasta/copia"
+          copia="../outra pasta/copia"
           mkdir -p "$copia" && git archive HEAD | tar -x -C "$copia"
           (cd "$copia" && ./build.sh v0.0.0-ci >/dev/null)
           diff dist/SHA256SUMS "$copia/dist/SHA256SUMS"
           echo "os dois builds são idênticos"
+          cp dist/SHA256SUMS somas.txt
           # o binário não leva caminho local nem dados do git
-          ! grep -a -q -e "$RUNNER_TEMP" -e "$GITHUB_WORKSPACE" dist/triagem_linux_amd64
+          ! grep -a -q -F -e "$GITHUB_WORKSPACE" -e "$(pwd)" -e "outra pasta" dist/triagem_linux_amd64 "$copia/dist/triagem_linux_amd64"
           ! go version -m dist/triagem_linux_amd64 | grep -q vcs
           # versão diferente tem de mudar o hash (a comparação não é vazia)
           SAIDA=outra ./build.sh v0.0.1-ci >/dev/null && ! diff -q dist/SHA256SUMS outra/SHA256SUMS >/dev/null
@@ -281,8 +282,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: somas-${{ matrix.os }}
-          path: |
-            ${{ runner.temp }}/outra pasta/copia/dist/SHA256SUMS
+          path: somas.txt
 
   build-entre-sistemas:
     needs: build-reproduzivel
@@ -291,6 +291,6 @@ jobs:
       - uses: actions/download-artifact@v4
       - name: O build no Linux e no Windows dá os mesmos hashes
         run: |
-          cat somas-ubuntu-latest/SHA256SUMS
-          diff somas-ubuntu-latest/SHA256SUMS somas-windows-latest/SHA256SUMS
+          cat somas-ubuntu-latest/somas.txt
+          diff somas-ubuntu-latest/somas.txt somas-windows-latest/somas.txt
           echo "idênticos nos dois sistemas"
