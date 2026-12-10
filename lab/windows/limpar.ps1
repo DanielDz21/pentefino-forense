@@ -20,6 +20,8 @@ Get-WmiObject -Namespace $ns -Class CommandLineEventConsumer -Filter "Name='Tria
 
 Remove-LocalUser -Name 'labtriagem'
 Remove-Item -Recurse -Force "$env:PUBLIC\triagem-lab"
+Remove-Item -Force "$env:APPDATA\Microsoft\Windows\Recent\TRIAGEM-LAB documento-lab.lnk"
+Remove-Item -Recurse -Force "$env:SystemDrive\Users\triagem-lab-perfil"
 
 if ($estado -and -not $estado.ScriptBlockLoggingExistia) {
     Remove-Item -Path 'HKLM:\Software\Policies\Microsoft\Windows\PowerShell\ScriptBlockLogging' -Recurse -Force
@@ -29,4 +31,4 @@ if ($estado -and $estado.AuditoriaLogonAntes -and $estado.AuditoriaLogonAntes -n
 }
 Clear-DnsClientCache
 Remove-Item $estadoArq -Force
-Write-Host 'Limpeza concluída. Os eventos já gravados nos logs (W4, W5, W11) permanecem, como é esperado.'
+Write-Host 'Limpeza concluída. Os eventos já gravados nos logs (W4, W5, W11) e no diário USN (W12) permanecem, como é esperado.'

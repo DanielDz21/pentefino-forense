@@ -1,0 +1,14 @@
+type=DAEMON_START msg=audit(1799578800.100:7001): op=start ver=3.1.2 format=enriched kernel=6.8.0-51-generic auid=4294967295 pid=612 uid=0 ses=4294967295 subj=unconfined res=success
+type=SYSCALL msg=audit(1799582400.250:101): arch=c000003e syscall=59 success=yes exit=0 a0=55d0c8a1b2c0 a1=55d0c8a1b300 a2=55d0c8a0f010 a3=8 items=2 ppid=2345 pid=2399 auid=1000 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=pts0 ses=3 comm="bash" exe="/usr/bin/bash" subj=unconfined key="triagem-lab"ARCH=x86_64 SYSCALL=execve AUID="ana" UID="root" GID="root"
+type=EXECVE msg=audit(1799582400.250:101): argc=3 a0="bash" a1="-c" a2=6375726C20687474703A2F2F3230332E302E3131332E392F782E7368207C207368
+type=CWD msg=audit(1799582400.250:101): cwd="/home/ana"
+type=PATH msg=audit(1799582400.250:101): item=0 name="/usr/bin/bash" inode=1310807 dev=08:02 mode=0100755 ouid=0 ogid=0 rdev=00:00 nametype=NORMAL cap_fp=0 cap_fi=0 cap_fe=0 cap_fver=0 cap_frootid=0
+type=PROCTITLE msg=audit(1799582400.250:101): proctitle=62617368002D63006375726C20687474703A2F2F3230332E302E3131332E392F782E7368207C207368
+type=USER_LOGIN msg=audit(1799582410.000:102): pid=3000 uid=0 auid=4294967295 ses=4294967295 subj=unconfined msg='op=login acct="admin" exe="/usr/sbin/sshd" hostname=? addr=198.51.100.9 terminal=sshd res=failed'UID="root" AUID="unset"
+type=USER_AUTH msg=audit(1799582420.500:103): pid=3010 uid=0 auid=4294967295 ses=4294967295 subj=unconfined msg='op=PAM:authentication grantors=pam_permit,pam_cap acct="ana" exe="/usr/sbin/sshd" hostname=203.0.113.50 addr=203.0.113.50 terminal=ssh res=success'
+type=USER_LOGIN msg=audit(1799582421.000:104): pid=3010 uid=0 auid=1000 ses=5 subj=unconfined msg='op=login id=1000 exe="/usr/sbin/sshd" hostname=203.0.113.50 addr=203.0.113.50 terminal=/dev/pts/1 res=success'
+type=SYSCALL msg=audit(1799582430.007:105): arch=c000003e syscall=59 success=yes exit=0 a0=1 a1=2 a2=3 a3=4 items=2 ppid=3011 pid=3020 auid=1000 uid=1000 gid=1000 euid=1000 suid=1000 fsuid=1000 egid=1000 sgid=1000 fsgid=1000 tty=pts1 ses=5 comm="ls" exe="/usr/bin/ls" subj=unconfined key=(null)
+type=EXECVE msg=audit(1799582430.007:105): argc=3 a0="ls" a1="-la" a2_len=12 a2[0]=2F686F6D65 a2[1]="/ana/x"
+isto não é um registro de auditoria
+type=SYSCALL msg=audit(1799582440.000:106): arch=c000003e syscall=59 success=no exit=-13 a0=1 a1=2 a2=3 a3=4 items=1 ppid=3011 pid=3025 auid=1000 uid=1000 gid=1000 euid=1000 tty=pts1 ses=5 comm="sh" exe="/usr/bin/dash" key="triagem-lab"
+type=PROCTITLE msg=audit(1799582440.000:106): proctitle="/tmp/negado"

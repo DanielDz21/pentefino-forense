@@ -13,8 +13,13 @@ import (
 // coletaFalsa monta uma coleta Linux mínima com os arquivos informados.
 func coletaFalsa(t *testing.T, nome string, arquivos map[string]string) string {
 	t.Helper()
+	return coletaFalsaSO(t, "linux", nome, arquivos)
+}
+
+func coletaFalsaSO(t *testing.T, so, nome string, arquivos map[string]string) string {
+	t.Helper()
 	dir := filepath.Join(t.TempDir(), nome)
-	m := &evidence.Manifest{OS: "linux", Hostname: "srv01", CaseID: nome, Privileged: true, Started: time.Now().UTC(), Finished: time.Now().UTC()}
+	m := &evidence.Manifest{OS: so, Hostname: "srv01", CaseID: nome, Privileged: true, Started: time.Now().UTC(), Finished: time.Now().UTC()}
 	for rel, conteudo := range arquivos {
 		p := filepath.Join(dir, filepath.FromSlash(rel))
 		os.MkdirAll(filepath.Dir(p), 0o755)
@@ -92,6 +97,27 @@ func TestCasarPadroesWindows(t *testing.T) {
 		}
 		if got != sev {
 			t.Errorf("%q => %v, esperado %v", cmd, got, sev)
+		}
+	}
+}
+
+func TestRisco(t *testing.T) {
+	casos := []struct {
+		as    []Achado
+		nota  int
+		faixa string
+	}{
+		{nil, 0, "baixo"},
+		{[]Achado{{Severidade: Media, Categoria: "execucao"}}, 15, "moderado"},
+		{[]Achado{{Severidade: Critica, Categoria: "credenciais"}}, 70, "crítico"},
+		{[]Achado{{Severidade: Alta, Categoria: "execucao"}, {Severidade: Alta, Categoria: "persistencia"}, {Severidade: Media, Categoria: "rede"}}, 40, "alto"},
+		{[]Achado{{Severidade: Critica, Categoria: "a"}, {Severidade: Critica, Categoria: "b"}, {Severidade: Critica, Categoria: "c"}}, 100, "crítico"},
+		{[]Achado{{Severidade: Critica, Categoria: "a", NaLinhaBase: true}}, 0, "baixo"},
+	}
+	for i, c := range casos {
+		r := CalcularRisco(c.as, true)
+		if r.Pontuacao != c.nota || r.Faixa != c.faixa {
+			t.Errorf("caso %d: %d %s (%v), esperado %d %s", i, r.Pontuacao, r.Faixa, r.Componentes, c.nota, c.faixa)
 		}
 	}
 }

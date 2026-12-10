@@ -47,8 +47,8 @@ type definicao struct {
 	OmitirEsparsoInicial bool `yaml:"omitir_esparso_inicial,omitempty"` // só com ntfs
 
 	Nativo       string   `yaml:"nativo,omitempty"`
-	Pastas       []string `yaml:"pastas,omitempty"`       // nativo varrer_pastas
-	Profundidade int      `yaml:"profundidade,omitempty"` // nativo varrer_pastas
+	Pastas       []string `yaml:"pastas,omitempty"`       // nativos varrer_pastas e bodyfile
+	Profundidade int      `yaml:"profundidade,omitempty"` // nativos varrer_pastas e bodyfile
 }
 
 type arquivoDefinicoes struct {
@@ -74,6 +74,12 @@ var nativos = map[string]func(d definicao) (FuncCollector, error){
 			return nil, fmt.Errorf("varrer_pastas exige pastas e profundidade > 0")
 		}
 		return scanDirs(d.Pastas, d.Profundidade), nil
+	},
+	"bodyfile": func(d definicao) (FuncCollector, error) {
+		if len(d.Pastas) == 0 || d.Profundidade <= 0 {
+			return nil, fmt.Errorf("bodyfile exige pastas e profundidade > 0")
+		}
+		return bodyfile(d.Pastas, d.Profundidade), nil
 	},
 }
 

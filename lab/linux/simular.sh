@@ -109,5 +109,45 @@ for i in 1 2 3; do
 done
 ok "L9 3 eventos de falha de login registrados no log de autenticação"
 
+# L10. Download de ferramenta pelo navegador (T1105): histórico do Firefox da conta labtriagem
+aqui="$(cd "$(dirname "$0")" && pwd)"
+if command -v python3 >/dev/null 2>&1 && [ -d /home/labtriagem ]; then
+  perfil=/home/labtriagem/.mozilla/firefox/triagem-lab.default
+  if python3 "$aqui/../gerar_historico.py" --firefox "$perfil/places.sqlite" --wal \
+       --destino /home/labtriagem/Downloads/ferramenta-lab.sh >/dev/null; then
+    chown -R labtriagem: /home/labtriagem/.mozilla 2>/dev/null
+    ok "L10 histórico do Firefox com download de ferramenta-lab.sh em $perfil"
+  else
+    pula "L10 não foi possível criar o histórico (python3 sem o módulo sqlite3?)"
+  fi
+else
+  pula "L10 python3 ou a conta labtriagem não estão disponíveis"
+fi
+
+# L11. Contêiner privilegiado com a raiz da máquina montada (T1611). O contêiner é só criado,
+# a partir de uma imagem vazia feita na hora: nada é baixado nem executado.
+if command -v docker >/dev/null 2>&1 && docker info >/dev/null 2>&1; then
+  docker rm -f triagem-lab >/dev/null 2>&1
+  if tar -c -f - -T /dev/null | docker import - triagem-lab:vazia >/dev/null 2>&1 &&
+     docker create --name triagem-lab --privileged -v /:/hospedeiro triagem-lab:vazia /triagem-lab >/dev/null 2>&1; then
+    ok "L11 contêiner triagem-lab criado em modo privilegiado com / montada"
+  else
+    pula "L11 não foi possível criar o contêiner"
+  fi
+else
+  pula "L11 Docker não está disponível"
+fi
+
+# L12. Comando suspeito registrado pelo auditd (T1027): regra de auditoria para execve e um
+# comando inofensivo que decodifica Base64.
+if command -v auditctl >/dev/null 2>&1 && auditctl -a always,exit -F arch=b64 -S execve -k triagem-lab >/dev/null 2>&1; then
+  sh -c 'echo VFJJQUdFTS1MQUI= | base64 -d >/dev/null'
+  sleep 1
+  auditctl -d always,exit -F arch=b64 -S execve -k triagem-lab >/dev/null 2>&1
+  ok "L12 auditd registrou 'base64 -d' com a chave triagem-lab"
+else
+  pula "L12 auditd não está disponível (instale o pacote auditd para este cenário)"
+fi
+
 echo
 echo "Pronto. Agora rode a coleta (perfil completo) e depois: python3 lab/conferir.py <coleta.zip>"

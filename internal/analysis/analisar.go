@@ -6,10 +6,12 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"sort"
 	"strings"
 	"time"
 
 	"github.com/DanielDz21/triagem-forense/internal/evidence"
+	"github.com/DanielDz21/triagem-forense/internal/sigma"
 )
 
 // Opcoes da análise.
@@ -17,6 +19,9 @@ type Opcoes struct {
 	Base string // coleta de linha de base (opcional)
 	IOC  string // arquivo de indicadores (opcional)
 	YARA string // arquivo ou pasta de regras YARA (opcional)
+
+	Sigma    string // pasta com regras Sigma adicionais (opcional)
+	SemSigma bool   // não aplicar regras Sigma (nem as embutidas)
 }
 
 // Resultado completo de uma análise.
@@ -38,6 +43,13 @@ type Resultado struct {
 	Avisos       []string           `json:"avisos,omitempty"`
 	TotalIOCs    int                `json:"total_iocs,omitempty"`
 	Host         map[string]any     `json:"host,omitempty"`
+	Sigma        *ResumoSigma       `json:"sigma,omitempty"`
+	Windows      *ArtefatosWindows  `json:"artefatos_windows,omitempty"`
+	Linux        *ArtefatosLinux    `json:"artefatos_linux,omitempty"`
+	Navegadores  *ResumoNavegacao   `json:"navegadores,omitempty"`
+	Downloads    []Navegacao        `json:"downloads,omitempty"`
+	Navegacao    []Navegacao        `json:"-"` // visitas e downloads (navegacao.csv)
+	Risco        Risco              `json:"risco"`
 }
 
 // Analisar executa todas as regras sobre a coleta.
@@ -62,13 +74,62 @@ func Analisar(caminho string, op Opcoes, versao string) (*Resultado, error) {
 		r.Avisos = append(r.Avisos, "A coleta NÃO está íntegra: as conclusões abaixo podem ter sido afetadas por alteração dos arquivos.")
 	}
 
+	var linhaSigma []Evento
 	switch c.SO() {
 	case "windows":
 		r.Achados = regrasWindows(c)
+		art, as, linha, av := artefatosWindows(c)
+		r.Windows = &art
+		r.Achados = append(r.Achados, as...)
+		r.Avisos = append(r.Avisos, av...)
+		linhaSigma = append(linhaSigma, linha...)
+		if !op.SemSigma {
+			conj, err := sigma.Embutido()
+			if err != nil {
+				return nil, fmt.Errorf("pacote Sigma embutido: %w", err)
+			}
+			if op.Sigma != "" {
+				if err := conj.CarregarDiretorio(op.Sigma); err != nil {
+					return nil, fmt.Errorf("regras Sigma: %w", err)
+				}
+			}
+			as, linha, res, av := regrasSigma(c, conj)
+			r.Achados = append(r.Achados, as...)
+			r.Avisos = append(r.Avisos, av...)
+			for _, rc := range conj.Recusadas {
+				if op.Sigma != "" && strings.HasPrefix(rc.Arquivo, op.Sigma) {
+					r.Avisos = append(r.Avisos, "Regra Sigma ignorada: "+rc.Motivo)
+				}
+			}
+			r.Sigma = &res
+			linhaSigma = append(linhaSigma, linha...)
+		}
 	case "linux":
 		r.Achados = regrasLinux(c)
+		al, as, linha, av := artefatosLinux(c)
+		r.Linux = al
+		r.Achados = append(r.Achados, as...)
+		r.Avisos = append(r.Avisos, av...)
+		linhaSigma = append(linhaSigma, linha...)
 	default:
 		return nil, fmt.Errorf("sistema %q não suportado na análise", c.SO())
+	}
+	nav, resNav, avNav := historicoNavegadores(c)
+	r.Avisos = append(r.Avisos, avNav...)
+	if resNav != nil {
+		r.Navegadores, r.Navegacao = resNav, nav
+		for _, n := range nav {
+			if n.Tipo == "download" {
+				r.Downloads = append(r.Downloads, n)
+			}
+		}
+		var execs []Execucao
+		if r.Windows != nil {
+			execs = r.Windows.Execucoes
+		}
+		as, linha := analisarNavegacao(nav, execs)
+		r.Achados = append(r.Achados, as...)
+		linhaSigma = append(linhaSigma, linha...)
 	}
 	for _, e := range c.Manifest.Entries {
 		if e.Status == evidence.StatusFalha || e.Status == evidence.StatusParcial {
@@ -134,13 +195,26 @@ func Analisar(caminho string, op Opcoes, versao string) (*Resultado, error) {
 	r.Achados = agrupar(r.Achados)
 	ordenar(r.Achados)
 	r.Eventos = LinhaDoTempo(c, r.Achados)
+	if len(linhaSigma) > 0 {
+		r.Eventos = append(r.Eventos, linhaSigma...)
+		sort.SliceStable(r.Eventos, func(i, j int) bool { return r.Eventos[i].Horario.Before(r.Eventos[j].Horario) })
+	}
 	r.Contagem = map[string]int{}
 	for _, a := range r.Achados {
 		r.Contagem[a.Severidade.String()]++
 		r.Nivel = max(r.Nivel, a.Severidade)
 	}
 	r.Veredito = veredito(r.Nivel)
+	r.Risco = CalcularRisco(r.Achados, r.Integro)
 	return r, nil
+}
+
+// horaCSV formata um horário para CSV; vazio se não houver.
+func horaCSV(t time.Time) string {
+	if t.IsZero() {
+		return ""
+	}
+	return t.UTC().Format(time.RFC3339)
 }
 
 func veredito(s Severidade) string {
@@ -187,6 +261,95 @@ func (r *Resultado) Gravar(dir string, coleta string) ([]string, error) {
 	}
 	if err := grava("linha_do_tempo.csv", func(f *os.File) error { return EscreverLinhaTempoCSV(f, r.Eventos) }); err != nil {
 		return gerados, err
+	}
+	if r.Windows != nil && len(r.Windows.Execucoes) > 0 {
+		if err := grava("execucoes.csv", func(f *os.File) error {
+			w := csv.NewWriter(f)
+			_ = w.Write([]string{"horario_utc", "tipo_horario", "fonte", "programa", "caminho", "execucoes", "usuario", "sha1", "detalhe", "arquivo"})
+			for _, x := range r.Windows.Execucoes {
+				t := ""
+				if !x.Horario.IsZero() {
+					t = x.Horario.Format(time.RFC3339)
+				}
+				_ = w.Write([]string{t, x.TipoHorario, x.Fonte, x.Programa, x.Caminho, fmt.Sprint(x.Execucoes), x.Usuario, x.SHA1, x.Detalhe, x.Arquivo})
+			}
+			w.Flush()
+			return w.Error()
+		}); err != nil {
+			return gerados, err
+		}
+	}
+	if r.Linux != nil && len(r.Linux.Sessoes) > 0 {
+		if err := grava("sessoes.csv", func(f *os.File) error {
+			w := csv.NewWriter(f)
+			_ = w.Write([]string{"horario_utc", "tipo", "usuario", "terminal", "origem", "endereco", "pid", "arquivo"})
+			for _, s := range r.Linux.Sessoes {
+				_ = w.Write([]string{horaCSV(s.Horario), s.Tipo, s.Usuario, s.Terminal, s.Origem, s.Endereco, fmt.Sprint(s.PID), s.Arquivo})
+			}
+			w.Flush()
+			return w.Error()
+		}); err != nil {
+			return gerados, err
+		}
+	}
+	if r.Linux != nil && len(r.Linux.Execucoes) > 0 {
+		if err := grava("auditd_execucoes.csv", func(f *os.File) error {
+			w := csv.NewWriter(f)
+			_ = w.Write([]string{"horario_utc", "serial", "uid", "auid", "pid", "ppid", "programa", "comando", "pasta", "terminal", "sucesso", "chave_da_regra", "arquivo"})
+			for _, x := range r.Linux.Execucoes {
+				_ = w.Write([]string{x.Horario.UTC().Format("2006-01-02T15:04:05.000Z"), fmt.Sprint(x.Serial), x.UID, x.AUID, x.PID, x.PPID, x.Programa, x.Comando,
+					x.Pasta, x.Terminal, x.Sucesso, x.ChaveRegr, x.Arquivo})
+			}
+			w.Flush()
+			return w.Error()
+		}); err != nil {
+			return gerados, err
+		}
+	}
+	if len(r.Navegacao) > 0 {
+		if err := grava("navegacao.csv", func(f *os.File) error {
+			w := csv.NewWriter(f)
+			_ = w.Write([]string{"horario_utc", "tipo", "navegador", "usuario", "perfil", "url", "titulo", "destino", "bytes", "estado",
+				"origem", "sha256", "sinalizado", "fim_utc", "arquivo"})
+			for _, n := range r.Navegacao {
+				_ = w.Write([]string{horaCSV(n.Horario), n.Tipo, n.Navegador, n.Usuario, n.Perfil, n.URL, n.Titulo, n.Destino, fmt.Sprint(n.Bytes),
+					n.Estado, n.Origem, n.SHA256, n.Sinalizado, horaCSV(n.Fim), n.Arquivo})
+			}
+			w.Flush()
+			return w.Error()
+		}); err != nil {
+			return gerados, err
+		}
+	}
+	if r.Windows != nil && len(r.Windows.Recentes) > 0 {
+		if err := grava("arquivos_recentes.csv", func(f *os.File) error {
+			w := csv.NewWriter(f)
+			_ = w.Write([]string{"ultimo_uso_utc", "fonte", "usuario", "aplicativo", "destino", "argumentos", "aberturas", "fixado",
+				"criacao_alvo_utc", "modificacao_alvo_utc", "tamanho_alvo", "tipo_unidade", "serie_volume", "maquina", "mac", "arquivo"})
+			for _, x := range r.Windows.Recentes {
+				_ = w.Write([]string{horaCSV(x.Horario), x.Fonte, x.Usuario, x.Aplicativo, x.Destino, x.Argumentos, fmt.Sprint(x.Aberturas),
+					fmt.Sprint(x.Fixado), horaCSV(x.CriacaoAlvo), horaCSV(x.ModificacaoAlvo), fmt.Sprint(x.TamanhoAlvo), x.TipoUnidade,
+					x.SerieVolume, x.Maquina, x.MAC, x.Arquivo})
+			}
+			w.Flush()
+			return w.Error()
+		}); err != nil {
+			return gerados, err
+		}
+	}
+	if r.Windows != nil && len(r.Windows.Mudancas) > 0 {
+		if err := grava("usn.csv", func(f *os.File) error {
+			w := csv.NewWriter(f)
+			_ = w.Write([]string{"horario_utc", "tipo", "caminho", "caminho_anterior", "diretorio", "caminho_completo", "usn", "entrada_mft", "sequencia"})
+			for _, m := range r.Windows.Mudancas {
+				_ = w.Write([]string{m.Horario.Format(time.RFC3339Nano), m.Tipo, m.Caminho, m.NomeAntigo, fmt.Sprint(m.Diretorio),
+					fmt.Sprint(m.Completo), fmt.Sprint(m.USN), fmt.Sprint(m.Entrada), fmt.Sprint(m.Sequencia)})
+			}
+			w.Flush()
+			return w.Error()
+		}); err != nil {
+			return gerados, err
+		}
 	}
 	if len(r.Mudancas) > 0 {
 		if err := grava("mudancas_linha_de_base.csv", func(f *os.File) error {

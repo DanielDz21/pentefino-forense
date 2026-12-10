@@ -106,8 +106,15 @@ Gerado por `triagem listar -markdown`. A coluna Fase segue a ordem de volatilida
 | 3. Sistema e contas | `contas.arquivos` | passwd, group e sudoers | rapido |  |
 | 3. Sistema e contas | `contas.ultimos_logins` | Últimos logins (wtmp) | rapido |  |
 | 3. Sistema e contas | `contas.logins_falhos` | Logins falhos (btmp) | rapido | sim |
+| 3. Sistema e contas | `contas.wtmp` | Registros binários de sessão: wtmp (logins, logouts e inicializações) e utmp (sessões abertas) | rapido |  |
+| 3. Sistema e contas | `contas.btmp` | Registro binário das tentativas de login com falha (btmp) | rapido | sim |
 | 3. Sistema e contas | `contas.lastlog` | Último login por conta | rapido |  |
 | 3. Sistema e contas | `sistema.pacotes` | Pacotes instalados | rapido |  |
+| 3. Sistema e contas | `docker.conteineres` | Contêineres do Docker, inclusive os parados | rapido | sim |
+| 3. Sistema e contas | `docker.inspecao` | Configuração completa de cada contêiner (docker inspect): imagem, comando, montagens, privilégios e rede | rapido | sim |
+| 3. Sistema e contas | `docker.imagens` | Imagens do Docker, com identificador completo | rapido | sim |
+| 3. Sistema e contas | `docker.redes` | Redes do Docker | rapido | sim |
+| 3. Sistema e contas | `docker.volumes` | Volumes do Docker | rapido | sim |
 | 4. Persistência | `persistencia.cron` | Crontabs do sistema e de usuários | rapido |  |
 | 4. Persistência | `persistencia.systemd_units` | Unidades systemd ativas | rapido |  |
 | 4. Persistência | `persistencia.systemd_arquivos` | Unidades systemd habilitadas | rapido |  |
@@ -125,6 +132,9 @@ Gerado por `triagem listar -markdown`. A coluna Fase segue a ordem de volatilida
 | 6. Arquivos e registro | `arquivos.temporarios` | Arquivos em /tmp, /var/tmp e /dev/shm, com hash | rapido |  |
 | 6. Arquivos e registro | `arquivos.suid` | Binários SUID/SGID | completo |  |
 | 6. Arquivos e registro | `arquivos.modificados_7d` | Executáveis modificados nos últimos 7 dias em diretórios de sistema | completo |  |
+| 6. Arquivos e registro | `arquivos.bodyfile` | Datas (acesso, modificação, mudança e criação), dono e permissões dos arquivos de sistema, no formato bodyfile do Sleuth Kit (mactime) | rapido |  |
+| 6. Arquivos e registro | `arquivos.bodyfile_usuarios` | Bodyfile das pastas dos usuários e de aplicações (/home, /opt, /srv, /var/www) | completo |  |
+| 6. Arquivos e registro | `navegadores.historico` | Histórico e downloads do Chrome, Chromium, Edge, Brave e Firefox de cada usuário | completo |  |
 
 ### Windows
 
@@ -171,11 +181,20 @@ Gerado por `triagem listar -markdown`. A coluna Fase segue a ordem de volatilida
 | 5. Logs e execução | `logs.evtx.microsoft-windows-taskscheduler_operational` | Log de eventos Microsoft-Windows-TaskScheduler/Operational | completo | sim |
 | 5. Logs e execução | `logs.evtx.microsoft-windows-terminalservices-remoteconnectionmanager_operational` | Log de eventos Microsoft-Windows-TerminalServices-RemoteConnectionManager/Operational | completo | sim |
 | 5. Logs e execução | `logs.evtx.microsoft-windows-wmi-activity_operational` | Log de eventos Microsoft-Windows-WMI-Activity/Operational | completo | sim |
+| 5. Logs e execução | `logs.evtx.microsoft-windows-bits-client_operational` | Log de eventos Microsoft-Windows-Bits-Client/Operational (downloads via BITS), usado pelas regras Sigma | completo | sim |
+| 5. Logs e execução | `logs.evtx.microsoft-windows-codeintegrity_operational` | Log de eventos Microsoft-Windows-CodeIntegrity/Operational (drivers e binários bloqueados ou sem assinatura), usado pelas regras Sigma | completo | sim |
+| 5. Logs e execução | `logs.evtx.microsoft-windows-windows_firewall_with_advanced_security_firewall` | Log de eventos Microsoft-Windows-Windows Firewall With Advanced Security/Firewall (alterações de regras do firewall), usado pelas regras Sigma | completo | sim |
+| 5. Logs e execução | `logs.evtx.microsoft-windows-applocker_exe_and_dll` | Log de eventos Microsoft-Windows-AppLocker/EXE and DLL (execuções permitidas e bloqueadas pelo AppLocker), usado pelas regras Sigma | completo | sim |
 | 5. Logs e execução | `logs.historico_powershell` | Histórico PSReadLine dos usuários | rapido |  |
 | 5. Logs e execução | `execucao.prefetch` | Arquivos Prefetch (evidência de execução) | rapido | sim |
 | 6. Arquivos e registro | `ntfs.mft` | $MFT do volume do sistema, lida do disco em modo bruto | completo | sim |
-| 6. Arquivos e registro | `arquivos.bloqueados` | Arquivos bloqueados (NTUSER.DAT, UsrClass.dat, Amcache, SRUM) via cópia de sombra temporária | completo | sim |
-| 6. Arquivos e registro | `registro.system` | Hive HKLM\SYSTEM | completo | sim |
+| 6. Arquivos e registro | `ntfs.usnjrnl` | Diário de alterações do NTFS ($UsnJrnl:$J): criação, renomeação e exclusão de arquivos | completo | sim |
+| 6. Arquivos e registro | `ntfs.logfile` | Log de transações do NTFS ($LogFile) | completo | sim |
+| 6. Arquivos e registro | `registro.usuarios_amcache` | NTUSER.DAT, UsrClass.dat e Amcache.hve com seus logs de transação, lidos do NTFS em modo bruto (sem cópia de sombra) | rapido | sim |
+| 6. Arquivos e registro | `arquivos.bloqueados` | Arquivos bloqueados (SRUM e logs dos hives do sistema) via cópia de sombra temporária | completo | sim |
+| 6. Arquivos e registro | `arquivos.recentes` | Atalhos de arquivos recentes e Jump Lists dos usuários (arquivos e pastas abertos, inclusive em mídia removível e na rede) | rapido |  |
+| 6. Arquivos e registro | `navegadores.historico` | Histórico e downloads do Chrome, Edge, Brave e Firefox de cada usuário, lidos do NTFS em modo bruto (os bancos ficam bloqueados com o navegador aberto) | completo | sim |
+| 6. Arquivos e registro | `registro.system` | Hive HKLM\SYSTEM (Shimcache, BAM, serviços, USB) | rapido | sim |
 | 6. Arquivos e registro | `registro.software` | Hive HKLM\SOFTWARE | completo | sim |
 | 6. Arquivos e registro | `registro.sam` | Hive HKLM\SAM | completo | sim |
 | 6. Arquivos e registro | `registro.security` | Hive HKLM\SECURITY | completo | sim |

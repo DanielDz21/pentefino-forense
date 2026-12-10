@@ -47,6 +47,13 @@ CENARIOS = {
          [("rede/dns_cache.txt", r"triagem-lab\.example\.com", "texto")]),
         ("W11", "Tentativas de login com falha", "T1110",
          [("logs/evtx/Security.evtx", r"labtriagem-falso", "utf16")]),
+        ("W12", "Programa executado e apagado (diário USN)", "T1070.004",
+         [("arquivos/C/$Extend/$UsnJrnl%3A$J", r"triagem-lab-apagado\.exe", "utf16")]),
+        ("W13", "Documento aberto (atalho recente)", "T1005",
+         [("arquivos/C/Users/*/AppData/Roaming/Microsoft/Windows/Recent/TRIAGEM-LAB*.lnk", r"documento-lab\.txt", "utf16"),
+          ("arquivos/C/Users/*/AppData/Roaming/Microsoft/Windows/Recent/TRIAGEM-LAB*.lnk", r"documento-lab\.txt", "texto")]),
+        ("W14", "Download de ferramenta pelo navegador", "T1105",
+         [("arquivos/C/Users/*/AppData/Local/Google/Chrome/User Data/*/History", r"triagem-lab\.example\.com/ferramenta-lab\.exe", "texto")]),
     ],
     "linux": [
         ("L1", "Persistência por cron", "T1053.003",
@@ -72,6 +79,12 @@ CENARIOS = {
          [("arquivos/var/log/auth.log*", r"TRIAGEM-LAB Failed password", "texto"),
           ("arquivos/var/log/secure*", r"TRIAGEM-LAB Failed password", "texto"),
           ("logs/journal_7d.txt", r"TRIAGEM-LAB Failed password", "texto")]),
+        ("L10", "Download de ferramenta pelo navegador", "T1105",
+         [("arquivos/home/*/.mozilla/firefox/*/places.sqlite*", r"triagem-lab\.example\.com/ferramenta-lab\.exe", "texto")]),
+        ("L11", "Contêiner privilegiado com a raiz montada", "T1611",
+         [("docker/inspecao.json", r'"Name": "/triagem-lab"', "texto")]),
+        ("L12", "Comando suspeito registrado pelo auditd", "T1027",
+         [("arquivos/var/log/audit/audit.log*", r'key="triagem-lab"', "texto")]),
     ],
 }
 

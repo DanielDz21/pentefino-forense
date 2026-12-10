@@ -1,0 +1,106 @@
+# Plano de evolução até a v1.0.0 (dez/2026 a fev/2027)
+
+Plano aprovado em 2026-12-09. Meta: em 9/2/2027 publicar a v1.0.0, um coletor
+que interpreta os principais vestígios do Windows e do Linux, roda em dezenas
+de máquinas de uma vez e entrega resultados que Timesketch, Elastic e Splunk
+leem.
+
+Meta prática: um analista de resposta a incidentes, numa empresa sem
+Velociraptor implantado, usa a ferramenta sozinho para triar um incidente de
+ransomware ou vazamento de dados em 30 máquinas e chega a uma lista priorizada
+de hosts e a uma linha do tempo em menos de uma hora.
+
+Posicionamento: Velociraptor é o mais completo, mas exige servidor e curva de
+aprendizado; KAPE é só Windows e tem licença restrita para uso comercial; UAC é
+só Unix. O espaço desta ferramenta é o binário único, Windows e Linux, em
+português, com prova jurídica forte (assinatura, carimbo do tempo, cadeia de
+custódia) e análise embutida, para a equipe pequena.
+
+## Princípios
+
+1. **Correção antes de quantidade.** Todo leitor novo é conferido contra uma
+   ferramenta de referência (Eric Zimmerman no Windows, Plaso na linha do
+   tempo). Divergência é defeito.
+2. **Artefatos em arquivo, não no código** (`definicoes/`).
+3. **O pacote de evidência é o centro.** Toda análise lê o pacote selado, nunca
+   a máquina viva, para o resultado ser reproduzível por outro perito.
+4. **Dependências poucas e auditadas**, versão fixada e govulncheck na CI.
+5. **Cada fase termina numa release utilizável.** Se o prazo apertar, corta-se o
+   fim da fila (Fase 4), não a qualidade das fases anteriores.
+
+Prioridades: **P1** entra de qualquer jeito na v1.0; **P2** entra se a fase
+andar no ritmo; **P3** vai para depois da v1.0 se faltar tempo.
+
+Legenda de estado: ✅ feito · 🔶 feito, falta validação em VM do mantenedor · ⬜ a fazer
+
+## Fase 1: Base sólida (9/12 a 22/12, v0.3.0) — publicada em 2026-12-10
+
+| Entrega | Prior. | Pronto quando | Estado |
+|---|---|---|---|
+| Artefatos em arquivos de definição (embutidos e personalizáveis por pasta externa) | P1 | Coleta na CI gera os mesmos arquivos antes e depois; artefato novo sem recompilar | ✅ |
+| NTFS bruto completo: $ATTRIBUTE_LIST e arquivos bloqueados (NTUSER.DAT, UsrClass.dat, Amcache.hve, $UsnJrnl:$J, $LogFile, SRUDB.dat) | P1 | Hash de cada arquivo extraído de disco fragmentado bate com o FTK Imager; fuzzing sem pânico | 🔶 (fuzzing e teste de fragmentação na CI ok; falta conferir com FTK Imager em VM) |
+| Captura de RAM validada com AVML e WinPmem | P1 | Volatility 3 lista processos das imagens | ✅ (memoria.yml na CI) |
+| LICENSE (Apache 2.0), SECURITY.md, CONTRIBUTING.md, CHANGELOG.md | P1 | Licença aplicada | ✅ |
+| Limites por artefato e modo silencioso (GPO/Intune) | P2 | Coleta com limite não trava em pasta de 50 GB e registra o corte | ✅ |
+| govulncheck e regressão com pacotes de referência na CI | P2 | CI falha se a saída de referência mudar | ✅ |
+
+## Fase 2: Análise profunda (23/12 a 12/1, v0.4.0) — P1 prontos (PR #2)
+
+| Entrega | Prior. | Pronto quando | Estado |
+|---|---|---|---|
+| Leitor nativo de EVTX | P1 | Eventos e campos batem com o EvtxECmd | ✅ (conferencia.yml) |
+| Registro: Shimcache, Amcache, UserAssist, BAM, serviços, Run, USB | P1 | Confere com RECmd, AppCompatCacheParser e AmcacheParser | ✅ (Shimcache e Amcache na CI; demais com hives de teste) |
+| Prefetch, inclusive o comprimido do Win10/11 | P1 | Nomes, contagem e 8 últimas datas batem com o PECmd | ✅ (arquivos de teste do PECmd; runner da CI não grava Prefetch) |
+| Motor Sigma com regras do SigmaHQ (DRL 1.1, com atribuição) | P1 | Cada um dos 11 cenários Windows do lab dispara ao menos uma regra; VM limpa sem alerta alto | 🔶 (2.080 regras carregadas; falta rodar o lab/ numa VM com Sigma ligado) |
+| Nota de risco e linha do tempo interativa no HTML | P1 | VM atacada pontua acima da limpa; linha do tempo abre com 100 mil eventos | 🔶 (feito; limite atual de 20 mil eventos no HTML) |
+| $UsnJrnl, LNK e Jump Lists na linha do tempo | P2 | Arquivo criado e apagado aparece com as duas datas | ✅ (cenários W12 e W13; conferência com MFTECmd, LECmd e JLECmd na CI) |
+| Histórico de Chrome, Edge e Firefox | P2 | Download do cenário aparece com URL e data | ✅ (leitor próprio de SQLite, sem dependência nova; cenários W14 e L10) |
+| Linux: auditd, wtmp, bodyfile de diretórios de sistema, inventário Docker | P2 | 9 cenários Linux detectados e bodyfile abre no mactime | ✅ (cenários L11 e L12; `mactime` e `ausearch` no `laboratorio.yml`) |
+
+## Fase 3: Uso em escala (13/1 a 26/1, v0.5.0)
+
+| Entrega | Prior. | Pronto quando | Estado |
+|---|---|---|---|
+| Perfis por cenário: ransomware, vazamento, conta comprometida, servidor web invadido, só voláteis | P1 | Cada perfil documenta as perguntas que responde e passa nos cenários do lab | ⬜ |
+| Pacote criptografado com a chave pública da equipe + subcomando `decifrar` | P1 | Sem a chave privada não abre; decifrado, o `verificar` dá íntegro | ⬜ |
+| Envio por HTTPS para URL pré-assinada (S3, MinIO, Azure Blob, GCS) ou pasta de rede, com retentativa e conferência de hash | P1 | Envio ao MinIO sobrevive a queda de rede e o hash no destino confere | ⬜ |
+| `triagem remoto`: lista de máquinas via SSH (Linux) e WinRM (Windows), em paralelo, registrando na custódia quem disparou | P1 | 5 máquinas num comando, sem sobrar binário nelas | ⬜ |
+| `triagem consolidar`: ranking por risco, raridade (o que aparece em 1 de N máquinas), IOC por máquina | P1 | Entre 5 máquinas, a atacada aparece em primeiro e suas persistências como raras | ⬜ |
+| Guia de disparo por GPO, Intune, Ansible e PsExec | P2 | Testado em pelo menos um | ⬜ |
+| Envio por SFTP | P3 | Mesmo critério do HTTPS | ⬜ |
+
+## Fase 4: Interoperabilidade e lançamento (27/1 a 9/2, v1.0.0)
+
+| Entrega | Prior. | Pronto quando | Estado |
+|---|---|---|---|
+| Exportação Timesketch (JSONL), ECS (NDJSON para Elastic/OpenSearch/Wazuh), CSV de super linha do tempo e bodyfile | P1 | Importação real no Timesketch e no Elastic em contêiner, sem erro de campo | ⬜ |
+| Relatório para laudo em PDF, pelas fases do NIST SP 800-86, com anexo de hashes | P1 | Revisão do mantenedor aprova | ⬜ |
+| SBOM, checksums assinados, build reproduzível | P1 | Dois builds do mesmo commit geram o mesmo hash; SBOM na release | ⬜ |
+| Documentação de produto: README PT e EN, início rápido em 5 min, playbooks por cenário, guia de definições | P1 | Pessoa de fora faz coleta e lê relatório só com o início rápido | ⬜ |
+| Repositório público, release v1.0.0 e divulgação | P1 | Decisão do mantenedor | ⬜ |
+| Site de documentação (GitHub Pages) | P3 | Só depois de público | ⬜ |
+
+## Depois da v1.0
+
+macOS (Unified Logs, LaunchAgents, quarentena); Kubernetes e contêineres a
+fundo; SRUM/ESE; servidor central leve para receber pacotes; publicar as
+definições como artefatos do Velociraptor; logs do Microsoft 365 e Entra ID.
+
+## Riscos
+
+| Risco | Resposta |
+|---|---|
+| Leitores binários atrasarem | P2 de navegador e $UsnJrnl descem para a Fase 4 |
+| VMs do mantenedor indisponíveis | Tudo que roda no GitHub Actions é provado lá primeiro; a VM confirma depois |
+| Entrega da disciplina em fevereiro competir pelo tempo | Fase 4 encolhe; lançamento público pode ir para depois |
+| Excesso de falso positivo (Sigma/IOC) | VM limpa como controle em todo teste; meta de zero alerta alto nela |
+| Biblioteca externa vulnerável | govulncheck na CI e versões fixadas |
+
+## Como saber que deu certo em 9/2
+
+- Os 20 cenários do laboratório são detectados, e a máquina limpa não gera alerta alto.
+- Prefetch, Amcache, Shimcache e EVTX batem com as ferramentas de Eric Zimmerman.
+- 5 máquinas coletadas num comando, com a atacada em primeiro no consolidado, em menos de 30 minutos.
+- Pacote importado no Timesketch e no Elastic sem ajuste manual.
+- Uma pessoa de fora usa a ferramenta só com o início rápido.
+- O Projeto de Aplicação cita apenas capacidades já liberadas.

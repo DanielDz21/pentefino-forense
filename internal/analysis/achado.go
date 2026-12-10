@@ -44,6 +44,21 @@ type Achado struct {
 	Chave        string      `json:"-"` // identifica o item para comparação com a linha de base
 	NaLinhaBase  bool        `json:"presente_na_linha_de_base,omitempty"`
 	NovoNaBase   bool        `json:"novo_desde_linha_de_base,omitempty"`
+	Sigma        *FonteSigma `json:"sigma,omitempty"`
+}
+
+// FonteSigma identifica a regra Sigma que gerou o achado. Autor e caminho da
+// regra são mantidos em toda saída, como exige a Detection Rule License 1.1.
+type FonteSigma struct {
+	ID          string   `json:"id"`
+	Autor       string   `json:"autor"`
+	Arquivo     string   `json:"regra"`
+	Nivel       string   `json:"nivel"`
+	Status      string   `json:"status"`
+	Tecnicas    []string `json:"tecnicas_attack,omitempty"`
+	Referencias []string `json:"referencias,omitempty"`
+	Ocorrencias int      `json:"ocorrencias"`
+	Licenca     string   `json:"licenca"`
 }
 
 // URL do ATT&CK para a técnica.
@@ -92,6 +107,7 @@ var tecnicas = map[string]string{
 	"T1110":     "Força bruta de senhas",
 	"T1136.001": "Criação de conta local",
 	"T1218":     "Execução por binários assinados do sistema (LOLBins)",
+	"T1204.002": "Execução de arquivo malicioso pelo usuário",
 	"T1219":     "Software de acesso remoto",
 	"T1490":     "Inibição da recuperação do sistema",
 	"T1496":     "Sequestro de recursos (mineração)",
@@ -99,9 +115,13 @@ var tecnicas = map[string]string{
 	"T1543.003": "Serviço do Windows",
 	"T1546.003": "Assinatura de eventos WMI",
 	"T1546.004": "Arquivos de inicialização do shell",
+	"T1546.010": "AppInit DLLs",
+	"T1546.012": "Image File Execution Options",
 	"T1547.001": "Chaves Run e pasta Inicializar",
 	"T1547.004": "Winlogon (Shell e Userinit)",
+	"T1547.005": "Pacote de segurança do LSA",
 	"T1548.001": "Bits SUID e SGID",
+	"T1556.002": "Filtro de senha (DLL no LSA)",
 	"T1569.002": "Execução como serviço (PsExec)",
 	"T1571":     "Porta não padrão",
 	"T1560":     "Compactação de dados coletados",

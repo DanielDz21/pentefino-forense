@@ -55,6 +55,8 @@ func main() {
 		err = cmdKeys(os.Args[2:])
 	case "assinar":
 		err = cmdSign(os.Args[2:])
+	case "interpretar":
+		err = cmdInterpretar(os.Args[2:])
 	case "definicoes", "definições":
 		err = cmdDefinicoes(os.Args[2:])
 	case "versao", "-v", "--version":
@@ -80,6 +82,7 @@ Comandos:
   analisar    gera relatório de triagem, linha do tempo e rascunho ANPD de uma coleta
   chaves      gera o par de chaves para assinar pacotes de evidência
   assinar     assina um pacote e, opcionalmente, obtém carimbo do tempo (RFC 3161)
+  interpretar lê .evtx, .pf e hives do registro avulsos e escreve JSON (um objeto por linha)
   listar      mostra os artefatos coletados por sistema e perfil
   definicoes  exporta ou valida as definições de artefatos (YAML)
   versao      mostra a versão
@@ -293,6 +296,8 @@ func cmdAnalyze(args []string) error {
 	base := fs.String("base", "", "coleta de linha de base (máquina saudável) para comparação")
 	ioc := fs.String("ioc", "", "arquivo com indicadores (hashes, IPs, domínios), um por linha")
 	yara := fs.String("yara", "", "arquivo de regras YARA (requer o binário yara instalado)")
+	sigmaDir := fs.String("sigma", "", "pasta com regras Sigma adicionais (.yml), somadas às 2 mil embutidas do SigmaHQ")
+	semSigma := fs.Bool("sem-sigma", false, "não aplicar regras Sigma aos logs EVTX")
 	saida := fs.String("saida", "", "pasta do relatório (padrão: <coleta>_analise ao lado da coleta)")
 	fs.Usage = func() {
 		fmt.Fprintln(os.Stderr, "uso: triagem analisar [opções] <coleta.zip ou pasta>")
@@ -316,7 +321,7 @@ func cmdAnalyze(args []string) error {
 	if out == "" {
 		out = strings.TrimSuffix(strings.TrimRight(pos[0], `/\`), ".zip") + "_analise"
 	}
-	return runAnalysis(pos[0], out, analysis.Opcoes{Base: *base, IOC: *ioc, YARA: *yara})
+	return runAnalysis(pos[0], out, analysis.Opcoes{Base: *base, IOC: *ioc, YARA: *yara, Sigma: *sigmaDir, SemSigma: *semSigma})
 }
 
 func sign(pacote string, priv ed25519.PrivateKey, responsavel, tsa string) error {

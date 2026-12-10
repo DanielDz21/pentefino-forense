@@ -137,6 +137,62 @@ artefatos:
     exportar: ['wevtutil', 'epl', 'Microsoft-Windows-WMI-Activity/Operational', '{OUT}']
     saida: logs/evtx/Microsoft-Windows-WMI-Activity_Operational.evtx
 
+  - id: logs.evtx.microsoft-windows-bits-client_operational
+    descricao: 'Log de eventos Microsoft-Windows-Bits-Client/Operational (downloads via BITS), usado pelas regras Sigma'
+    categoria: logs
+    fase: logs
+    perfil: completo
+    admin: true
+    tempo_limite: 10m
+    exportar:
+      - 'wevtutil'
+      - 'epl'
+      - 'Microsoft-Windows-Bits-Client/Operational'
+      - '{OUT}'
+    saida: logs/evtx/Microsoft-Windows-Bits-Client_Operational.evtx
+
+  - id: logs.evtx.microsoft-windows-codeintegrity_operational
+    descricao: 'Log de eventos Microsoft-Windows-CodeIntegrity/Operational (drivers e binários bloqueados ou sem assinatura), usado pelas regras Sigma'
+    categoria: logs
+    fase: logs
+    perfil: completo
+    admin: true
+    tempo_limite: 10m
+    exportar:
+      - 'wevtutil'
+      - 'epl'
+      - 'Microsoft-Windows-CodeIntegrity/Operational'
+      - '{OUT}'
+    saida: logs/evtx/Microsoft-Windows-CodeIntegrity_Operational.evtx
+
+  - id: logs.evtx.microsoft-windows-windows_firewall_with_advanced_security_firewall
+    descricao: 'Log de eventos Microsoft-Windows-Windows Firewall With Advanced Security/Firewall (alterações de regras do firewall), usado pelas regras Sigma'
+    categoria: logs
+    fase: logs
+    perfil: completo
+    admin: true
+    tempo_limite: 10m
+    exportar:
+      - 'wevtutil'
+      - 'epl'
+      - 'Microsoft-Windows-Windows Firewall With Advanced Security/Firewall'
+      - '{OUT}'
+    saida: logs/evtx/Microsoft-Windows-Windows_Firewall_With_Advanced_Security_Firewall.evtx
+
+  - id: logs.evtx.microsoft-windows-applocker_exe_and_dll
+    descricao: 'Log de eventos Microsoft-Windows-AppLocker/EXE and DLL (execuções permitidas e bloqueadas pelo AppLocker), usado pelas regras Sigma'
+    categoria: logs
+    fase: logs
+    perfil: completo
+    admin: true
+    tempo_limite: 10m
+    exportar:
+      - 'wevtutil'
+      - 'epl'
+      - 'Microsoft-Windows-AppLocker/EXE and DLL'
+      - '{OUT}'
+    saida: logs/evtx/Microsoft-Windows-AppLocker_EXE_and_DLL.evtx
+
   - id: logs.historico_powershell
     descricao: 'Histórico PSReadLine dos usuários'
     categoria: logs

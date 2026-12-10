@@ -1,0 +1,123 @@
+name: Conferência com ferramentas de referência
+
+# Coleta a máquina da CI e confere os leitores próprios (Prefetch, Shimcache,
+# Amcache, EVTX, diário USN, atalhos e Jump Lists) com as ferramentas de Eric Zimmerman sobre os mesmos arquivos.
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  eric-zimmerman:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 9.0.x
+      - name: Ativar Prefetch e gerar atividade
+        shell: pwsh
+        run: |
+          reg add "HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management\PrefetchParameters" /v EnablePrefetcher /t REG_DWORD /d 3 /f
+          Set-Service SysMain -StartupType Automatic -ErrorAction Continue
+          Start-Service SysMain -ErrorAction Continue
+          Get-Service SysMain | Format-List Name,Status
+          foreach ($i in 1..3) {
+            cmd.exe /c "whoami & hostname & ipconfig >nul"
+            & "$env:windir\System32\where.exe" notepad.exe | Out-Null
+            & "$env:windir\System32\tasklist.exe" | Out-Null
+            Start-Sleep 2
+          }
+          Start-Sleep 20
+          Get-ChildItem C:\Windows\Prefetch -Filter *.pf -ErrorAction SilentlyContinue | Select-Object -First 15 Name,Length
+      - name: Baixar ferramentas de Eric Zimmerman
+        shell: pwsh
+        run: |
+          foreach ($t in 'PECmd','AppCompatCacheParser','AmcacheParser','EvtxECmd','MFTECmd','LECmd','JLECmd') {
+            Invoke-WebRequest "https://download.ericzimmermanstools.com/net9/$t.zip" -OutFile "$t.zip"
+            Expand-Archive "$t.zip" "ez\$t" -Force
+          }
+          Get-ChildItem ez -Recurse -Filter *.exe | ForEach-Object FullName
+      - name: Coletar com o triagem (perfil padrão)
+        shell: bash
+        run: |
+          go build -o triagem.exe ./cmd/triagem
+          # o diário USN é do perfil completo; aqui entra no padrão por uma definição da "equipe"
+          mkdir -p conf-def/windows
+          cat > conf-def/windows/usn.yaml <<'EOF'
+          artefatos:
+            - id: ntfs.usnjrnl
+              descricao: 'Diário de alterações do NTFS ($UsnJrnl:$J)'
+              categoria: ntfs
+              fase: arquivos
+              admin: true
+              tempo_limite: 20m
+              max_arquivo_mb: 4096
+              ntfs: ['\$Extend\$UsnJrnl:$J']
+              omitir_esparso_inicial: true
+          EOF
+          ./triagem.exe coletar -caso EZ-${{ github.run_number }} -responsavel "GitHub Actions" -saida saida -analisar=false -definicoes conf-def
+      - name: Interpretar com o triagem e com as ferramentas de referência
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Continue'
+          $d = (Get-ChildItem saida -Directory | Select-Object -First 1).FullName
+          New-Item -ItemType Directory nosso, ezout | Out-Null
+          function exe($n) { (Get-ChildItem "ez\$n" -Recurse -Filter "$n.exe" | Select-Object -First 1).FullName }
+          $pf = Join-Path $d 'arquivos\C\Windows\Prefetch'
+          if (Test-Path $pf) {
+            $arqs = Get-ChildItem $pf -Filter *.pf | ForEach-Object FullName
+            if ($arqs) {
+              ./triagem.exe interpretar -saida nosso\prefetch.jsonl @arqs
+              & (exe PECmd) -d $pf --csv ezout\pecmd -q
+            }
+          }
+          $sys = Join-Path $d 'registro\SYSTEM'
+          ./triagem.exe interpretar -tipo shimcache -saida nosso\shimcache.jsonl $sys
+          & (exe AppCompatCacheParser) -f $sys --csv ezout\shimcache --nl
+          $am = Join-Path $d 'arquivos\C\Windows\AppCompat\Programs\Amcache.hve'
+          Get-ChildItem (Split-Path $am) | ForEach-Object { "$($_.Length)`t$($_.Name)" }
+          ./triagem.exe interpretar -tipo amcache -saida nosso\amcache.jsonl $am
+          & (exe AmcacheParser) -f $am --csv ezout\amcache -i
+          foreach ($c in 'System','Security') {
+            $ev = Join-Path $d "logs\evtx\$c.evtx"
+            ./triagem.exe interpretar -saida "nosso\evtx_$c.jsonl" $ev
+            & (exe EvtxECmd) -f $ev --csv ezout\evtx --csvf "$c.csv"
+          }
+          $j = Join-Path $d 'arquivos\C\$Extend\$UsnJrnl%3A$J'
+          if (Test-Path -LiteralPath $j) {
+            New-Item -ItemType Directory usn | Out-Null
+            Copy-Item -LiteralPath $j -Destination 'usn\$J'
+            ./triagem.exe interpretar -tipo usn -saida nosso\usn.jsonl 'usn\$J'
+            & (exe MFTECmd) -f 'usn\$J' --csv ezout\usn
+          }
+          # atalhos do menu Iniciar: existem em toda instalação do Windows
+          New-Item -ItemType Directory lnks | Out-Null
+          Get-ChildItem "$env:ProgramData\Microsoft\Windows\Start Menu\Programs" -Recurse -Filter *.lnk |
+            Group-Object Name | ForEach-Object { Copy-Item -LiteralPath $_.Group[0].FullName -Destination lnks }
+          $lnks = @(Get-ChildItem lnks -Filter *.lnk | ForEach-Object FullName)
+          ./triagem.exe interpretar -tipo lnk -saida nosso\lnk.jsonl @lnks
+          & (exe LECmd) -d lnks --csv ezout\lnk -q
+          $jl = Get-ChildItem (Join-Path $d 'arquivos\C\Users') -Recurse -Filter *.automaticDestinations-ms -ErrorAction SilentlyContinue
+          if ($jl) {
+            New-Item -ItemType Directory jls | Out-Null
+            $jl | Group-Object Name | ForEach-Object { Copy-Item -LiteralPath $_.Group[0].FullName -Destination jls }
+            $arqs = @(Get-ChildItem jls | ForEach-Object FullName)
+            ./triagem.exe interpretar -tipo jumplist -saida nosso\jumplist.jsonl @arqs
+            & (exe JLECmd) -d jls --csv ezout\jumplist -q
+          }
+          Get-ChildItem ezout -Recurse -Filter *.csv | ForEach-Object { "$($_.Length)`t$($_.FullName)" }
+          $global:LASTEXITCODE = 0
+      - name: Comparar
+        run: python lab/conferir_ez.py ezout nosso
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: conferencia-ez
+          path: |
+            nosso
+            ezout

@@ -73,6 +73,7 @@ Campos desconhecidos são rejeitados, para que um erro de digitação não vire 
 | `conexoes_proc` | Conexões lidas de `/proc/net`, com o processo dono | |
 | `mft` | `$MFT` do volume do sistema, lida do disco em modo bruto | |
 | `varrer_pastas` | Lista arquivos com tamanho, data e SHA-256, sem copiá-los | `pastas: [...]`, `profundidade: N` |
+| `bodyfile` | Linux: grava inode, modo, dono, tamanho e as quatro datas (acesso, modificação, mudança e criação) de cada arquivo no formato body 3.x do Sleuth Kit, para o `mactime`. Não lê o conteúdo nem desce em outros sistemas de arquivos montados | `pastas: [...]`, `profundidade: N` |
 
 ## Exemplos
 

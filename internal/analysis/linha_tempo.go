@@ -16,7 +16,8 @@ type Evento struct {
 	Tipo      string    `json:"tipo"`
 	Descricao string    `json:"descricao"`
 	Arquivo   string    `json:"arquivo"`
-	Destaque  bool      `json:"destaque"` // ligado a um achado médio ou mais grave
+	Destaque  bool      `json:"destaque"`        // ligado a um achado médio ou mais grave
+	Nivel     string    `json:"nivel,omitempty"` // severidade do achado ou da detecção, quando houver
 }
 
 func itoa(n int) string { return strconv.Itoa(n) }
@@ -58,14 +59,17 @@ func LinhaDoTempo(c *Coleta, achados []Achado) []Evento {
 		if strings.HasPrefix(e.File, "arquivos/") && !e.SourceMTime.IsZero() {
 			tipo := "arquivo coletado modificado"
 			if strings.HasSuffix(strings.ToLower(e.File), ".pf") {
-				tipo = "execução (Prefetch)"
+				continue // as execuções vêm do conteúdo do Prefetch (até 8 horários por arquivo)
+			}
+			if n := strings.ToLower(e.File); strings.HasSuffix(n, ".lnk") || strings.HasSuffix(n, "destinations-ms") {
+				continue // atalhos e Jump Lists entram como "arquivo ou pasta aberto"
 			}
 			add(e.SourceMTime, "arquivos", tipo, e.Source, e.File)
 		}
 	}
 	for _, a := range achados {
 		if a.Horario != nil && a.Severidade >= Media {
-			ev = append(ev, Evento{Horario: *a.Horario, Fonte: "achado", Tipo: "achado " + a.Severidade.String(), Descricao: a.Titulo, Arquivo: firstEvid(a), Destaque: true})
+			ev = append(ev, Evento{Horario: *a.Horario, Fonte: "achado", Tipo: "achado " + a.Severidade.String(), Descricao: a.Titulo, Arquivo: firstEvid(a), Destaque: true, Nivel: a.Severidade.String()})
 		}
 	}
 	// coleta em si, para referência

@@ -59,3 +59,68 @@ artefatos:
       - '-printf'
       - '%TY-%Tm-%Td %TT %M %u %s %p\n'
     saida: arquivos/modificados_7d.txt
+
+  - id: arquivos.bodyfile
+    descricao: 'Datas (acesso, modificação, mudança e criação), dono e permissões dos arquivos de sistema, no formato bodyfile do Sleuth Kit (mactime)'
+    categoria: arquivos
+    fase: arquivos
+    tempo_limite: 10m
+    nativo: bodyfile
+    pastas:
+      - '/etc'
+      - '/bin'
+      - '/sbin'
+      - '/usr/bin'
+      - '/usr/sbin'
+      - '/usr/local'
+      - '/usr/lib/systemd'
+      - '/lib/systemd'
+      - '/boot'
+      - '/root'
+      - '/tmp'
+      - '/var/tmp'
+      - '/dev/shm'
+      - '/var/spool/cron'
+    profundidade: 10
+    saida: arquivos/bodyfile.txt
+
+  - id: arquivos.bodyfile_usuarios
+    descricao: 'Bodyfile das pastas dos usuários e de aplicações (/home, /opt, /srv, /var/www)'
+    categoria: arquivos
+    fase: arquivos
+    perfil: completo
+    tempo_limite: 15m
+    nativo: bodyfile
+    pastas:
+      - '/home'
+      - '/opt'
+      - '/srv'
+      - '/var/www'
+    profundidade: 6
+    saida: arquivos/bodyfile_usuarios.txt
+
+  - id: navegadores.historico
+    descricao: 'Histórico e downloads do Chrome, Chromium, Edge, Brave e Firefox de cada usuário'
+    categoria: navegadores
+    fase: arquivos
+    perfil: completo
+    max_arquivo_mb: 512
+    arquivos:
+      - '/home/*/.config/google-chrome/*/History'
+      - '/home/*/.config/google-chrome/*/History-wal'
+      - '/home/*/.config/chromium/*/History'
+      - '/home/*/.config/chromium/*/History-wal'
+      - '/home/*/.config/microsoft-edge/*/History'
+      - '/home/*/.config/microsoft-edge/*/History-wal'
+      - '/home/*/.config/BraveSoftware/Brave-Browser/*/History'
+      - '/home/*/.config/BraveSoftware/Brave-Browser/*/History-wal'
+      - '/home/*/snap/chromium/common/chromium/*/History'
+      - '/home/*/snap/chromium/common/chromium/*/History-wal'
+      - '/home/*/.mozilla/firefox/*/places.sqlite'
+      - '/home/*/.mozilla/firefox/*/places.sqlite-wal'
+      - '/home/*/.config/mozilla/firefox/*/places.sqlite'
+      - '/home/*/.config/mozilla/firefox/*/places.sqlite-wal'
+      - '/home/*/snap/firefox/common/.mozilla/firefox/*/places.sqlite'
+      - '/home/*/snap/firefox/common/.mozilla/firefox/*/places.sqlite-wal'
+      - '/root/.mozilla/firefox/*/places.sqlite'
+      - '/root/.mozilla/firefox/*/places.sqlite-wal'

@@ -62,6 +62,22 @@ artefatos:
     comando: ['lastb', '-Faiw']
     saida: contas/lastb.txt
 
+  - id: contas.wtmp
+    descricao: 'Registros binários de sessão: wtmp (logins, logouts e inicializações) e utmp (sessões abertas)'
+    categoria: contas
+    fase: sistema
+    arquivos:
+      - '/var/log/wtmp*'
+      - '/run/utmp'
+
+  - id: contas.btmp
+    descricao: 'Registro binário das tentativas de login com falha (btmp)'
+    categoria: contas
+    fase: sistema
+    admin: true
+    arquivos:
+      - '/var/log/btmp*'
+
   - id: contas.lastlog
     descricao: 'Último login por conta'
     categoria: contas
@@ -75,3 +91,43 @@ artefatos:
     fase: sistema
     shell: 'command -v dpkg-query >/dev/null && dpkg-query -W -f=''${Package}\t${Version}\t${Architecture}\n'' || rpm -qa --qf ''%{NAME}\t%{VERSION}-%{RELEASE}\t%{ARCH}\t%{INSTALLTIME:date}\n'''
     saida: sistema/pacotes.txt
+
+  - id: docker.conteineres
+    descricao: 'Contêineres do Docker, inclusive os parados'
+    categoria: conteineres
+    fase: sistema
+    admin: true
+    comando: ['docker', 'ps', '--all', '--no-trunc', '--size']
+    saida: docker/conteineres.txt
+
+  - id: docker.inspecao
+    descricao: 'Configuração completa de cada contêiner (docker inspect): imagem, comando, montagens, privilégios e rede'
+    categoria: conteineres
+    fase: sistema
+    admin: true
+    shell: 'command -v docker >/dev/null 2>&1 || exit 0; ids=$(docker ps --all --quiet 2>/dev/null); [ -z "$ids" ] || docker inspect $ids'
+    saida: docker/inspecao.json
+
+  - id: docker.imagens
+    descricao: 'Imagens do Docker, com identificador completo'
+    categoria: conteineres
+    fase: sistema
+    admin: true
+    comando: ['docker', 'images', '--all', '--no-trunc', '--digests']
+    saida: docker/imagens.txt
+
+  - id: docker.redes
+    descricao: 'Redes do Docker'
+    categoria: conteineres
+    fase: sistema
+    admin: true
+    comando: ['docker', 'network', 'ls', '--no-trunc']
+    saida: docker/redes.txt
+
+  - id: docker.volumes
+    descricao: 'Volumes do Docker'
+    categoria: conteineres
+    fase: sistema
+    admin: true
+    comando: ['docker', 'volume', 'ls']
+    saida: docker/volumes.txt
