@@ -4,6 +4,8 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não publicado]
 
+## [0.5.0] - 2026-12-10
+
 ### Adicionado
 
 - Perfis de coleta por cenário, além de `rapido` e `completo`: `volateis`, `ransomware`, `vazamento`, `conta-comprometida` e `servidor-web`. Cada um escolhe os artefatos pelo tipo de incidente e leva ao manifesto, à cadeia de custódia e ao relatório as perguntas a que se propõe responder. Novo comando `triagem perfis`; a equipe pode criar perfis próprios na pasta de `-definicoes` (docs/PERFIS.md).
@@ -93,7 +95,8 @@ Fase 1 do plano: base sólida.
 - Manifesto com SHA-256 por arquivo, `SHA256SUMS`, registro de cadeia de custódia e pacote `.zip` com hash.
 - Comandos `coletar`, `verificar` e `listar`.
 
-[Não publicado]: https://github.com/DanielDz21/triagem-forense/compare/v0.4.0...HEAD
+[Não publicado]: https://github.com/DanielDz21/triagem-forense/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/DanielDz21/triagem-forense/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/DanielDz21/triagem-forense/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/DanielDz21/triagem-forense/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/DanielDz21/triagem-forense/compare/v0.1.0...v0.2.0

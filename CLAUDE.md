@@ -40,7 +40,7 @@ fim deste arquivo).
 
 ```sh
 go build -o triagem ./cmd/triagem   # binário local
-./build.sh v0.4.0                   # binários de release em dist/ + SHA256SUMS
+./build.sh v0.5.0                   # binários de release em dist/ + SHA256SUMS
 gofmt -l .                          # precisa sair vazio (a CI confere)
 go vet ./...
 go test ./...
@@ -103,20 +103,17 @@ JSON lines), `chaves`, `assinar`, `decifrar`, `enviar`, `remoto`, `consolidar`, 
 
 ## Onde paramos (2026-12-10)
 
-- Releases publicadas: v0.1.0, v0.2.0, v0.3.0 (Fase 1) e v0.4.0 (Fase 2,
-  PR #2, com os P1 e os três P2: USN/LNK/Jump Lists, navegadores e Linux).
-- Próximos passos de código, pela ordem do plano:
-  1. Fase 3 (v0.5.0), em andamento na branch `fase3-escala`: perfis por
-     cenário, pacote cifrado + `decifrar` e envio (URL pré-assinada ou pasta de
-     rede), `triagem remoto` (SSH/WinRM) e `triagem consolidar` prontos (PR #4).
-     O P2 (guia de disparo, docs/DISPARO.md) também. Falta o merge e a release
-     v0.5.0, que são do mantenedor.
-  2. Fase 4 (v1.0.0): exportação Timesketch/ECS/bodyfile, PDF para laudo,
-     SBOM e build reproduzível, docs PT/EN e início rápido.
-- Pendências do mantenedor: rodar o roteiro
-  `lab/ROTEIRO.md` numa VM Windows 10/11 (inclui WinPmem e conferência do NTFS
-  com FTK Imager); para a Fase 3, subir 4 a 5 VMs com SSH/WinRM e um armazenamento S3 (o MinIO
-  comunitário deixou de distribuir binários; a CI usa o SeaweedFS).
+- Releases publicadas: v0.1.0, v0.2.0, v0.3.0 (Fase 1), v0.4.0 (Fase 2, PR #2)
+  e v0.5.0 (Fase 3, PR #4: perfis por cenário, pacote cifrado, envio, `remoto`,
+  `consolidar` e guia de disparo).
+- Próximo passo de código: Fase 4 (v1.0.0): exportação Timesketch/ECS/bodyfile,
+  PDF para laudo, SBOM e build reproduzível, docs PT/EN e início rápido.
+- Pendências do mantenedor: rodar o roteiro `lab/ROTEIRO.md` numa VM Windows
+  10/11 (inclui WinPmem e conferência do NTFS com FTK Imager); repetir a Fase 3
+  fora da CI: `triagem remoto` em 4 a 5 VMs (SSH e WinRM, inclusive conta de
+  domínio), envio a um armazenamento S3 real e as receitas de PsExec, GPO e
+  Intune de docs/DISPARO.md (o MinIO comunitário deixou de distribuir binários;
+  a CI usa o SeaweedFS).
 
 ## Relação com o Projeto de Aplicação
 
