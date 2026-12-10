@@ -2,12 +2,14 @@ name: Interoperabilidade
 
 # Importa as exportações do triagem em ferramentas de verdade, em contêiner:
 # Elasticsearch (ECS com mapeamento oficial em modo estrito), OpenSearch e
-# Timesketch. Roda sob demanda e quando a exportação muda.
+# Timesketch. Roda sob demanda e quando a exportação muda (no PR e na main).
 on:
   workflow_dispatch:
+  pull_request:
+    paths: &arquivos ["internal/analysis/exportar*.go", "internal/analysis/linha_tempo.go", "lab/conferir_ecs.py", "lab/conferir_timesketch.py", ".github/workflows/interoperabilidade.yml"]
   push:
     branches: [main]
-    paths: ["internal/analysis/exportar*.go", "internal/analysis/linha_tempo.go", "lab/conferir_ecs.py", "lab/conferir_timesketch.py", ".github/workflows/interoperabilidade.yml"]
+    paths: *arquivos
 
 permissions:
   contents: read
