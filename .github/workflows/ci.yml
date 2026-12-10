@@ -44,6 +44,147 @@ jobs:
           ./triagem verificar -chave-publica chaves/triagem_chave_publica.pem saida/*.zip
           test -f saida/*.zip.sig && test -f saida/*.zip.tsr
           test -f saida/*_analise/relatorio.html && test -f saida/*_analise/comunicado_anpd_rascunho.html
+      - name: Pacote cifrado só abre com a chave privada
+        shell: bash
+        run: |
+          ./triagem chaves -cifragem -saida chaves
+          ./triagem chaves -cifragem -saida outra
+          ./triagem coletar -caso CIFRA-${{ github.run_number }} -responsavel "GitHub Actions" -perfil volateis -saida cifrada \
+            -chave chaves/triagem_chave_privada.pem -cifrar chaves/triagem_cifra_chave_publica.txt
+          # nada em claro sobra: nem a pasta da coleta, nem o .zip, nem o relatório
+          test "$(ls cifrada | grep -cv -e '\.zip\.age$' -e '\.zip\.age\.sha256$' -e '\.zip\.sha256$' -e '\.zip\.sig$')" = 0
+          if ./triagem verificar cifrada/*.zip.age; then echo "verificar deveria recusar o pacote cifrado"; exit 1; fi
+          if ./triagem decifrar -chave outra/triagem_cifra_chave_privada.txt -saida errada cifrada/*.zip.age; then echo "abriu com a chave errada"; exit 1; fi
+          ./triagem decifrar -chave chaves/triagem_cifra_chave_privada.txt -saida aberta cifrada/*.zip.age
+          ./triagem verificar -chave-publica chaves/triagem_chave_publica.pem aberta/*.zip
+      - name: Envio para armazenamento S3 com URL pré-assinada, com queda do servidor (Linux)
+        if: runner.os == 'Linux'
+        env:
+          AWS_ACCESS_KEY_ID: triagem-lab
+          AWS_SECRET_ACCESS_KEY: triagem-lab-segredo
+        run: |
+          pip install -q boto3
+          echo '{"identities":[{"name":"triagem","credentials":[{"accessKey":"triagem-lab","secretKey":"triagem-lab-segredo"}],"actions":["Admin","Read","Write","List","Tagging"]}]}' > s3.json
+          docker run -d --name s3 -p 127.0.0.1:8333:8333 -v "$PWD/s3.json:/etc/s3.json:ro" chrislusf/seaweedfs:latest server -s3 -s3.config=/etc/s3.json
+          for i in $(seq 1 60); do curl -s -o /dev/null --max-time 2 http://127.0.0.1:8333/ && break; sleep 2; done
+          python lab/s3_lab.py criar
+          pacote=$(ls cifrada/*.zip.age)
+          # 1) o servidor está fora do ar quando o envio começa e volta depois
+          url=$(python lab/s3_lab.py url casos/pacote.zip.age)
+          docker stop s3
+          (sleep 9; docker start s3) &
+          ./triagem enviar -http "$url" "$pacote"
+          wait
+          test "$(python lab/s3_lab.py sha256 casos/pacote.zip.age)" = "$(sha256sum "$pacote" | cut -c1-64)"
+          test -f "$pacote.envio.json"
+          # 2) URL com a assinatura alterada é recusada pelo servidor, sem repetir
+          if ./triagem enviar -http "${url}0" "$pacote"; then echo "URL adulterada foi aceita"; exit 1; fi
+          # 3) sem -http, um destino sem TLS é recusado antes de enviar qualquer coisa
+          if ./triagem enviar "$url" "$pacote"; then echo "http sem TLS foi aceito"; exit 1; fi
+          # 4) pasta de rede: o pacote e os arquivos que o acompanham, relidos e conferidos
+          ./triagem enviar "$PWD/rede/caso" "$pacote"
+          (cd cifrada && for f in *; do case "$f" in *.envio.json) ;; *) cmp "$f" "../rede/caso/$f" ;; esac; done)
+      - name: Coleta remota por SSH em 5 máquinas, sem sobrar nada nelas (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          lab/remoto/subir.sh 5
+          ./triagem remoto -caso REMOTO-${{ github.run_number }} -responsavel "GitHub Actions" -perfil volateis -sudo \
+            -alvos lab/remoto/tmp/alvos.txt -chave-ssh lab/remoto/tmp/chave -hosts-conhecidos lab/remoto/tmp/known_hosts -aceitar-chave-nova \
+            -chave chaves/triagem_chave_privada.pem -saida remota
+          test "$(ls remota/*/*.zip | wc -l)" = 5
+          for z in remota/*/*.zip; do
+            ./triagem verificar -chave-publica chaves/triagem_chave_publica.pem "$z" | tail -1
+            unzip -p "$z" '*cadeia_de_custodia.txt' | grep -q "Disparo remoto:.*GitHub Actions.*por ssh, como analista"
+          done
+          # nenhuma máquina ficou com o binário, a pasta temporária ou processo do coletor
+          for i in 1 2 3 4 5; do
+            test -z "$(docker exec triagem-alvo-$i sh -c 'find / -xdev \( -name "triagem*" -o -name ".triagem*" \) 2>/dev/null; pgrep triagem')"
+          done
+          # uma das cinco é atacada (cenários do laboratório); coleta em todas e consolida
+          docker cp lab/linux/simular.sh triagem-alvo-3:/tmp/simular.sh
+          docker exec triagem-alvo-3 sh /tmp/simular.sh --sim-estou-no-laboratorio
+          docker exec triagem-alvo-3 sha256sum /tmp/.triagem-lab/payload.sh | cut -c1-64 > iocs.txt
+          docker exec triagem-alvo-3 rm /tmp/simular.sh
+          inicio=$(date +%s)
+          ./triagem remoto -caso FROTA-${{ github.run_number }} -responsavel "GitHub Actions" -perfil completo -sudo \
+            -alvos lab/remoto/tmp/alvos.txt -chave-ssh lab/remoto/tmp/chave -hosts-conhecidos lab/remoto/tmp/known_hosts -saida frota
+          ./triagem consolidar -ioc iocs.txt frota
+          echo "coleta em 5 máquinas e consolidação em $(( $(date +%s) - inicio )) s"
+          python3 - <<'PY'
+          import json
+          c = json.load(open("frota/consolidado/consolidado.json"))
+          m = c["maquinas"]
+          assert len(m) == 5 and m[0]["host"] == "alvo-3", [x["host"] for x in m]
+          assert m[0]["risco"]["pontuacao"] > max(x["risco"]["pontuacao"] for x in m[1:]), [x["risco"]["pontuacao"] for x in m]
+          assert all(x["risco"]["pontuacao"] == 0 and x["itens_raros"] == 0 for x in m[1:]), m[1:]
+          raros = {(r["categoria"], tuple(r["maquinas"])) for r in c["itens_raros"]}
+          for cat in ("Entradas de cron", "Chaves SSH autorizadas", "Binários SUID/SGID", "Grupos privilegiados"):
+              assert (cat, ("alvo-3",)) in raros, (cat, sorted(raros))
+          assert all(r["maquinas"] == ["alvo-3"] and r["de"] == 5 for r in c["itens_raros"]), c["itens_raros"]
+          ioc = c["indicadores_por_maquina"]
+          assert len(ioc) == 1 and ioc[0]["maquinas"] == ["alvo-3"] and ioc[0]["de"] == 5, ioc
+          print("consolidado: a atacada em primeiro, persistências raras só nela, IOC em 1 de 5")
+          PY
+          test -f frota/consolidado/alvo-3/relatorio.html && test -f frota/consolidado/consolidado.html
+          # o mesmo disparo pelo playbook Ansible do guia (docs/DISPARO.md)
+          for i in 1 2 3 4 5; do echo "alvo-$i ansible_host=127.0.0.1 ansible_port=$((2200 + i)) ansible_user=analista"; done > inventario.ini
+          ANSIBLE_SSH_ARGS="-o UserKnownHostsFile=lab/remoto/tmp/known_hosts" ansible-playbook -i inventario.ini --private-key lab/remoto/tmp/chave \
+            lab/disparo/triagem.yml -e caso=ANSIBLE-${{ github.run_number }} -e responsavel="GitHub Actions" -e perfil=volateis \
+            -e binario="$PWD/triagem" -e destino="$PWD/por-ansible"
+          test "$(ls por-ansible/*/*.zip | wc -l)" = 5
+          for z in por-ansible/*/*.zip; do
+            ./triagem verificar "$z" | tail -1
+            unzip -p "$z" '*cadeia_de_custodia.txt' | grep -q "Disparo remoto:.*por Ansible"
+          done
+          for i in 1 2 3 4 5; do
+            test -z "$(docker exec triagem-alvo-$i sh -c 'find /var/tmp /tmp -maxdepth 1 -name ".triagem-*" ! -name ".triagem-lab" 2>/dev/null; pgrep -x triagem')"
+          done
+          # chave de máquina que mudou é recusada; a coleta segue nas outras e o comando sai com erro
+          docker exec triagem-alvo-5 sh -c 'rm /etc/ssh/ssh_host_* && ssh-keygen -A >/dev/null' && docker restart triagem-alvo-5 && sleep 3
+          if ./triagem remoto -caso REMOTO-B -responsavel "GitHub Actions" -perfil volateis -alvos lab/remoto/tmp/alvos.txt \
+            -chave-ssh lab/remoto/tmp/chave -hosts-conhecidos lab/remoto/tmp/known_hosts -saida remota2 > remoto2.log; then echo "chave trocada foi aceita"; exit 1; fi
+          grep -q "CHAVE DA MÁQUINA MUDOU" remoto2.log
+          test "$(ls remota2/*/*.zip | wc -l)" = 4
+          lab/remoto/subir.sh parar
+      - name: Coleta remota por WinRM, sem sobrar nada na máquina (Windows)
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: |
+          $senha = "Tr1agem-" + [guid]::NewGuid().ToString("N").Substring(0, 16) + "!"
+          New-LocalUser -Name triagemlab -Password (ConvertTo-SecureString $senha -AsPlainText -Force) -PasswordNeverExpires | Out-Null
+          Add-LocalGroupMember -Group Administrators -Member triagemlab
+          reg add HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System /v LocalAccountTokenFilterPolicy /t REG_DWORD /d 1 /f | Out-Null
+          Enable-PSRemoting -Force -SkipNetworkProfileCheck | Out-Null
+          $cert = New-SelfSignedCertificate -DnsName localhost -CertStoreLocation Cert:\LocalMachine\My
+          Get-ChildItem WSMan:\localhost\Listener | Where-Object { $_.Keys -contains "Transport=HTTPS" } | Remove-Item -Recurse -Force
+          New-Item -Path WSMan:\localhost\Listener -Transport HTTPS -Address * -CertificateThumbPrint $cert.Thumbprint -Force | Out-Null
+          $impressao = ([BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash($cert.RawData)) -replace '-', '').ToLower()
+          $env:TRIAGEM_SENHA = $senha
+          # sem a impressão, o certificado autoassinado é recusado
+          ./triagem remoto -caso WINRM-A -responsavel "GitHub Actions" -perfil volateis -saida remota0 winrm://triagemlab@localhost
+          if ($LASTEXITCODE -eq 0) { throw "certificado não validado foi aceito" }
+          ./triagem remoto -caso WINRM-${{ github.run_number }} -responsavel "GitHub Actions" -perfil volateis -winrm-impressao $impressao -saida remota winrm://triagemlab@localhost
+          if ($LASTEXITCODE -ne 0) { throw "a coleta remota por WinRM falhou" }
+          $zip = Get-ChildItem remota\localhost\*.zip
+          ./triagem verificar $zip.FullName
+          if ($LASTEXITCODE -ne 0) { throw "pacote não íntegro" }
+          Expand-Archive $zip.FullName -DestinationPath aberto-winrm
+          $custodia = Get-ChildItem aberto-winrm -Recurse -Filter cadeia_de_custodia.txt | Get-Content -Raw
+          if ($custodia -notmatch "Disparo remoto:.*por winrm, como triagemlab") { throw "custódia sem o disparo remoto" }
+          if ($custodia -notmatch "Privilégio administrativo:\s+sim") { throw "a coleta remota não rodou como administrador" }
+          if (Get-ChildItem "$env:SystemRoot\Temp" -Filter "triagem-*" -ErrorAction SilentlyContinue) { throw "sobrou pasta temporária" }
+          if (Get-Process triagem -ErrorAction SilentlyContinue | Where-Object { $_.Id -ne $PID -and $_.SessionId -eq 0 }) { throw "sobrou processo do coletor" }
+          # senha errada é recusada
+          $env:TRIAGEM_SENHA = "errada"
+          ./triagem remoto -caso WINRM-B -responsavel "GitHub Actions" -perfil volateis -winrm-impressao $impressao -saida remota3 winrm://triagemlab@localhost
+          if ($LASTEXITCODE -eq 0) { throw "senha errada foi aceita" }
+          exit 0
+      - name: O pacote cifrado abre com a ferramenta age (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get install -y -qq age
+          age --decrypt -i chaves/triagem_cifra_chave_privada.txt -o pelo-age.zip cifrada/*.zip.age
+          cmp pelo-age.zip aberta/*.zip
       - name: Conferir $MFT e arquivos bloqueados (Windows)
         if: runner.os == 'Windows'
         shell: pwsh

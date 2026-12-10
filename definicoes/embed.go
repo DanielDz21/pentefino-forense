@@ -8,5 +8,5 @@ import "embed"
 
 // FS contém os arquivos de definição embutidos.
 //
-//go:embed linux/*.yaml windows/*.yaml
+//go:embed perfis.yaml linux/*.yaml windows/*.yaml
 var FS embed.FS

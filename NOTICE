@@ -4,6 +4,11 @@ Copyright 2026 os autores do triagem-forense (github.com/DanielDz21/triagem-fore
 Este produto inclui software desenvolvido por terceiros:
 
 - gopkg.in/yaml.v3 (https://github.com/go-yaml/yaml), licenças MIT e Apache 2.0.
+- filippo.io/age (https://github.com/FiloSottile/age), licença BSD de 3 cláusulas:
+  cifragem do pacote de evidência no formato age.
+- golang.org/x/crypto e golang.org/x/sys (https://go.googlesource.com/crypto),
+  licença BSD de 3 cláusulas: usados pelo age; o x/crypto também fornece o
+  cliente SSH do "triagem remoto".
 
 Regras de detecção embutidas:
 

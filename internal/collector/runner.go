@@ -63,7 +63,9 @@ func (r *Runner) Run(ctx context.Context, arts []Artifact) {
 		}
 		r.Log.Printf("[%d/%d] %s: %s", i+1, len(arts), a.ID, a.Description)
 		switch {
-		case a.Profile > r.Env.Profile:
+		case r.Env.Cenario != nil && a.Order != OrdemRAM && !r.Env.Cenario.Seleciona(a):
+			r.skip(a, "fora do perfil "+r.Env.Cenario.ID)
+		case r.Env.Cenario == nil && a.Profile > r.Env.Profile:
 			r.skip(a, "fora do perfil "+r.Env.Profile.String())
 		case a.NeedsAdmin && !r.Env.Privileged:
 			r.skip(a, "requer privilégio administrativo")

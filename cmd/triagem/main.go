@@ -27,8 +27,12 @@ import (
 
 	"github.com/DanielDz21/triagem-forense/internal/analysis"
 	"github.com/DanielDz21/triagem-forense/internal/assinatura"
+	"github.com/DanielDz21/triagem-forense/internal/cifra"
 	"github.com/DanielDz21/triagem-forense/internal/collector"
+	"github.com/DanielDz21/triagem-forense/internal/envio"
 	"github.com/DanielDz21/triagem-forense/internal/evidence"
+
+	"filippo.io/age"
 )
 
 const toolName = "triagem-forense"
@@ -49,8 +53,18 @@ func main() {
 		err = cmdVerify(os.Args[2:])
 	case "listar":
 		err = cmdList(os.Args[2:])
+	case "perfis":
+		err = cmdPerfis(os.Args[2:])
 	case "analisar":
 		err = cmdAnalyze(os.Args[2:])
+	case "remoto":
+		err = cmdRemoto(os.Args[2:])
+	case "consolidar":
+		err = cmdConsolidar(os.Args[2:])
+	case "enviar":
+		err = cmdEnviar(os.Args[2:])
+	case "decifrar":
+		err = cmdDecifrar(os.Args[2:])
 	case "chaves":
 		err = cmdKeys(os.Args[2:])
 	case "assinar":
@@ -80,10 +94,15 @@ Comandos:
   coletar     executa a coleta no equipamento atual
   verificar   confere a integridade de uma coleta (pasta ou .zip)
   analisar    gera relatório de triagem, linha do tempo e rascunho ANPD de uma coleta
+  remoto      coleta em várias máquinas por SSH ou WinRM, em paralelo, sem deixar o binário nelas
+  consolidar  cruza as coletas de várias máquinas: ordem de risco, itens raros e indicadores por máquina
+  enviar      manda um pacote para uma URL pré-assinada (S3, MinIO, Azure, GCS) ou pasta de rede
+  decifrar    abre um pacote cifrado (.zip.age) com a chave privada da equipe
   chaves      gera o par de chaves para assinar pacotes de evidência
   assinar     assina um pacote e, opcionalmente, obtém carimbo do tempo (RFC 3161)
   interpretar lê .evtx, .pf e hives do registro avulsos e escreve JSON (um objeto por linha)
   listar      mostra os artefatos coletados por sistema e perfil
+  perfis      mostra os perfis por cenário e as perguntas que cada um responde
   definicoes  exporta ou valida as definições de artefatos (YAML)
   versao      mostra a versão
 
@@ -98,7 +117,31 @@ func parseProfile(s string) (collector.Profile, error) {
 	case "completo":
 		return collector.Completo, nil
 	}
-	return 0, fmt.Errorf("perfil inválido %q (use rapido ou completo)", s)
+	return 0, fmt.Errorf("perfil inválido %q (use rapido, completo ou um perfil por cenário; veja \"triagem perfis\")", s)
+}
+
+// resolverPerfil aceita rapido, completo ou o id de um perfil por cenário
+// (embutido ou da pasta de definições da equipe).
+func resolverPerfil(nome, defs string) (collector.Profile, *collector.PerfilCenario, error) {
+	if p, err := parseProfile(nome); err == nil {
+		return p, nil, nil
+	}
+	perfis, err := collector.CarregarPerfis(defs)
+	if err != nil {
+		return 0, nil, fmt.Errorf("perfis por cenário: %w", err)
+	}
+	if c, ok := collector.AcharPerfil(perfis, nome); ok {
+		return collector.Completo, c, nil
+	}
+	_, err = parseProfile(nome)
+	return 0, nil, err
+}
+
+func nomePerfil(p collector.Profile, c *collector.PerfilCenario) string {
+	if c != nil {
+		return c.ID
+	}
+	return p.String()
 }
 
 const tsaPadrao = "http://timestamp.digicert.com"
@@ -108,7 +151,7 @@ func cmdCollect(args []string) (err error) {
 	caseID := fs.String("caso", "", "identificador do caso/incidente (obrigatório)")
 	examiner := fs.String("responsavel", "", "nome de quem executa a coleta (obrigatório)")
 	out := fs.String("saida", ".", "pasta de destino; prefira mídia externa ou compartilhamento de rede")
-	profile := fs.String("perfil", "rapido", "rapido | completo")
+	profile := fs.String("perfil", "rapido", "rapido | completo | perfil por cenário (ransomware, vazamento, conta-comprometida, servidor-web, volateis; veja \"triagem perfis\")")
 	notes := fs.String("obs", "", "observações para a cadeia de custódia")
 	maxMB := fs.Int64("max-arquivo", 512, "tamanho máximo, em MB, de cada arquivo copiado ou com hash calculado")
 	timeout := fs.Duration("timeout", 2*time.Minute, "tempo limite padrão por artefato")
@@ -120,6 +163,10 @@ func cmdCollect(args []string) (err error) {
 	tsa := fs.String("tsa", "", "URL de carimbo do tempo RFC 3161 (\"padrao\" = "+tsaPadrao+"); requer internet")
 	defs := fs.String("definicoes", "", "pasta com definições de artefatos da equipe (*.yaml), somadas às embutidas")
 	maxTotal := fs.Int64("max-total", 0, "tamanho máximo, em MB, da coleta inteira (0 = sem limite); o corte fica no manifesto")
+	cifrar := fs.String("cifrar", "", "chave pública de cifragem da equipe (age1... ou arquivo, de \"triagem chaves -cifragem\"): o pacote sai cifrado (.zip.age) e as cópias em claro são apagadas")
+	enviar := fs.String("enviar", "", "ao final, envia o pacote: URL https pré-assinada para PUT (S3, MinIO, Azure Blob, GCS; use {arquivo} no caminho para mandar também hash e assinatura) ou pasta de rede")
+	enviarHTTP := fs.Bool("enviar-http", false, "aceita destino http://, sem TLS (só para laboratório)")
+	disparadoPor := fs.String("disparado-por", "", "quem disparou a coleta à distância (preenchido pelo \"triagem remoto\"); vai para a cadeia de custódia")
 	silencioso := fs.Bool("silencioso", false, "não escreve no console (para disparo por GPO, Intune ou agendador); o progresso fica em coleta.log")
 	_ = fs.Parse(args)
 	var priv ed25519.PrivateKey
@@ -129,10 +176,30 @@ func cmdCollect(args []string) (err error) {
 		}
 	}
 
+	if *enviar != "" && *noZip {
+		return fmt.Errorf("-enviar não combina com -sem-zip: o que é enviado é o pacote")
+	}
+	var destinatarios []age.Recipient
+	var chavesCifra []string
+	if *cifrar != "" {
+		if *noZip {
+			return fmt.Errorf("-cifrar não combina com -sem-zip: o que é cifrado é o pacote")
+		}
+		if destinatarios, chavesCifra, err = cifra.Destinatarios(*cifrar); err != nil {
+			return err
+		}
+		// O relatório ficaria em claro ao lado do pacote cifrado; só sai se for pedido.
+		pediuAnalise := false
+		fs.Visit(func(f *flag.Flag) { pediuAnalise = pediuAnalise || f.Name == "analisar" })
+		if !pediuAnalise {
+			*analisar = false
+		}
+	}
+
 	if strings.TrimSpace(*caseID) == "" || strings.TrimSpace(*examiner) == "" {
 		return fmt.Errorf("-caso e -responsavel são obrigatórios (registro de cadeia de custódia)")
 	}
-	prof, err := parseProfile(*profile)
+	prof, cenario, err := resolverPerfil(*profile, *defs)
 	if err != nil {
 		return err
 	}
@@ -183,18 +250,27 @@ func cmdCollect(args []string) (err error) {
 		Tool: toolName, Version: version, ToolSHA256: toolSum,
 		CaseID: *caseID, Examiner: *examiner, Notes: *notes,
 		Hostname: host, OS: runtime.GOOS, Arch: runtime.GOARCH,
-		RunAsUser: runAs, Privileged: isPrivileged(), Profile: prof.String(),
-		LocalTZ: zone, Started: start, Definicoes: fontes,
+		RunAsUser: runAs, Privileged: isPrivileged(), Profile: nomePerfil(prof, cenario),
+		LocalTZ: zone, Started: start, Definicoes: fontes, DisparadoPor: *disparadoPor,
 	}
 
 	lg.Printf("%s %s | caso %s | responsável %s", toolName, version, *caseID, *examiner)
-	lg.Printf("host %s (%s/%s) | perfil %s | privilegiado: %v", host, runtime.GOOS, runtime.GOARCH, prof, m.Privileged)
+	if cenario != nil {
+		m.ProfileDescription, m.ProfileQuestions = cenario.Descricao, cenario.Perguntas
+	}
+	lg.Printf("host %s (%s/%s) | perfil %s | privilegiado: %v", host, runtime.GOOS, runtime.GOARCH, m.Profile, m.Privileged)
+	if cenario != nil {
+		lg.Printf("perfil por cenário (%s): %s", cenario.Fonte, cenario.Descricao)
+	}
 	lg.Printf("sha256 da ferramenta: %s", toolSum)
 	lg.Printf("destino: %s", dir)
 	for _, f := range fontes {
 		if f.Externa {
 			lg.Printf("definições externas: %s (sha256 %s)", f.Arquivo, f.SHA256)
 		}
+	}
+	for _, k := range chavesCifra {
+		lg.Printf("o pacote será cifrado para a chave pública %s", k)
 	}
 	if !m.Privileged {
 		lg.Printf("AVISO: sem privilégio administrativo; artefatos que exigem privilégio serão ignorados")
@@ -204,7 +280,7 @@ func cmdCollect(args []string) (err error) {
 	defer stop()
 	r := &collector.Runner{
 		Dir: dir, Manifest: m, Log: lg, DefaultTimeout: *timeout, MaxTotal: *maxTotal << 20,
-		Env: collector.Env{OS: runtime.GOOS, Profile: prof, Privileged: m.Privileged, MaxFileSize: *maxMB << 20, OutDir: dir},
+		Env: collector.Env{OS: runtime.GOOS, Profile: prof, Privileged: m.Privileged, MaxFileSize: *maxMB << 20, OutDir: dir, Cenario: cenario},
 	}
 	r.Run(ctx, arts)
 
@@ -246,7 +322,166 @@ func cmdCollect(args []string) (err error) {
 		if err := runAnalysis(alvo, saida, analysis.Opcoes{Base: *base}); err != nil {
 			fmt.Fprintln(os.Stderr, "aviso: análise não concluída:", err)
 		}
+		if destinatarios != nil {
+			fmt.Fprintln(console, "AVISO: o relatório de análise fica em claro em", saida)
+		}
 	}
+	if destinatarios != nil {
+		cifrado, soma, err := cifrarPacote(alvo, destinatarios)
+		if err != nil {
+			return fmt.Errorf("cifrando o pacote (as cópias em claro foram mantidas em %s): %w", filepath.Dir(alvo), err)
+		}
+		// Só depois de o pacote cifrado estar gravado e conferido as cópias em claro saem.
+		if err := os.Remove(alvo); err != nil {
+			return fmt.Errorf("apagando o pacote em claro: %w", err)
+		}
+		if err := os.RemoveAll(dir); err != nil {
+			return fmt.Errorf("apagando a pasta da coleta em claro: %w", err)
+		}
+		fmt.Fprintf(console, "pacote cifrado: %s\nsha256 do pacote cifrado: %s\nPara abrir: triagem decifrar -chave <chave privada> %s\n", cifrado, soma, filepath.Base(cifrado))
+		alvo = cifrado
+	}
+	if *enviar != "" {
+		if err := enviarPacote(ctx, console, *enviar, alvo, envio.Opcoes{PermitirHTTP: *enviarHTTP}); err != nil {
+			return fmt.Errorf("%w\nO pacote continua em %s; repita com: triagem enviar <destino> %s", err, filepath.Dir(alvo), filepath.Base(alvo))
+		}
+	}
+	return nil
+}
+
+// enviarPacote manda o pacote e os arquivos que o acompanham e grava o recibo.
+func enviarPacote(ctx context.Context, console io.Writer, destino, pacote string, o envio.Opcoes) error {
+	arqs := envio.ArquivosDoPacote(pacote)
+	if envio.EhURL(destino) && !strings.Contains(destino, envio.Marcador) && len(arqs) > 1 {
+		fmt.Fprintf(console, "aviso: a URL vale para um arquivo; só %s será enviado. Hash, assinatura e carimbo ficam ao lado do pacote (use %s na URL para mandar tudo)\n",
+			filepath.Base(pacote), envio.Marcador)
+		arqs = arqs[:1]
+	}
+	o.Log = func(f string, a ...any) { fmt.Fprintf(console, f+"\n", a...) }
+	fmt.Fprintf(console, "enviando %d arquivo(s) para %s\n", len(arqs), envio.SemSegredo(destino))
+	recibos, err := envio.Enviar(ctx, destino, arqs, o)
+	if len(recibos) > 0 {
+		if nome, e := envio.GravarRecibo(pacote, recibos); e == nil {
+			fmt.Fprintln(console, "recibo do envio:", nome)
+		}
+	}
+	return err
+}
+
+// cmdEnviar manda um pacote já coletado.
+func cmdEnviar(args []string) error {
+	fs := flag.NewFlagSet("enviar", flag.ExitOnError)
+	permitirHTTP := fs.Bool("http", false, "aceita destino http://, sem TLS (só para laboratório)")
+	tentativas := fs.Int("tentativas", 8, "tentativas por arquivo, com espera crescente entre elas")
+	var pos []string
+	for len(args) > 0 {
+		_ = fs.Parse(args)
+		if fs.NArg() == 0 {
+			break
+		}
+		pos = append(pos, fs.Arg(0))
+		args = fs.Args()[1:]
+	}
+	if len(pos) != 2 {
+		return fmt.Errorf("uso: triagem enviar [-tentativas N] <URL pré-assinada ou pasta de rede> <pacote.zip ou pacote.zip.age>")
+	}
+	if info, err := os.Stat(pos[1]); err != nil || info.IsDir() {
+		return fmt.Errorf("%s não é um pacote (.zip ou .zip.age)", pos[1])
+	}
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
+	defer stop()
+	return enviarPacote(ctx, os.Stdout, pos[0], pos[1], envio.Opcoes{PermitirHTTP: *permitirHTTP, Tentativas: *tentativas})
+}
+
+// cifrarPacote cifra o .zip para as chaves públicas da equipe, grava o
+// .sha256 do arquivo cifrado e confere a gravação relendo o arquivo.
+func cifrarPacote(zipPath string, rs []age.Recipient) (string, string, error) {
+	destino := zipPath + cifra.Extensao
+	soma, err := cifra.Cifrar(zipPath, destino, rs)
+	if err != nil {
+		return "", "", err
+	}
+	relido, _, err := evidence.HashFile(destino)
+	if err != nil || relido != soma {
+		os.Remove(destino)
+		return "", "", fmt.Errorf("o pacote cifrado não foi gravado corretamente")
+	}
+	if err := os.WriteFile(destino+".sha256", []byte(soma+"  "+filepath.Base(destino)+"\n"), 0o640); err != nil {
+		return "", "", err
+	}
+	return destino, soma, nil
+}
+
+// cmdDecifrar abre um pacote cifrado com a chave privada da equipe.
+func cmdDecifrar(args []string) error {
+	fs := flag.NewFlagSet("decifrar", flag.ExitOnError)
+	chave := fs.String("chave", "", "chave privada de cifragem (triagem chaves -cifragem) (obrigatório)")
+	saida := fs.String("saida", "", "pasta onde gravar o pacote decifrado (padrão: a do pacote cifrado)")
+	var pos []string
+	for len(args) > 0 {
+		_ = fs.Parse(args)
+		if fs.NArg() == 0 {
+			break
+		}
+		pos = append(pos, fs.Arg(0))
+		args = fs.Args()[1:]
+	}
+	if *chave == "" || len(pos) != 1 {
+		return fmt.Errorf("uso: triagem decifrar -chave %s [-saida pasta] <pacote.zip.age>", cifra.ArquivoPrivada)
+	}
+	origem := pos[0]
+	if !cifra.Cifrado(origem) {
+		return fmt.Errorf("%s não é um pacote cifrado pelo triagem (formato age)", origem)
+	}
+	ids, err := cifra.Identidades(*chave)
+	if err != nil {
+		return err
+	}
+	if b, err := os.ReadFile(origem + ".sha256"); err == nil {
+		got, _, err := evidence.HashFile(origem)
+		if err != nil {
+			return err
+		}
+		if want := strings.Fields(string(b)); len(want) > 0 && want[0] != got {
+			return fmt.Errorf("o pacote cifrado NÃO confere com %s: foi alterado ou a transferência falhou", filepath.Base(origem)+".sha256")
+		}
+		fmt.Println("pacote cifrado: hash confere com", filepath.Base(origem)+".sha256")
+	}
+	nome := strings.TrimSuffix(filepath.Base(origem), cifra.Extensao)
+	if nome == filepath.Base(origem) {
+		nome += ".decifrado"
+	}
+	pasta := filepath.Dir(origem)
+	if *saida != "" {
+		pasta = *saida
+		if err := os.MkdirAll(pasta, 0o750); err != nil {
+			return err
+		}
+	}
+	destino := filepath.Join(pasta, nome)
+	soma, err := cifra.Decifrar(origem, destino, ids)
+	if err != nil {
+		return err
+	}
+	fmt.Printf("pacote decifrado: %s\nsha256: %s\n", destino, soma)
+	// O .sha256, a assinatura e o carimbo do pacote original acompanham o cifrado.
+	base := strings.TrimSuffix(origem, cifra.Extensao)
+	for _, ext := range []string{".sha256", ".sig", ".tsr"} {
+		b, err := os.ReadFile(base + ext)
+		if err != nil {
+			continue
+		}
+		if ext == ".sha256" {
+			if want := strings.Fields(string(b)); len(want) > 0 && want[0] != soma {
+				return fmt.Errorf("o pacote decifrado NÃO confere com o hash registrado na coleta (%s)", filepath.Base(base)+ext)
+			}
+			fmt.Println("confere com o hash registrado na coleta (" + filepath.Base(base) + ext + ")")
+		}
+		if pasta != filepath.Dir(origem) {
+			_ = os.WriteFile(destino+ext, b, 0o640)
+		}
+	}
+	fmt.Printf("Agora confira o conteúdo: triagem verificar %s\n", destino)
 	return nil
 }
 
@@ -342,7 +577,21 @@ func sign(pacote string, priv ed25519.PrivateKey, responsavel, tsa string) error
 func cmdKeys(args []string) error {
 	fs := flag.NewFlagSet("chaves", flag.ExitOnError)
 	dir := fs.String("saida", ".", "pasta onde gravar o par de chaves")
+	cifragem := fs.Bool("cifragem", false, "gera o par de chaves de cifragem do pacote (para coletar -cifrar e decifrar), em vez do par de assinatura")
 	_ = fs.Parse(args)
+	if *cifragem {
+		priv, pub, err := cifra.GerarChaves(*dir)
+		if err != nil {
+			return err
+		}
+		rs, textos, _ := cifra.Destinatarios(pub)
+		if len(rs) != 1 {
+			return fmt.Errorf("chave pública gerada não pôde ser relida")
+		}
+		fmt.Printf("chave privada de cifragem: %s  (fica só com a equipe; sem ela o pacote não abre)\n", priv)
+		fmt.Printf("chave pública de cifragem: %s\n  %s\n  (vai com o coletor: triagem coletar -cifrar %s ...)\n", pub, textos[0], filepath.Base(pub))
+		return nil
+	}
 	priv, pub, err := assinatura.GerarChaves(*dir)
 	if err != nil {
 		return err
@@ -410,6 +659,20 @@ func cmdVerify(args []string) error {
 		return fmt.Errorf("uso: triagem verificar <pasta ou arquivo .zip>")
 	}
 	target := fs.Arg(0)
+	if info, err := os.Stat(target); err == nil && !info.IsDir() && cifra.Cifrado(target) {
+		if b, err := os.ReadFile(target + ".sha256"); err == nil {
+			got, _, err := evidence.HashFile(target)
+			if err != nil {
+				return err
+			}
+			if want := strings.Fields(string(b)); len(want) > 0 && want[0] == got {
+				fmt.Println("pacote cifrado: hash confere com", filepath.Base(target)+".sha256")
+			} else {
+				fmt.Println("pacote cifrado: HASH DIVERGENTE de", filepath.Base(target)+".sha256")
+			}
+		}
+		return fmt.Errorf("o pacote está cifrado: abra com \"triagem decifrar -chave <chave privada> %s\" e verifique o .zip resultante", filepath.Base(target))
+	}
 	if strings.HasSuffix(strings.ToLower(target), ".zip") {
 		if b, err := os.ReadFile(target + ".sha256"); err == nil {
 			want := strings.Fields(string(b))
@@ -479,11 +742,11 @@ func cmdVerify(args []string) error {
 func cmdList(args []string) error {
 	fs := flag.NewFlagSet("listar", flag.ExitOnError)
 	goos := fs.String("so", runtime.GOOS, "windows | linux")
-	profile := fs.String("perfil", "completo", "rapido | completo")
+	profile := fs.String("perfil", "completo", "rapido | completo | perfil por cenário")
 	md := fs.Bool("markdown", false, "saída em tabela Markdown")
 	defs := fs.String("definicoes", "", "pasta com definições de artefatos da equipe (*.yaml), somadas às embutidas")
 	_ = fs.Parse(args)
-	prof, err := parseProfile(*profile)
+	prof, cenario, err := resolverPerfil(*profile, *defs)
 	if err != nil {
 		return err
 	}
@@ -497,7 +760,7 @@ func cmdList(args []string) error {
 	}
 	tw := tabwriter.NewWriter(os.Stdout, 0, 2, 2, ' ', 0)
 	for _, a := range arts {
-		if a.Profile > prof {
+		if (cenario == nil && a.Profile > prof) || (cenario != nil && !cenario.Seleciona(a)) {
 			continue
 		}
 		admin := ""
@@ -543,6 +806,71 @@ func (u *utcLogger) Printf(format string, args ...any) {
 	u.l.Printf("%s %s", time.Now().UTC().Format("2006-01-02T15:04:05.000Z"), fmt.Sprintf(format, args...))
 }
 
+// cmdPerfis lista os perfis por cenário: a que perguntas cada um responde e
+// quantos artefatos coleta em cada sistema.
+func cmdPerfis(args []string) error {
+	fs := flag.NewFlagSet("perfis", flag.ExitOnError)
+	md := fs.Bool("markdown", false, "saída em Markdown (gera docs/PERFIS.md)")
+	defs := fs.String("definicoes", "", "pasta com definições da equipe (*.yaml), somadas às embutidas")
+	cenarios := fs.String("cenarios", "", "imprime só os cenários do laboratório que o perfil indicado precisa revelar (com -so)")
+	goos := fs.String("so", runtime.GOOS, "windows | linux, para -cenarios")
+	_ = fs.Parse(args)
+	perfis, err := collector.CarregarPerfis(*defs)
+	if err != nil {
+		return err
+	}
+	if *cenarios != "" {
+		p, ok := collector.AcharPerfil(perfis, *cenarios)
+		if !ok {
+			return fmt.Errorf("perfil %q não existe", *cenarios)
+		}
+		fmt.Println(strings.Join(p.Cenarios[*goos], ","))
+		return nil
+	}
+	artefatos := map[string][]collector.Artifact{}
+	for _, so := range []string{"windows", "linux"} {
+		if artefatos[so], _, err = collector.Carregar(so, *defs); err != nil {
+			return err
+		}
+	}
+	for _, p := range perfis {
+		conta := map[string]int{}
+		ids := map[string][]string{}
+		for so, arts := range artefatos {
+			for _, a := range arts {
+				if p.Seleciona(a) {
+					conta[so]++
+					ids[so] = append(ids[so], "`"+a.ID+"`")
+				}
+			}
+		}
+		if *md {
+			fmt.Printf("## `%s`\n\n%s.\n\n**Perguntas que responde**\n\n", p.ID, p.Descricao)
+			for _, q := range p.Perguntas {
+				fmt.Printf("- %s\n", q)
+			}
+			fmt.Printf("\n| Sistema | Artefatos | Cenários do laboratório |\n|---|---|---|\n")
+			for _, so := range []string{"windows", "linux"} {
+				fmt.Printf("| %s | %d | %s |\n", so, conta[so], strings.Join(p.Cenarios[so], ", "))
+			}
+			for _, so := range []string{"windows", "linux"} {
+				fmt.Printf("\n<details><summary>Artefatos no %s</summary>\n\n%s\n\n</details>\n", so, strings.Join(ids[so], ", "))
+			}
+			fmt.Println()
+			continue
+		}
+		fmt.Printf("%s\n  %s\n  artefatos: %d no Windows, %d no Linux\n", p.ID, p.Descricao, conta["windows"], conta["linux"])
+		for _, q := range p.Perguntas {
+			fmt.Printf("  - %s\n", q)
+		}
+		fmt.Println()
+	}
+	if !*md {
+		fmt.Println("Use: triagem coletar -perfil <id> ...   |   triagem listar -perfil <id> -so windows")
+	}
+	return nil
+}
+
 func cmdDefinicoes(args []string) error {
 	fs := flag.NewFlagSet("definicoes", flag.ExitOnError)
 	exportar := fs.String("exportar", "", "copia as definições embutidas para esta pasta, como ponto de partida")
@@ -562,6 +890,9 @@ func cmdDefinicoes(args []string) error {
 			arts, fontes, err := collector.Carregar(goos, *validar)
 			if err != nil {
 				return fmt.Errorf("%s: %w", goos, err)
+			}
+			if _, err := collector.CarregarPerfis(*validar); err != nil {
+				return err
 			}
 			ext := 0
 			for _, f := range fontes {

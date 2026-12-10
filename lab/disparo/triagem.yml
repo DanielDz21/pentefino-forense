@@ -1,0 +1,70 @@
+# Coleta de triagem forense por Ansible (Linux). Leva o binário para uma pasta
+# temporária, coleta, traz o pacote e apaga a pasta, mesmo se a coleta falhar.
+#
+#   ansible-playbook -i inventario.ini lab/disparo/triagem.yml \
+#     -e caso=INC-2027-001 -e responsavel="Ana" -e perfil=ransomware
+#
+# Variáveis opcionais: binario (padrão dist/triagem_linux_amd64), destino
+# (padrão ./coletas), cifrar (chave pública age1...).
+- name: Coleta de triagem forense
+  hosts: all
+  gather_facts: false
+  become: true
+  vars:
+    perfil: rapido
+    binario: dist/triagem_linux_amd64
+    destino: coletas
+    cifrar: ""
+  tasks:
+    - name: Conferir os dados do caso
+      ansible.builtin.assert:
+        that: [caso is defined, responsavel is defined]
+        fail_msg: "informe -e caso=... e -e responsavel=..."
+      run_once: true
+      delegate_to: localhost
+      become: false
+
+    - name: Criar a pasta temporária
+      ansible.builtin.tempfile:
+        state: directory
+        path: /var/tmp
+        prefix: .triagem-
+      register: pasta
+
+    - name: Coletar e trazer o pacote
+      block:
+        - name: Levar o coletor
+          ansible.builtin.copy:
+            src: "{{ binario }}"
+            dest: "{{ pasta.path }}/triagem"
+            mode: "0700"
+
+        - name: Coletar
+          ansible.builtin.command:
+            argv: >-
+              {{ [pasta.path ~ '/triagem', 'coletar', '-caso', caso, '-responsavel', responsavel,
+                  '-perfil', perfil, '-saida', pasta.path ~ '/saida', '-analisar=false', '-silencioso',
+                  '-disparado-por', responsavel ~ ', por Ansible, de ' ~ lookup('pipe', 'hostname')]
+                 + (['-cifrar', cifrar] if cifrar else []) }}
+          changed_when: true
+
+        - name: Listar o resultado
+          ansible.builtin.find:
+            paths: "{{ pasta.path }}/saida"
+            file_type: file
+          register: resultado
+
+        - name: Trazer o pacote (o fetch confere o hash do que chegou)
+          ansible.builtin.fetch:
+            src: "{{ item.path }}"
+            dest: "{{ destino }}/{{ inventory_hostname }}/"
+            flat: true
+            validate_checksum: true
+          loop: "{{ resultado.files }}"
+          loop_control:
+            label: "{{ item.path | basename }}"
+      always:
+        - name: Apagar a pasta temporária
+          ansible.builtin.file:
+            path: "{{ pasta.path }}"
+            state: absent

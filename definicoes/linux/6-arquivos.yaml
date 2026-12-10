@@ -14,6 +14,21 @@ artefatos:
     profundidade: 4
     saida: arquivos/temporarios.csv
 
+  - id: arquivos.web
+    descricao: 'Arquivos das pastas de sites (Apache, Nginx), com data e hash, para achar webshell e página alterada'
+    categoria: arquivos
+    fase: arquivos
+    perfil: completo
+    tempo_limite: 15m
+    nativo: varrer_pastas
+    pastas:
+      - '/var/www'
+      - '/srv/www'
+      - '/usr/share/nginx/html'
+      - '/opt/lampp/htdocs'
+    profundidade: 6
+    saida: arquivos/web.csv
+
   - id: arquivos.suid
     descricao: 'Binários SUID/SGID'
     categoria: arquivos

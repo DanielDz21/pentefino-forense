@@ -28,6 +28,12 @@ func (inv inventario) add(cat, arq, item string) {
 	inv[cat][item] = arq
 }
 
+// ehOColetor diz se o hash é o do próprio triagem que fez a coleta. Na coleta
+// remota o binário fica numa pasta temporária enquanto roda; não é achado.
+func (c *Coleta) ehOColetor(sha256 string) bool {
+	return sha256 != "" && c.Manifest.ToolSHA256 != "" && strings.EqualFold(sha256, c.Manifest.ToolSHA256)
+}
+
 // Categorias comparadas e o peso de um item novo em cada uma.
 var pesoCategoria = map[string]Severidade{
 	"Administradores":                    Alta,
@@ -87,10 +93,12 @@ func inventariar(c *Coleta) inventario {
 		for _, r := range c.CSV("sistema/programas.csv") {
 			inv.add("Programas instalados", "sistema/programas.csv", r["DisplayName"]+" "+r["DisplayVersion"])
 		}
-		for _, r := range c.CSV("processos/processos.csv") {
-			inv.add("Executáveis de processos", "processos/processos.csv", strings.ToLower(r["Caminho"]))
-		}
 		procs := processosWindows(c)
+		for _, pr := range procs {
+			if !c.ehOColetor(pr.hash) {
+				inv.add("Executáveis de processos", "processos/processos.csv", strings.ToLower(pr.caminho))
+			}
+		}
 		for _, l := range c.Linhas("rede/netstat_ano.txt") {
 			f := strings.Fields(l)
 			if len(f) == 5 && f[0] == "TCP" && (strings.HasSuffix(f[2], ":0")) {
@@ -98,7 +106,7 @@ func inventariar(c *Coleta) inventario {
 			}
 		}
 		for _, r := range c.CSV("arquivos/temporarios.csv") {
-			if extExecutavelWindows.MatchString(r["caminho"]) {
+			if extExecutavelWindows.MatchString(r["caminho"]) && !c.ehOColetor(r["sha256"]) {
 				inv.add("Executáveis em pastas temporárias", "arquivos/temporarios.csv", r["caminho"]+" | "+r["sha256"])
 			}
 		}
@@ -180,7 +188,7 @@ func inventariar(c *Coleta) inventario {
 	porPID := map[string]string{}
 	for _, r := range c.CSV("processos/processos_proc.csv") {
 		porPID[r["pid"]] = r["exe"]
-		if r["exe"] != "" {
+		if r["exe"] != "" && !c.ehOColetor(r["sha256_exe"]) {
 			inv.add("Executáveis de processos", "processos/processos_proc.csv", strings.TrimSuffix(r["exe"], " (deleted)"))
 		}
 	}
@@ -198,7 +206,7 @@ func inventariar(c *Coleta) inventario {
 		}
 	}
 	for _, r := range c.CSV("arquivos/temporarios.csv") {
-		if strings.HasPrefix(r["modo"], "-") && strings.Contains(r["modo"], "x") {
+		if strings.HasPrefix(r["modo"], "-") && strings.Contains(r["modo"], "x") && !c.ehOColetor(r["sha256"]) {
 			inv.add("Executáveis em pastas temporárias", "arquivos/temporarios.csv", r["caminho"]+" | "+r["sha256"])
 		}
 	}

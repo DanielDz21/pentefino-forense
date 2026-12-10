@@ -18,8 +18,13 @@ func coletaFalsa(t *testing.T, nome string, arquivos map[string]string) string {
 
 func coletaFalsaSO(t *testing.T, so, nome string, arquivos map[string]string) string {
 	t.Helper()
+	return coletaFalsaHost(t, so, "srv01", nome, arquivos)
+}
+
+func coletaFalsaHost(t *testing.T, so, host, nome string, arquivos map[string]string) string {
+	t.Helper()
 	dir := filepath.Join(t.TempDir(), nome)
-	m := &evidence.Manifest{OS: so, Hostname: "srv01", CaseID: nome, Privileged: true, Started: time.Now().UTC(), Finished: time.Now().UTC()}
+	m := &evidence.Manifest{OS: so, Hostname: host, CaseID: nome, Privileged: true, Started: time.Now().UTC(), Finished: time.Now().UTC()}
 	for rel, conteudo := range arquivos {
 		p := filepath.Join(dir, filepath.FromSlash(rel))
 		os.MkdirAll(filepath.Dir(p), 0o755)

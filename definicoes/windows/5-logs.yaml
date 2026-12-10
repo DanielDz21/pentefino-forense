@@ -200,6 +200,15 @@ artefatos:
     arquivos:
       - '%SystemDrive%\Users\*\AppData\Roaming\Microsoft\Windows\PowerShell\PSReadLine\*.txt'
 
+  - id: logs.iis
+    descricao: 'Logs de acesso do IIS (requisições ao servidor web)'
+    categoria: logs
+    fase: logs
+    perfil: completo
+    admin: true
+    arquivos:
+      - '%SystemDrive%\inetpub\logs\LogFiles\*\*.log'
+
   - id: execucao.prefetch
     descricao: 'Arquivos Prefetch (evidência de execução)'
     categoria: execucao

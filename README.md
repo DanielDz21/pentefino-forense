@@ -7,10 +7,10 @@
 Um único executável que, em minutos, coleta as evidências de um incidente na ordem certa, com hash e cadeia de custódia,<br>
 e entrega um <b>relatório de triagem em português</b> que diz o que é suspeito, por quê e o que fazer.
 
-![Go](https://img.shields.io/badge/Go-1.22%2B-00ADD8?logo=go&logoColor=white)
+![Go](https://img.shields.io/badge/Go-1.26%2B-00ADD8?logo=go&logoColor=white)
 ![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011%20%7C%20Server%202016%2B-0078D6?logo=windows&logoColor=white)
 ![Linux](https://img.shields.io/badge/Linux-Debian%20%7C%20Ubuntu%20%7C%20RHEL-FCC624?logo=linux&logoColor=black)
-![Dependências](https://img.shields.io/badge/depend%C3%AAncias-1%20(yaml.v3)-success)
+![Dependências](https://img.shields.io/badge/depend%C3%AAncias-2%20(yaml.v3%2C%20age)-success)
 ![Licença](https://img.shields.io/badge/licen%C3%A7a-Apache%202.0-blue)
 [![CI](https://github.com/DanielDz21/triagem-forense/actions/workflows/ci.yml/badge.svg)](https://github.com/DanielDz21/triagem-forense/actions/workflows/ci.yml)
 ![Versão](https://img.shields.io/badge/vers%C3%A3o-0.2.0-blue)
@@ -66,10 +66,14 @@ Ferramentas consagradas como KAPE, Velociraptor, CyLR e UAC são excelentes para
 
 | | |
 |---|---|
-| 📦 **Binário único, sem instalação** | Escrito em Go, com uma única dependência externa. Roda a partir de um pendrive, sem Python, sem .NET e sem instalar nada no equipamento investigado. |
+| 📦 **Binário único, sem instalação** | Escrito em Go, com duas dependências externas (YAML e cifragem age). Roda a partir de um pendrive, sem Python, sem .NET e sem instalar nada no equipamento investigado. |
 | ⏱️ **Ordem de volatilidade** | Coleta primeiro o que se perde mais rápido (processos e conexões) e por último o que persiste (logs e arquivos). |
 | 🔐 **SHA-256 de tudo** | Cada evidência tem seu hash calculado no momento em que é gravada. O manifesto, o pacote final e o próprio executável da ferramenta também têm hash. |
 | 📝 **Cadeia de custódia** | Gera o registro com caso, responsável, equipamento, horários em UTC, ferramenta e hashes, além de campos para assinar as transferências. |
+| 🔒 **Pacote cifrado** | Com `-cifrar`, o pacote sai cifrado com a chave pública da equipe (formato [age](https://age-encryption.org)) e as cópias em claro são apagadas: pode ficar no equipamento, numa pasta de rede ou num armazenamento de terceiros. Só a chave privada abre (`triagem decifrar`). |
+| 🖧 **Coleta remota** | `triagem remoto` coleta em várias máquinas em paralelo, por SSH (Linux) e WinRM (Windows): leva o binário, coleta, traz o pacote conferindo o hash e apaga o que levou. Quem disparou fica na cadeia de custódia. Ver [docs/REMOTO.md](docs/REMOTO.md); para disparar por Ansible, PsExec, GPO ou Intune, [docs/DISPARO.md](docs/DISPARO.md). |
+| 🧮 **Consolidação entre máquinas** | `triagem consolidar` cruza as coletas de um incidente: máquinas por ordem de risco, o que é raro (existe em uma só entre as parecidas) e em quais máquinas cada indicador apareceu. |
+| 📤 **Envio do pacote** | Com `-enviar`, o pacote vai para uma URL pré-assinada (S3, MinIO, Azure Blob, GCS) ou para uma pasta de rede. Repete a tentativa quando a rede cai e confere o que chegou ao destino; a assinatura da URL nunca aparece em tela, log ou recibo. |
 | ✅ **Verificação posterior** | O comando `verificar` recalcula os hashes e aponta qualquer arquivo alterado, removido ou acrescentado depois da coleta. |
 | 🛡️ **Resistente a adulteração local** | Só executa programas de diretórios do sistema, com `PATH` controlado. No Linux, processos e conexões são lidos direto do `/proc`, sem depender de `ps` ou `ss`, que um atacante pode ter trocado. |
 | 👻 **Detecta binários apagados** | No Linux, calcula o hash do executável de cada processo via `/proc/<pid>/exe`, o que funciona mesmo depois que o malware apagou o próprio arquivo do disco. |
@@ -164,7 +168,13 @@ erro: RESULTADO: 2 divergência(s) encontrada(s)
 | `triagem interpretar [-tipo ...] [-sigma] <arquivo>...` | Lê artefatos avulsos (`.evtx`, `.pf`, hives do registro, `$UsnJrnl:$J`, `.lnk`, Jump Lists, bancos SQLite, wtmp/btmp, `audit.log`) e escreve JSON, um objeto por linha |
 | `triagem chaves -saida pasta` | Gera o par de chaves da equipe para assinar pacotes |
 | `triagem assinar -chave chave.pem [-tsa padrao] <pacote.zip>` | Assina um pacote e obtém carimbo do tempo RFC 3161 |
-| `triagem listar [-so windows\|linux] [-perfil rapido\|completo] [-definicoes pasta] [-markdown]` | Lista os artefatos que serão coletados |
+| `triagem listar [-so windows\|linux] [-perfil rapido\|completo\|<cenário>] [-definicoes pasta] [-markdown]` | Lista os artefatos que serão coletados |
+| `triagem chaves -cifragem [-saida pasta]` | Gera o par de chaves de cifragem do pacote |
+| `triagem decifrar -chave <privada> [-saida pasta] <pacote.zip.age>` | Abre um pacote cifrado e confere o hash registrado na coleta |
+| `triagem remoto -caso <id> -responsavel <nome> [-alvos arquivo] [usuario@maquina ...]` | Coleta em várias máquinas por SSH ou WinRM e traz os pacotes |
+| `triagem consolidar [-ioc arquivo] [-saida pasta] <pasta ou pacotes...>` | Cruza várias coletas: ordem de risco, itens raros e indicadores por máquina |
+| `triagem enviar [-tentativas N] <URL ou pasta> <pacote>` | Envia um pacote já coletado e grava o recibo (`.envio.json`) |
+| `triagem perfis [-markdown] [-definicoes pasta]` | Mostra os perfis por cenário e as perguntas que cada um responde |
 | `triagem definicoes -exportar pasta` / `-validar pasta` | Exporta as definições embutidas como ponto de partida, ou valida as definições da equipe |
 | `triagem versao` | Mostra a versão, o sistema e a arquitetura |
 
@@ -187,6 +197,8 @@ erro: RESULTADO: 2 divergência(s) encontrada(s)
 | `-tsa` | | URL de carimbo do tempo RFC 3161 (`padrao` = DigiCert). Requer internet |
 | `-definicoes` | | Pasta com definições de artefatos da equipe (`*.yaml`), somadas às embutidas. Veja [docs/DEFINICOES.md](docs/DEFINICOES.md) |
 | `-max-total` | `0` (sem limite) | Tamanho máximo, em MB, da coleta inteira. Atingido o limite, o restante é ignorado e o corte fica no manifesto |
+| `-cifrar` | desligado | Chave pública de cifragem da equipe (`age1...` ou arquivo). O pacote sai como `.zip.age`, as cópias em claro são apagadas e o relatório só é gerado se `-analisar` for pedido |
+| `-enviar` | desligado | Destino do pacote ao final: URL `https` pré-assinada para PUT ou pasta de rede. Com `{arquivo}` no caminho, manda também hash, assinatura e carimbo |
 | `-silencioso` | desligado | Não escreve no console, para disparo por GPO, Intune ou agendador. O progresso fica em `coleta.log` |
 
 ### Perfis
@@ -195,6 +207,16 @@ erro: RESULTADO: 2 divergência(s) encontrada(s)
 |---|---|---|
 | **`rapido`** | Primeira resposta, quando é preciso decidir sobre isolamento em minutos | Processos, conexões, sessões, rede, contas, persistência, logs principais e arquivos em pastas temporárias |
 | **`completo`** | Incidente confirmado ou equipamento crítico | Tudo do rápido, mais hives do registro, `$MFT`, `$UsnJrnl:$J` e `$LogFile` lidos do disco em modo bruto, arquivos bloqueados via cópia de sombra (NTUSER.DAT, UsrClass.dat, Amcache, SRUM), logs de eventos adicionais, regras de firewall, `lsof`, logs web, binários SUID e executáveis alterados recentemente |
+
+Além desses dois, há **perfis por cenário**, que escolhem os artefatos pelo tipo de incidente e registram no relatório as perguntas a responder. A lista vem de `triagem perfis`, e a equipe pode criar os seus ([docs/PERFIS.md](docs/PERFIS.md)):
+
+| Perfil | Quando usar |
+|---|---|
+| **`volateis`** | Primeiros minutos, antes de isolar ou desligar: só processos, conexões e sessões |
+| **`ransomware`** | Máquina cifrada: entrada, execução, persistência, defesas desligadas e rastros apagados |
+| **`vazamento`** | Suspeita de cópia ou envio de dados: arquivos abertos, mídia removível, navegador e conexões |
+| **`conta-comprometida`** | Login estranho ou conta criada sem autorização: origem, força bruta e acessos deixados para trás |
+| **`servidor-web`** | Site invadido: webshell, comandos lançados pelo servidor web, escalada e persistência |
 
 ## 📋 O que é coletado
 
@@ -216,7 +238,7 @@ flowchart LR
 ```
 
 <details>
-<summary><b>🪟 Windows (59 artefatos)</b></summary>
+<summary><b>🪟 Windows (61 artefatos)</b></summary>
 
 | Fase | Artefato | Descrição | Perfil | Admin |
 |---|---|---|---|---|
@@ -266,6 +288,7 @@ flowchart LR
 | 5. Logs e execução | `logs.evtx.microsoft-windows-windows_firewall_with_advanced_security_firewall` | Log de eventos Microsoft-Windows-Windows Firewall With Advanced Security/Firewall (alterações de regras do firewall), usado pelas regras Sigma | completo | sim |
 | 5. Logs e execução | `logs.evtx.microsoft-windows-applocker_exe_and_dll` | Log de eventos Microsoft-Windows-AppLocker/EXE and DLL (execuções permitidas e bloqueadas pelo AppLocker), usado pelas regras Sigma | completo | sim |
 | 5. Logs e execução | `logs.historico_powershell` | Histórico PSReadLine dos usuários | rapido |  |
+| 5. Logs e execução | `logs.iis` | Logs de acesso do IIS (requisições ao servidor web) | completo | sim |
 | 5. Logs e execução | `execucao.prefetch` | Arquivos Prefetch (evidência de execução) | rapido | sim |
 | 6. Arquivos e registro | `ntfs.mft` | $MFT do volume do sistema, lida do disco em modo bruto | completo | sim |
 | 6. Arquivos e registro | `ntfs.usnjrnl` | Diário de alterações do NTFS ($UsnJrnl:$J): criação, renomeação e exclusão de arquivos | completo | sim |
@@ -278,12 +301,13 @@ flowchart LR
 | 6. Arquivos e registro | `registro.software` | Hive HKLM\SOFTWARE | completo | sim |
 | 6. Arquivos e registro | `registro.sam` | Hive HKLM\SAM | completo | sim |
 | 6. Arquivos e registro | `registro.security` | Hive HKLM\SECURITY | completo | sim |
+| 6. Arquivos e registro | `arquivos.web` | Arquivos das pastas de sites (IIS, XAMPP), com data e hash, para achar webshell e página alterada | completo |  |
 | 6. Arquivos e registro | `arquivos.temporarios` | Arquivos em pastas temporárias e públicas, com hash | rapido |  |
 
 </details>
 
 <details>
-<summary><b>🐧 Linux (51 artefatos)</b></summary>
+<summary><b>🐧 Linux (52 artefatos)</b></summary>
 
 | Fase | Artefato | Descrição | Perfil | Admin |
 |---|---|---|---|---|
@@ -333,6 +357,7 @@ flowchart LR
 | 5. Logs e execução | `logs.journal_recente` | Journal dos últimos 7 dias | rapido |  |
 | 5. Logs e execução | `logs.dmesg` | Mensagens do kernel | rapido |  |
 | 6. Arquivos e registro | `arquivos.temporarios` | Arquivos em /tmp, /var/tmp e /dev/shm, com hash | rapido |  |
+| 6. Arquivos e registro | `arquivos.web` | Arquivos das pastas de sites (Apache, Nginx), com data e hash, para achar webshell e página alterada | completo |  |
 | 6. Arquivos e registro | `arquivos.suid` | Binários SUID/SGID | completo |  |
 | 6. Arquivos e registro | `arquivos.modificados_7d` | Executáveis modificados nos últimos 7 dias em diretórios de sistema | completo |  |
 | 6. Arquivos e registro | `arquivos.bodyfile` | Datas (acesso, modificação, mudança e criação), dono e permissões dos arquivos de sistema, no formato bodyfile do Sleuth Kit (mactime) | rapido |  |
@@ -545,7 +570,7 @@ O desenho completo, com as decisões de projeto e o plano de validação em labo
 
 ## 🔨 Compilar a partir do código
 
-Requer [Go](https://go.dev/dl/) 1.22 ou superior. A única dependência externa é [`gopkg.in/yaml.v3`](https://github.com/go-yaml/yaml) (licenças MIT e Apache 2.0), para ler as definições de artefatos.
+Requer [Go](https://go.dev/dl/) 1.26 ou superior. As dependências externas são [`filippo.io/age`](https://github.com/FiloSottile/age) (BSD) e [`gopkg.in/yaml.v3`](https://github.com/go-yaml/yaml) (licenças MIT e Apache 2.0): a primeira cifra o pacote, a segunda lê as definições de artefatos.
 
 ```bash
 git clone https://github.com/DanielDz21/triagem-forense.git
@@ -566,7 +591,7 @@ Para compilar só para o seu sistema: `go build -o triagem ./cmd/triagem`.
 
 A pasta [`lab/`](lab/) traz um laboratório completo para provar que a coleta revela técnicas reais de ataque:
 
-- **26 cenários inofensivos** que imitam técnicas do MITRE ATT&CK, 14 no Windows e 12 no Linux: chave Run, tarefa agendada, serviço, PowerShell codificado, exclusão no Defender, assinatura WMI, conta administradora nova, cron, systemd, chave SSH, processo com binário apagado, SUID, força bruta, programa executado e apagado, documento aberto, download pelo navegador, contêiner privilegiado e outros.
+- **28 cenários inofensivos** que imitam técnicas do MITRE ATT&CK, 15 no Windows e 13 no Linux: chave Run, tarefa agendada, serviço, PowerShell codificado, exclusão no Defender, assinatura WMI, conta administradora nova, cron, systemd, chave SSH, processo com binário apagado, SUID, força bruta, programa executado e apagado, documento aberto, download pelo navegador, contêiner privilegiado e outros.
 - Scripts para **simular** e para **desfazer** cada cenário (`simular.ps1`/`limpar.ps1` e `simular.sh`/`limpar.sh`).
 - O [`conferir.py`](lab/conferir.py), que lê uma coleta e mostra quais cenários aparecem e em qual arquivo está a evidência.
 - O [roteiro passo a passo](lab/ROTEIRO.md), com o ambiente, os critérios de aceitação e a planilha de métricas.
@@ -575,8 +600,8 @@ O workflow [`laboratorio.yml`](.github/workflows/laboratorio.yml) executa o rote
 
 | Sistema | Cenários detectados | Falsos positivos na linha de base |
 |---|---|---|
-| Windows Server (GitHub Actions) | **14 de 14** (100%) | 0 |
-| Ubuntu (GitHub Actions) | **12 de 12** (100%) | 0 |
+| Windows Server (GitHub Actions) | **15 de 15** (100%) | 0 |
+| Ubuntu (GitHub Actions) | **13 de 13** (100%) | 0 |
 
 ## ⚠️ Limitações conhecidas
 

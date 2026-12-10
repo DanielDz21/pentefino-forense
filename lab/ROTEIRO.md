@@ -49,6 +49,7 @@ Este roteiro valida, em ambiente controlado, se o **triagem-forense** revela as 
 | W11 | T1110 Força bruta | 3 logins com falha como `labtriagem-falso` | Evento 4625 em `Security.evtx` |
 | W12 | T1070.004 Remoção de indícios | Cria, executa e apaga `triagem-lab-apagado.exe` | `$UsnJrnl:$J` (perfil completo); `usn.csv` e achado na análise |
 | W13 | T1005 Dados do sistema local | Cria o atalho recente `TRIAGEM-LAB documento-lab.lnk` | `arquivos/C/Users/*/AppData/Roaming/Microsoft/Windows/Recent/`; `arquivos_recentes.csv` |
+| W15 | T1505.003 Webshell | Cria `C:\inetpub\wwwroot\triagem-lab.aspx`, que só imprime um texto | `arquivos/web.csv` (perfil completo ou `servidor-web`); achado na análise |
 | W14 | T1105 Transferência de ferramenta | Cria um histórico do Chrome com o download de `ferramenta-lab.exe` (precisa de Python; nada é baixado) | `.../Google/Chrome/User Data/Default/History` (perfil completo); `navegacao.csv` |
 
 ### Linux (`lab/linux/simular.sh`)
@@ -66,6 +67,7 @@ Este roteiro valida, em ambiente controlado, se o **triagem-forense** revela as 
 | L9 | T1110 Força bruta | 3 falhas de login do sshd no log de autenticação | `auth.log`/`secure` ou `logs/journal_7d.txt` |
 | L10 | T1105 Transferência de ferramenta | Cria um histórico do Firefox, com os dados ainda no `-wal`, com o download de `ferramenta-lab.sh` (precisa de Python) | `arquivos/home/labtriagem/.mozilla/firefox/*/places.sqlite` (perfil completo); `navegacao.csv` |
 | L11 | T1611 Escape para o hospedeiro | Cria (sem iniciar) o contêiner `triagem-lab`, privilegiado e com `/` montada, a partir de uma imagem vazia (precisa de Docker) | `docker/inspecao.json`; achado na análise |
+| L13 | T1505.003 Webshell | Cria `/var/www/html/triagem-lab.php`, que só imprime um texto | `arquivos/web.csv` (perfil completo ou `servidor-web`); achado na análise |
 | L12 | T1027 Ofuscação | Liga uma regra de auditoria para `execve` e roda `base64 -d` (precisa do auditd) | `arquivos/var/log/audit/audit.log`; `auditd_execucoes.csv` e achado na análise |
 
 ## 4. Procedimento

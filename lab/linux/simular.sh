@@ -149,5 +149,12 @@ else
   pula "L12 auditd não está disponível (instale o pacote auditd para este cenário)"
 fi
 
+# L13. Script deixado na pasta do site (T1505.003). O arquivo só imprime um texto.
+if [ ! -d /var/www/html ]; then
+  mkdir -p /var/www/html && : > /var/www/html/.triagem-lab-criada
+fi
+printf '<?php /* TRIAGEM-LAB cenario L13 */ echo "inofensivo"; ?>\n' > /var/www/html/triagem-lab.php
+ok "L13 script /var/www/html/triagem-lab.php"
+
 echo
 echo "Pronto. Agora rode a coleta (perfil completo) e depois: python3 lab/conferir.py <coleta.zip>"

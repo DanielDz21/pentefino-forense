@@ -21,6 +21,11 @@ fi
 id labtriagem >/dev/null 2>&1 && userdel -r labtriagem 2>/dev/null
 rm -rf /tmp/.triagem-lab /dev/shm/triagem-lab-implante
 rm -f /var/tmp/triagem-lab-suid
+rm -f /var/www/html/triagem-lab.php
+if [ -f /var/www/html/.triagem-lab-criada ]; then
+  rm -f /var/www/html/.triagem-lab-criada
+  rmdir /var/www/html /var/www 2>/dev/null
+fi
 if command -v docker >/dev/null 2>&1; then
   docker rm -f triagem-lab >/dev/null 2>&1
   docker rmi triagem-lab:vazia >/dev/null 2>&1

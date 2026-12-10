@@ -88,6 +88,20 @@ jobs:
           if base["detectados"]:
               sys.exit(f"falso positivo: {base['detectados']} cenário(s) aparecem na linha de base")
           PY
+      - name: Perfis por cenário revelam os cenários que prometem
+        shell: bash
+        run: |
+          SUDO=""; SO=windows; [ "$RUNNER_OS" = "Linux" ] && SUDO="sudo" && SO=linux
+          echo "### Perfis por cenário ($RUNNER_OS)" >> "$GITHUB_STEP_SUMMARY"
+          falhou=0
+          for perfil in volateis ransomware vazamento conta-comprometida servidor-web; do
+            esperados=$(./triagem perfis -cenarios "$perfil" -so "$SO")
+            $SUDO ./triagem coletar -caso "PERFIL-$perfil" -responsavel "GitHub Actions" -perfil "$perfil" -saida "perfis/$perfil" -analisar=false -silencioso
+            [ -n "$SUDO" ] && sudo chown -R "$(id -u):$(id -g)" perfis
+            python lab/conferir.py "perfis/$perfil"/*.zip --esperados "$esperados" | tee -a "$GITHUB_STEP_SUMMARY" || falhou=1
+            echo "" >> "$GITHUB_STEP_SUMMARY"
+          done
+          exit $falhou
       - name: Conferir bodyfile com o mactime e o auditd com o ausearch (Linux)
         if: runner.os == 'Linux'
         run: |

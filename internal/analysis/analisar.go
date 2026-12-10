@@ -114,6 +114,7 @@ func Analisar(caminho string, op Opcoes, versao string) (*Resultado, error) {
 	default:
 		return nil, fmt.Errorf("sistema %q não suportado na análise", c.SO())
 	}
+	r.Achados = append(r.Achados, scriptsWeb(c)...)
 	nav, resNav, avNav := historicoNavegadores(c)
 	r.Avisos = append(r.Avisos, avNav...)
 	if resNav != nil {

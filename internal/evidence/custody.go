@@ -28,12 +28,18 @@ func WriteCustody(dir string, m *Manifest, manifestSHA string) error {
 	line("Sistema operacional", m.OS+" / "+m.Arch)
 	line("Usuário de execução", m.RunAsUser)
 	line("Privilégio administrativo", simNao(m.Privileged))
+	if m.DisparadoPor != "" {
+		line("Disparo remoto", m.DisparadoPor)
+	}
 	line("Fuso horário do equipamento", m.LocalTZ)
 
 	b.WriteString("\n3. AQUISIÇÃO\n")
 	line("Ferramenta", m.Tool+" "+m.Version)
 	line("SHA-256 da ferramenta", m.ToolSHA256)
 	line("Perfil de coleta", m.Profile)
+	if m.ProfileDescription != "" {
+		line("Finalidade do perfil", m.ProfileDescription)
+	}
 	externas := 0
 	for _, d := range m.Definicoes {
 		if d.Externa {

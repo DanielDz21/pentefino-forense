@@ -4,6 +4,19 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não publicado]
 
+### Adicionado
+
+- Perfis de coleta por cenário, além de `rapido` e `completo`: `volateis`, `ransomware`, `vazamento`, `conta-comprometida` e `servidor-web`. Cada um escolhe os artefatos pelo tipo de incidente e leva ao manifesto, à cadeia de custódia e ao relatório as perguntas a que se propõe responder. Novo comando `triagem perfis`; a equipe pode criar perfis próprios na pasta de `-definicoes` (docs/PERFIS.md).
+- Pacote cifrado: `coletar -cifrar <chave pública>` grava o pacote como `.zip.age` (formato age, X25519) e apaga as cópias em claro; `triagem decifrar` abre com a chave privada e confere o hash registrado na coleta; `triagem chaves -cifragem` gera o par. O pacote também abre com a ferramenta `age`. Nova dependência: `filippo.io/age` (BSD-3).
+- Guia de disparo em massa por Ansible, PsExec, GPO e Intune (docs/DISPARO.md), com o playbook `lab/disparo/triagem.yml`, testado na CI.
+- Consolidação: `triagem consolidar` analisa as coletas de várias máquinas e gera `consolidado.html` e `consolidado.json` com as máquinas por ordem de risco, os itens raros (presentes em uma só máquina entre as do mesmo sistema, desconsiderando nome da máquina, SIDs e GUIDs) e os indicadores de comprometimento por máquina, além do relatório individual de cada uma.
+- A análise deixa de apontar o próprio coletor (reconhecido pelo SHA-256 do manifesto) como executável em pasta temporária, o que acontecia na coleta remota.
+- Coleta remota: `triagem remoto` dispara a coleta em várias máquinas em paralelo, por SSH (Linux, com `known_hosts` e `sudo` opcional) e WinRM sobre HTTPS (Windows, NTLM ou Basic, com validação do certificado ou da impressão). Leva o binário, confere o SHA-256 dele na máquina, traz o pacote conferindo o hash e apaga a pasta temporária mesmo quando a coleta falha. Quem disparou vai para o manifesto e a cadeia de custódia; o disparo fica em `remoto_<data>.json`.
+- Compilar passa a exigir Go 1.26 (por causa do `golang.org/x/crypto` atual, usado no SSH).
+- Envio do pacote: `coletar -enviar <destino>` e `triagem enviar` mandam o pacote por HTTPS para uma URL pré-assinada (S3, MinIO, Azure Blob, GCS) ou para uma pasta de rede, com novas tentativas quando a rede cai, conferência do que chegou (Content-MD5 e ETag; releitura com SHA-256 na pasta) e recibo em `.envio.json`. A assinatura da URL não é gravada nem exibida.
+- Artefatos `arquivos.web` (arquivos das pastas de sites, com data e hash) e `logs.iis`, no perfil completo, e achado "scripts alterados na pasta do site nos últimos 7 dias".
+- Laboratório: cenários W15 e L13 (script na pasta do site); o `laboratorio.yml` coleta com cada perfil por cenário e falha se um cenário prometido pelo perfil não aparecer.
+
 ## [0.4.0] - 2026-12-10
 
 Fase 2 do plano: análise profunda.

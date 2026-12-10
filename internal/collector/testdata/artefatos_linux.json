@@ -579,6 +579,17 @@
   {
     "admin": false,
     "categoria": "arquivos",
+    "descricao": "Arquivos das pastas de sites (Apache, Nginx), com data e hash, para achar webshell e página alterada",
+    "id": "arquivos.web",
+    "nativo": "varrer_pastas",
+    "ordem": 60,
+    "perfil": "completo",
+    "saida": "arquivos/web.csv",
+    "tempo_limite": "15m0s"
+  },
+  {
+    "admin": false,
+    "categoria": "arquivos",
     "comando": "find / -xdev -type f ( -perm -4000 -o -perm -2000 ) -printf %M %u %g %s %TY-%Tm-%Td %TT %p\\n",
     "descricao": "Binários SUID/SGID",
     "id": "arquivos.suid",

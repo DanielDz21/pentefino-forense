@@ -22,6 +22,12 @@ Remove-LocalUser -Name 'labtriagem'
 Remove-Item -Recurse -Force "$env:PUBLIC\triagem-lab"
 Remove-Item -Force "$env:APPDATA\Microsoft\Windows\Recent\TRIAGEM-LAB documento-lab.lnk"
 Remove-Item -Recurse -Force "$env:SystemDrive\Users\triagem-lab-perfil"
+Remove-Item -Force "$env:SystemDrive\inetpub\wwwroot\triagem-lab.aspx"
+if (Test-Path "$env:SystemDrive\inetpub\wwwroot\.triagem-lab-criada") {
+    Remove-Item -Force "$env:SystemDrive\inetpub\wwwroot\.triagem-lab-criada"
+    if (-not (Get-ChildItem "$env:SystemDrive\inetpub\wwwroot" -Force)) { Remove-Item -Force "$env:SystemDrive\inetpub\wwwroot" }
+    if ((Test-Path "$env:SystemDrive\inetpub") -and -not (Get-ChildItem "$env:SystemDrive\inetpub" -Force)) { Remove-Item -Force "$env:SystemDrive\inetpub" }
+}
 
 if ($estado -and -not $estado.ScriptBlockLoggingExistia) {
     Remove-Item -Path 'HKLM:\Software\Policies\Microsoft\Windows\PowerShell\ScriptBlockLogging' -Recurse -Force

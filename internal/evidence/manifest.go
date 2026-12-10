@@ -51,22 +51,28 @@ type DefinitionSource struct {
 
 // Manifest é o registro completo de uma coleta.
 type Manifest struct {
-	Tool       string    `json:"ferramenta"`
-	Version    string    `json:"versao"`
-	ToolSHA256 string    `json:"sha256_ferramenta"`
-	CaseID     string    `json:"caso"`
-	Examiner   string    `json:"responsavel"`
-	Notes      string    `json:"observacoes,omitempty"`
-	Hostname   string    `json:"hostname"`
-	OS         string    `json:"sistema_operacional"`
-	Arch       string    `json:"arquitetura"`
-	RunAsUser  string    `json:"usuario_execucao"`
-	Privileged bool      `json:"privilegiado"`
-	Profile    string    `json:"perfil"`
-	LocalTZ    string    `json:"fuso_local"`
-	Started    time.Time `json:"inicio_utc"`
-	Finished   time.Time `json:"fim_utc"`
-	Entries    []Entry   `json:"artefatos"`
+	Tool       string `json:"ferramenta"`
+	Version    string `json:"versao"`
+	ToolSHA256 string `json:"sha256_ferramenta"`
+	CaseID     string `json:"caso"`
+	Examiner   string `json:"responsavel"`
+	Notes      string `json:"observacoes,omitempty"`
+	Hostname   string `json:"hostname"`
+	OS         string `json:"sistema_operacional"`
+	Arch       string `json:"arquitetura"`
+	RunAsUser  string `json:"usuario_execucao"`
+	Privileged bool   `json:"privilegiado"`
+	Profile    string `json:"perfil"`
+	// ProfileDescription e ProfileQuestions vêm dos perfis por cenário: dizem
+	// para que a coleta foi feita e a quais perguntas ela deve responder.
+	ProfileDescription string   `json:"perfil_descricao,omitempty"`
+	ProfileQuestions   []string `json:"perfil_perguntas,omitempty"`
+	// DisparadoPor identifica quem iniciou a coleta à distância (triagem remoto).
+	DisparadoPor string    `json:"disparado_por,omitempty"`
+	LocalTZ      string    `json:"fuso_local"`
+	Started      time.Time `json:"inicio_utc"`
+	Finished     time.Time `json:"fim_utc"`
+	Entries      []Entry   `json:"artefatos"`
 	// Definicoes lista os arquivos de definição de artefatos usados, com hash,
 	// para que outro examinador saiba exatamente o que foi mandado coletar.
 	Definicoes []DefinitionSource `json:"definicoes,omitempty"`

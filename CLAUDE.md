@@ -25,8 +25,10 @@ fim deste arquivo).
   arquivos da coleta, mensagens de commit, nomes de identificadores novos.
 - **Licença Apache 2.0.** Dependência externa nova é permitida "com equilíbrio":
   só quando poupa muito trabalho, licença compatível, projeto mantido, versão
-  fixada, registrada no [NOTICE](NOTICE). Hoje a única é `gopkg.in/yaml.v3`.
-  Candidatas previstas: SSH (`golang.org/x/crypto/ssh`) e SQLite puro Go.
+  fixada, registrada no [NOTICE](NOTICE). Hoje são `gopkg.in/yaml.v3` e `filippo.io/age` (cifragem do pacote; traz
+  `golang.org/x/crypto` e `x/sys`).
+  O SSH do `remoto` vem do `golang.org/x/crypto/ssh` (exige Go 1.26); o WinRM e
+  o SQLite são implementações próprias.
 - **Repositório privado.** Não tornar público sem o mantenedor decidir (é a
   última etapa da Fase 4).
 - **Releases e tags são publicadas pelo mantenedor** pela interface do GitHub;
@@ -48,17 +50,21 @@ go test ./internal/artefatos/evtx -fuzz FuzzChunk -fuzztime 60s   # fuzzing dos 
 
 Subcomandos: `coletar`, `verificar`, `listar` (`-so windows -markdown` gera a
 tabela de docs/DESENHO.md), `analisar`, `interpretar` (artefato solto para
-JSON lines), `chaves`, `assinar`, `definicoes`, `versao`.
+JSON lines), `chaves`, `assinar`, `decifrar`, `enviar`, `remoto`, `consolidar`, `definicoes`, `perfis`, `versao`.
 
 ## Mapa do código
 
 | Caminho | Papel |
 |---|---|
 | `cmd/triagem/` | CLI (`main.go`, `interpretar.go`) |
+| `definicoes/perfis.yaml` | Perfis de coleta por cenário (ransomware, vazamento, conta-comprometida, servidor-web, volateis), com perguntas e cenários do lab; `internal/collector/perfis.go`; docs/PERFIS.md é gerado por `triagem perfis -markdown` |
 | `definicoes/{windows,linux}/N-fase.yaml` | Artefatos coletados, um arquivo por fase de volatilidade; embutidos no binário (`embed.go`), sobrescrevíveis com `-definicoes`. Formato em docs/DEFINICOES.md |
 | `internal/collector/` | Execução da coleta, leitor NTFS bruto (`ntfs*.go`), VSS, limites |
 | `internal/evidence/` | Manifesto, hashes, cadeia de custódia, pacote .zip |
 | `internal/assinatura/` | Ed25519 e carimbo do tempo RFC 3161 |
+| `internal/remoto/` | `triagem remoto`: disparo por SSH (`ssh.go`) e WinRM (`winrm.go`, `ntlm.go`), comandos por sistema (`plataforma.go`), orquestração e relatório (`remoto.go`); máquinas de laboratório em `lab/remoto/` |
+| `internal/envio/` | Envio do pacote por PUT em URL pré-assinada ou cópia para pasta de rede, com retentativa, conferência e recibo (`coletar -enviar`, `enviar`) |
+| `internal/cifra/` | Pacote cifrado no formato age (`coletar -cifrar`, `decifrar`, `chaves -cifragem`) |
 | `internal/artefatos/evtx/` | Leitor EVTX próprio (BinXML) |
 | `internal/artefatos/prefetch/` | Prefetch v17 a v31, incluindo MAM/LZXPRESS Huffman |
 | `internal/artefatos/registro/` | Leitor regf com replay de .LOG1/.LOG2; Shimcache, Amcache, UserAssist, BAM, serviços, autoexecução, USB |
@@ -68,7 +74,8 @@ JSON lines), `chaves`, `assinar`, `definicoes`, `versao`.
 | `internal/artefatos/utmp/`, `auditd/` | wtmp/btmp/utmp e log do auditd (Linux) |
 | `internal/sigma/` | Motor Sigma; `regras/sigmahq.zip` embutido (2.080 regras, DRL 1.1; `gerar_pacote.go` regenera; o zip tem exceção no .gitignore) |
 | `internal/analysis/` | Análise do pacote: regras próprias Win/Linux, Sigma, IOC/YARA, linha de base, linha do tempo, risco, relatório HTML, rascunho ANPD |
-| `lab/` | Laboratório: `simular`/`limpar` com 14 cenários Windows e 12 Linux (W14 e L10 a L12 opcionais: pedem Python, Docker ou auditd), `conferir.py`, `conferir_ez.py`, `conferir_auditd.py`, `gerar_historico.py`, ROTEIRO.md |
+| `internal/analysis/consolidar.go` | `triagem consolidar`: ranking por risco, raridade entre máquinas e IOC por máquina |
+| `lab/` | Laboratório: `simular`/`limpar` com 15 cenários Windows e 13 Linux (W14 e L10 a L12 opcionais: pedem Python, Docker ou auditd), `conferir.py`, `conferir_ez.py`, `conferir_auditd.py`, `gerar_historico.py`, ROTEIRO.md |
 | `docs/` | DESENHO (arquitetura), ANALISE, DEFINICOES, ASSINATURA, GUIA_EQUIPES, PLANO |
 
 ## Regras de qualidade
@@ -99,13 +106,17 @@ JSON lines), `chaves`, `assinar`, `definicoes`, `versao`.
 - Releases publicadas: v0.1.0, v0.2.0, v0.3.0 (Fase 1) e v0.4.0 (Fase 2,
   PR #2, com os P1 e os três P2: USN/LNK/Jump Lists, navegadores e Linux).
 - Próximos passos de código, pela ordem do plano:
-  1. Fase 3 (v0.5.0): perfis por cenário, pacote cifrado + `decifrar`, envio
-     HTTPS/pasta de rede, `triagem remoto` (SSH/WinRM), `triagem consolidar`.
+  1. Fase 3 (v0.5.0), em andamento na branch `fase3-escala`: perfis por
+     cenário, pacote cifrado + `decifrar` e envio (URL pré-assinada ou pasta de
+     rede), `triagem remoto` (SSH/WinRM) e `triagem consolidar` prontos (PR #4).
+     O P2 (guia de disparo, docs/DISPARO.md) também. Falta o merge e a release
+     v0.5.0, que são do mantenedor.
   2. Fase 4 (v1.0.0): exportação Timesketch/ECS/bodyfile, PDF para laudo,
      SBOM e build reproduzível, docs PT/EN e início rápido.
 - Pendências do mantenedor: rodar o roteiro
   `lab/ROTEIRO.md` numa VM Windows 10/11 (inclui WinPmem e conferência do NTFS
-  com FTK Imager); para a Fase 3, subir 4 a 5 VMs com SSH/WinRM e um MinIO.
+  com FTK Imager); para a Fase 3, subir 4 a 5 VMs com SSH/WinRM e um armazenamento S3 (o MinIO
+  comunitário deixou de distribuir binários; a CI usa o SeaweedFS).
 
 ## Relação com o Projeto de Aplicação
 
