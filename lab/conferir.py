@@ -81,6 +81,10 @@ CENARIOS = {
           ("logs/journal_7d.txt", r"TRIAGEM-LAB Failed password", "texto")]),
         ("L10", "Download de ferramenta pelo navegador", "T1105",
          [("arquivos/home/*/.mozilla/firefox/*/places.sqlite*", r"triagem-lab\.example\.com/ferramenta-lab\.exe", "texto")]),
+        ("L11", "Contêiner privilegiado com a raiz montada", "T1611",
+         [("docker/inspecao.json", r'"Name": "/triagem-lab"', "texto")]),
+        ("L12", "Comando suspeito registrado pelo auditd", "T1027",
+         [("arquivos/var/log/audit/audit.log*", r'key="triagem-lab"', "texto")]),
     ],
 }
 

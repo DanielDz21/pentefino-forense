@@ -45,6 +45,7 @@ type Resultado struct {
 	Host         map[string]any     `json:"host,omitempty"`
 	Sigma        *ResumoSigma       `json:"sigma,omitempty"`
 	Windows      *ArtefatosWindows  `json:"artefatos_windows,omitempty"`
+	Linux        *ArtefatosLinux    `json:"artefatos_linux,omitempty"`
 	Navegadores  *ResumoNavegacao   `json:"navegadores,omitempty"`
 	Downloads    []Navegacao        `json:"downloads,omitempty"`
 	Navegacao    []Navegacao        `json:"-"` // visitas e downloads (navegacao.csv)
@@ -105,6 +106,11 @@ func Analisar(caminho string, op Opcoes, versao string) (*Resultado, error) {
 		}
 	case "linux":
 		r.Achados = regrasLinux(c)
+		al, as, linha, av := artefatosLinux(c)
+		r.Linux = al
+		r.Achados = append(r.Achados, as...)
+		r.Avisos = append(r.Avisos, av...)
+		linhaSigma = append(linhaSigma, linha...)
 	default:
 		return nil, fmt.Errorf("sistema %q não suportado na análise", c.SO())
 	}
@@ -266,6 +272,33 @@ func (r *Resultado) Gravar(dir string, coleta string) ([]string, error) {
 					t = x.Horario.Format(time.RFC3339)
 				}
 				_ = w.Write([]string{t, x.TipoHorario, x.Fonte, x.Programa, x.Caminho, fmt.Sprint(x.Execucoes), x.Usuario, x.SHA1, x.Detalhe, x.Arquivo})
+			}
+			w.Flush()
+			return w.Error()
+		}); err != nil {
+			return gerados, err
+		}
+	}
+	if r.Linux != nil && len(r.Linux.Sessoes) > 0 {
+		if err := grava("sessoes.csv", func(f *os.File) error {
+			w := csv.NewWriter(f)
+			_ = w.Write([]string{"horario_utc", "tipo", "usuario", "terminal", "origem", "endereco", "pid", "arquivo"})
+			for _, s := range r.Linux.Sessoes {
+				_ = w.Write([]string{horaCSV(s.Horario), s.Tipo, s.Usuario, s.Terminal, s.Origem, s.Endereco, fmt.Sprint(s.PID), s.Arquivo})
+			}
+			w.Flush()
+			return w.Error()
+		}); err != nil {
+			return gerados, err
+		}
+	}
+	if r.Linux != nil && len(r.Linux.Execucoes) > 0 {
+		if err := grava("auditd_execucoes.csv", func(f *os.File) error {
+			w := csv.NewWriter(f)
+			_ = w.Write([]string{"horario_utc", "serial", "uid", "auid", "pid", "ppid", "programa", "comando", "pasta", "terminal", "sucesso", "chave_da_regra", "arquivo"})
+			for _, x := range r.Linux.Execucoes {
+				_ = w.Write([]string{x.Horario.UTC().Format("2006-01-02T15:04:05.000Z"), fmt.Sprint(x.Serial), x.UID, x.AUID, x.PID, x.PPID, x.Programa, x.Comando,
+					x.Pasta, x.Terminal, x.Sucesso, x.ChaveRegr, x.Arquivo})
 			}
 			w.Flush()
 			return w.Error()

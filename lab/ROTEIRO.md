@@ -47,6 +47,9 @@ Este roteiro valida, em ambiente controlado, se o **triagem-forense** revela as 
 | W9 | T1136.001 Conta local | Cria `labtriagem` e a coloca em Administradores | `contas/administradores.csv` |
 | W10 | T1071.004 DNS | Consulta `triagem-lab.example.com` | `rede/dns_cache.txt` |
 | W11 | T1110 Força bruta | 3 logins com falha como `labtriagem-falso` | Evento 4625 em `Security.evtx` |
+| W12 | T1070.004 Remoção de indícios | Cria, executa e apaga `triagem-lab-apagado.exe` | `$UsnJrnl:$J` (perfil completo); `usn.csv` e achado na análise |
+| W13 | T1005 Dados do sistema local | Cria o atalho recente `TRIAGEM-LAB documento-lab.lnk` | `arquivos/C/Users/*/AppData/Roaming/Microsoft/Windows/Recent/`; `arquivos_recentes.csv` |
+| W14 | T1105 Transferência de ferramenta | Cria um histórico do Chrome com o download de `ferramenta-lab.exe` (precisa de Python; nada é baixado) | `.../Google/Chrome/User Data/Default/History` (perfil completo); `navegacao.csv` |
 
 ### Linux (`lab/linux/simular.sh`)
 
@@ -61,6 +64,9 @@ Este roteiro valida, em ambiente controlado, se o **triagem-forense** revela as 
 | L7 | T1074.001 Staging local | Cria `/tmp/.triagem-lab/payload.sh` | `arquivos/temporarios.csv` |
 | L8 | T1548.001 SUID | Cópia de `id` com bit SUID em `/var/tmp` | `arquivos/suid_sgid.txt` |
 | L9 | T1110 Força bruta | 3 falhas de login do sshd no log de autenticação | `auth.log`/`secure` ou `logs/journal_7d.txt` |
+| L10 | T1105 Transferência de ferramenta | Cria um histórico do Firefox, com os dados ainda no `-wal`, com o download de `ferramenta-lab.sh` (precisa de Python) | `arquivos/home/labtriagem/.mozilla/firefox/*/places.sqlite` (perfil completo); `navegacao.csv` |
+| L11 | T1611 Escape para o hospedeiro | Cria (sem iniciar) o contêiner `triagem-lab`, privilegiado e com `/` montada, a partir de uma imagem vazia (precisa de Docker) | `docker/inspecao.json`; achado na análise |
+| L12 | T1027 Ofuscação | Liga uma regra de auditoria para `execve` e roda `base64 -d` (precisa do auditd) | `arquivos/var/log/audit/audit.log`; `auditd_execucoes.csv` e achado na análise |
 
 ## 4. Procedimento
 
@@ -123,6 +129,7 @@ Repita para cada VM. Anote os tempos e resultados na planilha da seção 6.
 
 Notas de interpretação:
 - No perfil **rápido**, os cenários W4 (só pelo evento 7045), L8 (SUID) e as hives do registro não são coletados por definição. Registre a diferença entre perfis; ela é um resultado em si.
+- W14, L10, L11 e L12 são opcionais: o script avisa `[pulou]` quando falta Python, Docker ou auditd, e o cenário não conta como aplicável.
 - W11 depende da auditoria de falhas de logon, que o script liga. Em ambientes corporativos ela costuma vir da GPO, o que vale citar no relatório como requisito de configuração (Processo 2, logs).
 
 ## 6. Planilha de resultados

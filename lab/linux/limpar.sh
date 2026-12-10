@@ -21,4 +21,9 @@ fi
 id labtriagem >/dev/null 2>&1 && userdel -r labtriagem 2>/dev/null
 rm -rf /tmp/.triagem-lab /dev/shm/triagem-lab-implante
 rm -f /var/tmp/triagem-lab-suid
-echo "Limpeza concluída. Os eventos de log (L9) permanecem no histórico de logs, como é esperado."
+if command -v docker >/dev/null 2>&1; then
+  docker rm -f triagem-lab >/dev/null 2>&1
+  docker rmi triagem-lab:vazia >/dev/null 2>&1
+fi
+command -v auditctl >/dev/null 2>&1 && auditctl -d always,exit -F arch=b64 -S execve -k triagem-lab >/dev/null 2>&1
+echo "Limpeza concluída. Os eventos de log (L9 e L12) permanecem no histórico de logs, como é esperado."

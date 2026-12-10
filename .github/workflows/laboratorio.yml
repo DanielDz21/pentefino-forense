@@ -30,6 +30,12 @@ jobs:
           python-version: "3.12"
       - name: Compilar
         run: go build -o triagem${{ runner.os == 'Windows' && '.exe' || '' }} ./cmd/triagem
+      - name: Instalar auditd e Sleuth Kit (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq auditd sleuthkit || true
+          sudo systemctl start auditd || true
       - name: Coleta de linha de base (antes da simulação)
         run: |
           SUDO=""; [ "$RUNNER_OS" = "Linux" ] && SUDO="sudo"
@@ -74,6 +80,21 @@ jobs:
           if base["detectados"]:
               sys.exit(f"falso positivo: {base['detectados']} cenário(s) aparecem na linha de base")
           PY
+      - name: Conferir bodyfile com o mactime e o auditd com o ausearch (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          mkdir -p ext && unzip -q -o sim/*.zip 'arquivos/bodyfile.txt' 'arquivos/var/log/audit/*' -d ext || true
+          linhas=$(wc -l < ext/arquivos/bodyfile.txt)
+          mactime -b ext/arquivos/bodyfile.txt -d -z UTC > mactime.csv
+          echo "bodyfile: $linhas arquivo(s); mactime: $(wc -l < mactime.csv) linha(s)"
+          test "$linhas" -gt 1000 && test "$(wc -l < mactime.csv)" -gt "$linhas"
+          grep -q '/etc/passwd' mactime.csv
+          if [ -f ext/arquivos/var/log/audit/audit.log ] && command -v ausearch >/dev/null; then
+            ./triagem interpretar -tipo auditd ext/arquivos/var/log/audit/audit.log > auditd.jsonl
+            python lab/conferir_auditd.py ext/arquivos/var/log/audit/audit.log auditd.jsonl
+          else
+            echo "auditd não gerou log nesta máquina: conferência com o ausearch pulada"
+          fi
       - name: Desfazer simulação (Linux)
         if: always() && runner.os == 'Linux'
         run: sudo sh lab/linux/limpar.sh

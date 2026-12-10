@@ -254,6 +254,33 @@
   },
   {
     "admin": false,
+    "arquivos": [
+      "/var/log/wtmp*",
+      "/run/utmp"
+    ],
+    "categoria": "contas",
+    "descricao": "Registros binários de sessão: wtmp (logins, logouts e inicializações) e utmp (sessões abertas)",
+    "id": "contas.wtmp",
+    "ordem": 30,
+    "perfil": "rapido",
+    "saida": "",
+    "tempo_limite": "0s"
+  },
+  {
+    "admin": true,
+    "arquivos": [
+      "/var/log/btmp*"
+    ],
+    "categoria": "contas",
+    "descricao": "Registro binário das tentativas de login com falha (btmp)",
+    "id": "contas.btmp",
+    "ordem": 30,
+    "perfil": "rapido",
+    "saida": "",
+    "tempo_limite": "0s"
+  },
+  {
+    "admin": false,
     "categoria": "contas",
     "comando": "lastlog",
     "descricao": "Último login por conta",
@@ -272,6 +299,61 @@
     "ordem": 30,
     "perfil": "rapido",
     "saida": "sistema/pacotes.txt",
+    "tempo_limite": "0s"
+  },
+  {
+    "admin": true,
+    "categoria": "conteineres",
+    "comando": "docker ps --all --no-trunc --size",
+    "descricao": "Contêineres do Docker, inclusive os parados",
+    "id": "docker.conteineres",
+    "ordem": 30,
+    "perfil": "rapido",
+    "saida": "docker/conteineres.txt",
+    "tempo_limite": "0s"
+  },
+  {
+    "admin": true,
+    "categoria": "conteineres",
+    "comando": "sh -c command -v docker \u003e/dev/null 2\u003e\u00261 || exit 0; ids=$(docker ps --all --quiet 2\u003e/dev/null); [ -z \"$ids\" ] || docker inspect $ids",
+    "descricao": "Configuração completa de cada contêiner (docker inspect): imagem, comando, montagens, privilégios e rede",
+    "id": "docker.inspecao",
+    "ordem": 30,
+    "perfil": "rapido",
+    "saida": "docker/inspecao.json",
+    "tempo_limite": "0s"
+  },
+  {
+    "admin": true,
+    "categoria": "conteineres",
+    "comando": "docker images --all --no-trunc --digests",
+    "descricao": "Imagens do Docker, com identificador completo",
+    "id": "docker.imagens",
+    "ordem": 30,
+    "perfil": "rapido",
+    "saida": "docker/imagens.txt",
+    "tempo_limite": "0s"
+  },
+  {
+    "admin": true,
+    "categoria": "conteineres",
+    "comando": "docker network ls --no-trunc",
+    "descricao": "Redes do Docker",
+    "id": "docker.redes",
+    "ordem": 30,
+    "perfil": "rapido",
+    "saida": "docker/redes.txt",
+    "tempo_limite": "0s"
+  },
+  {
+    "admin": true,
+    "categoria": "conteineres",
+    "comando": "docker volume ls",
+    "descricao": "Volumes do Docker",
+    "id": "docker.volumes",
+    "ordem": 30,
+    "perfil": "rapido",
+    "saida": "docker/volumes.txt",
     "tempo_limite": "0s"
   },
   {
@@ -515,6 +597,28 @@
     "perfil": "completo",
     "saida": "arquivos/modificados_7d.txt",
     "tempo_limite": "10m0s"
+  },
+  {
+    "admin": false,
+    "categoria": "arquivos",
+    "descricao": "Datas (acesso, modificação, mudança e criação), dono e permissões dos arquivos de sistema, no formato bodyfile do Sleuth Kit (mactime)",
+    "id": "arquivos.bodyfile",
+    "nativo": "bodyfile",
+    "ordem": 60,
+    "perfil": "rapido",
+    "saida": "arquivos/bodyfile.txt",
+    "tempo_limite": "10m0s"
+  },
+  {
+    "admin": false,
+    "categoria": "arquivos",
+    "descricao": "Bodyfile das pastas dos usuários e de aplicações (/home, /opt, /srv, /var/www)",
+    "id": "arquivos.bodyfile_usuarios",
+    "nativo": "bodyfile",
+    "ordem": 60,
+    "perfil": "completo",
+    "saida": "arquivos/bodyfile_usuarios.txt",
+    "tempo_limite": "15m0s"
   },
   {
     "admin": false,

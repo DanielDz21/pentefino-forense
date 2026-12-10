@@ -60,6 +60,45 @@ artefatos:
       - '%TY-%Tm-%Td %TT %M %u %s %p\n'
     saida: arquivos/modificados_7d.txt
 
+  - id: arquivos.bodyfile
+    descricao: 'Datas (acesso, modificação, mudança e criação), dono e permissões dos arquivos de sistema, no formato bodyfile do Sleuth Kit (mactime)'
+    categoria: arquivos
+    fase: arquivos
+    tempo_limite: 10m
+    nativo: bodyfile
+    pastas:
+      - '/etc'
+      - '/bin'
+      - '/sbin'
+      - '/usr/bin'
+      - '/usr/sbin'
+      - '/usr/local'
+      - '/usr/lib/systemd'
+      - '/lib/systemd'
+      - '/boot'
+      - '/root'
+      - '/tmp'
+      - '/var/tmp'
+      - '/dev/shm'
+      - '/var/spool/cron'
+    profundidade: 10
+    saida: arquivos/bodyfile.txt
+
+  - id: arquivos.bodyfile_usuarios
+    descricao: 'Bodyfile das pastas dos usuários e de aplicações (/home, /opt, /srv, /var/www)'
+    categoria: arquivos
+    fase: arquivos
+    perfil: completo
+    tempo_limite: 15m
+    nativo: bodyfile
+    pastas:
+      - '/home'
+      - '/opt'
+      - '/srv'
+      - '/var/www'
+    profundidade: 6
+    saida: arquivos/bodyfile_usuarios.txt
+
   - id: navegadores.historico
     descricao: 'Histórico e downloads do Chrome, Chromium, Edge, Brave e Firefox de cada usuário'
     categoria: navegadores

@@ -11,12 +11,15 @@ import (
 	"path/filepath"
 	"strings"
 
+	"github.com/DanielDz21/triagem-forense/internal/artefatos/auditd"
 	"github.com/DanielDz21/triagem-forense/internal/artefatos/evtx"
 	"github.com/DanielDz21/triagem-forense/internal/artefatos/jumplist"
 	"github.com/DanielDz21/triagem-forense/internal/artefatos/lnk"
 	"github.com/DanielDz21/triagem-forense/internal/artefatos/prefetch"
 	"github.com/DanielDz21/triagem-forense/internal/artefatos/registro"
+	"github.com/DanielDz21/triagem-forense/internal/artefatos/sqlite"
 	"github.com/DanielDz21/triagem-forense/internal/artefatos/usn"
+	"github.com/DanielDz21/triagem-forense/internal/artefatos/utmp"
 	"github.com/DanielDz21/triagem-forense/internal/sigma"
 )
 
@@ -24,11 +27,11 @@ import (
 // objeto JSON por linha, para uso em outras ferramentas ou para conferência.
 func cmdInterpretar(args []string) error {
 	fs := flag.NewFlagSet("interpretar", flag.ExitOnError)
-	tipo := fs.String("tipo", "auto", "auto, evtx, prefetch, usn, lnk, jumplist, amcache, shimcache, bam, servicos, usb, userassist, autoexec")
+	tipo := fs.String("tipo", "auto", "auto, evtx, prefetch, usn, lnk, jumplist, sqlite, utmp, auditd, amcache, shimcache, bam, servicos, usb, userassist, autoexec")
 	aplicarSigma := fs.Bool("sigma", false, "para EVTX: escreve só os eventos que disparam regras Sigma, com a regra")
 	saida := fs.String("saida", "", "arquivo de saída (padrão: tela)")
 	fs.Usage = func() {
-		fmt.Fprintln(os.Stderr, "uso: triagem interpretar [opções] <arquivo>...\n\nLê .evtx, .pf, hives do registro (SYSTEM, SOFTWARE, NTUSER.DAT, Amcache.hve; os .LOG1/.LOG2 ao lado são aplicados), o diário USN ($UsnJrnl:$J), atalhos .lnk e Jump Lists, e escreve JSON, um objeto por linha.")
+		fmt.Fprintln(os.Stderr, "uso: triagem interpretar [opções] <arquivo>...\n\nLê .evtx, .pf, hives do registro (SYSTEM, SOFTWARE, NTUSER.DAT, Amcache.hve; os .LOG1/.LOG2 ao lado são aplicados), o diário USN ($UsnJrnl:$J), atalhos .lnk, Jump Lists, bancos SQLite (histórico de navegadores; o -wal ao lado é aplicado), wtmp/btmp/utmp e o log do auditd, e escreve JSON, um objeto por linha.")
 		fs.PrintDefaults()
 	}
 	_ = fs.Parse(args)
@@ -69,7 +72,7 @@ func cmdInterpretar(args []string) error {
 		}
 	}
 	for _, arq := range fs.Args() {
-		cab := make([]byte, 8)
+		cab := make([]byte, 16)
 		if f, err := os.Open(arq); err == nil {
 			io.ReadFull(f, cab)
 			f.Close()
@@ -79,16 +82,22 @@ func cmdInterpretar(args []string) error {
 		t := *tipo
 		if t == "auto" {
 			switch {
-			case string(cab) == "ElfFile\x00":
+			case string(cab[:8]) == "ElfFile\x00":
 				t = "evtx"
 			case string(cab[:3]) == "MAM" || string(cab[4:8]) == "SCCA":
 				t = "prefetch"
 			case string(cab[:4]) == "regf":
 				t = "hive"
-			case string(cab) == string(lnk.Assinatura[:8]):
+			case string(cab[:8]) == string(lnk.Assinatura[:8]):
 				t = "lnk"
-			case string(cab) == "\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1" || strings.HasSuffix(strings.ToLower(arq), "destinations-ms"):
+			case string(cab[:8]) == "\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1" || strings.HasSuffix(strings.ToLower(arq), "destinations-ms"):
 				t = "jumplist"
+			case string(cab) == "SQLite format 3\x00":
+				t = "sqlite"
+			case string(cab[:5]) == "type=":
+				t = "auditd"
+			case strings.HasPrefix(filepath.Base(arq), "wtmp") || strings.HasPrefix(filepath.Base(arq), "btmp") || filepath.Base(arq) == "utmp":
+				t = "utmp"
 			case strings.Contains(arq, "UsnJrnl") || strings.HasSuffix(filepath.Base(arq), "$J"):
 				t = "usn"
 			default:
@@ -127,6 +136,59 @@ func cmdInterpretar(args []string) error {
 				*prefetch.Prefetch
 				Caminho string `json:"caminho"`
 			}{p, p.Caminho()}); err != nil {
+				return err
+			}
+		case "sqlite":
+			f, err := os.Open(arq)
+			if err != nil {
+				return err
+			}
+			info, _ := f.Stat()
+			wal, _ := os.ReadFile(arq + "-wal")
+			b, err := sqlite.Abrir(f, info.Size(), wal)
+			if err != nil {
+				f.Close()
+				return fmt.Errorf("%s: %w", arq, err)
+			}
+			total := 0
+			for _, tab := range b.Tabelas() {
+				nome := tab.Nome
+				err := b.Linhas(nome, func(rowid int64, linha map[string]any) error {
+					total++
+					return escrever("sqlite", arq, map[string]any{"tabela": nome, "rowid": rowid, "linha": linha})
+				})
+				if err != nil {
+					fmt.Fprintf(os.Stderr, "%s: tabela %s: %v\n", arq, nome, err)
+				}
+			}
+			f.Close()
+			fmt.Fprintf(os.Stderr, "%s: %d tabela(s), %d linha(s), %d quadro(s) do -wal aplicados\n", arq, len(b.Tabelas()), total, b.QuadrosWAL)
+		case "utmp":
+			f, err := os.Open(arq)
+			if err != nil {
+				return err
+			}
+			n, err := utmp.Ler(f, func(r utmp.Registro) error { return escrever("utmp", arq, r) })
+			f.Close()
+			fmt.Fprintf(os.Stderr, "%s: %d registro(s)\n", arq, n)
+			if err != nil {
+				return err
+			}
+		case "auditd":
+			f, err := os.Open(arq)
+			if err != nil {
+				return err
+			}
+			n, ign, err := auditd.Ler(f, func(e auditd.Evento) error {
+				return escrever("auditd", arq, struct {
+					auditd.Evento
+					Tipos   []string `json:"tipos"`
+					Comando string   `json:"comando,omitempty"`
+				}{e, e.Tipos(), e.LinhaDeComando()})
+			})
+			f.Close()
+			fmt.Fprintf(os.Stderr, "%s: %d evento(s), %d linha(s) ignorada(s)\n", arq, n, ign)
+			if err != nil {
 				return err
 			}
 		case "usn":

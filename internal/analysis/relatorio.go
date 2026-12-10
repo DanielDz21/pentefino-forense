@@ -129,7 +129,7 @@ footer{color:var(--mut);font-size:12px;text-align:center;padding:20px}
 <header>
   <h1>Relatório de triagem forense</h1>
   <p>{{.M.Hostname}} · {{.M.OS}}/{{.M.Arch}} · caso <b>{{.M.CaseID}}</b> · coleta de {{t .M.Started}} UTC</p>
-  <nav style="margin-top:12px"><a href="#achados">Achados</a>{{if .R.Mudancas}}<a href="#mudancas">O que mudou</a>{{end}}{{if .R.Windows}}{{if .R.Windows.Execucoes}}<a href="#execucoes">Programas executados</a>{{end}}{{if .R.Windows.USB}}<a href="#usb">USB</a>{{end}}{{if .R.Windows.Recentes}}<a href="#recentes">Arquivos abertos</a>{{end}}{{end}}{{if .R.Downloads}}<a href="#downloads">Downloads</a>{{end}}<a href="#linha">Linha do tempo</a><a href="#coleta">Coleta</a><a href="comunicado_anpd_rascunho.html">Rascunho ANPD</a></nav>
+  <nav style="margin-top:12px"><a href="#achados">Achados</a>{{if .R.Mudancas}}<a href="#mudancas">O que mudou</a>{{end}}{{if .R.Windows}}{{if .R.Windows.Execucoes}}<a href="#execucoes">Programas executados</a>{{end}}{{if .R.Windows.USB}}<a href="#usb">USB</a>{{end}}{{if .R.Windows.Recentes}}<a href="#recentes">Arquivos abertos</a>{{end}}{{end}}{{if .R.Linux}}<a href="#linux">Sessões e contêineres</a>{{end}}{{if .R.Downloads}}<a href="#downloads">Downloads</a>{{end}}<a href="#linha">Linha do tempo</a><a href="#coleta">Coleta</a><a href="comunicado_anpd_rascunho.html">Rascunho ANPD</a></nav>
 </header>
 <main>
 <section class="card veredito" style="--n:var(--{{cls .R.Nivel}})">
@@ -209,6 +209,12 @@ footer{color:var(--mut);font-size:12px;text-align:center;padding:20px}
 <p class="ajuda">{{.Registros}} registros entre {{t .Inicio}} e {{t .Fim}} UTC: {{.Criados}} criações, {{.Apagados}} exclusões e {{.Renomeados}} renomeações de arquivos e pastas. {{if .ComMFT}}Os caminhos foram reconstruídos com a $MFT da coleta.{{else}}A coleta não tem a $MFT; os caminhos vêm só do próprio diário.{{end}}{{if .SemCaminho}} {{.SemCaminho}} mudança(s) ficaram sem caminho completo (começam com ?\).{{end}} A lista completa está em usn.csv; a linha do tempo abaixo mostra as mudanças em programas, scripts, pacotes compactados e imagens de disco.{{if .Descartadas}} As {{.Descartadas}} mudanças mais antigas foram descartadas.{{end}}</p></section>
 {{end}}{{end}}
 
+{{with .R.Linux}}<section class="card" id="linux"><h2>Sessões, auditoria e contêineres</h2>
+<p class="ajuda">Lido dos registros binários de sessão (wtmp e btmp), do log do auditd e do inventário do Docker. {{.Logins}} login(s) e {{.LoginsFalhos}} tentativa(s) com falha estão em sessoes.csv{{if .Execucoes}}; {{len .Execucoes}} execução(ões) de programa registradas pelo auditd estão em auditd_execucoes.csv{{end}}. Os logins e os comandos suspeitos também entram na linha do tempo.{{if .TemBodyfile}} A coleta traz o arquivo arquivos/bodyfile.txt, com as datas dos arquivos de sistema no formato do Sleuth Kit: <code>mactime -b bodyfile.txt -d</code> gera a linha do tempo do sistema de arquivos.{{end}}</p>
+{{if .Conteineres}}<div class="tabela"><table><thead><tr><th style="width:150px">Criado (UTC)</th><th>Contêiner</th><th>Imagem</th><th>Comando</th><th>Estado</th><th>Pastas da máquina montadas</th><th>Observações</th></tr></thead><tbody>
+{{range .Conteineres}}<tr><td>{{t .Criado}}</td><td>{{.Nome}}<br><small>{{.ID}}</small></td><td class="d">{{.Imagem}}</td><td class="d">{{.Comando}}</td><td>{{.Estado}}</td><td class="d">{{range .Montagens}}{{.}}<br>{{end}}</td><td>{{if .Privilegiado}}<b>privilegiado</b> {{end}}{{if eq .Rede "host"}}rede da máquina {{end}}{{if eq .PID "host"}}processos da máquina {{end}}{{range .Capacidades}}{{.}} {{end}}</td></tr>{{end}}
+</tbody></table></div>{{end}}</section>
+{{end}}
 {{with .R.Navegadores}}<section class="card" id="downloads"><h2>Navegadores: {{.Downloads}} download(s) e {{.Visitas}} visita(s)</h2>
 <p class="ajuda">Lido do histórico de {{len .Bancos}} perfil(is) de navegador (Chrome, Edge e derivados do Chromium; Firefox). O hash SHA-256 só existe nos navegadores baseados no Chromium. As visitas estão em navegacao.csv e, as mais recentes, na linha do tempo.</p>
 {{if $.R.Downloads}}<input type="search" data-alvo="tdown" placeholder="Filtrar downloads (ex.: .exe, nome do site, usuário)…">
