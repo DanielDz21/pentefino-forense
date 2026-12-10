@@ -558,6 +558,8 @@ O workflow [`laboratorio.yml`](.github/workflows/laboratorio.yml) executa o rote
 
 ## 🗺️ Próximos passos
 
+O plano completo até a v1.0.0, com o estado de cada entrega, está em [docs/PLANO.md](docs/PLANO.md).
+
 - [x] Cenários de ataque simulados com conferência automática (Windows Server e Ubuntu, via GitHub Actions)
 - [ ] Validação em VMs de usuário (Windows 10/11) e Rocky Linux, seguindo o [roteiro](lab/ROTEIRO.md)
 - [x] Captura de memória RAM integrada (AVML/WinPmem)
