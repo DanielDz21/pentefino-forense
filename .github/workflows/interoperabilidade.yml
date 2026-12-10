@@ -64,9 +64,13 @@ jobs:
         run: |
           git clone -q --depth 1 --branch "$VERSAO_TIMESKETCH" https://github.com/google/timesketch.git ts
           (cd ts/docker/e2e && docker compose up -d --build --quiet-pull 2>&1 | tail -5)
-          for i in $(seq 1 90); do curl -fs -o /dev/null http://127.0.0.1/login/ && break; sleep 5; done
-          curl -fs -o /dev/null http://127.0.0.1/login/ || { (cd ts/docker/e2e && docker compose logs --tail 60 timesketch); exit 1; }
-          python3 -m venv venv && ./venv/bin/pip install -q ./ts/api_client/python ./ts/importer_client/python
+          pronto() { for i in $(seq 1 90); do curl -fs -o /dev/null http://127.0.0.1/login/ && return 0; sleep 5; done; return 1; }
+          pronto || { (cd ts/docker/e2e && docker compose logs --tail 60 timesketch); exit 1; }
+          # A imagem de testes do Timesketch instala o Celery mais novo com um redis-py antigo, e o
+          # processo que indexa as importações não sobe. Atualiza o redis-py e reinicia o serviço.
+          (cd ts/docker/e2e && docker compose exec -T timesketch /opt/venv/bin/pip install -q 'redis>=6.1.0' && docker compose restart timesketch)
+          sleep 10; pronto || { (cd ts/docker/e2e && docker compose logs --tail 60 timesketch); exit 1; }
+          python3 -m venv venv && ./venv/bin/pip install -q six ./ts/api_client/python ./ts/importer_client/python
           ./venv/bin/python lab/conferir_timesketch.py http://127.0.0.1 test test exportado/timesketch.jsonl \
             || { (cd ts/docker/e2e && docker compose logs --tail 80 timesketch); exit 1; }
       - name: OpenSearch (o mesmo do Timesketch e do indexador do Wazuh) aceita o ECS
