@@ -53,9 +53,9 @@ Legenda de estado: ✅ feito · 🔶 feito, falta validação em VM do mantenedo
 | Prefetch, inclusive o comprimido do Win10/11 | P1 | Nomes, contagem e 8 últimas datas batem com o PECmd | ✅ (arquivos de teste do PECmd; runner da CI não grava Prefetch) |
 | Motor Sigma com regras do SigmaHQ (DRL 1.1, com atribuição) | P1 | Cada um dos 11 cenários Windows do lab dispara ao menos uma regra; VM limpa sem alerta alto | 🔶 (2.080 regras carregadas; falta rodar o lab/ numa VM com Sigma ligado) |
 | Nota de risco e linha do tempo interativa no HTML | P1 | VM atacada pontua acima da limpa; linha do tempo abre com 100 mil eventos | 🔶 (feito; limite atual de 20 mil eventos no HTML) |
-| $UsnJrnl, LNK e Jump Lists na linha do tempo | P2 | Arquivo criado e apagado aparece com as duas datas | ⬜ |
-| Histórico de Chrome, Edge e Firefox | P2 | Download do cenário aparece com URL e data | ⬜ (exige SQLite) |
-| Linux: auditd, wtmp, bodyfile de diretórios de sistema, inventário Docker | P2 | 9 cenários Linux detectados e bodyfile abre no mactime | ⬜ |
+| $UsnJrnl, LNK e Jump Lists na linha do tempo | P2 | Arquivo criado e apagado aparece com as duas datas | ✅ (cenários W12 e W13; conferência com MFTECmd, LECmd e JLECmd na CI) |
+| Histórico de Chrome, Edge e Firefox | P2 | Download do cenário aparece com URL e data | ✅ (leitor próprio de SQLite, sem dependência nova; cenários W14 e L10) |
+| Linux: auditd, wtmp, bodyfile de diretórios de sistema, inventário Docker | P2 | 9 cenários Linux detectados e bodyfile abre no mactime | ✅ (cenários L11 e L12; `mactime` e `ausearch` no `laboratorio.yml`) |
 
 ## Fase 3: Uso em escala (13/1 a 26/1, v0.5.0)
 

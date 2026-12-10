@@ -8,6 +8,11 @@
 | `achados.json` | Os mesmos achados em formato estruturado, para integrar a SIEM ou planilhas |
 | `linha_do_tempo.csv` | Todos os eventos com horário em UTC (abre no Excel ou no Timeline Explorer) |
 | `execucoes.csv` | Vestígios de execução do Windows: Prefetch, Amcache, Shimcache, BAM e UserAssist (com o significado de cada horário) |
+| `arquivos_recentes.csv` | Arquivos e pastas abertos pelos usuários do Windows (atalhos da pasta Recent e Jump Lists) |
+| `usn.csv` | Criações, exclusões e renomeações de programas, scripts e arquivos compactados no diário USN do NTFS |
+| `navegacao.csv` | Visitas e downloads de Chrome, Edge, Brave e Firefox (perfil completo) |
+| `sessoes.csv` | Linux: logins, logouts, inicializações (wtmp) e logins com falha (btmp) |
+| `auditd_execucoes.csv` | Linux: programas executados segundo o auditd, com conta efetiva e conta do login original (auid) |
 | `mudancas_linha_de_base.csv` | Itens novos e removidos em relação à linha de base (quando `-base` é usado) |
 | `comunicado_anpd_rascunho.md` / `.html` | Rascunho da comunicação de incidente à ANPD |
 
@@ -15,7 +20,7 @@
 triagem analisar [-base BASE.zip] [-ioc iocs.txt] [-yara regras.yar] [-sigma pasta] [-sem-sigma] [-saida pasta] COLETA.zip
 ```
 
-## Leitores próprios (Windows)
+## Leitores próprios
 
 A análise não depende do Windows nem de ferramentas externas: os artefatos binários são lidos por código da própria ferramenta, e por isso uma coleta do Windows pode ser analisada num Linux.
 
@@ -27,6 +32,13 @@ A análise não depende do Windows nem de ferramentas externas: os artefatos bin
 | `Amcache.hve` | Arquivos executáveis com SHA-1, editor, versão e primeiro registro | AmcacheParser |
 | `NTUSER.DAT` | UserAssist (programas abertos pelo Explorer) e chaves Run do usuário | |
 | `SOFTWARE` (perfil completo) | Run, Winlogon, IFEO, SilentProcessExit, AppInit_DLLs | |
+| `$UsnJrnl:$J` e `$MFT` (perfil completo) | Criação, exclusão e renomeação de cada arquivo, com o caminho completo resolvido pela árvore da `$MFT` | MFTECmd |
+| Atalhos `.lnk` | Destino, datas e tamanho do destino, tipo e série da unidade, máquina e endereço MAC de origem | LECmd |
+| Jump Lists | Arquivos recentes e fixados por aplicativo, com contagem de aberturas e último acesso | JLECmd |
+| `History` e `places.sqlite` (perfil completo) | Visitas e downloads de Chrome, Edge, Brave e Firefox; o `-wal` é aplicado, como o SQLite faria | SQLite (módulo `sqlite3` do Python, nos testes) |
+| `wtmp`, `btmp`, `utmp` (Linux) | Logins, logouts, inicializações e falhas de login, com terminal e endereço de origem | `utmpdump` |
+| `audit.log` (Linux) | Eventos agrupados pelo serial; linha de comando do `EXECVE` (argumentos em hexadecimal e partidos), autenticações e mudanças de conta | `ausearch` (no laboratório) |
+| `docker inspect` (Linux) | Imagem, comando, estado, montagens e privilégios de cada contêiner | |
 
 Hives lidos com o sistema ligado costumam estar "sujos" (com alterações ainda nos arquivos `.LOG1` e `.LOG2`). A ferramenta aplica esses logs antes de ler, como o Windows faria; sem isso, entradas recentes se perdem. As conferências com as ferramentas de Eric Zimmerman rodam a cada alteração no workflow [`conferencia.yml`](../.github/workflows/conferencia.yml), e o comando `triagem interpretar <arquivo>` expõe esses leitores para uso avulso (saída em JSON, um objeto por linha).
 
@@ -44,9 +56,11 @@ Cada máquina recebe uma nota de 0 a 100 para priorizar a investigação: críti
 
 Cada achado tem severidade (crítica, alta, média, baixa ou info), técnica do MITRE ATT&CK, explicação em linguagem simples, recomendação e as evidências exatas (arquivo da coleta e trecho). As regras cobrem, entre outros:
 
-**Windows**: linhas de comando maliciosas (PowerShell codificado, download por script, LOLBins como mshta, regsvr32, rundll32 e certutil, Mimikatz, dump do LSASS, apagamento de cópias de sombra); processos em pastas de usuário ou temporárias; documento do Office abrindo interpretador; programas suspeitos com conexão externa ou porta de escuta; chaves Run, Winlogon e BootExecute; serviços e tarefas com binários fora do sistema; assinaturas WMI; exclusões e desativação do Defender; executáveis em pastas temporárias; eventos de log apagado (1102), contas criadas (4720), inclusão em grupos (4732), serviços instalados (7045), força bruta (4625) e scripts PowerShell suspeitos (4104); as regras Sigma; ferramentas de ataque e programas executados de pastas suspeitas (Prefetch, BAM, UserAssist, Amcache, Shimcache); IFEO, SilentProcessExit, AppInit_DLLs, pacotes LSA não padrão e ServiceDll fora do sistema.
+**Windows**: linhas de comando maliciosas (PowerShell codificado, download por script, LOLBins como mshta, regsvr32, rundll32 e certutil, Mimikatz, dump do LSASS, apagamento de cópias de sombra); processos em pastas de usuário ou temporárias; documento do Office abrindo interpretador; programas suspeitos com conexão externa ou porta de escuta; chaves Run, Winlogon e BootExecute; serviços e tarefas com binários fora do sistema; assinaturas WMI; exclusões e desativação do Defender; executáveis em pastas temporárias; eventos de log apagado (1102), contas criadas (4720), inclusão em grupos (4732), serviços instalados (7045), força bruta (4625) e scripts PowerShell suspeitos (4104); as regras Sigma; programa criado, executado e apagado (diário USN); ferramentas de ataque e programas executados de pastas suspeitas (Prefetch, BAM, UserAssist, Amcache, Shimcache); IFEO, SilentProcessExit, AppInit_DLLs, pacotes LSA não padrão e ServiceDll fora do sistema.
 
-**Linux**: processos com executável apagado ou rodando da memória (memfd); processos em /tmp e /dev/shm; disfarce de thread do kernel; shell reverso; ld.so.preload; contas com UID 0; cron, systemd e arquivos de shell com comandos maliciosos; comandos suspeitos nos históricos; SUID fora do sistema; força bruta de SSH e **força bruta seguida de login bem-sucedido**.
+**Linux**: processos com executável apagado ou rodando da memória (memfd); processos em /tmp e /dev/shm; disfarce de thread do kernel; shell reverso; ld.so.preload; contas com UID 0; cron, systemd e arquivos de shell com comandos maliciosos; comandos suspeitos nos históricos; SUID fora do sistema; força bruta de SSH e **força bruta seguida de login bem-sucedido**; comandos suspeitos registrados pelo auditd; contêiner com a raiz da máquina montada, em modo privilegiado ou com o soquete do Docker.
+
+**Navegadores** (os dois sistemas): programa, script ou imagem de disco baixado; download que o navegador marcou como perigoso; programa baixado e depois executado.
 
 **Comuns**: indicadores de comprometimento (hashes MD5, SHA-1 ou SHA-256, IPs e domínios) e regras YARA.
 

@@ -13,6 +13,14 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 - Relatório: tabela "Programas executados" (Prefetch, Amcache, Shimcache, BAM, UserAssist), dispositivos USB, nota de risco de 0 a 100 com a conta explicada e linha do tempo interativa (histograma clicável, filtro por fonte, até 20 mil eventos). Novo `execucoes.csv`.
 - Novos achados no Windows: ferramenta de ataque executada, execução a partir de pasta suspeita, IFEO, SilentProcessExit, AppInit_DLLs, pacote LSA não padrão e ServiceDll fora do sistema.
 - Comando `interpretar`, que lê `.evtx`, `.pf` e hives avulsos e escreve JSON por linha.
+- Leitor do diário USN (`$UsnJrnl:$J`, registros V2 a V4) e árvore de diretórios reconstruída pela `$MFT`: criações, exclusões e renomeações de programas e scripts entram na linha do tempo com o caminho completo. Novo `usn.csv` e novo achado "programa executado e depois apagado".
+- Leitores de atalhos `.lnk` e de Jump Lists (automáticas e personalizadas): tabela "Arquivos e pastas abertos pelos usuários" no relatório, com unidade removível ou de rede, e novo `arquivos_recentes.csv`. Os atalhos da pasta Recent e as Jump Lists passaram ao perfil padrão (`arquivos.recentes`), lidos do NTFS em modo bruto.
+- Leitor próprio de SQLite, só leitura, que aplica o arquivo `-wal`. Histórico e downloads de Chrome, Edge, Brave e Firefox no perfil completo (`navegadores.historico`), no Windows e no Linux: tabela de downloads no relatório (URL, arquivo gravado, tamanho, SHA-256), visitas e downloads na linha do tempo, novo `navegacao.csv` e achados de programa baixado, download sinalizado pelo navegador e programa baixado e executado.
+- Linux: leitor de wtmp/btmp/utmp (`contas.wtmp`, `contas.btmp`) e do log do auditd; logins, falhas e comandos suspeitos na linha do tempo; novos `sessoes.csv` e `auditd_execucoes.csv`; achado de comando suspeito registrado pelo auditd.
+- Linux: coletor nativo `bodyfile`, que grava datas (inclusive a de criação), dono e permissões dos arquivos de sistema no formato do Sleuth Kit, para o `mactime` (`arquivos.bodyfile`; `arquivos.bodyfile_usuarios` no perfil completo).
+- Linux: inventário do Docker (contêineres, `docker inspect`, imagens, redes e volumes) e achados de contêiner com a raiz da máquina montada, em modo privilegiado ou com acesso ao soquete do Docker.
+- `interpretar` lê também `$UsnJrnl:$J`, `.lnk`, Jump Lists, bancos SQLite, wtmp/btmp e `audit.log`.
+- Laboratório: cenários W12 a W14 e L10 a L12; `conferencia.yml` compara também com MFTECmd, LECmd e JLECmd; `laboratorio.yml` abre o bodyfile no `mactime` e compara o auditd com o `ausearch`.
 - Workflow `conferencia.yml`: compara Prefetch, Shimcache, Amcache e EVTX com PECmd, AppCompatCacheParser, AmcacheParser e EvtxECmd na mesma máquina.
 - Perfil completo do Windows exporta também os logs de BITS, CodeIntegrity, Firewall e AppLocker.
 

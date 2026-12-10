@@ -62,9 +62,13 @@ JSON lines), `chaves`, `assinar`, `definicoes`, `versao`.
 | `internal/artefatos/evtx/` | Leitor EVTX próprio (BinXML) |
 | `internal/artefatos/prefetch/` | Prefetch v17 a v31, incluindo MAM/LZXPRESS Huffman |
 | `internal/artefatos/registro/` | Leitor regf com replay de .LOG1/.LOG2; Shimcache, Amcache, UserAssist, BAM, serviços, autoexecução, USB |
+| `internal/artefatos/usn/`, `mft/` | Diário USN (`$UsnJrnl:$J`) e árvore de diretórios da `$MFT` |
+| `internal/artefatos/lnk/`, `jumplist/` | Atalhos (MS-SHLLINK) e Jump Lists (CFB + DestList; customDestinations) |
+| `internal/artefatos/sqlite/` | Leitor próprio de SQLite, só leitura, com `-wal` (histórico de navegadores); sem dependência externa |
+| `internal/artefatos/utmp/`, `auditd/` | wtmp/btmp/utmp e log do auditd (Linux) |
 | `internal/sigma/` | Motor Sigma; `regras/sigmahq.zip` embutido (2.080 regras, DRL 1.1; `gerar_pacote.go` regenera; o zip tem exceção no .gitignore) |
 | `internal/analysis/` | Análise do pacote: regras próprias Win/Linux, Sigma, IOC/YARA, linha de base, linha do tempo, risco, relatório HTML, rascunho ANPD |
-| `lab/` | Laboratório: `simular`/`limpar` com 11 cenários Windows e 9 Linux, `conferir.py`, `conferir_ez.py`, ROTEIRO.md |
+| `lab/` | Laboratório: `simular`/`limpar` com 14 cenários Windows e 12 Linux (W14 e L10 a L12 opcionais: pedem Python, Docker ou auditd), `conferir.py`, `conferir_ez.py`, `conferir_auditd.py`, `gerar_historico.py`, ROTEIRO.md |
 | `docs/` | DESENHO (arquitetura), ANALISE, DEFINICOES, ASSINATURA, GUIA_EQUIPES, PLANO |
 
 ## Regras de qualidade
@@ -85,9 +89,9 @@ JSON lines), `chaves`, `assinar`, `definicoes`, `versao`.
 | Workflow | O que faz |
 |---|---|
 | `ci.yml` | govulncheck, gofmt, vet e testes em windows-latest e ubuntu-latest, coleta real assinada com TSA + `verificar` |
-| `laboratorio.yml` | Roda os cenários de ataque e a linha de base (push na main ou manual) |
+| `laboratorio.yml` | Roda os cenários de ataque e a linha de base (push na main ou manual); no Linux abre o bodyfile no `mactime` e compara o auditd com o `ausearch` |
 | `memoria.yml` | Captura real de RAM com AVML e WinPmem e confere com Volatility 3 |
-| `conferencia.yml` | Compara `interpretar` com PECmd, AppCompatCacheParser, AmcacheParser e EvtxECmd no Windows |
+| `conferencia.yml` | Compara `interpretar` com PECmd, AppCompatCacheParser, AmcacheParser, EvtxECmd, MFTECmd, LECmd e JLECmd no Windows |
 | `release.yml` | Compila e anexa binários quando o mantenedor publica a release |
 
 ## Onde paramos (2026-12-10)
@@ -96,10 +100,12 @@ JSON lines), `chaves`, `assinar`, `definicoes`, `versao`.
 - Fase 2 (v0.4.0) no PR #2, CI verde, aguardando merge. Depois do merge:
   conferir o `laboratorio.yml` na main com Sigma ligado, atualizar o CHANGELOG
   para 0.4.0 e pedir a release.
+- Os três P2 da Fase 2 entraram no mesmo PR #2: $UsnJrnl/LNK/Jump Lists,
+  histórico de navegadores (leitor próprio de SQLite, sem dependência nova) e
+  Linux (wtmp/btmp, auditd, bodyfile, Docker).
 - Próximos passos de código, pela ordem do plano:
-  1. P2 da Fase 2 que ficaram de fora: $UsnJrnl/LNK/Jump Lists na linha do
-     tempo; histórico de navegadores (SQLite); Linux auditd, wtmp, bodyfile e
-     Docker. Podem descer para depois se a Fase 3 apertar.
+  1. Fechar a Fase 2: merge do PR #2, `laboratorio.yml` verde na main,
+     CHANGELOG para 0.4.0 e release.
   2. Fase 3 (v0.5.0): perfis por cenário, pacote cifrado + `decifrar`, envio
      HTTPS/pasta de rede, `triagem remoto` (SSH/WinRM), `triagem consolidar`.
   3. Fase 4 (v1.0.0): exportação Timesketch/ECS/bodyfile, PDF para laudo,

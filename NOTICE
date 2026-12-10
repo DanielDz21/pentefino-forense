@@ -16,4 +16,6 @@ Dados de teste (somente na árvore de código, não entram no binário):
 
 - omerbenamram/evtx (amostras EVTX), licença MIT ou Apache 2.0.
 - EricZimmerman/Prefetch, AppCompatCacheParser e AmcacheParser (arquivos de teste), licença MIT.
-- AndrewRathbun/DFIRArtifactMuseum (hives de VMs de teste), licença MIT.
+- AndrewRathbun/DFIRArtifactMuseum (hives de VMs de teste, trecho de $UsnJrnl:$J,
+  atalhos, Jump Lists, banco SQLite e log do auditd), licença MIT.
+- EricZimmerman/Lnk, JumpList e MFT (arquivos de teste), licença MIT.

@@ -73,6 +73,7 @@ Ferramentas consagradas como KAPE, Velociraptor, CyLR e UAC são excelentes para
 | ✅ **Verificação posterior** | O comando `verificar` recalcula os hashes e aponta qualquer arquivo alterado, removido ou acrescentado depois da coleta. |
 | 🛡️ **Resistente a adulteração local** | Só executa programas de diretórios do sistema, com `PATH` controlado. No Linux, processos e conexões são lidos direto do `/proc`, sem depender de `ps` ou `ss`, que um atacante pode ter trocado. |
 | 👻 **Detecta binários apagados** | No Linux, calcula o hash do executável de cada processo via `/proc/<pid>/exe`, o que funciona mesmo depois que o malware apagou o próprio arquivo do disco. |
+| 🧭 **Leitores próprios dos artefatos** | EVTX, Prefetch, registro, diário USN, atalhos, Jump Lists, histórico de navegadores (SQLite), wtmp/btmp e auditd são interpretados por código da própria ferramenta e conferidos com as ferramentas de referência. A coleta de um Windows pode ser analisada num Linux. |
 | 🧩 **Falha isolada e transparente** | Um artefato que falha não interrompe a coleta, e tudo o que não pôde ser coletado fica registrado com o motivo. |
 | 🇧🇷 **Em português** | Interface, nomes de pastas e registro de custódia em português. |
 
@@ -160,7 +161,7 @@ erro: RESULTADO: 2 divergência(s) encontrada(s)
 | `triagem coletar [opções]` | Executa a coleta no equipamento atual |
 | `triagem verificar [-chave-publica chave.pem] <pasta ou .zip>` | Confere a integridade de uma coleta e, se houver, a assinatura e o carimbo do tempo |
 | `triagem analisar [-base BASE.zip] [-ioc iocs.txt] [-yara regras.yar] [-sigma pasta] [-sem-sigma] <coleta>` | Gera relatório, linha do tempo, nota de risco e rascunho ANPD de uma coleta (o `coletar` já faz isso ao final) |
-| `triagem interpretar [-tipo ...] [-sigma] <arquivo>...` | Lê `.evtx`, `.pf` e hives do registro avulsos e escreve JSON, um objeto por linha |
+| `triagem interpretar [-tipo ...] [-sigma] <arquivo>...` | Lê artefatos avulsos (`.evtx`, `.pf`, hives do registro, `$UsnJrnl:$J`, `.lnk`, Jump Lists, bancos SQLite, wtmp/btmp, `audit.log`) e escreve JSON, um objeto por linha |
 | `triagem chaves -saida pasta` | Gera o par de chaves da equipe para assinar pacotes |
 | `triagem assinar -chave chave.pem [-tsa padrao] <pacote.zip>` | Assina um pacote e obtém carimbo do tempo RFC 3161 |
 | `triagem listar [-so windows\|linux] [-perfil rapido\|completo] [-definicoes pasta] [-markdown]` | Lista os artefatos que serão coletados |
@@ -215,7 +216,7 @@ flowchart LR
 ```
 
 <details>
-<summary><b>🪟 Windows (46 artefatos)</b></summary>
+<summary><b>🪟 Windows (59 artefatos)</b></summary>
 
 | Fase | Artefato | Descrição | Perfil | Admin |
 |---|---|---|---|---|
@@ -243,10 +244,12 @@ flowchart LR
 | 3. Sistema e contas | `sistema.programas` | Programas instalados | rapido |  |
 | 3. Sistema e contas | `sistema.defender` | Status, exclusões e detecções do Microsoft Defender | rapido |  |
 | 4. Persistência | `persistencia.tarefas` | Tarefas agendadas | rapido |  |
+| 4. Persistência | `persistencia.tarefas_detalhe` | Tarefas agendadas com ações e última execução | rapido |  |
 | 4. Persistência | `persistencia.servicos` | Serviços e binários | rapido |  |
 | 4. Persistência | `persistencia.run_keys` | Chaves Run/RunOnce, Winlogon e Session Manager | rapido |  |
 | 4. Persistência | `persistencia.wmi` | Assinaturas de eventos WMI | rapido | sim |
 | 4. Persistência | `persistencia.inicializar` | Pastas Inicializar (Startup) | rapido |  |
+| 5. Logs e execução | `logs.eventos_chave` | Eventos-chave dos últimos 30 dias (logon, contas, serviços, PowerShell, Defender) em CSV | rapido | sim |
 | 5. Logs e execução | `logs.evtx.security` | Log de eventos Security | rapido | sim |
 | 5. Logs e execução | `logs.evtx.system` | Log de eventos System | rapido | sim |
 | 5. Logs e execução | `logs.evtx.microsoft-windows-powershell_operational` | Log de eventos Microsoft-Windows-PowerShell/Operational | rapido | sim |
@@ -258,9 +261,20 @@ flowchart LR
 | 5. Logs e execução | `logs.evtx.microsoft-windows-taskscheduler_operational` | Log de eventos Microsoft-Windows-TaskScheduler/Operational | completo | sim |
 | 5. Logs e execução | `logs.evtx.microsoft-windows-terminalservices-remoteconnectionmanager_operational` | Log de eventos Microsoft-Windows-TerminalServices-RemoteConnectionManager/Operational | completo | sim |
 | 5. Logs e execução | `logs.evtx.microsoft-windows-wmi-activity_operational` | Log de eventos Microsoft-Windows-WMI-Activity/Operational | completo | sim |
+| 5. Logs e execução | `logs.evtx.microsoft-windows-bits-client_operational` | Log de eventos Microsoft-Windows-Bits-Client/Operational (downloads via BITS), usado pelas regras Sigma | completo | sim |
+| 5. Logs e execução | `logs.evtx.microsoft-windows-codeintegrity_operational` | Log de eventos Microsoft-Windows-CodeIntegrity/Operational (drivers e binários bloqueados ou sem assinatura), usado pelas regras Sigma | completo | sim |
+| 5. Logs e execução | `logs.evtx.microsoft-windows-windows_firewall_with_advanced_security_firewall` | Log de eventos Microsoft-Windows-Windows Firewall With Advanced Security/Firewall (alterações de regras do firewall), usado pelas regras Sigma | completo | sim |
+| 5. Logs e execução | `logs.evtx.microsoft-windows-applocker_exe_and_dll` | Log de eventos Microsoft-Windows-AppLocker/EXE and DLL (execuções permitidas e bloqueadas pelo AppLocker), usado pelas regras Sigma | completo | sim |
 | 5. Logs e execução | `logs.historico_powershell` | Histórico PSReadLine dos usuários | rapido |  |
 | 5. Logs e execução | `execucao.prefetch` | Arquivos Prefetch (evidência de execução) | rapido | sim |
-| 6. Arquivos e registro | `registro.system` | Hive HKLM\SYSTEM | completo | sim |
+| 6. Arquivos e registro | `ntfs.mft` | $MFT do volume do sistema, lida do disco em modo bruto | completo | sim |
+| 6. Arquivos e registro | `ntfs.usnjrnl` | Diário de alterações do NTFS ($UsnJrnl:$J): criação, renomeação e exclusão de arquivos | completo | sim |
+| 6. Arquivos e registro | `ntfs.logfile` | Log de transações do NTFS ($LogFile) | completo | sim |
+| 6. Arquivos e registro | `registro.usuarios_amcache` | NTUSER.DAT, UsrClass.dat e Amcache.hve com seus logs de transação, lidos do NTFS em modo bruto (sem cópia de sombra) | rapido | sim |
+| 6. Arquivos e registro | `arquivos.bloqueados` | Arquivos bloqueados (SRUM e logs dos hives do sistema) via cópia de sombra temporária | completo | sim |
+| 6. Arquivos e registro | `arquivos.recentes` | Atalhos de arquivos recentes e Jump Lists dos usuários (arquivos e pastas abertos, inclusive em mídia removível e na rede) | rapido |  |
+| 6. Arquivos e registro | `navegadores.historico` | Histórico e downloads do Chrome, Edge, Brave e Firefox de cada usuário, lidos do NTFS em modo bruto (os bancos ficam bloqueados com o navegador aberto) | completo | sim |
+| 6. Arquivos e registro | `registro.system` | Hive HKLM\SYSTEM (Shimcache, BAM, serviços, USB) | rapido | sim |
 | 6. Arquivos e registro | `registro.software` | Hive HKLM\SOFTWARE | completo | sim |
 | 6. Arquivos e registro | `registro.sam` | Hive HKLM\SAM | completo | sim |
 | 6. Arquivos e registro | `registro.security` | Hive HKLM\SECURITY | completo | sim |
@@ -269,7 +283,7 @@ flowchart LR
 </details>
 
 <details>
-<summary><b>🐧 Linux (41 artefatos)</b></summary>
+<summary><b>🐧 Linux (51 artefatos)</b></summary>
 
 | Fase | Artefato | Descrição | Perfil | Admin |
 |---|---|---|---|---|
@@ -295,8 +309,15 @@ flowchart LR
 | 3. Sistema e contas | `contas.arquivos` | passwd, group e sudoers | rapido |  |
 | 3. Sistema e contas | `contas.ultimos_logins` | Últimos logins (wtmp) | rapido |  |
 | 3. Sistema e contas | `contas.logins_falhos` | Logins falhos (btmp) | rapido | sim |
+| 3. Sistema e contas | `contas.wtmp` | Registros binários de sessão: wtmp (logins, logouts e inicializações) e utmp (sessões abertas) | rapido |  |
+| 3. Sistema e contas | `contas.btmp` | Registro binário das tentativas de login com falha (btmp) | rapido | sim |
 | 3. Sistema e contas | `contas.lastlog` | Último login por conta | rapido |  |
 | 3. Sistema e contas | `sistema.pacotes` | Pacotes instalados | rapido |  |
+| 3. Sistema e contas | `docker.conteineres` | Contêineres do Docker, inclusive os parados | rapido | sim |
+| 3. Sistema e contas | `docker.inspecao` | Configuração completa de cada contêiner (docker inspect): imagem, comando, montagens, privilégios e rede | rapido | sim |
+| 3. Sistema e contas | `docker.imagens` | Imagens do Docker, com identificador completo | rapido | sim |
+| 3. Sistema e contas | `docker.redes` | Redes do Docker | rapido | sim |
+| 3. Sistema e contas | `docker.volumes` | Volumes do Docker | rapido | sim |
 | 4. Persistência | `persistencia.cron` | Crontabs do sistema e de usuários | rapido |  |
 | 4. Persistência | `persistencia.systemd_units` | Unidades systemd ativas | rapido |  |
 | 4. Persistência | `persistencia.systemd_arquivos` | Unidades systemd habilitadas | rapido |  |
@@ -314,6 +335,9 @@ flowchart LR
 | 6. Arquivos e registro | `arquivos.temporarios` | Arquivos em /tmp, /var/tmp e /dev/shm, com hash | rapido |  |
 | 6. Arquivos e registro | `arquivos.suid` | Binários SUID/SGID | completo |  |
 | 6. Arquivos e registro | `arquivos.modificados_7d` | Executáveis modificados nos últimos 7 dias em diretórios de sistema | completo |  |
+| 6. Arquivos e registro | `arquivos.bodyfile` | Datas (acesso, modificação, mudança e criação), dono e permissões dos arquivos de sistema, no formato bodyfile do Sleuth Kit (mactime) | rapido |  |
+| 6. Arquivos e registro | `arquivos.bodyfile_usuarios` | Bodyfile das pastas dos usuários e de aplicações (/home, /opt, /srv, /var/www) | completo |  |
+| 6. Arquivos e registro | `navegadores.historico` | Histórico e downloads do Chrome, Chromium, Edge, Brave e Firefox de cada usuário | completo |  |
 
 </details>
 
@@ -328,6 +352,9 @@ Alguns artefatos foram escolhidos por revelarem técnicas comuns de ataque (refe
 - **Exclusões do Microsoft Defender**: atacantes costumam adicionar exclusões antes de soltar o malware (T1562.001).
 - **Cache DNS e conexões com PID**: mostram comunicação com servidores de comando e controle.
 - **`ld.so.preload`, `authorized_keys`, crontabs e unidades systemd locais**: persistência e rootkits de userland no Linux (T1574.006, T1098.004, T1053.003, T1543.002).
+- **Diário USN, atalhos recentes e Jump Lists**: mostram programas criados, executados e apagados e os arquivos que cada usuário abriu, inclusive em pendrives e pastas de rede (T1070.004, T1005).
+- **Histórico de navegadores** (perfil completo): cada download com URL, arquivo gravado, horário e, no Chrome e no Edge, o SHA-256 (T1105, T1204.002).
+- **wtmp, btmp, auditd, bodyfile e Docker** no Linux: logins e falhas com origem, comandos executados mesmo que o histórico do shell tenha sido apagado, datas dos arquivos de sistema para o `mactime` e contêineres privilegiados ou com a raiz da máquina montada (T1611).
 - **Arquivos em `/tmp`, `/dev/shm`, `%TEMP%` e `C:\Users\Public`**: locais preferidos para deixar ferramentas e cargas maliciosas.
 
 ## 📁 Estrutura da coleta
@@ -348,6 +375,8 @@ SRV-WEB01_INC-2027-001_20270115T120000Z/
 ├── registro/                 ← hives SYSTEM, SOFTWARE, SAM e SECURITY (perfil completo)
 ├── ntfs/MFT                  ← $MFT lida do disco em modo bruto (perfil completo)
 ├── arquivos/C/$Extend/$UsnJrnl%3A$J ← diário de alterações do NTFS (perfil completo)
+├── docker/                   ← contêineres, imagens, redes, volumes e docker inspect (Linux)
+├── arquivos/bodyfile.txt     ← datas e permissões dos arquivos de sistema, formato do mactime (Linux)
 ├── memoria/                  ← imagem da RAM (com -memoria)
 └── arquivos/                 ← cópias de arquivos, preservando o caminho original
     ├── etc/passwd
@@ -360,6 +389,9 @@ SRV-WEB01_INC-2027-001_20270115T120000Z_analise/       ← fora do pacote de evi
 ├── relatorio.html                ← relatório de triagem
 ├── achados.json
 ├── linha_do_tempo.csv
+├── execucoes.csv, arquivos_recentes.csv, usn.csv   ← Windows
+├── navegacao.csv                 ← visitas e downloads dos navegadores (perfil completo)
+├── sessoes.csv, auditd_execucoes.csv               ← Linux
 ├── mudancas_linha_de_base.csv    ← com -base
 └── comunicado_anpd_rascunho.html ← e .md
 ```
@@ -534,7 +566,7 @@ Para compilar só para o seu sistema: `go build -o triagem ./cmd/triagem`.
 
 A pasta [`lab/`](lab/) traz um laboratório completo para provar que a coleta revela técnicas reais de ataque:
 
-- **20 cenários inofensivos** que imitam técnicas do MITRE ATT&CK, 11 no Windows e 9 no Linux: chave Run, tarefa agendada, serviço, PowerShell codificado, exclusão no Defender, assinatura WMI, conta administradora nova, cron, systemd, chave SSH, processo com binário apagado, SUID, força bruta e outros.
+- **26 cenários inofensivos** que imitam técnicas do MITRE ATT&CK, 14 no Windows e 12 no Linux: chave Run, tarefa agendada, serviço, PowerShell codificado, exclusão no Defender, assinatura WMI, conta administradora nova, cron, systemd, chave SSH, processo com binário apagado, SUID, força bruta, programa executado e apagado, documento aberto, download pelo navegador, contêiner privilegiado e outros.
 - Scripts para **simular** e para **desfazer** cada cenário (`simular.ps1`/`limpar.ps1` e `simular.sh`/`limpar.sh`).
 - O [`conferir.py`](lab/conferir.py), que lê uma coleta e mostra quais cenários aparecem e em qual arquivo está a evidência.
 - O [roteiro passo a passo](lab/ROTEIRO.md), com o ambiente, os critérios de aceitação e a planilha de métricas.
@@ -549,7 +581,9 @@ O workflow [`laboratorio.yml`](.github/workflows/laboratorio.yml) executa o rote
 ## ⚠️ Limitações conhecidas
 
 - **A captura de RAM usa ferramenta externa**: [WinPmem](https://github.com/Velocidex/WinPmem) ou [AVML](https://github.com/microsoft/avml), colocada ao lado do executável (`-memoria auto`). Ela não é embutida para manter o binário pequeno e sem drivers.
-- O SRUM e os atalhos recentes dependem do serviço de cópias de sombra (VSS) do Windows, e a cópia criada é removida ao final.
+- O SRUM depende do serviço de cópias de sombra (VSS) do Windows, e a cópia criada é removida ao final.
+- O leitor de SQLite não lê tabelas `WITHOUT ROWID` nem recupera registros apagados; para o histórico de navegadores isso não faz falta. Safari e o histórico do Internet Explorer não são lidos.
+- O auditd só registra execuções se houver regra de auditoria para `execve`; sem ela, o log traz apenas autenticações e mudanças de conta.
 - As regras Sigma com agregação (`count`, `near`) e as categorias que dependem de telemetria não coletada (ex.: `file_access`) não são aplicadas. Sem o Sysmon instalado, a maioria das regras de processo depende do evento 4688 com linha de comando ativada.
 - A análise automática é heurística: pode ter falsos positivos e falsos negativos. Ela prioriza a investigação, não a substitui.
 - A coleta no Windows usa o Windows PowerShell 5.1, presente desde o Windows 10 e o Server 2016.
@@ -571,7 +605,9 @@ O plano completo até a v1.0.0, com o estado de cada entrega, está em [docs/PLA
 - [ ] Análise da imagem de memória (integração com Volatility 3)
 - [x] Leitores nativos de EVTX, Prefetch, Amcache, Shimcache, BAM e UserAssist, conferidos contra as ferramentas de Eric Zimmerman
 - [x] Regras Sigma (SigmaHQ) sobre os logs de eventos
-- [ ] Parser nativo da `$MFT` e do `$UsnJrnl` para a linha do tempo
+- [x] Diário USN, atalhos e Jump Lists na linha do tempo; árvore de diretórios pela `$MFT`
+- [x] Histórico e downloads de Chrome, Edge, Brave e Firefox (leitor próprio de SQLite)
+- [x] Linux: wtmp/btmp, auditd, bodyfile para o `mactime` e inventário do Docker
 - [x] Definições de artefatos em YAML, personalizáveis pela equipe sem recompilar
 - [ ] Assinatura de código do executável (Authenticode)
 
