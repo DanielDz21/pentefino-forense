@@ -1,0 +1,7 @@
+# Definições e referências de teste com fim de linha LF em qualquer sistema:
+# o SHA-256 das definições embutidas vai para o manifesto e não pode depender
+# de onde o binário foi compilado.
+definicoes/** text eol=lf
+internal/collector/testdata/*.json text eol=lf
+internal/collector/testdata/ntfs/*.json text eol=lf
+*.gz binary

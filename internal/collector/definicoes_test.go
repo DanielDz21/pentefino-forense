@@ -65,7 +65,9 @@ func TestDefinicoesReferencia(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if strings.TrimSpace(string(want)) != strings.TrimSpace(string(got)) {
+		// Checkouts com core.autocrlf trocam o fim de linha; o conteúdo é o que importa.
+		norm := func(b []byte) string { return strings.TrimSpace(strings.ReplaceAll(string(b), "\r\n", "\n")) }
+		if norm(want) != norm(got) {
 			t.Errorf("%s: artefatos diferentes de %s; se a mudança for intencional, rode com -atualizar", goos, ref)
 		}
 	}
