@@ -59,8 +59,8 @@ jobs:
               max_arquivo_mb: 4096
               ntfs: ['\$Extend\$UsnJrnl:$J']
               omitir_esparso_inicial: true
-            - id: conf.mft
-              descricao: '$MFT do volume do sistema (perfil completo), para conferir o bodyfile exportado'
+            - id: ntfs.mft
+              descricao: '$MFT do volume do sistema, trazida do perfil completo para conferir o bodyfile exportado'
               categoria: ntfs
               fase: arquivos
               admin: true
