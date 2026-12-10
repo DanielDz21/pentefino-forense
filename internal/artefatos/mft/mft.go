@@ -33,8 +33,7 @@ type Registro struct {
 	Tamanho     uint64
 	TemDados    bool // o registro traz o início do conteúdo ($DATA); senão ele está noutro registro
 	NomeDOS     bool // só o nome curto (8.3) está neste registro; o longo está numa extensão
-
-	temPrincipal bool
+	Principal   bool // o tamanho veio do fluxo principal (sem nome), não de um fluxo com nome
 }
 
 const (
@@ -78,13 +77,13 @@ func datas(reg []byte, x *Registro) {
 		case tipo == atrDados && (a[9] == 0 || !x.TemDados):
 			// O fluxo principal (sem nome) vale mais que um fluxo com nome; este só
 			// serve a arquivos de sistema que não têm o principal (como o $Secure).
-			if x.temPrincipal {
+			if x.Principal {
 				continue
 			}
 			if residente && tam >= 0x18 {
-				x.Tamanho, x.TemDados, x.temPrincipal = uint64(le.Uint32(a[0x10:])), true, a[9] == 0
+				x.Tamanho, x.TemDados, x.Principal = uint64(le.Uint32(a[0x10:])), true, a[9] == 0
 			} else if !residente && tam >= 0x38 && le.Uint64(a[0x10:]) == 0 {
-				x.Tamanho, x.TemDados, x.temPrincipal = le.Uint64(a[0x30:]), true, a[9] == 0
+				x.Tamanho, x.TemDados, x.Principal = le.Uint64(a[0x30:]), true, a[9] == 0
 			}
 		}
 	}

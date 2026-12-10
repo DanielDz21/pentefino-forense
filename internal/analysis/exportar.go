@@ -360,7 +360,11 @@ func exportarBodyfile(c *Coleta, w io.Writer) (int, error) {
 	}
 	arvore := mft.NovaArvore()
 	nomes := map[uint64]nomeExt{}
-	tamanhos := map[uint64]uint64{}
+	type tamExt struct {
+		tam       uint64
+		principal bool
+	}
+	tamanhos := map[uint64]tamExt{}
 	f, err := c.AbrirFluxo(arqMFT)
 	if err != nil {
 		return n, err
@@ -373,8 +377,9 @@ func exportarBodyfile(c *Coleta, w io.Writer) (int, error) {
 		if x.Nome != "" && !x.NomeDOS {
 			nomes[x.Entrada] = nomeExt{x.Pai, x.SeqPai, x.Nome}
 		}
-		if x.TemDados {
-			tamanhos[x.Entrada] = x.Tamanho
+		// o fluxo principal vale mais que um fluxo com nome (WofCompressedData, Zone.Identifier)
+		if t, ok := tamanhos[x.Entrada]; x.TemDados && (!ok || x.Principal && !t.principal) {
+			tamanhos[x.Entrada] = tamExt{x.Tamanho, x.Principal}
 		}
 		return nil
 	})
@@ -402,8 +407,8 @@ func exportarBodyfile(c *Coleta, w io.Writer) (int, error) {
 		if x.Nome == "" {
 			return nil
 		}
-		if t, ok := tamanhos[x.Entrada]; ok && !x.TemDados {
-			x.Tamanho = t
+		if t, ok := tamanhos[x.Entrada]; ok && (!x.TemDados || t.principal && !x.Principal) {
+			x.Tamanho = t.tam
 		}
 		pasta, _ := arvore.Caminho(x.Pai, x.SeqPai)
 		caminho := "C:" + strings.ReplaceAll(strings.TrimRight(pasta, `\`)+`\`+x.Nome, `\`, "/")
