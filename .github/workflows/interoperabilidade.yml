@@ -45,7 +45,7 @@ jobs:
             -e ES_JAVA_OPTS="-Xms1g -Xmx1g" docker.elastic.co/elasticsearch/elasticsearch:8.15.3
           for i in $(seq 1 60); do curl -fs http://127.0.0.1:9200 >/dev/null && break; sleep 3; done
           python3 lab/conferir_ecs.py http://127.0.0.1:9200 modelo_ecs.json exportado/ecs_bulk.ndjson
-          docker rm -f es
+          docker rm -f es && docker rmi -f docker.elastic.co/elasticsearch/elasticsearch:8.15.3 >/dev/null
       - name: Linha do tempo em CSV (l2tcsv) e bodyfile abrem nas ferramentas de referência
         run: |
           sudo apt-get install -y -qq sleuthkit
@@ -70,6 +70,11 @@ jobs:
           # processo que indexa as importações não sobe. Atualiza o redis-py e reinicia o serviço.
           (cd ts/docker/e2e && docker compose exec -T timesketch /opt/venv/bin/pip install -q 'redis>=6.1.0' && docker compose restart timesketch)
           sleep 10; pronto || { (cd ts/docker/e2e && docker compose logs --tail 60 timesketch); exit 1; }
+          # O disco da máquina da CI fica quase cheio e o OpenSearch bloqueia a criação de índices
+          # ao passar da marca de ocupação; o teste não depende dela.
+          (cd ts/docker/e2e && docker compose exec -T opensearch curl -fsS -X PUT http://localhost:9200/_cluster/settings -H 'Content-Type: application/json' \
+            -d '{"persistent":{"cluster.routing.allocation.disk.threshold_enabled":false,"cluster.blocks.create_index":null}}')
+          echo; df -h / | tail -1
           python3 -m venv venv && ./venv/bin/pip install -q six ./ts/api_client/python ./ts/importer_client/python
           ./venv/bin/python lab/conferir_timesketch.py http://127.0.0.1 test test exportado/timesketch.jsonl \
             || { (cd ts/docker/e2e && docker compose logs --tail 80 timesketch); exit 1; }
