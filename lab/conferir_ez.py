@@ -79,20 +79,38 @@ ac = csv_com("CacheEntryPosition")
 sc = jsonl("shimcache.jsonl")
 if ac or sc:
     ac = [r for r in ac if r.get("FromSlack", "False") != "True"]
-    ac.sort(key=lambda r: int(r["CacheEntryPosition"]))
-    dif = []
-    for a, b in zip(ac, sc):
-        if a["Path"] != b["caminho"] or ts(a["LastModifiedTimeUTC"]) != ts(b["modificado_utc"]) or \
-                (a["Executed"] == "Yes") != (b["executado"] == "sim"):
-            dif.append(f"posição {a['CacheEntryPosition']}: {a['Path']} {a['LastModifiedTimeUTC']} {a['Executed']} | {b['caminho']} {b['modificado_utc']} {b['executado']}")
-    confere("Shimcache x AppCompatCacheParser", len(ac) == len(sc) and not dif,
-            f"{len(sc)} entradas nossas, {len(ac)} do AppCompatCacheParser" + ("; " + "; ".join(dif[:5]) if dif else ""))
+
+    def compara(linhas):
+        linhas = sorted(linhas, key=lambda r: int(r["CacheEntryPosition"]))
+        dif = []
+        for a, b in zip(linhas, sc):
+            if a["Path"] != b["caminho"] or ts(a["LastModifiedTimeUTC"]) != ts(b["modificado_utc"]) or \
+                    (a["Executed"] == "Yes") != (b["executado"] == "sim"):
+                dif.append(f"posição {a['CacheEntryPosition']}: {a['Path']} {a['LastModifiedTimeUTC']} {a['Executed']} | {b['caminho']} {b['modificado_utc']} {b['executado']}")
+        if len(linhas) != len(sc):
+            dif.insert(0, f"{len(linhas)} entradas do AppCompatCacheParser")
+        return dif
+
+    # O AppCompatCacheParser lista todos os ControlSets; o triagem lê só o
+    # corrente (Select\Current). Confere contra cada um e aceita o que bater.
+    grupos = {}
+    for r in ac:
+        grupos.setdefault(r.get("ControlSet", "?"), []).append(r)
+    res = {cs: compara(ls) for cs, ls in sorted(grupos.items())}
+    bate = [cs for cs, d in res.items() if not d]
+    melhor = bate[0] if bate else min(res, key=lambda cs: len(res[cs]), default="?")
+    dif = res.get(melhor, [])
+    confere("Shimcache x AppCompatCacheParser", bool(bate),
+            f"{len(sc)} entradas nossas; ControlSets do AppCompatCacheParser: " +
+            ", ".join(f"{cs}={len(ls)}" for cs, ls in sorted(grupos.items())) +
+            f"; comparado com {melhor}" + ("; " + "; ".join(dif[:5]) if dif else ""))
 
 # ---- Amcache: AmcacheParser ----
 am = [r for r in csv_com("SHA1") if r.get("FullPath") is not None]
 na = jsonl("amcache.jsonl")
 if am or na:
-    deles = {(r["SHA1"] or "").lower() + "|" + (r["FullPath"] or "").lower() for r in am}
+    # linhas sem SHA1 nem caminho (entradas vazias do AmcacheParser) não têm o que conferir
+    deles = {(r["SHA1"] or "").lower() + "|" + (r["FullPath"] or "").lower() for r in am} - {"|"}
     nossos = {(x["sha1"] or "") + "|" + (x["caminho"] or "").lower() for x in na}
     so_eles, so_nos = deles - nossos, nossos - deles
     confere("Amcache x AmcacheParser", not so_eles and not so_nos,
@@ -102,13 +120,15 @@ if am or na:
 for arq in sorted(glob.glob(os.path.join(nosso, "evtx_*.jsonl"))):
     canal = os.path.basename(arq)[5:-6]
     ev = jsonl(os.path.basename(arq))
-    ec = [r for r in csv_com("EventRecordId", f"*{canal}*.csv")]
-    deles = {int(r["EventRecordId"]): r for r in ec}
+    # "registro" é o número do cabeçalho do registro, que o EvtxECmd chama de
+    # RecordNumber (EventRecordId vem do XML e muda em logs exportados).
+    ec = [r for r in csv_com("RecordNumber", f"*{canal}*.csv")]
+    deles = {int(r["RecordNumber"]): r for r in ec}
     dif = []
     for e in ev:
         r = deles.get(e["registro"])
         if r is None:
-            dif.append(f"registro {e['registro']} ausente no EvtxECmd")
+            dif.append(f"registro {e['registro']} ausente no EvtxECmd (exemplos deles: {sorted(deles)[:3]})")
         elif int(r["EventId"]) != e["event_id"] or ts(r["TimeCreated"]) != ts(e["horario_utc"]) or r["Computer"] != e["computador"]:
             dif.append(f"registro {e['registro']}: {r['EventId']} {r['TimeCreated']} {r['Computer']} | {e['event_id']} {e['horario_utc']} {e['computador']}")
     confere(f"EVTX {canal} x EvtxECmd", len(ev) == len(deles) and not dif,
