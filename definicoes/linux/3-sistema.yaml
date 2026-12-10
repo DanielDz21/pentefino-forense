@@ -1,0 +1,77 @@
+# Artefatos de triagem para linux, fase 3-sistema da ordem de volatilidade.
+# Formato descrito em docs/DEFINICOES.md.
+
+artefatos:
+  - id: sistema.uname
+    descricao: 'Kernel e versão'
+    categoria: sistema
+    fase: sistema
+    comando: ['uname', '-a']
+    saida: sistema/uname.txt
+
+  - id: sistema.release
+    descricao: 'Distribuição'
+    categoria: sistema
+    fase: sistema
+    arquivos:
+      - '/etc/os-release'
+
+  - id: sistema.uptime
+    descricao: 'Tempo ligado e carga'
+    categoria: sistema
+    fase: sistema
+    comando: ['cat', '/proc/uptime']
+    saida: sistema/uptime.txt
+
+  - id: sistema.montagens
+    descricao: 'Sistemas de arquivos montados'
+    categoria: sistema
+    fase: sistema
+    comando: ['cat', '/proc/mounts']
+    saida: sistema/mounts.txt
+
+  - id: sistema.disco
+    descricao: 'Uso de disco'
+    categoria: sistema
+    fase: sistema
+    comando: ['df', '-hT']
+    saida: sistema/df.txt
+
+  - id: contas.arquivos
+    descricao: 'passwd, group e sudoers'
+    categoria: contas
+    fase: sistema
+    arquivos:
+      - '/etc/passwd'
+      - '/etc/group'
+      - '/etc/sudoers'
+      - '/etc/sudoers.d/*'
+
+  - id: contas.ultimos_logins
+    descricao: 'Últimos logins (wtmp)'
+    categoria: contas
+    fase: sistema
+    comando: ['last', '-Faiw']
+    saida: contas/last.txt
+
+  - id: contas.logins_falhos
+    descricao: 'Logins falhos (btmp)'
+    categoria: contas
+    fase: sistema
+    admin: true
+    comando: ['lastb', '-Faiw']
+    saida: contas/lastb.txt
+
+  - id: contas.lastlog
+    descricao: 'Último login por conta'
+    categoria: contas
+    fase: sistema
+    comando: ['lastlog']
+    saida: contas/lastlog.txt
+
+  - id: sistema.pacotes
+    descricao: 'Pacotes instalados'
+    categoria: sistema
+    fase: sistema
+    shell: 'command -v dpkg-query >/dev/null && dpkg-query -W -f=''${Package}\t${Version}\t${Architecture}\n'' || rpm -qa --qf ''%{NAME}\t%{VERSION}-%{RELEASE}\t%{ARCH}\t%{INSTALLTIME:date}\n'''
+    saida: sistema/pacotes.txt

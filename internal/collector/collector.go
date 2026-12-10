@@ -6,7 +6,6 @@ import (
 	"context"
 	"fmt"
 	"io"
-	"sort"
 	"time"
 )
 
@@ -59,11 +58,22 @@ type Artifact struct {
 	// (VSS) temporária. Padrões relativos à raiz da unidade do sistema; "*" vale
 	// por um nível de pasta. Ex.: `Users\*\NTUSER.DAT`.
 	Shadow []string
+	// NTFS copia arquivos lidos direto do volume do sistema em modo bruto, inclusive
+	// metarquivos e streams nomeados. Ex.: `\$Extend\$UsnJrnl:$J`, `\Users\*\NTUSER.DAT`.
+	NTFS []string
+	// SkipLeadingSparse omite o trecho esparso do início (útil no $UsnJrnl:$J).
+	SkipLeadingSparse bool
 	// Func executa um coletor nativo e grava a saída em Output.
 	Func FuncCollector
 	// Export executa um comando que grava ele mesmo o arquivo em Output
 	// (ex.: wevtutil epl, reg save). {OUT} no comando é substituído pelo destino.
 	Export []string
+
+	// Native é o nome do coletor nativo usado em Func (ex.: "varrer_pastas").
+	Native string
+
+	// MaxFileSize, se > 0, substitui o limite global por arquivo copiado (bytes).
+	MaxFileSize int64
 
 	Output  string // caminho relativo de saída (Cmd, Func, Export)
 	Timeout time.Duration
@@ -76,19 +86,6 @@ type Env struct {
 	Privileged  bool
 	MaxFileSize int64  // bytes; arquivos maiores são ignorados na cópia e no hash
 	OutDir      string // pasta da própria coleta, excluída das varreduras
-}
-
-// ForOS devolve os artefatos do sistema operacional, ordenados por volatilidade.
-func ForOS(goos string) []Artifact {
-	var list []Artifact
-	switch goos {
-	case "linux":
-		list = linuxArtifacts()
-	case "windows":
-		list = windowsArtifacts()
-	}
-	sort.SliceStable(list, func(i, j int) bool { return list[i].Order < list[j].Order })
-	return list
 }
 
 // PhaseName devolve o nome legível da fase de coleta.

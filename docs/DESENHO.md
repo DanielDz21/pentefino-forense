@@ -17,12 +17,13 @@ Reduzir o tempo entre a detecção de um incidente em um endpoint e a decisão d
 
 | Decisão | Escolha | Motivo |
 |---|---|---|
-| Linguagem | Go, apenas biblioteca padrão | Gera binário único e estático para Windows e Linux a partir do mesmo código; não exige instalar interpretador no equipamento investigado (Python e PowerShell 7 não estão presentes por padrão), o que reduz a alteração do sistema (ISO/IEC 27037: minimizar o manuseio e a alteração da evidência). |
+| Linguagem | Go, com o mínimo de dependências externas (hoje só `yaml.v3`), versões fixadas em `go.sum` e varridas pelo `govulncheck` | Gera binário único e estático para Windows e Linux a partir do mesmo código; não exige instalar interpretador no equipamento investigado (Python e PowerShell 7 não estão presentes por padrão), o que reduz a alteração do sistema (ISO/IEC 27037: minimizar o manuseio e a alteração da evidência). |
 | Execução de comandos | Somente de diretórios confiáveis, com `PATH` fixo | Um atacante pode plantar `ps`, `netstat` ou `tasklist` falsos no `PATH`. |
 | Coletores nativos | Processos e conexões lidos de `/proc` no Linux | Independência de ferramentas do sistema, que podem estar ausentes (contêineres, sistemas mínimos) ou adulteradas. |
 | Integridade | SHA-256 por arquivo, calculado durante a gravação; manifesto e pacote com hash próprio | Permite provar que a evidência não mudou desde a coleta (NIST SP 800-86, seção 3.1; ISO/IEC 27037). |
 | Ordem | Fixa, por volatilidade (RFC 3227) | O que se perde primeiro é coletado primeiro. |
 | Perfis | `rapido` e `completo` | Equilibrar tempo de coleta e profundidade conforme a criticidade. |
+| Artefatos | Definidos em YAML, embutidos no binário e personalizáveis por pasta externa | A equipe acrescenta ou desativa artefatos sem recompilar; os arquivos usados ficam no manifesto com hash, para que a coleta seja repetível por outro examinador (ISO/IEC 27037). |
 | Idioma | Interface, nomes de arquivos e registro em português | Uso por equipes brasileiras e coerência com o Projeto de Aplicação. |
 
 ## 4. Arquitetura
@@ -34,7 +35,8 @@ internal/collector/     definição dos artefatos e execução
   runner.go             executa comandos, exportações e cópias; registra no manifesto
   native.go             coletores nativos: host, processos (/proc), varredura de pastas
   netconn.go            conexões de rede via /proc/net
-  linux.go, windows.go  tabelas de artefatos por sistema operacional
+  definicoes.go         leitura e validação das definições YAML
+definicoes/             artefatos em YAML (linux/, windows/), embutidos no binário
 internal/evidence/      integridade e custódia
   manifest.go           manifesto, SHA256SUMS, hash em fluxo
   custody.go            registro de cadeia de custódia
@@ -42,14 +44,16 @@ internal/evidence/      integridade e custódia
   verify.go             verificação posterior (pasta ou .zip)
 ```
 
-Cada artefato é uma linha declarativa numa tabela (`linux.go` ou `windows.go`) com um destes tipos:
+Cada artefato é uma definição em YAML em `definicoes/<sistema>/<fase>.yaml`, com um destes tipos:
 
-- **Cmd**: executa um comando e grava a saída padrão.
-- **Export**: executa uma ferramenta que grava o próprio arquivo (`wevtutil epl`, `reg save`).
-- **Paths**: copia arquivos que casam com padrões, preservando o caminho original e a data de modificação.
-- **Func**: coletor nativo escrito em Go.
+- **comando**: executa um comando e grava a saída padrão.
+- **shell** / **powershell**: executa um script (`sh -c` ou Windows PowerShell 5.1), com saída opcional em CSV.
+- **exportar**: executa uma ferramenta que grava o próprio arquivo (`wevtutil epl`, `reg save`).
+- **arquivos**: copia arquivos que casam com padrões, preservando o caminho original e a data de modificação.
+- **sombra**: copia arquivos bloqueados a partir de uma cópia de sombra (VSS) temporária.
+- **nativo**: coletor escrito em Go.
 
-Acrescentar um artefato é acrescentar uma linha; os testes garantem que IDs e destinos são únicos e que a ordem de volatilidade é respeitada.
+Acrescentar um artefato é acrescentar uma definição; os testes garantem que IDs e destinos são únicos, que a ordem de volatilidade é respeitada e que a lista só muda de propósito (comparação com `internal/collector/testdata/`). O formato está em [DEFINICOES.md](DEFINICOES.md).
 
 ## 5. Fluxo da coleta
 
@@ -150,10 +154,12 @@ Gerado por `triagem listar -markdown`. A coluna Fase segue a ordem de volatilida
 | 3. Sistema e contas | `sistema.programas` | Programas instalados | rapido |  |
 | 3. Sistema e contas | `sistema.defender` | Status, exclusões e detecções do Microsoft Defender | rapido |  |
 | 4. Persistência | `persistencia.tarefas` | Tarefas agendadas | rapido |  |
+| 4. Persistência | `persistencia.tarefas_detalhe` | Tarefas agendadas com ações e última execução | rapido |  |
 | 4. Persistência | `persistencia.servicos` | Serviços e binários | rapido |  |
 | 4. Persistência | `persistencia.run_keys` | Chaves Run/RunOnce, Winlogon e Session Manager | rapido |  |
 | 4. Persistência | `persistencia.wmi` | Assinaturas de eventos WMI | rapido | sim |
 | 4. Persistência | `persistencia.inicializar` | Pastas Inicializar (Startup) | rapido |  |
+| 5. Logs e execução | `logs.eventos_chave` | Eventos-chave dos últimos 30 dias (logon, contas, serviços, PowerShell, Defender) em CSV | rapido | sim |
 | 5. Logs e execução | `logs.evtx.security` | Log de eventos Security | rapido | sim |
 | 5. Logs e execução | `logs.evtx.system` | Log de eventos System | rapido | sim |
 | 5. Logs e execução | `logs.evtx.microsoft-windows-powershell_operational` | Log de eventos Microsoft-Windows-PowerShell/Operational | rapido | sim |
@@ -167,6 +173,8 @@ Gerado por `triagem listar -markdown`. A coluna Fase segue a ordem de volatilida
 | 5. Logs e execução | `logs.evtx.microsoft-windows-wmi-activity_operational` | Log de eventos Microsoft-Windows-WMI-Activity/Operational | completo | sim |
 | 5. Logs e execução | `logs.historico_powershell` | Histórico PSReadLine dos usuários | rapido |  |
 | 5. Logs e execução | `execucao.prefetch` | Arquivos Prefetch (evidência de execução) | rapido | sim |
+| 6. Arquivos e registro | `ntfs.mft` | $MFT do volume do sistema, lida do disco em modo bruto | completo | sim |
+| 6. Arquivos e registro | `arquivos.bloqueados` | Arquivos bloqueados (NTUSER.DAT, UsrClass.dat, Amcache, SRUM) via cópia de sombra temporária | completo | sim |
 | 6. Arquivos e registro | `registro.system` | Hive HKLM\SYSTEM | completo | sim |
 | 6. Arquivos e registro | `registro.software` | Hive HKLM\SOFTWARE | completo | sim |
 | 6. Arquivos e registro | `registro.sam` | Hive HKLM\SAM | completo | sim |

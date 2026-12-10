@@ -15,6 +15,7 @@ import (
 	"io"
 	"log"
 	"os"
+	"os/exec"
 	"os/signal"
 	"os/user"
 	"path/filepath"
@@ -54,6 +55,8 @@ func main() {
 		err = cmdKeys(os.Args[2:])
 	case "assinar":
 		err = cmdSign(os.Args[2:])
+	case "definicoes", "definições":
+		err = cmdDefinicoes(os.Args[2:])
 	case "versao", "-v", "--version":
 		fmt.Println(toolName, version, runtime.GOOS+"/"+runtime.GOARCH)
 	case "ajuda", "-h", "--help":
@@ -78,6 +81,7 @@ Comandos:
   chaves      gera o par de chaves para assinar pacotes de evidência
   assinar     assina um pacote e, opcionalmente, obtém carimbo do tempo (RFC 3161)
   listar      mostra os artefatos coletados por sistema e perfil
+  definicoes  exporta ou valida as definições de artefatos (YAML)
   versao      mostra a versão
 
 Use "triagem <comando> -h" para ver as opções de cada comando.
@@ -111,6 +115,9 @@ func cmdCollect(args []string) (err error) {
 	chave := fs.String("chave", "", "chave privada (triagem chaves) para assinar o pacote ao final")
 	memoria := fs.String("memoria", "", "captura a RAM antes de tudo com ferramenta externa: caminho do AVML/WinPmem ou \"auto\" (procura ao lado do triagem)")
 	tsa := fs.String("tsa", "", "URL de carimbo do tempo RFC 3161 (\"padrao\" = "+tsaPadrao+"); requer internet")
+	defs := fs.String("definicoes", "", "pasta com definições de artefatos da equipe (*.yaml), somadas às embutidas")
+	maxTotal := fs.Int64("max-total", 0, "tamanho máximo, em MB, da coleta inteira (0 = sem limite); o corte fica no manifesto")
+	silencioso := fs.Bool("silencioso", false, "não escreve no console (para disparo por GPO, Intune ou agendador); o progresso fica em coleta.log")
 	_ = fs.Parse(args)
 	var priv ed25519.PrivateKey
 	if *chave != "" {
@@ -126,9 +133,9 @@ func cmdCollect(args []string) (err error) {
 	if err != nil {
 		return err
 	}
-	arts := collector.ForOS(runtime.GOOS)
-	if len(arts) == 0 {
-		return fmt.Errorf("sistema %s não suportado", runtime.GOOS)
+	arts, fontes, err := collector.Carregar(runtime.GOOS, *defs)
+	if err != nil {
+		return fmt.Errorf("definições de artefatos: %w", err)
 	}
 
 	if *memoria != "" {
@@ -151,7 +158,15 @@ func cmdCollect(args []string) (err error) {
 		return err
 	}
 	defer logFile.Close()
-	logger := log.New(io.MultiWriter(os.Stdout, logFile), "", 0)
+	var console io.Writer = os.Stdout
+	if *silencioso {
+		console = io.Discard
+		// Mensagens de etapas posteriores (análise, assinatura) também somem do console.
+		if dn, err := os.OpenFile(os.DevNull, os.O_WRONLY, 0); err == nil {
+			os.Stdout = dn
+		}
+	}
+	logger := log.New(io.MultiWriter(console, logFile), "", 0)
 	lg := &utcLogger{l: logger}
 
 	exe, _ := os.Executable()
@@ -166,13 +181,18 @@ func cmdCollect(args []string) (err error) {
 		CaseID: *caseID, Examiner: *examiner, Notes: *notes,
 		Hostname: host, OS: runtime.GOOS, Arch: runtime.GOARCH,
 		RunAsUser: runAs, Privileged: isPrivileged(), Profile: prof.String(),
-		LocalTZ: zone, Started: start,
+		LocalTZ: zone, Started: start, Definicoes: fontes,
 	}
 
 	lg.Printf("%s %s | caso %s | responsável %s", toolName, version, *caseID, *examiner)
 	lg.Printf("host %s (%s/%s) | perfil %s | privilegiado: %v", host, runtime.GOOS, runtime.GOARCH, prof, m.Privileged)
 	lg.Printf("sha256 da ferramenta: %s", toolSum)
 	lg.Printf("destino: %s", dir)
+	for _, f := range fontes {
+		if f.Externa {
+			lg.Printf("definições externas: %s (sha256 %s)", f.Arquivo, f.SHA256)
+		}
+	}
 	if !m.Privileged {
 		lg.Printf("AVISO: sem privilégio administrativo; artefatos que exigem privilégio serão ignorados")
 	}
@@ -180,7 +200,7 @@ func cmdCollect(args []string) (err error) {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
 	defer stop()
 	r := &collector.Runner{
-		Dir: dir, Manifest: m, Log: lg, DefaultTimeout: *timeout,
+		Dir: dir, Manifest: m, Log: lg, DefaultTimeout: *timeout, MaxTotal: *maxTotal << 20,
 		Env: collector.Env{OS: runtime.GOOS, Profile: prof, Privileged: m.Privileged, MaxFileSize: *maxMB << 20, OutDir: dir},
 	}
 	r.Run(ctx, arts)
@@ -209,7 +229,7 @@ func cmdCollect(args []string) (err error) {
 		if err != nil {
 			return fmt.Errorf("empacotando: %w", err)
 		}
-		fmt.Printf("pacote: %s\nsha256 do pacote: %s\nRegistre este hash no formulário de cadeia de custódia.\n", zipPath, zipSum)
+		fmt.Fprintf(console, "pacote: %s\nsha256 do pacote: %s\nRegistre este hash no formulário de cadeia de custódia.\n", zipPath, zipSum)
 		alvo = zipPath
 		if priv != nil {
 			if err := sign(zipPath, priv, *examiner, *tsa); err != nil {
@@ -255,6 +275,9 @@ func ramArtifact(ferramenta string) (collector.Artifact, error) {
 	switch {
 	case strings.HasPrefix(nome, "avml"):
 		ext = "lime"
+		if avmlComSubcomandos(abs) {
+			args = []string{abs, "acquire", "{OUT}"}
+		}
 	case strings.HasPrefix(nome, "go-winpmem"):
 		args = []string{abs, "acquire", "{OUT}"}
 	}
@@ -453,14 +476,15 @@ func cmdList(args []string) error {
 	goos := fs.String("so", runtime.GOOS, "windows | linux")
 	profile := fs.String("perfil", "completo", "rapido | completo")
 	md := fs.Bool("markdown", false, "saída em tabela Markdown")
+	defs := fs.String("definicoes", "", "pasta com definições de artefatos da equipe (*.yaml), somadas às embutidas")
 	_ = fs.Parse(args)
 	prof, err := parseProfile(*profile)
 	if err != nil {
 		return err
 	}
-	arts := collector.ForOS(*goos)
-	if len(arts) == 0 {
-		return fmt.Errorf("sistema %s não suportado", *goos)
+	arts, _, err := collector.Carregar(*goos, *defs)
+	if err != nil {
+		return err
 	}
 	if *md {
 		fmt.Println("| Fase | Artefato | Descrição | Perfil | Admin |")
@@ -512,4 +536,56 @@ type utcLogger struct{ l *log.Logger }
 
 func (u *utcLogger) Printf(format string, args ...any) {
 	u.l.Printf("%s %s", time.Now().UTC().Format("2006-01-02T15:04:05.000Z"), fmt.Sprintf(format, args...))
+}
+
+func cmdDefinicoes(args []string) error {
+	fs := flag.NewFlagSet("definicoes", flag.ExitOnError)
+	exportar := fs.String("exportar", "", "copia as definições embutidas para esta pasta, como ponto de partida")
+	validar := fs.String("validar", "", "valida uma pasta de definições da equipe contra as embutidas, para Linux e Windows")
+	_ = fs.Parse(args)
+	switch {
+	case *exportar != "":
+		n, err := collector.ExportarDefinicoes(*exportar)
+		if err != nil {
+			return err
+		}
+		fmt.Printf("%d arquivo(s) exportado(s) para %s\n", n, *exportar)
+		fmt.Println("Edite cópias com nomes próprios e use: triagem coletar -definicoes <pasta> ...")
+		return nil
+	case *validar != "":
+		for _, goos := range []string{"linux", "windows"} {
+			arts, fontes, err := collector.Carregar(goos, *validar)
+			if err != nil {
+				return fmt.Errorf("%s: %w", goos, err)
+			}
+			ext := 0
+			for _, f := range fontes {
+				if f.Externa {
+					ext++
+				}
+			}
+			fmt.Printf("%-8s ok: %d artefatos (%d arquivo(s) externo(s))\n", goos, len(arts), ext)
+		}
+		return nil
+	}
+	fs.Usage()
+	return fmt.Errorf("informe -exportar ou -validar")
+}
+
+// avmlComSubcomandos diz se o AVML é de uma versão com subcomandos
+// ("avml acquire <arquivo>"); as antigas recebem o arquivo direto ("avml <arquivo>").
+func avmlComSubcomandos(bin string) bool {
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+	out, _ := exec.CommandContext(ctx, bin, "--help").CombinedOutput()
+	return avmlAjudaTemAcquire(string(out))
+}
+
+func avmlAjudaTemAcquire(ajuda string) bool {
+	for _, l := range strings.Split(ajuda, "\n") {
+		if f := strings.Fields(l); len(f) > 0 && f[0] == "acquire" {
+			return true
+		}
+	}
+	return false
 }

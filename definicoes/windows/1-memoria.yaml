@@ -1,0 +1,67 @@
+# Artefatos de triagem para windows, fase 1-memoria da ordem de volatilidade.
+# Formato descrito em docs/DEFINICOES.md.
+
+artefatos:
+  - id: sistema.host
+    descricao: 'Identificação do host, relógio e interfaces'
+    categoria: sistema
+    fase: memoria
+    nativo: host
+    saida: sistema/host.json
+
+  - id: processos.cim
+    descricao: 'Processos com linha de comando, pai e hash do executável'
+    categoria: processos
+    fase: memoria
+    tempo_limite: 5m
+    powershell: |-
+      $h=@{}; Get-CimInstance Win32_Process | ForEach-Object { $p=$_.ExecutablePath; $s=''
+       if ($p) { if (-not $h.ContainsKey($p)) { $h[$p]=(Get-FileHash -LiteralPath $p -Algorithm SHA256 -ErrorAction SilentlyContinue).Hash }; $s=$h[$p] }
+       [pscustomobject]@{PID=$_.ProcessId; PPID=$_.ParentProcessId; Nome=$_.Name; Inicio=$(if ($_.CreationDate) { $_.CreationDate.ToUniversalTime().ToString('o') }); Caminho=$p; SHA256=$s; LinhaDeComando=$_.CommandLine} }
+    formato: csv
+    saida: processos/processos.csv
+
+  - id: processos.tasklist
+    descricao: 'Processos com usuário e janela (tasklist /v)'
+    categoria: processos
+    fase: memoria
+    comando: ['tasklist', '/v', '/fo', 'csv']
+    saida: processos/tasklist_v.csv
+
+  - id: processos.servicos
+    descricao: 'Serviços hospedados por processo (tasklist /svc)'
+    categoria: processos
+    fase: memoria
+    comando: ['tasklist', '/svc', '/fo', 'csv']
+    saida: processos/tasklist_svc.csv
+
+  - id: rede.conexoes
+    descricao: 'Conexões de rede com PID'
+    categoria: rede
+    fase: memoria
+    comando: ['netstat', '-ano']
+    saida: rede/netstat_ano.txt
+
+  - id: rede.conexoes_binario
+    descricao: 'Conexões de rede com executável (netstat -b)'
+    categoria: rede
+    fase: memoria
+    admin: true
+    tempo_limite: 5m
+    comando: ['netstat', '-anob']
+    saida: rede/netstat_anob.txt
+
+  - id: sessoes.usuarios
+    descricao: 'Sessões de usuário (query user)'
+    categoria: sessoes
+    fase: memoria
+    comando: ['quser']
+    saida: sessoes/quser.txt
+
+  - id: sessoes.smb_entrada
+    descricao: 'Sessões SMB de entrada'
+    categoria: sessoes
+    fase: memoria
+    admin: true
+    comando: ['net', 'session']
+    saida: sessoes/net_session.txt

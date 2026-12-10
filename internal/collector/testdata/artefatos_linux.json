@@ -1,0 +1,519 @@
+[
+  {
+    "admin": false,
+    "categoria": "sistema",
+    "descricao": "Identificação do host, relógio e interfaces",
+    "id": "sistema.host",
+    "nativo": "host",
+    "ordem": 10,
+    "perfil": "rapido",
+    "saida": "sistema/host.json",
+    "tempo_limite": "0s"
+  },
+  {
+    "admin": false,
+    "categoria": "processos",
+    "descricao": "Processos lidos de /proc, com hash do executável",
+    "id": "processos.proc",
+    "nativo": "processos_proc",
+    "ordem": 10,
+    "perfil": "rapido",
+    "saida": "processos/processos_proc.csv",
+    "tempo_limite": "5m0s"
+  },
+  {
+    "admin": false,
+    "categoria": "processos",
+    "comando": "ps -eo pid,ppid,user,lstart,etime,stat,cmd --forest",
+    "descricao": "Árvore de processos (ps)",
+    "id": "processos.ps",
+    "ordem": 10,
+    "perfil": "rapido",
+    "saida": "processos/ps_forest.txt",
+    "tempo_limite": "0s"
+  },
+  {
+    "admin": false,
+    "categoria": "rede",
+    "descricao": "Conexões lidas de /proc/net, com processo dono",
+    "id": "rede.conexoes_proc",
+    "nativo": "conexoes_proc",
+    "ordem": 10,
+    "perfil": "rapido",
+    "saida": "rede/conexoes_proc.csv",
+    "tempo_limite": "0s"
+  },
+  {
+    "admin": false,
+    "categoria": "rede",
+    "comando": "ss -tunapew",
+    "descricao": "Conexões e sockets em escuta, com processo (ss)",
+    "id": "rede.conexoes",
+    "ordem": 10,
+    "perfil": "rapido",
+    "saida": "rede/ss.txt",
+    "tempo_limite": "0s"
+  },
+  {
+    "admin": false,
+    "categoria": "processos",
+    "comando": "lsof -nP",
+    "descricao": "Arquivos e sockets abertos (lsof)",
+    "id": "processos.arquivos_abertos",
+    "ordem": 10,
+    "perfil": "completo",
+    "saida": "processos/lsof.txt",
+    "tempo_limite": "5m0s"
+  },
+  {
+    "admin": false,
+    "categoria": "sessoes",
+    "comando": "w",
+    "descricao": "Usuários com sessão ativa",
+    "id": "sessoes.ativas",
+    "ordem": 10,
+    "perfil": "rapido",
+    "saida": "sessoes/w.txt",
+    "tempo_limite": "0s"
+  },
+  {
+    "admin": false,
+    "categoria": "sistema",
+    "comando": "cat /proc/modules",
+    "descricao": "Módulos do kernel carregados",
+    "id": "sistema.modulos",
+    "ordem": 10,
+    "perfil": "rapido",
+    "saida": "sistema/modules.txt",
+    "tempo_limite": "0s"
+  },
+  {
+    "admin": false,
+    "categoria": "rede",
+    "comando": "ip addr",
+    "descricao": "Endereços das interfaces",
+    "id": "rede.interfaces",
+    "ordem": 20,
+    "perfil": "rapido",
+    "saida": "rede/ip_addr.txt",
+    "tempo_limite": "0s"
+  },
+  {
+    "admin": false,
+    "categoria": "rede",
+    "comando": "ip route show table all",
+    "descricao": "Tabela de rotas",
+    "id": "rede.rotas",
+    "ordem": 20,
+    "perfil": "rapido",
+    "saida": "rede/ip_route.txt",
+    "tempo_limite": "0s"
+  },
+  {
+    "admin": false,
+    "categoria": "rede",
+    "comando": "ip neigh",
+    "descricao": "Tabela ARP/vizinhos",
+    "id": "rede.vizinhos",
+    "ordem": 20,
+    "perfil": "rapido",
+    "saida": "rede/ip_neigh.txt",
+    "tempo_limite": "0s"
+  },
+  {
+    "admin": true,
+    "categoria": "rede",
+    "comando": "nft list ruleset",
+    "descricao": "Regras de firewall (nftables)",
+    "id": "rede.firewall_nft",
+    "ordem": 20,
+    "perfil": "rapido",
+    "saida": "rede/nft_ruleset.txt",
+    "tempo_limite": "0s"
+  },
+  {
+    "admin": true,
+    "categoria": "rede",
+    "comando": "iptables-save",
+    "descricao": "Regras de firewall (iptables)",
+    "id": "rede.firewall_iptables",
+    "ordem": 20,
+    "perfil": "rapido",
+    "saida": "rede/iptables_save.txt",
+    "tempo_limite": "0s"
+  },
+  {
+    "admin": false,
+    "arquivos": [
+      "/etc/hosts",
+      "/etc/resolv.conf",
+      "/etc/nsswitch.conf"
+    ],
+    "categoria": "rede",
+    "descricao": "hosts, resolv.conf e nsswitch",
+    "id": "rede.config",
+    "ordem": 20,
+    "perfil": "rapido",
+    "saida": "",
+    "tempo_limite": "0s"
+  },
+  {
+    "admin": false,
+    "categoria": "sistema",
+    "comando": "uname -a",
+    "descricao": "Kernel e versão",
+    "id": "sistema.uname",
+    "ordem": 30,
+    "perfil": "rapido",
+    "saida": "sistema/uname.txt",
+    "tempo_limite": "0s"
+  },
+  {
+    "admin": false,
+    "arquivos": [
+      "/etc/os-release"
+    ],
+    "categoria": "sistema",
+    "descricao": "Distribuição",
+    "id": "sistema.release",
+    "ordem": 30,
+    "perfil": "rapido",
+    "saida": "",
+    "tempo_limite": "0s"
+  },
+  {
+    "admin": false,
+    "categoria": "sistema",
+    "comando": "cat /proc/uptime",
+    "descricao": "Tempo ligado e carga",
+    "id": "sistema.uptime",
+    "ordem": 30,
+    "perfil": "rapido",
+    "saida": "sistema/uptime.txt",
+    "tempo_limite": "0s"
+  },
+  {
+    "admin": false,
+    "categoria": "sistema",
+    "comando": "cat /proc/mounts",
+    "descricao": "Sistemas de arquivos montados",
+    "id": "sistema.montagens",
+    "ordem": 30,
+    "perfil": "rapido",
+    "saida": "sistema/mounts.txt",
+    "tempo_limite": "0s"
+  },
+  {
+    "admin": false,
+    "categoria": "sistema",
+    "comando": "df -hT",
+    "descricao": "Uso de disco",
+    "id": "sistema.disco",
+    "ordem": 30,
+    "perfil": "rapido",
+    "saida": "sistema/df.txt",
+    "tempo_limite": "0s"
+  },
+  {
+    "admin": false,
+    "arquivos": [
+      "/etc/passwd",
+      "/etc/group",
+      "/etc/sudoers",
+      "/etc/sudoers.d/*"
+    ],
+    "categoria": "contas",
+    "descricao": "passwd, group e sudoers",
+    "id": "contas.arquivos",
+    "ordem": 30,
+    "perfil": "rapido",
+    "saida": "",
+    "tempo_limite": "0s"
+  },
+  {
+    "admin": false,
+    "categoria": "contas",
+    "comando": "last -Faiw",
+    "descricao": "Últimos logins (wtmp)",
+    "id": "contas.ultimos_logins",
+    "ordem": 30,
+    "perfil": "rapido",
+    "saida": "contas/last.txt",
+    "tempo_limite": "0s"
+  },
+  {
+    "admin": true,
+    "categoria": "contas",
+    "comando": "lastb -Faiw",
+    "descricao": "Logins falhos (btmp)",
+    "id": "contas.logins_falhos",
+    "ordem": 30,
+    "perfil": "rapido",
+    "saida": "contas/lastb.txt",
+    "tempo_limite": "0s"
+  },
+  {
+    "admin": false,
+    "categoria": "contas",
+    "comando": "lastlog",
+    "descricao": "Último login por conta",
+    "id": "contas.lastlog",
+    "ordem": 30,
+    "perfil": "rapido",
+    "saida": "contas/lastlog.txt",
+    "tempo_limite": "0s"
+  },
+  {
+    "admin": false,
+    "categoria": "sistema",
+    "comando": "sh -c command -v dpkg-query \u003e/dev/null \u0026\u0026 dpkg-query -W -f='${Package}\\t${Version}\\t${Architecture}\\n' || rpm -qa --qf '%{NAME}\\t%{VERSION}-%{RELEASE}\\t%{ARCH}\\t%{INSTALLTIME:date}\\n'",
+    "descricao": "Pacotes instalados",
+    "id": "sistema.pacotes",
+    "ordem": 30,
+    "perfil": "rapido",
+    "saida": "sistema/pacotes.txt",
+    "tempo_limite": "0s"
+  },
+  {
+    "admin": false,
+    "arquivos": [
+      "/etc/crontab",
+      "/etc/cron.d/*",
+      "/etc/cron.hourly/*",
+      "/etc/cron.daily/*",
+      "/etc/cron.weekly/*",
+      "/etc/cron.monthly/*",
+      "/var/spool/cron/*",
+      "/var/spool/cron/crontabs/*",
+      "/etc/anacrontab"
+    ],
+    "categoria": "persistencia",
+    "descricao": "Crontabs do sistema e de usuários",
+    "id": "persistencia.cron",
+    "ordem": 40,
+    "perfil": "rapido",
+    "saida": "",
+    "tempo_limite": "0s"
+  },
+  {
+    "admin": false,
+    "categoria": "persistencia",
+    "comando": "systemctl list-units --all --no-pager --plain",
+    "descricao": "Unidades systemd ativas",
+    "id": "persistencia.systemd_units",
+    "ordem": 40,
+    "perfil": "rapido",
+    "saida": "persistencia/systemd_units.txt",
+    "tempo_limite": "0s"
+  },
+  {
+    "admin": false,
+    "categoria": "persistencia",
+    "comando": "systemctl list-unit-files --no-pager --plain",
+    "descricao": "Unidades systemd habilitadas",
+    "id": "persistencia.systemd_arquivos",
+    "ordem": 40,
+    "perfil": "rapido",
+    "saida": "persistencia/systemd_unit_files.txt",
+    "tempo_limite": "0s"
+  },
+  {
+    "admin": false,
+    "categoria": "persistencia",
+    "comando": "systemctl list-timers --all --no-pager",
+    "descricao": "Timers systemd",
+    "id": "persistencia.systemd_timers",
+    "ordem": 40,
+    "perfil": "rapido",
+    "saida": "persistencia/systemd_timers.txt",
+    "tempo_limite": "0s"
+  },
+  {
+    "admin": false,
+    "arquivos": [
+      "/etc/systemd/system/*.service",
+      "/etc/systemd/system/*.timer",
+      "/home/*/.config/systemd/user/*",
+      "/root/.config/systemd/user/*"
+    ],
+    "categoria": "persistencia",
+    "descricao": "Unidades criadas localmente (/etc e usuários)",
+    "id": "persistencia.systemd_locais",
+    "ordem": 40,
+    "perfil": "rapido",
+    "saida": "",
+    "tempo_limite": "0s"
+  },
+  {
+    "admin": false,
+    "arquivos": [
+      "/etc/ld.so.preload"
+    ],
+    "categoria": "persistencia",
+    "descricao": "ld.so.preload (indício de rootkit em userland)",
+    "id": "persistencia.preload",
+    "ordem": 40,
+    "perfil": "rapido",
+    "saida": "",
+    "tempo_limite": "0s"
+  },
+  {
+    "admin": false,
+    "arquivos": [
+      "/root/.ssh/authorized_keys*",
+      "/home/*/.ssh/authorized_keys*",
+      "/etc/ssh/sshd_config",
+      "/etc/ssh/sshd_config.d/*"
+    ],
+    "categoria": "persistencia",
+    "descricao": "authorized_keys e configuração do sshd",
+    "id": "persistencia.ssh",
+    "ordem": 40,
+    "perfil": "rapido",
+    "saida": "",
+    "tempo_limite": "0s"
+  },
+  {
+    "admin": false,
+    "arquivos": [
+      "/etc/profile",
+      "/etc/profile.d/*",
+      "/etc/bash.bashrc",
+      "/etc/rc.local",
+      "/root/.bashrc",
+      "/root/.profile",
+      "/home/*/.bashrc",
+      "/home/*/.profile",
+      "/home/*/.bash_profile",
+      "/home/*/.zshrc"
+    ],
+    "categoria": "persistencia",
+    "descricao": "Arquivos de inicialização de shell",
+    "id": "persistencia.shell_rc",
+    "ordem": 40,
+    "perfil": "rapido",
+    "saida": "",
+    "tempo_limite": "0s"
+  },
+  {
+    "admin": false,
+    "arquivos": [
+      "/root/.bash_history",
+      "/root/.zsh_history",
+      "/home/*/.bash_history",
+      "/home/*/.zsh_history",
+      "/root/.python_history",
+      "/home/*/.python_history",
+      "/root/.mysql_history",
+      "/home/*/.mysql_history"
+    ],
+    "categoria": "logs",
+    "descricao": "Histórico de comandos dos usuários",
+    "id": "logs.historico_shell",
+    "ordem": 50,
+    "perfil": "rapido",
+    "saida": "",
+    "tempo_limite": "0s"
+  },
+  {
+    "admin": false,
+    "arquivos": [
+      "/var/log/auth.log*",
+      "/var/log/secure*"
+    ],
+    "categoria": "logs",
+    "descricao": "Logs de autenticação",
+    "id": "logs.autenticacao",
+    "ordem": 50,
+    "perfil": "rapido",
+    "saida": "",
+    "tempo_limite": "0s"
+  },
+  {
+    "admin": false,
+    "arquivos": [
+      "/var/log/syslog*",
+      "/var/log/messages*",
+      "/var/log/kern.log*",
+      "/var/log/audit/audit.log*",
+      "/var/log/cron*"
+    ],
+    "categoria": "logs",
+    "descricao": "Logs gerais do sistema",
+    "id": "logs.sistema",
+    "ordem": 50,
+    "perfil": "rapido",
+    "saida": "",
+    "tempo_limite": "0s"
+  },
+  {
+    "admin": false,
+    "arquivos": [
+      "/var/log/apache2/*",
+      "/var/log/httpd/*",
+      "/var/log/nginx/*"
+    ],
+    "categoria": "logs",
+    "descricao": "Logs de servidores web",
+    "id": "logs.web",
+    "ordem": 50,
+    "perfil": "completo",
+    "saida": "",
+    "tempo_limite": "0s"
+  },
+  {
+    "admin": false,
+    "categoria": "logs",
+    "comando": "journalctl --no-pager -o short-iso-precise --since -7d",
+    "descricao": "Journal dos últimos 7 dias",
+    "id": "logs.journal_recente",
+    "ordem": 50,
+    "perfil": "rapido",
+    "saida": "logs/journal_7d.txt",
+    "tempo_limite": "5m0s"
+  },
+  {
+    "admin": false,
+    "categoria": "logs",
+    "comando": "dmesg -T",
+    "descricao": "Mensagens do kernel",
+    "id": "logs.dmesg",
+    "ordem": 50,
+    "perfil": "rapido",
+    "saida": "logs/dmesg.txt",
+    "tempo_limite": "0s"
+  },
+  {
+    "admin": false,
+    "categoria": "arquivos",
+    "descricao": "Arquivos em /tmp, /var/tmp e /dev/shm, com hash",
+    "id": "arquivos.temporarios",
+    "nativo": "varrer_pastas",
+    "ordem": 60,
+    "perfil": "rapido",
+    "saida": "arquivos/temporarios.csv",
+    "tempo_limite": "0s"
+  },
+  {
+    "admin": false,
+    "categoria": "arquivos",
+    "comando": "find / -xdev -type f ( -perm -4000 -o -perm -2000 ) -printf %M %u %g %s %TY-%Tm-%Td %TT %p\\n",
+    "descricao": "Binários SUID/SGID",
+    "id": "arquivos.suid",
+    "ordem": 60,
+    "perfil": "completo",
+    "saida": "arquivos/suid_sgid.txt",
+    "tempo_limite": "10m0s"
+  },
+  {
+    "admin": false,
+    "categoria": "arquivos",
+    "comando": "find /bin /sbin /usr/bin /usr/sbin /usr/local/bin /etc -xdev -type f -mtime -7 -printf %TY-%Tm-%Td %TT %M %u %s %p\\n",
+    "descricao": "Executáveis modificados nos últimos 7 dias em diretórios de sistema",
+    "id": "arquivos.modificados_7d",
+    "ordem": 60,
+    "perfil": "completo",
+    "saida": "arquivos/modificados_7d.txt",
+    "tempo_limite": "10m0s"
+  }
+]

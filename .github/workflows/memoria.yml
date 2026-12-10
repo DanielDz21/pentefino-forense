@@ -1,0 +1,101 @@
+name: Memória RAM
+
+# Captura a RAM de verdade com AVML (Linux) e WinPmem (Windows) através do
+# triagem coletar -memoria e confere a imagem com o Volatility 3.
+# Roda sob demanda, em PRs que mexem no coletor e semanalmente.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 6 * * 1"
+  pull_request:
+    paths: ["cmd/**", "internal/collector/**", "definicoes/**", ".github/workflows/memoria.yml"]
+
+env:
+  AVML_VERSAO: v0.21.0
+  WINPMEM_VERSAO: v4.0.rc1
+  WINPMEM_ARQUIVO: go-winpmem_amd64_1.0-rc2_signed.exe
+
+jobs:
+  linux-avml:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Preparar AVML e Volatility 3
+        run: |
+          go build -o triagem ./cmd/triagem
+          curl -fsSL -o avml "https://github.com/microsoft/avml/releases/download/${AVML_VERSAO}/avml"
+          chmod +x avml
+          sha256sum avml
+          pip install --quiet volatility3
+          free -h; df -h "$RUNNER_TEMP"
+      - name: Coletar com captura de RAM
+        run: |
+          sudo ./triagem coletar -caso RAM-${{ github.run_number }} -responsavel "GitHub Actions" \
+            -memoria ./avml -saida "$RUNNER_TEMP/saida" -sem-zip -analisar=false
+          sudo chown -R "$(id -u):$(id -g)" "$RUNNER_TEMP/saida"
+      - name: Conferir a imagem
+        run: |
+          d=$(ls -d "$RUNNER_TEMP"/saida/*/ | head -1)
+          img="$d/memoria/ram.lime"
+          ls -la "$img"
+          python3 -c "import json,sys; m=json.load(open('$d/manifesto.json')); e=[x for x in m['artefatos'] if x['artefato']=='memoria.ram'][0]; print(e['status'], e['tamanho_bytes'], e['sha256']); sys.exit(0 if e['status']=='ok' and e['tamanho_bytes']>1<<30 else 1)"
+          # Cabeçalho LiME: magic 0x4C694D45 ("EMiL" em little-endian)
+          test "$(head -c 4 "$img")" = "EMiL"
+          vol -q -f "$img" banners.Banners | tee banners.txt
+          grep -F "$(uname -r)" banners.txt
+          python3 lab/procurar_na_ram.py "$img" "RAM-${{ github.run_number }}"
+          ./triagem verificar "$d"
+          echo "## AVML ${AVML_VERSAO}: imagem LiME válida, banner do kernel $(uname -r) encontrado pelo Volatility 3" >> "$GITHUB_STEP_SUMMARY"
+
+  windows-winpmem:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Preparar WinPmem e Volatility 3
+        shell: pwsh
+        run: |
+          go build -o triagem.exe ./cmd/triagem
+          Invoke-WebRequest -Uri "https://github.com/Velocidex/WinPmem/releases/download/$env:WINPMEM_VERSAO/$env:WINPMEM_ARQUIVO" -OutFile $env:WINPMEM_ARQUIVO
+          Get-FileHash $env:WINPMEM_ARQUIVO -Algorithm SHA256 | Format-List
+          & "./$env:WINPMEM_ARQUIVO" acquire --help 2>&1 | Out-String
+          pip install --quiet volatility3
+          Get-CimInstance Win32_ComputerSystem | Select-Object TotalPhysicalMemory
+          Get-PSDrive -PSProvider FileSystem | Select-Object Name, Free
+      - name: Coletar com captura de RAM
+        shell: pwsh
+        run: |
+          ./triagem.exe coletar -caso "RAM-${{ github.run_number }}" -responsavel "GitHub Actions" `
+            -memoria "./$env:WINPMEM_ARQUIVO" -saida "$env:RUNNER_TEMP\saida" -sem-zip -analisar=false
+      - name: Conferir a imagem
+        shell: pwsh
+        run: |
+          $d = Get-ChildItem "$env:RUNNER_TEMP\saida" -Directory | Select-Object -First 1
+          $img = Join-Path $d.FullName 'memoria\ram.raw'
+          $m = Get-Content (Join-Path $d.FullName 'manifesto.json') -Raw -Encoding utf8 | ConvertFrom-Json
+          $e = $m.artefatos | Where-Object artefato -eq 'memoria.ram'
+          $e | Format-List status, tamanho_bytes, sha256, erro
+          if ($e.status -ne 'ok' -or $e.tamanho_bytes -lt 1GB) { throw 'captura de RAM falhou' }
+          # Prova de que a imagem é da RAM viva: o identificador do caso só existe
+          # na memória do processo de coleta (linha de comando do triagem).
+          python lab/procurar_na_ram.py $img "RAM-${{ github.run_number }}"
+          if ($LASTEXITCODE -ne 0) { throw 'o identificador do caso não está na imagem' }
+          ./triagem.exe verificar $d.FullName
+          # O Volatility 3 nem sempre acha a tabela de páginas do kernel em VMs
+          # Hyper-V com VBS (caso dos runners do GitHub): registrado, sem reprovar.
+          $ErrorActionPreference = 'Continue'
+          vol -q -f $img windows.pslist 2>&1 | Tee-Object pslist.txt
+          $global:LASTEXITCODE = 0
+          $vol = if (Select-String -Path pslist.txt -Pattern 'triagem.exe' -Quiet) { 'Volatility 3 listou os processos, incluindo o triagem.exe' } else { 'Volatility 3 não montou a camada do kernel nesta VM (ver log)' }
+          "## WinPmem $env:WINPMEM_VERSAO`: imagem de $([math]::Round($e.tamanho_bytes/1GB,1)) GB com o identificador do caso na memória. $vol" >> $env:GITHUB_STEP_SUMMARY

@@ -1,0 +1,49 @@
+# Artefatos de triagem para linux, fase 2-rede da ordem de volatilidade.
+# Formato descrito em docs/DEFINICOES.md.
+
+artefatos:
+  - id: rede.interfaces
+    descricao: 'Endereços das interfaces'
+    categoria: rede
+    fase: rede
+    comando: ['ip', 'addr']
+    saida: rede/ip_addr.txt
+
+  - id: rede.rotas
+    descricao: 'Tabela de rotas'
+    categoria: rede
+    fase: rede
+    comando: ['ip', 'route', 'show', 'table', 'all']
+    saida: rede/ip_route.txt
+
+  - id: rede.vizinhos
+    descricao: 'Tabela ARP/vizinhos'
+    categoria: rede
+    fase: rede
+    comando: ['ip', 'neigh']
+    saida: rede/ip_neigh.txt
+
+  - id: rede.firewall_nft
+    descricao: 'Regras de firewall (nftables)'
+    categoria: rede
+    fase: rede
+    admin: true
+    comando: ['nft', 'list', 'ruleset']
+    saida: rede/nft_ruleset.txt
+
+  - id: rede.firewall_iptables
+    descricao: 'Regras de firewall (iptables)'
+    categoria: rede
+    fase: rede
+    admin: true
+    comando: ['iptables-save']
+    saida: rede/iptables_save.txt
+
+  - id: rede.config
+    descricao: 'hosts, resolv.conf e nsswitch'
+    categoria: rede
+    fase: rede
+    arquivos:
+      - '/etc/hosts'
+      - '/etc/resolv.conf'
+      - '/etc/nsswitch.conf'

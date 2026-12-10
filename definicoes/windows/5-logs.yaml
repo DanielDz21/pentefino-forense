@@ -1,0 +1,153 @@
+# Artefatos de triagem para windows, fase 5-logs da ordem de volatilidade.
+# Formato descrito em docs/DEFINICOES.md.
+
+artefatos:
+  - id: logs.eventos_chave
+    descricao: 'Eventos-chave dos últimos 30 dias (logon, contas, serviços, PowerShell, Defender) em CSV'
+    categoria: logs
+    fase: logs
+    admin: true
+    tempo_limite: 10m
+    powershell: |-
+      $ini=(Get-Date).AddDays(-30)
+      $filtros=@(
+       @{LogName='Security'; Id=1102,4624,4625,4648,4672,4688,4697,4698,4702,4720,4722,4724,4728,4732,4738,4740,4756; StartTime=$ini},
+       @{LogName='System'; Id=104,7036,7040,7045; StartTime=$ini},
+       @{LogName='Microsoft-Windows-PowerShell/Operational'; Id=4103,4104; StartTime=$ini},
+       @{LogName='Microsoft-Windows-TaskScheduler/Operational'; Id=106,140,141,200; StartTime=$ini},
+       @{LogName='Microsoft-Windows-Windows Defender/Operational'; Id=1006,1007,1116,1117,5001,5007; StartTime=$ini},
+       @{LogName='Microsoft-Windows-TerminalServices-LocalSessionManager/Operational'; Id=21,22,24,25; StartTime=$ini})
+      foreach ($f in $filtros) { Get-WinEvent -FilterHashtable $f -MaxEvents 20000 -ErrorAction SilentlyContinue | ForEach-Object {
+       $m = $_.Message; if (-not $m) { $m = ($_.Properties | ForEach-Object { [string]$_.Value }) -join ' | ' }
+       [pscustomobject]@{HorarioUTC=$_.TimeCreated.ToUniversalTime().ToString('o'); Log=$_.LogName; Id=$_.Id; Nivel=$_.LevelDisplayName
+        Provedor=$_.ProviderName; Dados=(($_.Properties | ForEach-Object { [string]$_.Value }) -join ' | ')
+        Mensagem=($m -replace '\s+',' ').Substring(0, [Math]::Min(1500, ($m -replace '\s+',' ').Length)) } } }
+    formato: csv
+    saida: logs/eventos_chave.csv
+
+  - id: logs.evtx.security
+    descricao: 'Log de eventos Security'
+    categoria: logs
+    fase: logs
+    admin: true
+    tempo_limite: 10m
+    exportar: ['wevtutil', 'epl', 'Security', '{OUT}']
+    saida: logs/evtx/Security.evtx
+
+  - id: logs.evtx.system
+    descricao: 'Log de eventos System'
+    categoria: logs
+    fase: logs
+    admin: true
+    tempo_limite: 10m
+    exportar: ['wevtutil', 'epl', 'System', '{OUT}']
+    saida: logs/evtx/System.evtx
+
+  - id: logs.evtx.microsoft-windows-powershell_operational
+    descricao: 'Log de eventos Microsoft-Windows-PowerShell/Operational'
+    categoria: logs
+    fase: logs
+    admin: true
+    tempo_limite: 10m
+    exportar: ['wevtutil', 'epl', 'Microsoft-Windows-PowerShell/Operational', '{OUT}']
+    saida: logs/evtx/Microsoft-Windows-PowerShell_Operational.evtx
+
+  - id: logs.evtx.microsoft-windows-sysmon_operational
+    descricao: 'Log de eventos Microsoft-Windows-Sysmon/Operational'
+    categoria: logs
+    fase: logs
+    admin: true
+    tempo_limite: 10m
+    exportar: ['wevtutil', 'epl', 'Microsoft-Windows-Sysmon/Operational', '{OUT}']
+    saida: logs/evtx/Microsoft-Windows-Sysmon_Operational.evtx
+
+  - id: logs.evtx.microsoft-windows-windows_defender_operational
+    descricao: 'Log de eventos Microsoft-Windows-Windows Defender/Operational'
+    categoria: logs
+    fase: logs
+    admin: true
+    tempo_limite: 10m
+    exportar: ['wevtutil', 'epl', 'Microsoft-Windows-Windows Defender/Operational', '{OUT}']
+    saida: logs/evtx/Microsoft-Windows-Windows_Defender_Operational.evtx
+
+  - id: logs.evtx.microsoft-windows-terminalservices-localsessionmanager_operational
+    descricao: 'Log de eventos Microsoft-Windows-TerminalServices-LocalSessionManager/Operational'
+    categoria: logs
+    fase: logs
+    admin: true
+    tempo_limite: 10m
+    exportar:
+      - 'wevtutil'
+      - 'epl'
+      - 'Microsoft-Windows-TerminalServices-LocalSessionManager/Operational'
+      - '{OUT}'
+    saida: logs/evtx/Microsoft-Windows-TerminalServices-LocalSessionManager_Operational.evtx
+
+  - id: logs.evtx.application
+    descricao: 'Log de eventos Application'
+    categoria: logs
+    fase: logs
+    perfil: completo
+    admin: true
+    tempo_limite: 10m
+    exportar: ['wevtutil', 'epl', 'Application', '{OUT}']
+    saida: logs/evtx/Application.evtx
+
+  - id: logs.evtx.windows_powershell
+    descricao: 'Log de eventos Windows PowerShell'
+    categoria: logs
+    fase: logs
+    perfil: completo
+    admin: true
+    tempo_limite: 10m
+    exportar: ['wevtutil', 'epl', 'Windows PowerShell', '{OUT}']
+    saida: logs/evtx/Windows_PowerShell.evtx
+
+  - id: logs.evtx.microsoft-windows-taskscheduler_operational
+    descricao: 'Log de eventos Microsoft-Windows-TaskScheduler/Operational'
+    categoria: logs
+    fase: logs
+    perfil: completo
+    admin: true
+    tempo_limite: 10m
+    exportar: ['wevtutil', 'epl', 'Microsoft-Windows-TaskScheduler/Operational', '{OUT}']
+    saida: logs/evtx/Microsoft-Windows-TaskScheduler_Operational.evtx
+
+  - id: logs.evtx.microsoft-windows-terminalservices-remoteconnectionmanager_operational
+    descricao: 'Log de eventos Microsoft-Windows-TerminalServices-RemoteConnectionManager/Operational'
+    categoria: logs
+    fase: logs
+    perfil: completo
+    admin: true
+    tempo_limite: 10m
+    exportar:
+      - 'wevtutil'
+      - 'epl'
+      - 'Microsoft-Windows-TerminalServices-RemoteConnectionManager/Operational'
+      - '{OUT}'
+    saida: logs/evtx/Microsoft-Windows-TerminalServices-RemoteConnectionManager_Operational.evtx
+
+  - id: logs.evtx.microsoft-windows-wmi-activity_operational
+    descricao: 'Log de eventos Microsoft-Windows-WMI-Activity/Operational'
+    categoria: logs
+    fase: logs
+    perfil: completo
+    admin: true
+    tempo_limite: 10m
+    exportar: ['wevtutil', 'epl', 'Microsoft-Windows-WMI-Activity/Operational', '{OUT}']
+    saida: logs/evtx/Microsoft-Windows-WMI-Activity_Operational.evtx
+
+  - id: logs.historico_powershell
+    descricao: 'Histórico PSReadLine dos usuários'
+    categoria: logs
+    fase: logs
+    arquivos:
+      - '%SystemDrive%\Users\*\AppData\Roaming\Microsoft\Windows\PowerShell\PSReadLine\*.txt'
+
+  - id: execucao.prefetch
+    descricao: 'Arquivos Prefetch (evidência de execução)'
+    categoria: execucao
+    fase: logs
+    admin: true
+    arquivos:
+      - '%SystemRoot%\Prefetch\*.pf'

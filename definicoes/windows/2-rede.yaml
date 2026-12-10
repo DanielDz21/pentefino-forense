@@ -1,0 +1,67 @@
+# Artefatos de triagem para windows, fase 2-rede da ordem de volatilidade.
+# Formato descrito em docs/DEFINICOES.md.
+
+artefatos:
+  - id: rede.dns_cache
+    descricao: 'Cache de DNS'
+    categoria: rede
+    fase: rede
+    comando: ['ipconfig', '/displaydns']
+    saida: rede/dns_cache.txt
+
+  - id: rede.arp
+    descricao: 'Tabela ARP'
+    categoria: rede
+    fase: rede
+    comando: ['arp', '-a']
+    saida: rede/arp.txt
+
+  - id: rede.rotas
+    descricao: 'Tabela de rotas'
+    categoria: rede
+    fase: rede
+    comando: ['route', 'print']
+    saida: rede/route.txt
+
+  - id: rede.interfaces
+    descricao: 'Configuração IP'
+    categoria: rede
+    fase: rede
+    comando: ['ipconfig', '/all']
+    saida: rede/ipconfig_all.txt
+
+  - id: rede.unidades_mapeadas
+    descricao: 'Unidades de rede mapeadas'
+    categoria: rede
+    fase: rede
+    comando: ['net', 'use']
+    saida: rede/net_use.txt
+
+  - id: rede.compartilhamentos
+    descricao: 'Compartilhamentos locais'
+    categoria: rede
+    fase: rede
+    comando: ['net', 'share']
+    saida: rede/net_share.txt
+
+  - id: rede.firewall
+    descricao: 'Estado do firewall'
+    categoria: rede
+    fase: rede
+    comando: ['netsh', 'advfirewall', 'show', 'allprofiles']
+    saida: rede/firewall_perfis.txt
+
+  - id: rede.firewall_regras
+    descricao: 'Regras do firewall'
+    categoria: rede
+    fase: rede
+    perfil: completo
+    comando: ['netsh', 'advfirewall', 'firewall', 'show', 'rule', 'name=all', 'verbose']
+    saida: rede/firewall_regras.txt
+
+  - id: rede.hosts
+    descricao: 'Arquivo hosts'
+    categoria: rede
+    fase: rede
+    arquivos:
+      - '%SystemRoot%\System32\drivers\etc\hosts'

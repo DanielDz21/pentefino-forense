@@ -42,6 +42,13 @@ type Entry struct {
 	Error       string    `json:"erro,omitempty"`
 }
 
+// DefinitionSource identifica um arquivo de definições de artefatos.
+type DefinitionSource struct {
+	Arquivo string `json:"arquivo"`
+	SHA256  string `json:"sha256"`
+	Externa bool   `json:"externa"`
+}
+
 // Manifest é o registro completo de uma coleta.
 type Manifest struct {
 	Tool       string    `json:"ferramenta"`
@@ -60,6 +67,9 @@ type Manifest struct {
 	Started    time.Time `json:"inicio_utc"`
 	Finished   time.Time `json:"fim_utc"`
 	Entries    []Entry   `json:"artefatos"`
+	// Definicoes lista os arquivos de definição de artefatos usados, com hash,
+	// para que outro examinador saiba exatamente o que foi mandado coletar.
+	Definicoes []DefinitionSource `json:"definicoes,omitempty"`
 
 	mu sync.Mutex
 }

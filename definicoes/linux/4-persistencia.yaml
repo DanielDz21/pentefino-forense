@@ -1,0 +1,82 @@
+# Artefatos de triagem para linux, fase 4-persistencia da ordem de volatilidade.
+# Formato descrito em docs/DEFINICOES.md.
+
+artefatos:
+  - id: persistencia.cron
+    descricao: 'Crontabs do sistema e de usuários'
+    categoria: persistencia
+    fase: persistencia
+    arquivos:
+      - '/etc/crontab'
+      - '/etc/cron.d/*'
+      - '/etc/cron.hourly/*'
+      - '/etc/cron.daily/*'
+      - '/etc/cron.weekly/*'
+      - '/etc/cron.monthly/*'
+      - '/var/spool/cron/*'
+      - '/var/spool/cron/crontabs/*'
+      - '/etc/anacrontab'
+
+  - id: persistencia.systemd_units
+    descricao: 'Unidades systemd ativas'
+    categoria: persistencia
+    fase: persistencia
+    comando: ['systemctl', 'list-units', '--all', '--no-pager', '--plain']
+    saida: persistencia/systemd_units.txt
+
+  - id: persistencia.systemd_arquivos
+    descricao: 'Unidades systemd habilitadas'
+    categoria: persistencia
+    fase: persistencia
+    comando: ['systemctl', 'list-unit-files', '--no-pager', '--plain']
+    saida: persistencia/systemd_unit_files.txt
+
+  - id: persistencia.systemd_timers
+    descricao: 'Timers systemd'
+    categoria: persistencia
+    fase: persistencia
+    comando: ['systemctl', 'list-timers', '--all', '--no-pager']
+    saida: persistencia/systemd_timers.txt
+
+  - id: persistencia.systemd_locais
+    descricao: 'Unidades criadas localmente (/etc e usuários)'
+    categoria: persistencia
+    fase: persistencia
+    arquivos:
+      - '/etc/systemd/system/*.service'
+      - '/etc/systemd/system/*.timer'
+      - '/home/*/.config/systemd/user/*'
+      - '/root/.config/systemd/user/*'
+
+  - id: persistencia.preload
+    descricao: 'ld.so.preload (indício de rootkit em userland)'
+    categoria: persistencia
+    fase: persistencia
+    arquivos:
+      - '/etc/ld.so.preload'
+
+  - id: persistencia.ssh
+    descricao: 'authorized_keys e configuração do sshd'
+    categoria: persistencia
+    fase: persistencia
+    arquivos:
+      - '/root/.ssh/authorized_keys*'
+      - '/home/*/.ssh/authorized_keys*'
+      - '/etc/ssh/sshd_config'
+      - '/etc/ssh/sshd_config.d/*'
+
+  - id: persistencia.shell_rc
+    descricao: 'Arquivos de inicialização de shell'
+    categoria: persistencia
+    fase: persistencia
+    arquivos:
+      - '/etc/profile'
+      - '/etc/profile.d/*'
+      - '/etc/bash.bashrc'
+      - '/etc/rc.local'
+      - '/root/.bashrc'
+      - '/root/.profile'
+      - '/home/*/.bashrc'
+      - '/home/*/.profile'
+      - '/home/*/.bash_profile'
+      - '/home/*/.zshrc'
