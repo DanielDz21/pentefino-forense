@@ -49,6 +49,7 @@ jobs:
           test "$(head -c 4 "$img")" = "EMiL"
           vol -q -f "$img" banners.Banners | tee banners.txt
           grep -F "$(uname -r)" banners.txt
+          python3 lab/procurar_na_ram.py "$img" "RAM-${{ github.run_number }}"
           ./triagem verificar "$d"
           echo "## AVML ${AVML_VERSAO}: imagem LiME válida, banner do kernel $(uname -r) encontrado pelo Volatility 3" >> "$GITHUB_STEP_SUMMARY"
 
@@ -68,6 +69,7 @@ jobs:
           go build -o triagem.exe ./cmd/triagem
           Invoke-WebRequest -Uri "https://github.com/Velocidex/WinPmem/releases/download/$env:WINPMEM_VERSAO/$env:WINPMEM_ARQUIVO" -OutFile $env:WINPMEM_ARQUIVO
           Get-FileHash $env:WINPMEM_ARQUIVO -Algorithm SHA256 | Format-List
+          & "./$env:WINPMEM_ARQUIVO" acquire --help 2>&1 | Out-String
           pip install --quiet volatility3
           Get-CimInstance Win32_ComputerSystem | Select-Object TotalPhysicalMemory
           Get-PSDrive -PSProvider FileSystem | Select-Object Name, Free
@@ -85,8 +87,13 @@ jobs:
           $e = $m.artefatos | Where-Object artefato -eq 'memoria.ram'
           $e | Format-List status, tamanho_bytes, sha256, erro
           if ($e.status -ne 'ok' -or $e.tamanho_bytes -lt 1GB) { throw 'captura de RAM falhou' }
-          vol -q -f $img windows.info | Tee-Object info.txt
-          vol -q -f $img windows.pslist | Tee-Object pslist.txt
-          if (-not (Select-String -Path pslist.txt -Pattern 'triagem.exe' -Quiet)) { throw 'triagem.exe não aparece na lista de processos da imagem' }
+          # Prova de que a imagem é da RAM viva: o identificador do caso só existe
+          # na memória do processo de coleta (linha de comando do triagem).
+          python lab/procurar_na_ram.py $img "RAM-${{ github.run_number }}"
+          if ($LASTEXITCODE -ne 0) { throw 'o identificador do caso não está na imagem' }
           ./triagem.exe verificar $d.FullName
-          "## WinPmem $env:WINPMEM_VERSAO`: Volatility 3 listou os processos da imagem, incluindo o triagem.exe" >> $env:GITHUB_STEP_SUMMARY
+          # O Volatility 3 nem sempre acha a tabela de páginas do kernel em VMs
+          # Hyper-V com VBS (caso dos runners do GitHub): registrado, sem reprovar.
+          vol -q -f $img windows.pslist 2>&1 | Tee-Object pslist.txt
+          $vol = if (Select-String -Path pslist.txt -Pattern 'triagem.exe' -Quiet) { 'Volatility 3 listou os processos, incluindo o triagem.exe' } else { 'Volatility 3 não montou a camada do kernel nesta VM (ver log)' }
+          "## WinPmem $env:WINPMEM_VERSAO`: imagem de $([math]::Round($e.tamanho_bytes/1GB,1)) GB com o identificador do caso na memória. $vol" >> $env:GITHUB_STEP_SUMMARY
