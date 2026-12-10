@@ -349,13 +349,35 @@ func exportarBodyfile(c *Coleta, w io.Writer) (int, error) {
 	if !c.Existe(arqMFT) {
 		return n, nil
 	}
-	// duas passagens: a árvore de diretórios, depois uma linha por arquivo
+	// Duas passagens. A primeira monta a árvore de diretórios e guarda o que
+	// está em registros de extensão: o nome longo e o tamanho dos arquivos com
+	// muitos atributos (vários nomes, conteúdo fragmentado). A segunda escreve
+	// uma linha por arquivo.
+	type nomeExt struct {
+		pai    uint64
+		seqPai uint16
+		nome   string
+	}
 	arvore := mft.NovaArvore()
+	nomes := map[uint64]nomeExt{}
+	tamanhos := map[uint64]uint64{}
 	f, err := c.AbrirFluxo(arqMFT)
 	if err != nil {
 		return n, err
 	}
-	err = arvore.CarregarDiretorios(f)
+	err = mft.PercorrerTudo(f, func(x mft.Registro) error {
+		arvore.Registrar(x)
+		if !x.Extensao {
+			return nil
+		}
+		if x.Nome != "" && !x.NomeDOS {
+			nomes[x.Entrada] = nomeExt{x.Pai, x.SeqPai, x.Nome}
+		}
+		if x.TemDados {
+			tamanhos[x.Entrada] = x.Tamanho
+		}
+		return nil
+	})
 	f.Close()
 	if err != nil {
 		return n, err
@@ -370,9 +392,18 @@ func exportarBodyfile(c *Coleta, w io.Writer) (int, error) {
 		}
 		return t.Unix()
 	}
-	err = mft.Percorrer(f, func(x mft.Registro) error {
+	err = mft.PercorrerTudo(f, func(x mft.Registro) error {
 		if x.Extensao || x.Criacao.IsZero() && x.Modificacao.IsZero() {
 			return nil
+		}
+		if e, ok := nomes[x.Entrada]; ok && (x.Nome == "" || x.NomeDOS) {
+			x.Pai, x.SeqPai, x.Nome = e.pai, e.seqPai, e.nome
+		}
+		if x.Nome == "" {
+			return nil
+		}
+		if t, ok := tamanhos[x.Entrada]; ok && !x.TemDados {
+			x.Tamanho = t
 		}
 		pasta, _ := arvore.Caminho(x.Pai, x.SeqPai)
 		caminho := "C:" + strings.ReplaceAll(strings.TrimRight(pasta, `\`)+`\`+x.Nome, `\`, "/")

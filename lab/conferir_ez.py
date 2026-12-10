@@ -137,7 +137,7 @@ for arq in sorted(glob.glob(os.path.join(nosso, "evtx_*.jsonl"))):
 
 # ---- Diário USN: MFTECmd ----
 nu = jsonl("usn.jsonl")
-mu = csv_com("UpdateSequenceNumber")
+mu = csv_com("UpdateReasons")  # a coluna UpdateSequenceNumber também existe no CSV da $MFT
 if nu or mu:
     deles = {int(r["UpdateSequenceNumber"]): r for r in mu}
     dif = []

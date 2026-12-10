@@ -105,3 +105,44 @@ func FuzzPercorrer(f *testing.F) {
 		})
 	})
 }
+
+// Arquivo com $ATTRIBUTE_LIST: o registro base só tem o nome curto e o
+// conteúdo e o nome longo estão em registros de extensão.
+func TestNomeLongoEConteudoEmExtensao(t *testing.T) {
+	d := [4]uint64{ft(time.Date(2026, 5, 1, 0, 0, 0, 0, time.UTC)), 0, 0, 0}
+	base := registro(4, 1, 5, "AMD64_~1.DLL", d, true, 0)
+	base[217] = 2 // tipo do nome: DOS (8.3)
+	// tira o $DATA do registro base: o atributo vira o marcador de fim
+	binary.LittleEndian.PutUint32(base[0x38+72+((0x18+66+2*12+7)&^7):], 0xFFFFFFFF)
+	ext := registro(1, 1, 5, "amd64_biblioteca_com_nome_longo.dll", d, false, 123456)
+	binary.LittleEndian.PutUint64(ext[0x20:], 1|4<<48) // extensão do registro 1, sequência 4
+	var img bytes.Buffer
+	img.Write(registro(1, 1, 5, "$MFT", d, false, 4096)) // registro 0
+	img.Write(base)
+	img.Write(ext)
+	var com, tudo []Registro
+	Percorrer(bytes.NewReader(img.Bytes()), func(x Registro) error { com = append(com, x); return nil })
+	PercorrerTudo(bytes.NewReader(img.Bytes()), func(x Registro) error { tudo = append(tudo, x); return nil })
+	com, tudo = com[1:], tudo[1:]
+	if len(com) != 2 || len(tudo) != 2 {
+		t.Fatalf("%d e %d registros", len(com), len(tudo))
+	}
+	if b := tudo[0]; !b.NomeDOS || b.TemDados || b.Extensao || b.Entrada != 1 {
+		t.Errorf("base: %+v", b)
+	}
+	if e := tudo[1]; !e.Extensao || e.NomeDOS || e.Entrada != 1 || e.Sequencia != 4 || !e.TemDados || e.Tamanho != 123456 || e.Nome != "amd64_biblioteca_com_nome_longo.dll" {
+		t.Errorf("extensão: %+v", e)
+	}
+	// na árvore, o nome longo vence, venha antes ou depois do curto
+	for _, ordem := range [][]Registro{{tudo[0], tudo[1]}, {tudo[1], tudo[0]}} {
+		a := NovaArvore()
+		a.Definir(5, 5, 5, 5, ".")
+		for _, x := range ordem {
+			x.Diretorio = !x.Extensao
+			a.Registrar(x)
+		}
+		if c, _ := a.Caminho(1, 4); !bytes.Contains([]byte(c), []byte("amd64_biblioteca_com_nome_longo.dll")) {
+			t.Errorf("caminho com nome curto: %q", c)
+		}
+	}
+}
