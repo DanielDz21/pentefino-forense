@@ -4,3 +4,16 @@ Copyright 2026 os autores do triagem-forense (github.com/DanielDz21/triagem-fore
 Este produto inclui software desenvolvido por terceiros:
 
 - gopkg.in/yaml.v3 (https://github.com/go-yaml/yaml), licenças MIT e Apache 2.0.
+
+Regras de detecção embutidas:
+
+- SigmaHQ (https://github.com/SigmaHQ/sigma), regras distribuídas sob a
+  Detection Rule License (DRL) 1.1; texto em internal/sigma/regras/LICENSE.Detection.Rules.md.
+  O relatório mostra título, autor e referências de cada regra que dispara,
+  como pede a DRL.
+
+Dados de teste (somente na árvore de código, não entram no binário):
+
+- omerbenamram/evtx (amostras EVTX), licença MIT ou Apache 2.0.
+- EricZimmerman/Prefetch, AppCompatCacheParser e AmcacheParser (arquivos de teste), licença MIT.
+- AndrewRathbun/DFIRArtifactMuseum (hives de VMs de teste), licença MIT.

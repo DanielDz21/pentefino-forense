@@ -171,11 +171,18 @@ Gerado por `triagem listar -markdown`. A coluna Fase segue a ordem de volatilida
 | 5. Logs e execução | `logs.evtx.microsoft-windows-taskscheduler_operational` | Log de eventos Microsoft-Windows-TaskScheduler/Operational | completo | sim |
 | 5. Logs e execução | `logs.evtx.microsoft-windows-terminalservices-remoteconnectionmanager_operational` | Log de eventos Microsoft-Windows-TerminalServices-RemoteConnectionManager/Operational | completo | sim |
 | 5. Logs e execução | `logs.evtx.microsoft-windows-wmi-activity_operational` | Log de eventos Microsoft-Windows-WMI-Activity/Operational | completo | sim |
+| 5. Logs e execução | `logs.evtx.microsoft-windows-bits-client_operational` | Log de eventos Microsoft-Windows-Bits-Client/Operational (downloads via BITS), usado pelas regras Sigma | completo | sim |
+| 5. Logs e execução | `logs.evtx.microsoft-windows-codeintegrity_operational` | Log de eventos Microsoft-Windows-CodeIntegrity/Operational (drivers e binários bloqueados ou sem assinatura), usado pelas regras Sigma | completo | sim |
+| 5. Logs e execução | `logs.evtx.microsoft-windows-windows_firewall_with_advanced_security_firewall` | Log de eventos Microsoft-Windows-Windows Firewall With Advanced Security/Firewall (alterações de regras do firewall), usado pelas regras Sigma | completo | sim |
+| 5. Logs e execução | `logs.evtx.microsoft-windows-applocker_exe_and_dll` | Log de eventos Microsoft-Windows-AppLocker/EXE and DLL (execuções permitidas e bloqueadas pelo AppLocker), usado pelas regras Sigma | completo | sim |
 | 5. Logs e execução | `logs.historico_powershell` | Histórico PSReadLine dos usuários | rapido |  |
 | 5. Logs e execução | `execucao.prefetch` | Arquivos Prefetch (evidência de execução) | rapido | sim |
 | 6. Arquivos e registro | `ntfs.mft` | $MFT do volume do sistema, lida do disco em modo bruto | completo | sim |
-| 6. Arquivos e registro | `arquivos.bloqueados` | Arquivos bloqueados (NTUSER.DAT, UsrClass.dat, Amcache, SRUM) via cópia de sombra temporária | completo | sim |
-| 6. Arquivos e registro | `registro.system` | Hive HKLM\SYSTEM | completo | sim |
+| 6. Arquivos e registro | `ntfs.usnjrnl` | Diário de alterações do NTFS ($UsnJrnl:$J): criação, renomeação e exclusão de arquivos | completo | sim |
+| 6. Arquivos e registro | `ntfs.logfile` | Log de transações do NTFS ($LogFile) | completo | sim |
+| 6. Arquivos e registro | `registro.usuarios_amcache` | NTUSER.DAT, UsrClass.dat e Amcache.hve com seus logs de transação, lidos do NTFS em modo bruto (sem cópia de sombra) | rapido | sim |
+| 6. Arquivos e registro | `arquivos.bloqueados` | Arquivos bloqueados (SRUM, logs dos hives do sistema, atalhos recentes) via cópia de sombra temporária | completo | sim |
+| 6. Arquivos e registro | `registro.system` | Hive HKLM\SYSTEM (Shimcache, BAM, serviços, USB) | rapido | sim |
 | 6. Arquivos e registro | `registro.software` | Hive HKLM\SOFTWARE | completo | sim |
 | 6. Arquivos e registro | `registro.sam` | Hive HKLM\SAM | completo | sim |
 | 6. Arquivos e registro | `registro.security` | Hive HKLM\SECURITY | completo | sim |

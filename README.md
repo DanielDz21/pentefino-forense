@@ -52,9 +52,11 @@ Ferramentas consagradas como KAPE, Velociraptor, CyLR e UAC são excelentes para
 | 🔁 **Comparação com a linha de base** | Colete a máquina saudável antes; no incidente, o relatório mostra **só o que mudou** em 24 categorias (contas, serviços, tarefas, chaves Run, cron, SUID, portas...). O que já existia perde prioridade e o ruído cai. |
 | ⚖️ **Pronto para a LGPD** | Gera o rascunho da comunicação de incidente à ANPD conforme a Resolução CD/ANPD nº 15/2024, já preenchido com os fatos técnicos, a data provável da ocorrência, os sistemas afetados e as medidas tomadas. |
 | ✍️ **Cadeia de custódia com valor probatório** | Assinatura digital Ed25519 do pacote e carimbo do tempo RFC 3161 de uma autoridade independente, com guia para assinar também com certificado ICP-Brasil. [Saiba mais](docs/ASSINATURA.md) |
-| 🕒 **Linha do tempo unificada** | Processos, eventos do Windows, journal, Prefetch, arquivos modificados e achados numa única linha do tempo em UTC, filtrável. |
+| 🕒 **Linha do tempo interativa** | Processos, eventos do Windows, journal, Prefetch, BAM, UserAssist, Amcache, USB, detecções Sigma e achados numa única linha do tempo em UTC, com histograma clicável e filtros. |
+| 🧬 **Análise profunda própria** | Leitores próprios de EVTX, Prefetch (inclusive o comprimido do Windows 10/11) e registro (aplicando os logs de transação), conferidos na CI contra as ferramentas de Eric Zimmerman, e 2 mil regras Sigma do SigmaHQ. Funciona também no Linux. |
+| 🚦 **Nota de risco por máquina** | De 0 a 100, com a conta explicada, para decidir qual equipamento investigar primeiro. |
 | 🎯 **IOCs e YARA** | Procura hashes, IPs e domínios de inteligência de ameaças (aceita a notação `1.2.3[.]4`) e roda regras YARA sobre os arquivos coletados. |
-| 🧠 **Do volátil ao bloqueado** | Captura de RAM integrada (AVML/WinPmem), leitor NTFS próprio que copia direto do disco a `$MFT`, o `$UsnJrnl:$J` e o `$LogFile` (mesmo com a MFT muito fragmentada), e arquivos que o Windows mantém travados (NTUSER.DAT, UsrClass.dat, Amcache, SRUM) via cópia de sombra temporária. |
+| 🧠 **Do volátil ao bloqueado** | Captura de RAM integrada (AVML/WinPmem), leitor NTFS próprio que copia direto do disco a `$MFT`, o `$UsnJrnl:$J` e o `$LogFile` (mesmo com a MFT muito fragmentada), e arquivos que o Windows mantém travados (NTUSER.DAT, UsrClass.dat e Amcache lidos do NTFS; SRUM via cópia de sombra temporária). |
 | 🇧🇷 **Feito em português, para quem não é especialista** | Interface, relatório, registros e um [guia passo a passo](docs/GUIA_EQUIPES.md) para equipes sem analista forense, alinhado à NIST SP 800-61, NIST SP 800-86 e ISO/IEC 27037. |
 
 <p align="center"><img src="docs/img/relatorio.png" alt="Relatório de triagem gerado após um ataque simulado em laboratório" width="820"></p>
@@ -157,7 +159,8 @@ erro: RESULTADO: 2 divergência(s) encontrada(s)
 |---|---|
 | `triagem coletar [opções]` | Executa a coleta no equipamento atual |
 | `triagem verificar [-chave-publica chave.pem] <pasta ou .zip>` | Confere a integridade de uma coleta e, se houver, a assinatura e o carimbo do tempo |
-| `triagem analisar [-base BASE.zip] [-ioc iocs.txt] [-yara regras.yar] <coleta>` | Gera relatório, linha do tempo e rascunho ANPD de uma coleta (o `coletar` já faz isso ao final) |
+| `triagem analisar [-base BASE.zip] [-ioc iocs.txt] [-yara regras.yar] [-sigma pasta] [-sem-sigma] <coleta>` | Gera relatório, linha do tempo, nota de risco e rascunho ANPD de uma coleta (o `coletar` já faz isso ao final) |
+| `triagem interpretar [-tipo ...] [-sigma] <arquivo>...` | Lê `.evtx`, `.pf` e hives do registro avulsos e escreve JSON, um objeto por linha |
 | `triagem chaves -saida pasta` | Gera o par de chaves da equipe para assinar pacotes |
 | `triagem assinar -chave chave.pem [-tsa padrao] <pacote.zip>` | Assina um pacote e obtém carimbo do tempo RFC 3161 |
 | `triagem listar [-so windows\|linux] [-perfil rapido\|completo] [-definicoes pasta] [-markdown]` | Lista os artefatos que serão coletados |
@@ -546,7 +549,8 @@ O workflow [`laboratorio.yml`](.github/workflows/laboratorio.yml) executa o rote
 ## ⚠️ Limitações conhecidas
 
 - **A captura de RAM usa ferramenta externa**: [WinPmem](https://github.com/Velocidex/WinPmem) ou [AVML](https://github.com/microsoft/avml), colocada ao lado do executável (`-memoria auto`). Ela não é embutida para manter o binário pequeno e sem drivers.
-- Os arquivos bloqueados dependem do serviço de cópias de sombra (VSS) do Windows, e a cópia criada é removida ao final.
+- O SRUM e os atalhos recentes dependem do serviço de cópias de sombra (VSS) do Windows, e a cópia criada é removida ao final.
+- As regras Sigma com agregação (`count`, `near`) e as categorias que dependem de telemetria não coletada (ex.: `file_access`) não são aplicadas. Sem o Sysmon instalado, a maioria das regras de processo depende do evento 4688 com linha de comando ativada.
 - A análise automática é heurística: pode ter falsos positivos e falsos negativos. Ela prioriza a investigação, não a substitui.
 - A coleta no Windows usa o Windows PowerShell 5.1, presente desde o Windows 10 e o Server 2016.
 - Como toda coleta *live*, a ferramenta roda sobre um sistema possivelmente comprometido. Um rootkit de kernel pode esconder processos e conexões de qualquer coletor que rode em modo usuário.
@@ -563,7 +567,9 @@ O workflow [`laboratorio.yml`](.github/workflows/laboratorio.yml) executa o rote
 - [x] Rascunho de comunicação à ANPD (Res. CD/ANPD 15/2024)
 - [x] Assinatura do pacote e carimbo do tempo RFC 3161
 - [ ] Análise da imagem de memória (integração com Volatility 3)
-- [ ] Parser nativo de Amcache, Shimcache e `$MFT` para a linha do tempo
+- [x] Leitores nativos de EVTX, Prefetch, Amcache, Shimcache, BAM e UserAssist, conferidos contra as ferramentas de Eric Zimmerman
+- [x] Regras Sigma (SigmaHQ) sobre os logs de eventos
+- [ ] Parser nativo da `$MFT` e do `$UsnJrnl` para a linha do tempo
 - [x] Definições de artefatos em YAML, personalizáveis pela equipe sem recompilar
 - [ ] Assinatura de código do executável (Authenticode)
 

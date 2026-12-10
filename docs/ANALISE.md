@@ -7,18 +7,44 @@
 | `relatorio.html` | Relatório autossuficiente (abre offline): conclusão, achados por severidade, o que mudou desde a linha de base, linha do tempo e dados da coleta |
 | `achados.json` | Os mesmos achados em formato estruturado, para integrar a SIEM ou planilhas |
 | `linha_do_tempo.csv` | Todos os eventos com horário em UTC (abre no Excel ou no Timeline Explorer) |
+| `execucoes.csv` | Vestígios de execução do Windows: Prefetch, Amcache, Shimcache, BAM e UserAssist (com o significado de cada horário) |
 | `mudancas_linha_de_base.csv` | Itens novos e removidos em relação à linha de base (quando `-base` é usado) |
 | `comunicado_anpd_rascunho.md` / `.html` | Rascunho da comunicação de incidente à ANPD |
 
 ```bash
-triagem analisar [-base BASE.zip] [-ioc iocs.txt] [-yara regras.yar] [-saida pasta] COLETA.zip
+triagem analisar [-base BASE.zip] [-ioc iocs.txt] [-yara regras.yar] [-sigma pasta] [-sem-sigma] [-saida pasta] COLETA.zip
 ```
+
+## Leitores próprios (Windows)
+
+A análise não depende do Windows nem de ferramentas externas: os artefatos binários são lidos por código da própria ferramenta, e por isso uma coleta do Windows pode ser analisada num Linux.
+
+| Artefato | O que se extrai | Conferido com |
+|---|---|---|
+| Logs `.evtx` | Todos os eventos, inclusive de logs "sujos" (blocos além do cabeçalho) | python-evtx e EvtxECmd |
+| Prefetch `.pf` (XP ao 11, inclusive comprimido) | Executável, até 8 últimas execuções, total de execuções, volumes, arquivos carregados | PECmd |
+| `SYSTEM` | Shimcache (com a marca de execução do Windows 10/11), BAM, serviços, USB, BootExecute e LSA | AppCompatCacheParser |
+| `Amcache.hve` | Arquivos executáveis com SHA-1, editor, versão e primeiro registro | AmcacheParser |
+| `NTUSER.DAT` | UserAssist (programas abertos pelo Explorer) e chaves Run do usuário | |
+| `SOFTWARE` (perfil completo) | Run, Winlogon, IFEO, SilentProcessExit, AppInit_DLLs | |
+
+Hives lidos com o sistema ligado costumam estar "sujos" (com alterações ainda nos arquivos `.LOG1` e `.LOG2`). A ferramenta aplica esses logs antes de ler, como o Windows faria; sem isso, entradas recentes se perdem. As conferências com as ferramentas de Eric Zimmerman rodam a cada alteração no workflow [`conferencia.yml`](../.github/workflows/conferencia.yml), e o comando `triagem interpretar <arquivo>` expõe esses leitores para uso avulso (saída em JSON, um objeto por linha).
+
+## Regras Sigma
+
+Os logs de eventos da coleta são avaliados por 2.080 regras do [SigmaHQ](https://github.com/SigmaHQ/sigma) embutidas no executável (status `stable` ou `test`, nível médio ou mais grave). Cada regra que dispara vira um achado com o nível da regra, as técnicas ATT&CK, até 10 eventos de exemplo, os falsos positivos conhecidos e a identificação exigida pela [Detection Rule License 1.1](https://github.com/SigmaHQ/Detection-Rule-License): autor e caminho da regra. As descrições das regras são as originais, em inglês.
+
+As regras por categoria (`process_creation`, `network_connection` etc.) são avaliadas sobre os eventos do Sysmon e, no caso de criação de processos, também sobre o evento 4688 do Security, com os campos traduzidos. Para usar regras próprias, ponha os `.yml` numa pasta e passe `-sigma pasta`; regras que usam recursos não suportados (agregações como `count`) aparecem nos avisos do relatório com o motivo.
+
+## Nota de risco
+
+Cada máquina recebe uma nota de 0 a 100 para priorizar a investigação: crítico vale 35 pontos, alto 12, médio 4 e baixo 1; cada categoria de ataque distinta além da primeira soma 5 (até 20); a nota nunca fica abaixo de 70 com um achado crítico, 40 com um alto e 15 com um médio. A conta aparece no relatório. Faixas: baixo (0 a 14), moderado (15 a 39), alto (40 a 69) e crítico (70 a 100). Não é uma probabilidade de comprometimento.
 
 ## Achados
 
 Cada achado tem severidade (crítica, alta, média, baixa ou info), técnica do MITRE ATT&CK, explicação em linguagem simples, recomendação e as evidências exatas (arquivo da coleta e trecho). As regras cobrem, entre outros:
 
-**Windows**: linhas de comando maliciosas (PowerShell codificado, download por script, LOLBins como mshta, regsvr32, rundll32 e certutil, Mimikatz, dump do LSASS, apagamento de cópias de sombra); processos em pastas de usuário ou temporárias; documento do Office abrindo interpretador; programas suspeitos com conexão externa ou porta de escuta; chaves Run, Winlogon e BootExecute; serviços e tarefas com binários fora do sistema; assinaturas WMI; exclusões e desativação do Defender; executáveis em pastas temporárias; eventos de log apagado (1102), contas criadas (4720), inclusão em grupos (4732), serviços instalados (7045), força bruta (4625) e scripts PowerShell suspeitos (4104).
+**Windows**: linhas de comando maliciosas (PowerShell codificado, download por script, LOLBins como mshta, regsvr32, rundll32 e certutil, Mimikatz, dump do LSASS, apagamento de cópias de sombra); processos em pastas de usuário ou temporárias; documento do Office abrindo interpretador; programas suspeitos com conexão externa ou porta de escuta; chaves Run, Winlogon e BootExecute; serviços e tarefas com binários fora do sistema; assinaturas WMI; exclusões e desativação do Defender; executáveis em pastas temporárias; eventos de log apagado (1102), contas criadas (4720), inclusão em grupos (4732), serviços instalados (7045), força bruta (4625) e scripts PowerShell suspeitos (4104); as regras Sigma; ferramentas de ataque e programas executados de pastas suspeitas (Prefetch, BAM, UserAssist, Amcache, Shimcache); IFEO, SilentProcessExit, AppInit_DLLs, pacotes LSA não padrão e ServiceDll fora do sistema.
 
 **Linux**: processos com executável apagado ou rodando da memória (memfd); processos em /tmp e /dev/shm; disfarce de thread do kernel; shell reverso; ld.so.preload; contas com UID 0; cron, systemd e arquivos de shell com comandos maliciosos; comandos suspeitos nos históricos; SUID fora do sistema; força bruta de SSH e **força bruta seguida de login bem-sucedido**.
 
