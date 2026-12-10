@@ -6,10 +6,12 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"sort"
 	"strings"
 	"time"
 
 	"github.com/DanielDz21/triagem-forense/internal/evidence"
+	"github.com/DanielDz21/triagem-forense/internal/sigma"
 )
 
 // Opcoes da análise.
@@ -17,6 +19,9 @@ type Opcoes struct {
 	Base string // coleta de linha de base (opcional)
 	IOC  string // arquivo de indicadores (opcional)
 	YARA string // arquivo ou pasta de regras YARA (opcional)
+
+	Sigma    string // pasta com regras Sigma adicionais (opcional)
+	SemSigma bool   // não aplicar regras Sigma (nem as embutidas)
 }
 
 // Resultado completo de uma análise.
@@ -38,6 +43,7 @@ type Resultado struct {
 	Avisos       []string           `json:"avisos,omitempty"`
 	TotalIOCs    int                `json:"total_iocs,omitempty"`
 	Host         map[string]any     `json:"host,omitempty"`
+	Sigma        *ResumoSigma       `json:"sigma,omitempty"`
 }
 
 // Analisar executa todas as regras sobre a coleta.
@@ -62,9 +68,30 @@ func Analisar(caminho string, op Opcoes, versao string) (*Resultado, error) {
 		r.Avisos = append(r.Avisos, "A coleta NÃO está íntegra: as conclusões abaixo podem ter sido afetadas por alteração dos arquivos.")
 	}
 
+	var linhaSigma []Evento
 	switch c.SO() {
 	case "windows":
 		r.Achados = regrasWindows(c)
+		if !op.SemSigma {
+			conj, err := sigma.Embutido()
+			if err != nil {
+				return nil, fmt.Errorf("pacote Sigma embutido: %w", err)
+			}
+			if op.Sigma != "" {
+				if err := conj.CarregarDiretorio(op.Sigma); err != nil {
+					return nil, fmt.Errorf("regras Sigma: %w", err)
+				}
+			}
+			as, linha, res, av := regrasSigma(c, conj)
+			r.Achados = append(r.Achados, as...)
+			r.Avisos = append(r.Avisos, av...)
+			for _, rc := range conj.Recusadas {
+				if op.Sigma != "" && strings.HasPrefix(rc.Arquivo, op.Sigma) {
+					r.Avisos = append(r.Avisos, "Regra Sigma ignorada: "+rc.Motivo)
+				}
+			}
+			r.Sigma, linhaSigma = &res, linha
+		}
 	case "linux":
 		r.Achados = regrasLinux(c)
 	default:
@@ -134,6 +161,10 @@ func Analisar(caminho string, op Opcoes, versao string) (*Resultado, error) {
 	r.Achados = agrupar(r.Achados)
 	ordenar(r.Achados)
 	r.Eventos = LinhaDoTempo(c, r.Achados)
+	if len(linhaSigma) > 0 {
+		r.Eventos = append(r.Eventos, linhaSigma...)
+		sort.SliceStable(r.Eventos, func(i, j int) bool { return r.Eventos[i].Horario.Before(r.Eventos[j].Horario) })
+	}
 	r.Contagem = map[string]int{}
 	for _, a := range r.Achados {
 		r.Contagem[a.Severidade.String()]++

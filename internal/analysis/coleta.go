@@ -158,3 +158,33 @@ func (c *Coleta) Entrada(arquivo string) (evidence.Entry, bool) {
 	}
 	return evidence.Entry{}, false
 }
+
+// AbrirAleatorio abre um arquivo da coleta para leitura com deslocamento
+// (necessário para EVTX e registro). Arquivos dentro de .zip são copiados
+// para um temporário, apagado ao chamar a função de fechamento.
+func (c *Coleta) AbrirAleatorio(nome string) (io.ReaderAt, int64, func(), error) {
+	f, err := c.fsys.Open(nome)
+	if err != nil {
+		return nil, 0, nil, err
+	}
+	st, err := f.Stat()
+	if err != nil {
+		f.Close()
+		return nil, 0, nil, err
+	}
+	if ra, ok := f.(io.ReaderAt); ok {
+		return ra, st.Size(), func() { f.Close() }, nil
+	}
+	defer f.Close()
+	tmp, err := os.CreateTemp("", "triagem-*.tmp")
+	if err != nil {
+		return nil, 0, nil, err
+	}
+	fim := func() { tmp.Close(); os.Remove(tmp.Name()) }
+	n, err := io.Copy(tmp, f)
+	if err != nil {
+		fim()
+		return nil, 0, nil, err
+	}
+	return tmp, n, fim, nil
+}

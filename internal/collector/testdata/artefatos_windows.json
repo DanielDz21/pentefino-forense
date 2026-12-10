@@ -511,6 +511,70 @@
     "tempo_limite": "10m0s"
   },
   {
+    "admin": true,
+    "categoria": "logs",
+    "descricao": "Log de eventos Microsoft-Windows-Bits-Client/Operational (downloads via BITS), usado pelas regras Sigma",
+    "exportar": [
+      "wevtutil",
+      "epl",
+      "Microsoft-Windows-Bits-Client/Operational",
+      "{OUT}"
+    ],
+    "id": "logs.evtx.microsoft-windows-bits-client_operational",
+    "ordem": 50,
+    "perfil": "completo",
+    "saida": "logs/evtx/Microsoft-Windows-Bits-Client_Operational.evtx",
+    "tempo_limite": "10m0s"
+  },
+  {
+    "admin": true,
+    "categoria": "logs",
+    "descricao": "Log de eventos Microsoft-Windows-CodeIntegrity/Operational (drivers e binários bloqueados ou sem assinatura), usado pelas regras Sigma",
+    "exportar": [
+      "wevtutil",
+      "epl",
+      "Microsoft-Windows-CodeIntegrity/Operational",
+      "{OUT}"
+    ],
+    "id": "logs.evtx.microsoft-windows-codeintegrity_operational",
+    "ordem": 50,
+    "perfil": "completo",
+    "saida": "logs/evtx/Microsoft-Windows-CodeIntegrity_Operational.evtx",
+    "tempo_limite": "10m0s"
+  },
+  {
+    "admin": true,
+    "categoria": "logs",
+    "descricao": "Log de eventos Microsoft-Windows-Windows Firewall With Advanced Security/Firewall (alterações de regras do firewall), usado pelas regras Sigma",
+    "exportar": [
+      "wevtutil",
+      "epl",
+      "Microsoft-Windows-Windows Firewall With Advanced Security/Firewall",
+      "{OUT}"
+    ],
+    "id": "logs.evtx.microsoft-windows-windows_firewall_with_advanced_security_firewall",
+    "ordem": 50,
+    "perfil": "completo",
+    "saida": "logs/evtx/Microsoft-Windows-Windows_Firewall_With_Advanced_Security_Firewall.evtx",
+    "tempo_limite": "10m0s"
+  },
+  {
+    "admin": true,
+    "categoria": "logs",
+    "descricao": "Log de eventos Microsoft-Windows-AppLocker/EXE and DLL (execuções permitidas e bloqueadas pelo AppLocker), usado pelas regras Sigma",
+    "exportar": [
+      "wevtutil",
+      "epl",
+      "Microsoft-Windows-AppLocker/EXE and DLL",
+      "{OUT}"
+    ],
+    "id": "logs.evtx.microsoft-windows-applocker_exe_and_dll",
+    "ordem": 50,
+    "perfil": "completo",
+    "saida": "logs/evtx/Microsoft-Windows-AppLocker_EXE_and_DLL.evtx",
+    "tempo_limite": "10m0s"
+  },
+  {
     "admin": false,
     "arquivos": [
       "%SystemDrive%\\Users\\*\\AppData\\Roaming\\Microsoft\\Windows\\PowerShell\\PSReadLine\\*.txt"

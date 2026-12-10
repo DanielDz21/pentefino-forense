@@ -13,8 +13,13 @@ import (
 // coletaFalsa monta uma coleta Linux mínima com os arquivos informados.
 func coletaFalsa(t *testing.T, nome string, arquivos map[string]string) string {
 	t.Helper()
+	return coletaFalsaSO(t, "linux", nome, arquivos)
+}
+
+func coletaFalsaSO(t *testing.T, so, nome string, arquivos map[string]string) string {
+	t.Helper()
 	dir := filepath.Join(t.TempDir(), nome)
-	m := &evidence.Manifest{OS: "linux", Hostname: "srv01", CaseID: nome, Privileged: true, Started: time.Now().UTC(), Finished: time.Now().UTC()}
+	m := &evidence.Manifest{OS: so, Hostname: "srv01", CaseID: nome, Privileged: true, Started: time.Now().UTC(), Finished: time.Now().UTC()}
 	for rel, conteudo := range arquivos {
 		p := filepath.Join(dir, filepath.FromSlash(rel))
 		os.MkdirAll(filepath.Dir(p), 0o755)

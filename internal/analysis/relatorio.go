@@ -107,6 +107,7 @@ footer{color:var(--mut);font-size:12px;text-align:center;padding:20px}
   <h2>Conclusão da triagem</h2>
   <p><b>{{.R.Veredito}}</b></p>
   <p class="ajuda">Integridade da coleta: {{if .R.Integro}}<span class="ok">íntegra, todos os hashes conferem</span>{{else}}<span class="nok">DIVERGENTE</span>{{end}}{{if .R.ArquivoBase}} · comparada com a linha de base <b>{{.R.ArquivoBase}}</b>{{end}}{{if .R.TotalIOCs}} · {{.R.TotalIOCs}} indicadores (IOCs) verificados{{end}}</p>
+  {{with .R.Sigma}}<p class="ajuda">Logs de eventos: {{.Eventos}} eventos de {{len .Arquivos}} arquivo(s) EVTX avaliados por {{.Regras}} regras Sigma ({{.Pacote}}){{if .Corrompidos}}; {{.Corrompidos}} registros corrompidos ignorados{{end}}; {{.Deteccoes}} evento(s) detectado(s).</p>{{end}}
 </section>
 
 <section class="card">
@@ -134,6 +135,7 @@ footer{color:var(--mut);font-size:12px;text-align:center;padding:20px}
   <div class="corpo">
     <div class="lbl">O que significa</div><div>{{.Explicacao}}</div>
     <div class="lbl">O que fazer</div><div>{{.Recomendacao}}</div>
+    {{with .Sigma}}<div class="lbl">Regra de detecção</div><div class="ajuda">Sigma <code>{{.Arquivo}}</code> (id {{.ID}}, status {{.Status}}) · autor: {{.Autor}} · {{.Ocorrencias}} evento(s) · regra do SigmaHQ sob a <a href="https://github.com/SigmaHQ/Detection-Rule-License" target="_blank" rel="noopener">Detection Rule License 1.1</a>{{if .Tecnicas}} · ATT&amp;CK: {{range $i, $t := .Tecnicas}}{{if $i}}, {{end}}{{$t}}{{end}}{{end}}{{range .Referencias}}<br><a href="{{.}}" target="_blank" rel="noopener">{{.}}</a>{{end}}</div>{{end}}
     <div class="lbl">Evidências</div>
     {{range .Evidencias}}<pre><b>{{.Arquivo}}</b>
 {{.Trecho}}</pre>{{end}}

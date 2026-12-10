@@ -44,6 +44,21 @@ type Achado struct {
 	Chave        string      `json:"-"` // identifica o item para comparação com a linha de base
 	NaLinhaBase  bool        `json:"presente_na_linha_de_base,omitempty"`
 	NovoNaBase   bool        `json:"novo_desde_linha_de_base,omitempty"`
+	Sigma        *FonteSigma `json:"sigma,omitempty"`
+}
+
+// FonteSigma identifica a regra Sigma que gerou o achado. Autor e caminho da
+// regra são mantidos em toda saída, como exige a Detection Rule License 1.1.
+type FonteSigma struct {
+	ID          string   `json:"id"`
+	Autor       string   `json:"autor"`
+	Arquivo     string   `json:"regra"`
+	Nivel       string   `json:"nivel"`
+	Status      string   `json:"status"`
+	Tecnicas    []string `json:"tecnicas_attack,omitempty"`
+	Referencias []string `json:"referencias,omitempty"`
+	Ocorrencias int      `json:"ocorrencias"`
+	Licenca     string   `json:"licenca"`
 }
 
 // URL do ATT&CK para a técnica.

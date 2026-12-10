@@ -293,6 +293,8 @@ func cmdAnalyze(args []string) error {
 	base := fs.String("base", "", "coleta de linha de base (máquina saudável) para comparação")
 	ioc := fs.String("ioc", "", "arquivo com indicadores (hashes, IPs, domínios), um por linha")
 	yara := fs.String("yara", "", "arquivo de regras YARA (requer o binário yara instalado)")
+	sigmaDir := fs.String("sigma", "", "pasta com regras Sigma adicionais (.yml), somadas às 2 mil embutidas do SigmaHQ")
+	semSigma := fs.Bool("sem-sigma", false, "não aplicar regras Sigma aos logs EVTX")
 	saida := fs.String("saida", "", "pasta do relatório (padrão: <coleta>_analise ao lado da coleta)")
 	fs.Usage = func() {
 		fmt.Fprintln(os.Stderr, "uso: triagem analisar [opções] <coleta.zip ou pasta>")
@@ -316,7 +318,7 @@ func cmdAnalyze(args []string) error {
 	if out == "" {
 		out = strings.TrimSuffix(strings.TrimRight(pos[0], `/\`), ".zip") + "_analise"
 	}
-	return runAnalysis(pos[0], out, analysis.Opcoes{Base: *base, IOC: *ioc, YARA: *yara})
+	return runAnalysis(pos[0], out, analysis.Opcoes{Base: *base, IOC: *ioc, YARA: *yara, Sigma: *sigmaDir, SemSigma: *semSigma})
 }
 
 func sign(pacote string, priv ed25519.PrivateKey, responsavel, tsa string) error {
