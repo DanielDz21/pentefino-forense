@@ -164,7 +164,8 @@ erro: RESULTADO: 2 divergência(s) encontrada(s)
 | `triagem interpretar [-tipo ...] [-sigma] <arquivo>...` | Lê artefatos avulsos (`.evtx`, `.pf`, hives do registro, `$UsnJrnl:$J`, `.lnk`, Jump Lists, bancos SQLite, wtmp/btmp, `audit.log`) e escreve JSON, um objeto por linha |
 | `triagem chaves -saida pasta` | Gera o par de chaves da equipe para assinar pacotes |
 | `triagem assinar -chave chave.pem [-tsa padrao] <pacote.zip>` | Assina um pacote e obtém carimbo do tempo RFC 3161 |
-| `triagem listar [-so windows\|linux] [-perfil rapido\|completo] [-definicoes pasta] [-markdown]` | Lista os artefatos que serão coletados |
+| `triagem listar [-so windows\|linux] [-perfil rapido\|completo\|<cenário>] [-definicoes pasta] [-markdown]` | Lista os artefatos que serão coletados |
+| `triagem perfis [-markdown] [-definicoes pasta]` | Mostra os perfis por cenário e as perguntas que cada um responde |
 | `triagem definicoes -exportar pasta` / `-validar pasta` | Exporta as definições embutidas como ponto de partida, ou valida as definições da equipe |
 | `triagem versao` | Mostra a versão, o sistema e a arquitetura |
 
@@ -196,6 +197,16 @@ erro: RESULTADO: 2 divergência(s) encontrada(s)
 | **`rapido`** | Primeira resposta, quando é preciso decidir sobre isolamento em minutos | Processos, conexões, sessões, rede, contas, persistência, logs principais e arquivos em pastas temporárias |
 | **`completo`** | Incidente confirmado ou equipamento crítico | Tudo do rápido, mais hives do registro, `$MFT`, `$UsnJrnl:$J` e `$LogFile` lidos do disco em modo bruto, arquivos bloqueados via cópia de sombra (NTUSER.DAT, UsrClass.dat, Amcache, SRUM), logs de eventos adicionais, regras de firewall, `lsof`, logs web, binários SUID e executáveis alterados recentemente |
 
+Além desses dois, há **perfis por cenário**, que escolhem os artefatos pelo tipo de incidente e registram no relatório as perguntas a responder. A lista vem de `triagem perfis`, e a equipe pode criar os seus ([docs/PERFIS.md](docs/PERFIS.md)):
+
+| Perfil | Quando usar |
+|---|---|
+| **`volateis`** | Primeiros minutos, antes de isolar ou desligar: só processos, conexões e sessões |
+| **`ransomware`** | Máquina cifrada: entrada, execução, persistência, defesas desligadas e rastros apagados |
+| **`vazamento`** | Suspeita de cópia ou envio de dados: arquivos abertos, mídia removível, navegador e conexões |
+| **`conta-comprometida`** | Login estranho ou conta criada sem autorização: origem, força bruta e acessos deixados para trás |
+| **`servidor-web`** | Site invadido: webshell, comandos lançados pelo servidor web, escalada e persistência |
+
 ## 📋 O que é coletado
 
 A coleta acontece em seis fases, da mais volátil para a menos volátil:
@@ -216,7 +227,7 @@ flowchart LR
 ```
 
 <details>
-<summary><b>🪟 Windows (59 artefatos)</b></summary>
+<summary><b>🪟 Windows (61 artefatos)</b></summary>
 
 | Fase | Artefato | Descrição | Perfil | Admin |
 |---|---|---|---|---|
@@ -266,6 +277,7 @@ flowchart LR
 | 5. Logs e execução | `logs.evtx.microsoft-windows-windows_firewall_with_advanced_security_firewall` | Log de eventos Microsoft-Windows-Windows Firewall With Advanced Security/Firewall (alterações de regras do firewall), usado pelas regras Sigma | completo | sim |
 | 5. Logs e execução | `logs.evtx.microsoft-windows-applocker_exe_and_dll` | Log de eventos Microsoft-Windows-AppLocker/EXE and DLL (execuções permitidas e bloqueadas pelo AppLocker), usado pelas regras Sigma | completo | sim |
 | 5. Logs e execução | `logs.historico_powershell` | Histórico PSReadLine dos usuários | rapido |  |
+| 5. Logs e execução | `logs.iis` | Logs de acesso do IIS (requisições ao servidor web) | completo | sim |
 | 5. Logs e execução | `execucao.prefetch` | Arquivos Prefetch (evidência de execução) | rapido | sim |
 | 6. Arquivos e registro | `ntfs.mft` | $MFT do volume do sistema, lida do disco em modo bruto | completo | sim |
 | 6. Arquivos e registro | `ntfs.usnjrnl` | Diário de alterações do NTFS ($UsnJrnl:$J): criação, renomeação e exclusão de arquivos | completo | sim |
@@ -278,12 +290,13 @@ flowchart LR
 | 6. Arquivos e registro | `registro.software` | Hive HKLM\SOFTWARE | completo | sim |
 | 6. Arquivos e registro | `registro.sam` | Hive HKLM\SAM | completo | sim |
 | 6. Arquivos e registro | `registro.security` | Hive HKLM\SECURITY | completo | sim |
+| 6. Arquivos e registro | `arquivos.web` | Arquivos das pastas de sites (IIS, XAMPP), com data e hash, para achar webshell e página alterada | completo |  |
 | 6. Arquivos e registro | `arquivos.temporarios` | Arquivos em pastas temporárias e públicas, com hash | rapido |  |
 
 </details>
 
 <details>
-<summary><b>🐧 Linux (51 artefatos)</b></summary>
+<summary><b>🐧 Linux (52 artefatos)</b></summary>
 
 | Fase | Artefato | Descrição | Perfil | Admin |
 |---|---|---|---|---|
@@ -333,6 +346,7 @@ flowchart LR
 | 5. Logs e execução | `logs.journal_recente` | Journal dos últimos 7 dias | rapido |  |
 | 5. Logs e execução | `logs.dmesg` | Mensagens do kernel | rapido |  |
 | 6. Arquivos e registro | `arquivos.temporarios` | Arquivos em /tmp, /var/tmp e /dev/shm, com hash | rapido |  |
+| 6. Arquivos e registro | `arquivos.web` | Arquivos das pastas de sites (Apache, Nginx), com data e hash, para achar webshell e página alterada | completo |  |
 | 6. Arquivos e registro | `arquivos.suid` | Binários SUID/SGID | completo |  |
 | 6. Arquivos e registro | `arquivos.modificados_7d` | Executáveis modificados nos últimos 7 dias em diretórios de sistema | completo |  |
 | 6. Arquivos e registro | `arquivos.bodyfile` | Datas (acesso, modificação, mudança e criação), dono e permissões dos arquivos de sistema, no formato bodyfile do Sleuth Kit (mactime) | rapido |  |
@@ -566,7 +580,7 @@ Para compilar só para o seu sistema: `go build -o triagem ./cmd/triagem`.
 
 A pasta [`lab/`](lab/) traz um laboratório completo para provar que a coleta revela técnicas reais de ataque:
 
-- **26 cenários inofensivos** que imitam técnicas do MITRE ATT&CK, 14 no Windows e 12 no Linux: chave Run, tarefa agendada, serviço, PowerShell codificado, exclusão no Defender, assinatura WMI, conta administradora nova, cron, systemd, chave SSH, processo com binário apagado, SUID, força bruta, programa executado e apagado, documento aberto, download pelo navegador, contêiner privilegiado e outros.
+- **28 cenários inofensivos** que imitam técnicas do MITRE ATT&CK, 15 no Windows e 13 no Linux: chave Run, tarefa agendada, serviço, PowerShell codificado, exclusão no Defender, assinatura WMI, conta administradora nova, cron, systemd, chave SSH, processo com binário apagado, SUID, força bruta, programa executado e apagado, documento aberto, download pelo navegador, contêiner privilegiado e outros.
 - Scripts para **simular** e para **desfazer** cada cenário (`simular.ps1`/`limpar.ps1` e `simular.sh`/`limpar.sh`).
 - O [`conferir.py`](lab/conferir.py), que lê uma coleta e mostra quais cenários aparecem e em qual arquivo está a evidência.
 - O [roteiro passo a passo](lab/ROTEIRO.md), com o ambiente, os critérios de aceitação e a planilha de métricas.

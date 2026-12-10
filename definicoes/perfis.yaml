@@ -1,0 +1,85 @@
+# Perfis de coleta por cenário de incidente. Formato descrito em docs/PERFIS.md.
+#
+# Um artefato entra no perfil se a categoria dele está em "categorias" ou se o
+# id casa com algum padrão de "incluir", e não casa com nenhum de "excluir".
+# "cenarios" lista os cenários do laboratório (lab/) que a coleta com este
+# perfil precisa revelar; a CI confere.
+
+perfis:
+  - id: volateis
+    descricao: 'Só o que se perde ao desligar: processos, conexões e sessões. Para os primeiros minutos, antes de isolar ou desligar a máquina'
+    perguntas:
+      - 'O que está em execução agora, com qual linha de comando e a partir de qual arquivo?'
+      - 'Com quais endereços a máquina está conversando e qual processo abriu cada conexão?'
+      - 'Quem está com sessão aberta, local ou remota?'
+    categorias: [processos, rede, sessoes]
+    incluir: ['sistema.host']
+    excluir: ['rede.firewall_regras', 'processos.arquivos_abertos']
+    cenarios:
+      windows: [W7, W10]
+      linux: [L4, L5]
+
+  - id: ransomware
+    descricao: 'Máquina cifrada ou com nota de resgate: reconstrói a entrada, a execução, a persistência e o apagamento de rastros'
+    perguntas:
+      - 'Por onde o atacante entrou (RDP, SMB, serviço exposto, conta válida) e quando?'
+      - 'Qual programa cifrou os arquivos, de onde ele veio e quando rodou pela primeira vez?'
+      - 'As defesas foram desligadas, as cópias de sombra apagadas ou os logs limpos?'
+      - 'Há persistência que faria o ataque voltar depois da restauração?'
+      - 'A máquina se conectou a outras da rede (movimento lateral)?'
+    categorias: [sistema, processos, rede, sessoes, contas, persistencia, logs, execucao, registro, conteineres]
+    incluir: ['ntfs.mft', 'ntfs.usnjrnl', 'arquivos.temporarios', 'arquivos.recentes', 'arquivos.bodyfile', 'arquivos.suid']
+    excluir: ['rede.firewall_regras', 'logs.web', 'logs.iis']
+    cenarios:
+      windows: [W1, W2, W3, W4, W5, W6, W7, W8, W9, W11, W12]
+      linux: [L1, L2, L3, L4, L5, L6, L7, L8, L9, L11]
+
+  - id: vazamento
+    descricao: 'Suspeita de cópia ou envio indevido de dados: o que foi aberto, por quem, e para onde pode ter saído'
+    perguntas:
+      - 'Quais arquivos e pastas cada usuário abriu, e em que datas?'
+      - 'Houve uso de pendrive, disco externo ou pasta de rede?'
+      - 'O que foi baixado ou enviado pelo navegador (webmail, nuvem, sites de compartilhamento)?'
+      - 'Rodou alguma ferramenta de compactação, sincronização ou envio de arquivos?'
+      - 'Para quais endereços externos a máquina se conectou?'
+    categorias: [processos, rede, sessoes, contas, execucao, navegadores]
+    incluir: ['sistema.host', 'sistema.programas', 'sistema.pacotes', 'arquivos.recentes', 'registro.usuarios_amcache', 'registro.system',
+              'ntfs.mft', 'ntfs.usnjrnl', 'logs.evtx.security', 'logs.eventos_chave', 'logs.historico_powershell',
+              'logs.historico_shell', 'logs.autenticacao', 'arquivos.bodyfile_usuarios', 'arquivos.temporarios']
+    excluir: ['rede.firewall_regras']
+    cenarios:
+      windows: [W10, W13, W14]
+      linux: [L5, L10]
+
+  - id: conta-comprometida
+    descricao: 'Senha vazada, login de origem estranha ou conta criada sem autorização: quem entrou, de onde, e o que deixou para trás'
+    perguntas:
+      - 'De quais endereços e em quais horários a conta fez login?'
+      - 'Houve tentativa de adivinhar senha antes do login que deu certo?'
+      - 'Alguma conta foi criada, promovida a administradora ou teve a senha trocada?'
+      - 'O que a conta executou depois de entrar?'
+      - 'Ficou algum acesso que sobrevive à troca da senha (chave SSH, tarefa, serviço, conta nova)?'
+    categorias: [sessoes, contas, persistencia, processos, execucao]
+    incluir: ['sistema.host', 'rede.conexoes*', 'logs.evtx.security', 'logs.evtx.system', 'logs.eventos_chave',
+              'logs.evtx.microsoft-windows-terminalservices-*', 'logs.evtx.microsoft-windows-powershell_operational',
+              'logs.historico_powershell', 'logs.historico_shell', 'logs.autenticacao', 'logs.sistema', 'logs.journal_recente',
+              'registro.usuarios_amcache', 'registro.system', 'registro.sam', 'registro.security', 'arquivos.recentes']
+    cenarios:
+      windows: [W2, W3, W4, W9, W11]
+      linux: [L1, L2, L3, L6, L9]
+
+  - id: servidor-web
+    descricao: 'Site ou aplicação web invadida: webshell, comando lançado pelo servidor web, escalada de privilégio e persistência'
+    perguntas:
+      - 'Há arquivo novo ou alterado na pasta do site ou nas pastas temporárias (webshell, ferramenta)?'
+      - 'O processo do servidor web lançou shell, interpretador ou ferramenta de rede?'
+      - 'Quais requisições antecederam a invasão, e de quais endereços?'
+      - 'O atacante escalou privilégio (SUID, sudo, serviço) ou criou persistência?'
+      - 'Há conexão de saída do servidor para a internet (shell reverso, mineração)?'
+    categorias: [sistema, processos, rede, sessoes, contas, persistencia, logs, execucao, conteineres]
+    incluir: ['arquivos.web', 'arquivos.temporarios', 'arquivos.suid', 'arquivos.modificados_7d', 'arquivos.bodyfile',
+              'arquivos.bodyfile_usuarios', 'registro.usuarios_amcache', 'registro.system', 'ntfs.usnjrnl', 'ntfs.mft']
+    excluir: ['rede.firewall_regras']
+    cenarios:
+      windows: [W1, W4, W7, W15]
+      linux: [L1, L4, L5, L7, L8, L13]

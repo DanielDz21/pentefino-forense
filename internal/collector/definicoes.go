@@ -52,7 +52,8 @@ type definicao struct {
 }
 
 type arquivoDefinicoes struct {
-	Artefatos []definicao `yaml:"artefatos"`
+	Artefatos []definicao     `yaml:"artefatos"`
+	Perfis    []PerfilCenario `yaml:"perfis"`
 }
 
 // Fonte identifica um arquivo de definições usado na coleta, para o manifesto.
@@ -192,13 +193,18 @@ type carregado struct {
 // lerArquivo interpreta um arquivo de definições, rejeitando campos desconhecidos
 // (um erro de digitação não pode virar artefato que some em silêncio).
 func lerArquivo(nome string, b []byte) ([]definicao, error) {
+	f, err := lerArquivoCompleto(nome, b)
+	return f.Artefatos, err
+}
+
+func lerArquivoCompleto(nome string, b []byte) (arquivoDefinicoes, error) {
 	dec := yaml.NewDecoder(bytes.NewReader(b))
 	dec.KnownFields(true)
 	var f arquivoDefinicoes
 	if err := dec.Decode(&f); err != nil {
-		return nil, fmt.Errorf("%s: %w", nome, err)
+		return f, fmt.Errorf("%s: %w", nome, err)
 	}
-	return f.Artefatos, nil
+	return f, nil
 }
 
 func soma(b []byte) string {

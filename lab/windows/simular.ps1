@@ -145,6 +145,16 @@ Cenario 'W14' 'histórico do Chrome com download de ferramenta-lab.exe' {
     if (-not (Test-Path $hist)) { throw 'o histórico não foi criado' }
 }
 
+# W15. Script deixado na pasta do site (T1505.003). O arquivo só imprime um texto.
+Cenario 'W15' 'script triagem-lab.aspx em C:\inetpub\wwwroot' {
+    $site = "$env:SystemDrive\inetpub\wwwroot"
+    if (-not (Test-Path $site)) {
+        New-Item -ItemType Directory -Force $site | Out-Null
+        Set-Content -Path "$site\.triagem-lab-criada" -Value ''
+    }
+    Set-Content -Path "$site\triagem-lab.aspx" -Value '<%-- TRIAGEM-LAB cenario W15 --%><% Response.Write("inofensivo") %>'
+}
+
 $estado | ConvertTo-Json | Set-Content -Path $estadoArq -Encoding UTF8
 Write-Host ''
 Write-Host 'Pronto. Agora rode a coleta (perfil completo) e depois: python3 lab\conferir.py <coleta.zip>'

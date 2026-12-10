@@ -75,6 +75,12 @@ Campos desconhecidos são rejeitados, para que um erro de digitação não vire 
 | `varrer_pastas` | Lista arquivos com tamanho, data e SHA-256, sem copiá-los | `pastas: [...]`, `profundidade: N` |
 | `bodyfile` | Linux: grava inode, modo, dono, tamanho e as quatro datas (acesso, modificação, mudança e criação) de cada arquivo no formato body 3.x do Sleuth Kit, para o `mactime`. Não lê o conteúdo nem desce em outros sistemas de arquivos montados | `pastas: [...]`, `profundidade: N` |
 
+## Perfis por cenário
+
+Um arquivo de definições também pode trazer a chave `perfis`, com perfis de
+coleta por tipo de incidente. O formato e os perfis embutidos estão em
+[PERFIS.md](PERFIS.md).
+
 ## Exemplos
 
 Coletar os logs de uma aplicação da empresa, nos dois sistemas:

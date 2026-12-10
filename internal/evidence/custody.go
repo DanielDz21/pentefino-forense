@@ -34,6 +34,9 @@ func WriteCustody(dir string, m *Manifest, manifestSHA string) error {
 	line("Ferramenta", m.Tool+" "+m.Version)
 	line("SHA-256 da ferramenta", m.ToolSHA256)
 	line("Perfil de coleta", m.Profile)
+	if m.ProfileDescription != "" {
+		line("Finalidade do perfil", m.ProfileDescription)
+	}
 	externas := 0
 	for _, d := range m.Definicoes {
 		if d.Externa {

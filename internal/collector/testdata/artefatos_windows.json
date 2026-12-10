@@ -590,6 +590,19 @@
   {
     "admin": true,
     "arquivos": [
+      "%SystemDrive%\\inetpub\\logs\\LogFiles\\*\\*.log"
+    ],
+    "categoria": "logs",
+    "descricao": "Logs de acesso do IIS (requisições ao servidor web)",
+    "id": "logs.iis",
+    "ordem": 50,
+    "perfil": "completo",
+    "saida": "",
+    "tempo_limite": "0s"
+  },
+  {
+    "admin": true,
+    "arquivos": [
       "%SystemRoot%\\Prefetch\\*.pf"
     ],
     "categoria": "execucao",
@@ -782,6 +795,17 @@
     "perfil": "completo",
     "saida": "registro/SECURITY",
     "tempo_limite": "0s"
+  },
+  {
+    "admin": false,
+    "categoria": "arquivos",
+    "descricao": "Arquivos das pastas de sites (IIS, XAMPP), com data e hash, para achar webshell e página alterada",
+    "id": "arquivos.web",
+    "nativo": "varrer_pastas",
+    "ordem": 60,
+    "perfil": "completo",
+    "saida": "arquivos/web.csv",
+    "tempo_limite": "15m0s"
   },
   {
     "admin": false,

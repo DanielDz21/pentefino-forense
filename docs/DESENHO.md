@@ -130,6 +130,7 @@ Gerado por `triagem listar -markdown`. A coluna Fase segue a ordem de volatilida
 | 5. Logs e execução | `logs.journal_recente` | Journal dos últimos 7 dias | rapido |  |
 | 5. Logs e execução | `logs.dmesg` | Mensagens do kernel | rapido |  |
 | 6. Arquivos e registro | `arquivos.temporarios` | Arquivos em /tmp, /var/tmp e /dev/shm, com hash | rapido |  |
+| 6. Arquivos e registro | `arquivos.web` | Arquivos das pastas de sites (Apache, Nginx), com data e hash, para achar webshell e página alterada | completo |  |
 | 6. Arquivos e registro | `arquivos.suid` | Binários SUID/SGID | completo |  |
 | 6. Arquivos e registro | `arquivos.modificados_7d` | Executáveis modificados nos últimos 7 dias em diretórios de sistema | completo |  |
 | 6. Arquivos e registro | `arquivos.bodyfile` | Datas (acesso, modificação, mudança e criação), dono e permissões dos arquivos de sistema, no formato bodyfile do Sleuth Kit (mactime) | rapido |  |
@@ -186,6 +187,7 @@ Gerado por `triagem listar -markdown`. A coluna Fase segue a ordem de volatilida
 | 5. Logs e execução | `logs.evtx.microsoft-windows-windows_firewall_with_advanced_security_firewall` | Log de eventos Microsoft-Windows-Windows Firewall With Advanced Security/Firewall (alterações de regras do firewall), usado pelas regras Sigma | completo | sim |
 | 5. Logs e execução | `logs.evtx.microsoft-windows-applocker_exe_and_dll` | Log de eventos Microsoft-Windows-AppLocker/EXE and DLL (execuções permitidas e bloqueadas pelo AppLocker), usado pelas regras Sigma | completo | sim |
 | 5. Logs e execução | `logs.historico_powershell` | Histórico PSReadLine dos usuários | rapido |  |
+| 5. Logs e execução | `logs.iis` | Logs de acesso do IIS (requisições ao servidor web) | completo | sim |
 | 5. Logs e execução | `execucao.prefetch` | Arquivos Prefetch (evidência de execução) | rapido | sim |
 | 6. Arquivos e registro | `ntfs.mft` | $MFT do volume do sistema, lida do disco em modo bruto | completo | sim |
 | 6. Arquivos e registro | `ntfs.usnjrnl` | Diário de alterações do NTFS ($UsnJrnl:$J): criação, renomeação e exclusão de arquivos | completo | sim |
@@ -198,6 +200,7 @@ Gerado por `triagem listar -markdown`. A coluna Fase segue a ordem de volatilida
 | 6. Arquivos e registro | `registro.software` | Hive HKLM\SOFTWARE | completo | sim |
 | 6. Arquivos e registro | `registro.sam` | Hive HKLM\SAM | completo | sim |
 | 6. Arquivos e registro | `registro.security` | Hive HKLM\SECURITY | completo | sim |
+| 6. Arquivos e registro | `arquivos.web` | Arquivos das pastas de sites (IIS, XAMPP), com data e hash, para achar webshell e página alterada | completo |  |
 | 6. Arquivos e registro | `arquivos.temporarios` | Arquivos em pastas temporárias e públicas, com hash | rapido |  |
 
 ## 8. Plano de validação em laboratório (ação 3 do 5W2H, Processo 1)

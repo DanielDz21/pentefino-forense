@@ -49,6 +49,8 @@ func main() {
 		err = cmdVerify(os.Args[2:])
 	case "listar":
 		err = cmdList(os.Args[2:])
+	case "perfis":
+		err = cmdPerfis(os.Args[2:])
 	case "analisar":
 		err = cmdAnalyze(os.Args[2:])
 	case "chaves":
@@ -84,6 +86,7 @@ Comandos:
   assinar     assina um pacote e, opcionalmente, obtém carimbo do tempo (RFC 3161)
   interpretar lê .evtx, .pf e hives do registro avulsos e escreve JSON (um objeto por linha)
   listar      mostra os artefatos coletados por sistema e perfil
+  perfis      mostra os perfis por cenário e as perguntas que cada um responde
   definicoes  exporta ou valida as definições de artefatos (YAML)
   versao      mostra a versão
 
@@ -98,7 +101,31 @@ func parseProfile(s string) (collector.Profile, error) {
 	case "completo":
 		return collector.Completo, nil
 	}
-	return 0, fmt.Errorf("perfil inválido %q (use rapido ou completo)", s)
+	return 0, fmt.Errorf("perfil inválido %q (use rapido, completo ou um perfil por cenário; veja \"triagem perfis\")", s)
+}
+
+// resolverPerfil aceita rapido, completo ou o id de um perfil por cenário
+// (embutido ou da pasta de definições da equipe).
+func resolverPerfil(nome, defs string) (collector.Profile, *collector.PerfilCenario, error) {
+	if p, err := parseProfile(nome); err == nil {
+		return p, nil, nil
+	}
+	perfis, err := collector.CarregarPerfis(defs)
+	if err != nil {
+		return 0, nil, fmt.Errorf("perfis por cenário: %w", err)
+	}
+	if c, ok := collector.AcharPerfil(perfis, nome); ok {
+		return collector.Completo, c, nil
+	}
+	_, err = parseProfile(nome)
+	return 0, nil, err
+}
+
+func nomePerfil(p collector.Profile, c *collector.PerfilCenario) string {
+	if c != nil {
+		return c.ID
+	}
+	return p.String()
 }
 
 const tsaPadrao = "http://timestamp.digicert.com"
@@ -108,7 +135,7 @@ func cmdCollect(args []string) (err error) {
 	caseID := fs.String("caso", "", "identificador do caso/incidente (obrigatório)")
 	examiner := fs.String("responsavel", "", "nome de quem executa a coleta (obrigatório)")
 	out := fs.String("saida", ".", "pasta de destino; prefira mídia externa ou compartilhamento de rede")
-	profile := fs.String("perfil", "rapido", "rapido | completo")
+	profile := fs.String("perfil", "rapido", "rapido | completo | perfil por cenário (ransomware, vazamento, conta-comprometida, servidor-web, volateis; veja \"triagem perfis\")")
 	notes := fs.String("obs", "", "observações para a cadeia de custódia")
 	maxMB := fs.Int64("max-arquivo", 512, "tamanho máximo, em MB, de cada arquivo copiado ou com hash calculado")
 	timeout := fs.Duration("timeout", 2*time.Minute, "tempo limite padrão por artefato")
@@ -132,7 +159,7 @@ func cmdCollect(args []string) (err error) {
 	if strings.TrimSpace(*caseID) == "" || strings.TrimSpace(*examiner) == "" {
 		return fmt.Errorf("-caso e -responsavel são obrigatórios (registro de cadeia de custódia)")
 	}
-	prof, err := parseProfile(*profile)
+	prof, cenario, err := resolverPerfil(*profile, *defs)
 	if err != nil {
 		return err
 	}
@@ -183,12 +210,18 @@ func cmdCollect(args []string) (err error) {
 		Tool: toolName, Version: version, ToolSHA256: toolSum,
 		CaseID: *caseID, Examiner: *examiner, Notes: *notes,
 		Hostname: host, OS: runtime.GOOS, Arch: runtime.GOARCH,
-		RunAsUser: runAs, Privileged: isPrivileged(), Profile: prof.String(),
+		RunAsUser: runAs, Privileged: isPrivileged(), Profile: nomePerfil(prof, cenario),
 		LocalTZ: zone, Started: start, Definicoes: fontes,
 	}
 
 	lg.Printf("%s %s | caso %s | responsável %s", toolName, version, *caseID, *examiner)
-	lg.Printf("host %s (%s/%s) | perfil %s | privilegiado: %v", host, runtime.GOOS, runtime.GOARCH, prof, m.Privileged)
+	if cenario != nil {
+		m.ProfileDescription, m.ProfileQuestions = cenario.Descricao, cenario.Perguntas
+	}
+	lg.Printf("host %s (%s/%s) | perfil %s | privilegiado: %v", host, runtime.GOOS, runtime.GOARCH, m.Profile, m.Privileged)
+	if cenario != nil {
+		lg.Printf("perfil por cenário (%s): %s", cenario.Fonte, cenario.Descricao)
+	}
 	lg.Printf("sha256 da ferramenta: %s", toolSum)
 	lg.Printf("destino: %s", dir)
 	for _, f := range fontes {
@@ -204,7 +237,7 @@ func cmdCollect(args []string) (err error) {
 	defer stop()
 	r := &collector.Runner{
 		Dir: dir, Manifest: m, Log: lg, DefaultTimeout: *timeout, MaxTotal: *maxTotal << 20,
-		Env: collector.Env{OS: runtime.GOOS, Profile: prof, Privileged: m.Privileged, MaxFileSize: *maxMB << 20, OutDir: dir},
+		Env: collector.Env{OS: runtime.GOOS, Profile: prof, Privileged: m.Privileged, MaxFileSize: *maxMB << 20, OutDir: dir, Cenario: cenario},
 	}
 	r.Run(ctx, arts)
 
@@ -479,11 +512,11 @@ func cmdVerify(args []string) error {
 func cmdList(args []string) error {
 	fs := flag.NewFlagSet("listar", flag.ExitOnError)
 	goos := fs.String("so", runtime.GOOS, "windows | linux")
-	profile := fs.String("perfil", "completo", "rapido | completo")
+	profile := fs.String("perfil", "completo", "rapido | completo | perfil por cenário")
 	md := fs.Bool("markdown", false, "saída em tabela Markdown")
 	defs := fs.String("definicoes", "", "pasta com definições de artefatos da equipe (*.yaml), somadas às embutidas")
 	_ = fs.Parse(args)
-	prof, err := parseProfile(*profile)
+	prof, cenario, err := resolverPerfil(*profile, *defs)
 	if err != nil {
 		return err
 	}
@@ -497,7 +530,7 @@ func cmdList(args []string) error {
 	}
 	tw := tabwriter.NewWriter(os.Stdout, 0, 2, 2, ' ', 0)
 	for _, a := range arts {
-		if a.Profile > prof {
+		if (cenario == nil && a.Profile > prof) || (cenario != nil && !cenario.Seleciona(a)) {
 			continue
 		}
 		admin := ""
@@ -543,6 +576,71 @@ func (u *utcLogger) Printf(format string, args ...any) {
 	u.l.Printf("%s %s", time.Now().UTC().Format("2006-01-02T15:04:05.000Z"), fmt.Sprintf(format, args...))
 }
 
+// cmdPerfis lista os perfis por cenário: a que perguntas cada um responde e
+// quantos artefatos coleta em cada sistema.
+func cmdPerfis(args []string) error {
+	fs := flag.NewFlagSet("perfis", flag.ExitOnError)
+	md := fs.Bool("markdown", false, "saída em Markdown (gera docs/PERFIS.md)")
+	defs := fs.String("definicoes", "", "pasta com definições da equipe (*.yaml), somadas às embutidas")
+	cenarios := fs.String("cenarios", "", "imprime só os cenários do laboratório que o perfil indicado precisa revelar (com -so)")
+	goos := fs.String("so", runtime.GOOS, "windows | linux, para -cenarios")
+	_ = fs.Parse(args)
+	perfis, err := collector.CarregarPerfis(*defs)
+	if err != nil {
+		return err
+	}
+	if *cenarios != "" {
+		p, ok := collector.AcharPerfil(perfis, *cenarios)
+		if !ok {
+			return fmt.Errorf("perfil %q não existe", *cenarios)
+		}
+		fmt.Println(strings.Join(p.Cenarios[*goos], ","))
+		return nil
+	}
+	artefatos := map[string][]collector.Artifact{}
+	for _, so := range []string{"windows", "linux"} {
+		if artefatos[so], _, err = collector.Carregar(so, *defs); err != nil {
+			return err
+		}
+	}
+	for _, p := range perfis {
+		conta := map[string]int{}
+		ids := map[string][]string{}
+		for so, arts := range artefatos {
+			for _, a := range arts {
+				if p.Seleciona(a) {
+					conta[so]++
+					ids[so] = append(ids[so], "`"+a.ID+"`")
+				}
+			}
+		}
+		if *md {
+			fmt.Printf("## `%s`\n\n%s.\n\n**Perguntas que responde**\n\n", p.ID, p.Descricao)
+			for _, q := range p.Perguntas {
+				fmt.Printf("- %s\n", q)
+			}
+			fmt.Printf("\n| Sistema | Artefatos | Cenários do laboratório |\n|---|---|---|\n")
+			for _, so := range []string{"windows", "linux"} {
+				fmt.Printf("| %s | %d | %s |\n", so, conta[so], strings.Join(p.Cenarios[so], ", "))
+			}
+			for _, so := range []string{"windows", "linux"} {
+				fmt.Printf("\n<details><summary>Artefatos no %s</summary>\n\n%s\n\n</details>\n", so, strings.Join(ids[so], ", "))
+			}
+			fmt.Println()
+			continue
+		}
+		fmt.Printf("%s\n  %s\n  artefatos: %d no Windows, %d no Linux\n", p.ID, p.Descricao, conta["windows"], conta["linux"])
+		for _, q := range p.Perguntas {
+			fmt.Printf("  - %s\n", q)
+		}
+		fmt.Println()
+	}
+	if !*md {
+		fmt.Println("Use: triagem coletar -perfil <id> ...   |   triagem listar -perfil <id> -so windows")
+	}
+	return nil
+}
+
 func cmdDefinicoes(args []string) error {
 	fs := flag.NewFlagSet("definicoes", flag.ExitOnError)
 	exportar := fs.String("exportar", "", "copia as definições embutidas para esta pasta, como ponto de partida")
@@ -562,6 +660,9 @@ func cmdDefinicoes(args []string) error {
 			arts, fontes, err := collector.Carregar(goos, *validar)
 			if err != nil {
 				return fmt.Errorf("%s: %w", goos, err)
+			}
+			if _, err := collector.CarregarPerfis(*validar); err != nil {
+				return err
 			}
 			ext := 0
 			for _, f := range fontes {

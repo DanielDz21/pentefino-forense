@@ -241,6 +241,9 @@ footer{color:var(--mut);font-size:12px;text-align:center;padding:20px}
 <div><span>Ferramenta da coleta</span>{{.M.Tool}} {{.M.Version}}</div><div><span>Pacote analisado</span>{{.R.Arquivo}}</div>
 <div style="grid-column:1/-1"><span>SHA-256 da ferramenta</span><code>{{.M.ToolSHA256}}</code></div>
 </div>
+{{if .M.ProfileQuestions}}<div class="lbl">Perguntas que o perfil {{.M.Profile}} se propõe a responder</div>
+<p class="ajuda">{{.M.ProfileDescription}}. Artefatos fora do perfil não foram coletados e aparecem como "ignorado" no manifesto.</p>
+<ul>{{range .M.ProfileQuestions}}<li>{{.}}</li>{{end}}</ul>{{end}}
 {{if .R.Divergencias}}<div class="lbl">Divergências de integridade</div><pre>{{range .R.Divergencias}}{{.}}
 {{end}}</pre>{{end}}
 </section>

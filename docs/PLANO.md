@@ -61,7 +61,7 @@ Legenda de estado: ✅ feito · 🔶 feito, falta validação em VM do mantenedo
 
 | Entrega | Prior. | Pronto quando | Estado |
 |---|---|---|---|
-| Perfis por cenário: ransomware, vazamento, conta comprometida, servidor web invadido, só voláteis | P1 | Cada perfil documenta as perguntas que responde e passa nos cenários do lab | ⬜ |
+| Perfis por cenário: ransomware, vazamento, conta comprometida, servidor web invadido, só voláteis | P1 | Cada perfil documenta as perguntas que responde e passa nos cenários do lab | ✅ (docs/PERFIS.md; conferido por perfil no `laboratorio.yml`) |
 | Pacote criptografado com a chave pública da equipe + subcomando `decifrar` | P1 | Sem a chave privada não abre; decifrado, o `verificar` dá íntegro | ⬜ |
 | Envio por HTTPS para URL pré-assinada (S3, MinIO, Azure Blob, GCS) ou pasta de rede, com retentativa e conferência de hash | P1 | Envio ao MinIO sobrevive a queda de rede e o hash no destino confere | ⬜ |
 | `triagem remoto`: lista de máquinas via SSH (Linux) e WinRM (Windows), em paralelo, registrando na custódia quem disparou | P1 | 5 máquinas num comando, sem sobrar binário nelas | ⬜ |

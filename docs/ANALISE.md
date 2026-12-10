@@ -62,6 +62,8 @@ Cada achado tem severidade (crítica, alta, média, baixa ou info), técnica do 
 
 **Navegadores** (os dois sistemas): programa, script ou imagem de disco baixado; download que o navegador marcou como perigoso; programa baixado e depois executado.
 
+**Servidor web** (os dois sistemas): scripts (PHP, ASP.NET, JSP e semelhantes) criados ou alterados na pasta do site nos 7 dias anteriores à coleta.
+
 **Comuns**: indicadores de comprometimento (hashes MD5, SHA-1 ou SHA-256, IPs e domínios) e regras YARA.
 
 ## Linha de base

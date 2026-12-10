@@ -86,6 +86,8 @@ type Env struct {
 	Privileged  bool
 	MaxFileSize int64  // bytes; arquivos maiores são ignorados na cópia e no hash
 	OutDir      string // pasta da própria coleta, excluída das varreduras
+	// Cenario, quando preenchido, escolhe os artefatos no lugar de Profile.
+	Cenario *PerfilCenario
 }
 
 // PhaseName devolve o nome legível da fase de coleta.

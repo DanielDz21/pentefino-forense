@@ -4,6 +4,12 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não publicado]
 
+### Adicionado
+
+- Perfis de coleta por cenário, além de `rapido` e `completo`: `volateis`, `ransomware`, `vazamento`, `conta-comprometida` e `servidor-web`. Cada um escolhe os artefatos pelo tipo de incidente e leva ao manifesto, à cadeia de custódia e ao relatório as perguntas a que se propõe responder. Novo comando `triagem perfis`; a equipe pode criar perfis próprios na pasta de `-definicoes` (docs/PERFIS.md).
+- Artefatos `arquivos.web` (arquivos das pastas de sites, com data e hash) e `logs.iis`, no perfil completo, e achado "scripts alterados na pasta do site nos últimos 7 dias".
+- Laboratório: cenários W15 e L13 (script na pasta do site); o `laboratorio.yml` coleta com cada perfil por cenário e falha se um cenário prometido pelo perfil não aparecer.
+
 ## [0.4.0] - 2026-12-10
 
 Fase 2 do plano: análise profunda.

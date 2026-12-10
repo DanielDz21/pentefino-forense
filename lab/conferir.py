@@ -54,6 +54,8 @@ CENARIOS = {
           ("arquivos/C/Users/*/AppData/Roaming/Microsoft/Windows/Recent/TRIAGEM-LAB*.lnk", r"documento-lab\.txt", "texto")]),
         ("W14", "Download de ferramenta pelo navegador", "T1105",
          [("arquivos/C/Users/*/AppData/Local/Google/Chrome/User Data/*/History", r"triagem-lab\.example\.com/ferramenta-lab\.exe", "texto")]),
+        ("W15", "Script deixado na pasta do site", "T1505.003",
+         [("arquivos/web.csv", r"triagem-lab\.aspx", "texto")]),
     ],
     "linux": [
         ("L1", "Persistência por cron", "T1053.003",
@@ -85,6 +87,8 @@ CENARIOS = {
          [("docker/inspecao.json", r'"Name": "/triagem-lab"', "texto")]),
         ("L12", "Comando suspeito registrado pelo auditd", "T1027",
          [("arquivos/var/log/audit/audit.log*", r'key="triagem-lab"', "texto")]),
+        ("L13", "Script deixado na pasta do site", "T1505.003",
+         [("arquivos/web.csv", r"triagem-lab\.php", "texto")]),
     ],
 }
 
@@ -147,6 +151,7 @@ def main():
     ap.add_argument("coleta", help="pasta da coleta ou arquivo .zip")
     ap.add_argument("--markdown", action="store_true", help="saída em tabela Markdown (para o relatório)")
     ap.add_argument("--json", action="store_true", help="saída em JSON")
+    ap.add_argument("--esperados", default="", help="cenários que precisam aparecer, separados por vírgula (ex.: W1,W4); sai com código 1 se faltar algum")
     args = ap.parse_args()
 
     coleta = Coleta(args.coleta)
@@ -159,6 +164,13 @@ def main():
 
     res = conferir(coleta, so)
     det = sum(r["detectado"] for r in res)
+    esperados = [e.strip() for e in args.esperados.split(",") if e.strip()]
+    if esperados:
+        vistos = {r["id"] for r in res if r["detectado"]}
+        faltam = [e for e in esperados if e not in vistos]
+        print(f"perfil {man.get('perfil')} ({so}): {len(esperados) - len(faltam)} de {len(esperados)} cenários esperados"
+              + (f"; faltam {', '.join(faltam)}" if faltam else ""))
+        sys.exit(1 if faltam else 0)
     status = {}
     for a in man.get("artefatos", []):
         status[a["status"]] = status.get(a["status"], 0) + 1
