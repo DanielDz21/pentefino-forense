@@ -44,7 +44,7 @@ Legenda de estado: ✅ feito · 🔶 feito, falta validação em VM do mantenedo
 | Limites por artefato e modo silencioso (GPO/Intune) | P2 | Coleta com limite não trava em pasta de 50 GB e registra o corte | ✅ |
 | govulncheck e regressão com pacotes de referência na CI | P2 | CI falha se a saída de referência mudar | ✅ |
 
-## Fase 2: Análise profunda (23/12 a 12/1, v0.4.0) — P1 prontos (PR #2)
+## Fase 2: Análise profunda (23/12 a 12/1, v0.4.0) — publicada em 2026-12-10
 
 | Entrega | Prior. | Pronto quando | Estado |
 |---|---|---|---|
