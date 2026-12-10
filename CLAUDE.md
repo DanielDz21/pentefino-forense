@@ -27,7 +27,8 @@ fim deste arquivo).
   só quando poupa muito trabalho, licença compatível, projeto mantido, versão
   fixada, registrada no [NOTICE](NOTICE). Hoje são `gopkg.in/yaml.v3` e `filippo.io/age` (cifragem do pacote; traz
   `golang.org/x/crypto` e `x/sys`).
-  Candidatas previstas: SSH (`golang.org/x/crypto/ssh`) e SQLite puro Go.
+  O SSH do `remoto` vem do `golang.org/x/crypto/ssh` (exige Go 1.26); o WinRM e
+  o SQLite são implementações próprias.
 - **Repositório privado.** Não tornar público sem o mantenedor decidir (é a
   última etapa da Fase 4).
 - **Releases e tags são publicadas pelo mantenedor** pela interface do GitHub;
@@ -49,7 +50,7 @@ go test ./internal/artefatos/evtx -fuzz FuzzChunk -fuzztime 60s   # fuzzing dos 
 
 Subcomandos: `coletar`, `verificar`, `listar` (`-so windows -markdown` gera a
 tabela de docs/DESENHO.md), `analisar`, `interpretar` (artefato solto para
-JSON lines), `chaves`, `assinar`, `decifrar`, `enviar`, `definicoes`, `perfis`, `versao`.
+JSON lines), `chaves`, `assinar`, `decifrar`, `enviar`, `remoto`, `definicoes`, `perfis`, `versao`.
 
 ## Mapa do código
 
@@ -61,6 +62,7 @@ JSON lines), `chaves`, `assinar`, `decifrar`, `enviar`, `definicoes`, `perfis`, 
 | `internal/collector/` | Execução da coleta, leitor NTFS bruto (`ntfs*.go`), VSS, limites |
 | `internal/evidence/` | Manifesto, hashes, cadeia de custódia, pacote .zip |
 | `internal/assinatura/` | Ed25519 e carimbo do tempo RFC 3161 |
+| `internal/remoto/` | `triagem remoto`: disparo por SSH (`ssh.go`) e WinRM (`winrm.go`, `ntlm.go`), comandos por sistema (`plataforma.go`), orquestração e relatório (`remoto.go`); máquinas de laboratório em `lab/remoto/` |
 | `internal/envio/` | Envio do pacote por PUT em URL pré-assinada ou cópia para pasta de rede, com retentativa, conferência e recibo (`coletar -enviar`, `enviar`) |
 | `internal/cifra/` | Pacote cifrado no formato age (`coletar -cifrar`, `decifrar`, `chaves -cifragem`) |
 | `internal/artefatos/evtx/` | Leitor EVTX próprio (BinXML) |
@@ -105,7 +107,7 @@ JSON lines), `chaves`, `assinar`, `decifrar`, `enviar`, `definicoes`, `perfis`, 
 - Próximos passos de código, pela ordem do plano:
   1. Fase 3 (v0.5.0), em andamento na branch `fase3-escala`: perfis por
      cenário, pacote cifrado + `decifrar` e envio (URL pré-assinada ou pasta de
-     rede) prontos; faltam `triagem remoto` (SSH/WinRM) e `triagem consolidar`.
+     rede) e `triagem remoto` (SSH/WinRM) prontos; falta `triagem consolidar`.
   2. Fase 4 (v1.0.0): exportação Timesketch/ECS/bodyfile, PDF para laudo,
      SBOM e build reproduzível, docs PT/EN e início rápido.
 - Pendências do mantenedor: rodar o roteiro
