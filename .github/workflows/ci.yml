@@ -126,6 +126,19 @@ jobs:
           print("consolidado: a atacada em primeiro, persistências raras só nela, IOC em 1 de 5")
           PY
           test -f frota/consolidado/alvo-3/relatorio.html && test -f frota/consolidado/consolidado.html
+          # o mesmo disparo pelo playbook Ansible do guia (docs/DISPARO.md)
+          for i in 1 2 3 4 5; do echo "alvo-$i ansible_host=127.0.0.1 ansible_port=$((2200 + i)) ansible_user=analista"; done > inventario.ini
+          ANSIBLE_SSH_ARGS="-o UserKnownHostsFile=lab/remoto/tmp/known_hosts" ansible-playbook -i inventario.ini --private-key lab/remoto/tmp/chave \
+            lab/disparo/triagem.yml -e caso=ANSIBLE-${{ github.run_number }} -e responsavel="GitHub Actions" -e perfil=volateis \
+            -e binario="$PWD/triagem" -e destino="$PWD/por-ansible"
+          test "$(ls por-ansible/*/*.zip | wc -l)" = 5
+          for z in por-ansible/*/*.zip; do
+            ./triagem verificar "$z" | tail -1
+            unzip -p "$z" '*cadeia_de_custodia.txt' | grep -q "Disparo remoto:.*por Ansible"
+          done
+          for i in 1 2 3 4 5; do
+            test -z "$(docker exec triagem-alvo-$i sh -c 'find /var/tmp /tmp -maxdepth 1 -name ".triagem-*" ! -name ".triagem-lab" 2>/dev/null; pgrep -x triagem')"
+          done
           # chave de máquina que mudou é recusada; a coleta segue nas outras e o comando sai com erro
           docker exec triagem-alvo-5 sh -c 'rm /etc/ssh/ssh_host_* && ssh-keygen -A >/dev/null' && docker restart triagem-alvo-5 && sleep 3
           if ./triagem remoto -caso REMOTO-B -responsavel "GitHub Actions" -perfil volateis -alvos lab/remoto/tmp/alvos.txt \

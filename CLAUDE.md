@@ -109,7 +109,8 @@ JSON lines), `chaves`, `assinar`, `decifrar`, `enviar`, `remoto`, `consolidar`, 
   1. Fase 3 (v0.5.0), em andamento na branch `fase3-escala`: perfis por
      cenário, pacote cifrado + `decifrar` e envio (URL pré-assinada ou pasta de
      rede), `triagem remoto` (SSH/WinRM) e `triagem consolidar` prontos (PR #4).
-     Falta o P2 (guia de disparo por GPO/Intune/Ansible/PsExec) e a release.
+     O P2 (guia de disparo, docs/DISPARO.md) também. Falta o merge e a release
+     v0.5.0, que são do mantenedor.
   2. Fase 4 (v1.0.0): exportação Timesketch/ECS/bodyfile, PDF para laudo,
      SBOM e build reproduzível, docs PT/EN e início rápido.
 - Pendências do mantenedor: rodar o roteiro
