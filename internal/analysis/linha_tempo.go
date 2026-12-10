@@ -16,7 +16,7 @@ type Evento struct {
 	Tipo      string    `json:"tipo"`
 	Descricao string    `json:"descricao"`
 	Arquivo   string    `json:"arquivo"`
-	Destaque  bool      `json:"destaque"` // ligado a um achado médio ou mais grave
+	Destaque  bool      `json:"destaque"`        // ligado a um achado médio ou mais grave
 	Nivel     string    `json:"nivel,omitempty"` // severidade do achado ou da detecção, quando houver
 }
 
