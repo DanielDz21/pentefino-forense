@@ -50,7 +50,7 @@ go test ./internal/artefatos/evtx -fuzz FuzzChunk -fuzztime 60s   # fuzzing dos 
 
 Subcomandos: `coletar`, `verificar`, `listar` (`-so windows -markdown` gera a
 tabela de docs/DESENHO.md), `analisar`, `interpretar` (artefato solto para
-JSON lines), `chaves`, `assinar`, `decifrar`, `enviar`, `remoto`, `definicoes`, `perfis`, `versao`.
+JSON lines), `chaves`, `assinar`, `decifrar`, `enviar`, `remoto`, `consolidar`, `definicoes`, `perfis`, `versao`.
 
 ## Mapa do código
 
@@ -74,6 +74,7 @@ JSON lines), `chaves`, `assinar`, `decifrar`, `enviar`, `remoto`, `definicoes`, 
 | `internal/artefatos/utmp/`, `auditd/` | wtmp/btmp/utmp e log do auditd (Linux) |
 | `internal/sigma/` | Motor Sigma; `regras/sigmahq.zip` embutido (2.080 regras, DRL 1.1; `gerar_pacote.go` regenera; o zip tem exceção no .gitignore) |
 | `internal/analysis/` | Análise do pacote: regras próprias Win/Linux, Sigma, IOC/YARA, linha de base, linha do tempo, risco, relatório HTML, rascunho ANPD |
+| `internal/analysis/consolidar.go` | `triagem consolidar`: ranking por risco, raridade entre máquinas e IOC por máquina |
 | `lab/` | Laboratório: `simular`/`limpar` com 15 cenários Windows e 13 Linux (W14 e L10 a L12 opcionais: pedem Python, Docker ou auditd), `conferir.py`, `conferir_ez.py`, `conferir_auditd.py`, `gerar_historico.py`, ROTEIRO.md |
 | `docs/` | DESENHO (arquitetura), ANALISE, DEFINICOES, ASSINATURA, GUIA_EQUIPES, PLANO |
 
@@ -107,7 +108,8 @@ JSON lines), `chaves`, `assinar`, `decifrar`, `enviar`, `remoto`, `definicoes`, 
 - Próximos passos de código, pela ordem do plano:
   1. Fase 3 (v0.5.0), em andamento na branch `fase3-escala`: perfis por
      cenário, pacote cifrado + `decifrar` e envio (URL pré-assinada ou pasta de
-     rede) e `triagem remoto` (SSH/WinRM) prontos; falta `triagem consolidar`.
+     rede), `triagem remoto` (SSH/WinRM) e `triagem consolidar` prontos (PR #4).
+     Falta o P2 (guia de disparo por GPO/Intune/Ansible/PsExec) e a release.
   2. Fase 4 (v1.0.0): exportação Timesketch/ECS/bodyfile, PDF para laudo,
      SBOM e build reproduzível, docs PT/EN e início rápido.
 - Pendências do mantenedor: rodar o roteiro

@@ -182,7 +182,7 @@ func regrasLinux(c *Coleta) []Achado {
 	// Diretórios temporários: executáveis.
 	var lista []string
 	for _, r := range c.CSV("arquivos/temporarios.csv") {
-		if strings.HasPrefix(r["modo"], "-") && strings.Contains(r["modo"], "x") {
+		if strings.HasPrefix(r["modo"], "-") && strings.Contains(r["modo"], "x") && !c.ehOColetor(r["sha256"]) {
 			lista = append(lista, r["mtime_utc"]+"  "+r["modo"]+"  "+r["caminho"]+"  "+r["sha256"])
 		}
 	}

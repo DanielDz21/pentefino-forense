@@ -59,6 +59,8 @@ func main() {
 		err = cmdAnalyze(os.Args[2:])
 	case "remoto":
 		err = cmdRemoto(os.Args[2:])
+	case "consolidar":
+		err = cmdConsolidar(os.Args[2:])
 	case "enviar":
 		err = cmdEnviar(os.Args[2:])
 	case "decifrar":
@@ -93,6 +95,7 @@ Comandos:
   verificar   confere a integridade de uma coleta (pasta ou .zip)
   analisar    gera relatório de triagem, linha do tempo e rascunho ANPD de uma coleta
   remoto      coleta em várias máquinas por SSH ou WinRM, em paralelo, sem deixar o binário nelas
+  consolidar  cruza as coletas de várias máquinas: ordem de risco, itens raros e indicadores por máquina
   enviar      manda um pacote para uma URL pré-assinada (S3, MinIO, Azure, GCS) ou pasta de rede
   decifrar    abre um pacote cifrado (.zip.age) com a chave privada da equipe
   chaves      gera o par de chaves para assinar pacotes de evidência

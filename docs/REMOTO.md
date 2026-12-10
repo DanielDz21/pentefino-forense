@@ -69,6 +69,35 @@ New-NetFirewallRule -DisplayName "WinRM HTTPS" -Direction Inbound -Protocol TCP 
 | `-binarios` | pasta do executável | Onde estão `triagem_linux_amd64`, `triagem_windows_amd64.exe` etc. (os da release ou do `./build.sh`) |
 | `-sudo` | desligado | Linux: executa com `sudo -n` |
 
+## Consolidar o resultado
+
+Com os pacotes na estação, o `consolidar` responde "por onde começo?":
+
+```bash
+triagem consolidar -ioc indicadores.txt coletas/
+```
+
+Aceita a pasta de saída do `remoto` (procura os `.zip` nas subpastas), pastas
+de coleta ou pacotes soltos. Pacote cifrado precisa ser aberto antes com
+`triagem decifrar`. Grava em `coletas/consolidado/`:
+
+- `consolidado.html` e `consolidado.json`;
+- o relatório individual de cada máquina, numa subpasta com o nome dela.
+
+O consolidado traz três visões:
+
+| Visão | O que mostra |
+|---|---|
+| **Máquinas por ordem de risco** | A nota de 0 a 100 de cada máquina (a mesma do relatório individual). No empate, vêm antes as que têm indicadores e mais itens raros de peso alto |
+| **Itens raros** | Contas, serviços, tarefas, cron, chaves SSH, binários SUID, portas em escuta e demais itens do inventário que existem em **uma só máquina** entre as do mesmo sistema (até 10% delas, em frota grande). Nome da máquina, SIDs e GUIDs são desconsiderados na comparação |
+| **Indicadores por máquina** | Cada indicador do arquivo `-ioc` e em quais máquinas apareceu |
+
+Cuidados na leitura:
+
+- Raro não é malicioso: um servidor com papel diferente dos outros terá itens só dele. É por onde começar a olhar, não a conclusão.
+- A raridade só é calculada com pelo menos 3 máquinas do mesmo sistema.
+- Compare coletas feitas com o mesmo perfil. O que um perfil não coleta parece raro nas máquinas coletadas com outro.
+
 ## Limites e cuidados
 
 - A coleta remota altera a máquina um pouco mais que a local: há um login, uma pasta temporária e o binário gravado em disco por alguns minutos. Tudo isso fica documentado no relatório do disparo; a pasta é apagada (apagamento comum, não sobrescrita).

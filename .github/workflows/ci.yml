@@ -100,6 +100,32 @@ jobs:
           for i in 1 2 3 4 5; do
             test -z "$(docker exec triagem-alvo-$i sh -c 'find / -xdev \( -name "triagem*" -o -name ".triagem*" \) 2>/dev/null; pgrep triagem')"
           done
+          # uma das cinco é atacada (cenários do laboratório); coleta em todas e consolida
+          docker cp lab/linux/simular.sh triagem-alvo-3:/tmp/simular.sh
+          docker exec triagem-alvo-3 sh /tmp/simular.sh --sim-estou-no-laboratorio
+          docker exec triagem-alvo-3 sha256sum /tmp/.triagem-lab/payload.sh | cut -c1-64 > iocs.txt
+          docker exec triagem-alvo-3 rm /tmp/simular.sh
+          inicio=$(date +%s)
+          ./triagem remoto -caso FROTA-${{ github.run_number }} -responsavel "GitHub Actions" -perfil completo -sudo \
+            -alvos lab/remoto/tmp/alvos.txt -chave-ssh lab/remoto/tmp/chave -hosts-conhecidos lab/remoto/tmp/known_hosts -saida frota
+          ./triagem consolidar -ioc iocs.txt frota
+          echo "coleta em 5 máquinas e consolidação em $(( $(date +%s) - inicio )) s"
+          python3 - <<'PY'
+          import json
+          c = json.load(open("frota/consolidado/consolidado.json"))
+          m = c["maquinas"]
+          assert len(m) == 5 and m[0]["host"] == "alvo-3", [x["host"] for x in m]
+          assert m[0]["risco"]["pontuacao"] > max(x["risco"]["pontuacao"] for x in m[1:]), [x["risco"]["pontuacao"] for x in m]
+          assert all(x["risco"]["pontuacao"] == 0 and x["itens_raros"] == 0 for x in m[1:]), m[1:]
+          raros = {(r["categoria"], tuple(r["maquinas"])) for r in c["itens_raros"]}
+          for cat in ("Entradas de cron", "Chaves SSH autorizadas", "Binários SUID/SGID", "Grupos privilegiados"):
+              assert (cat, ("alvo-3",)) in raros, (cat, sorted(raros))
+          assert all(r["maquinas"] == ["alvo-3"] and r["de"] == 5 for r in c["itens_raros"]), c["itens_raros"]
+          ioc = c["indicadores_por_maquina"]
+          assert len(ioc) == 1 and ioc[0]["maquinas"] == ["alvo-3"] and ioc[0]["de"] == 5, ioc
+          print("consolidado: a atacada em primeiro, persistências raras só nela, IOC em 1 de 5")
+          PY
+          test -f frota/consolidado/alvo-3/relatorio.html && test -f frota/consolidado/consolidado.html
           # chave de máquina que mudou é recusada; a coleta segue nas outras e o comando sai com erro
           docker exec triagem-alvo-5 sh -c 'rm /etc/ssh/ssh_host_* && ssh-keygen -A >/dev/null' && docker restart triagem-alvo-5 && sleep 3
           if ./triagem remoto -caso REMOTO-B -responsavel "GitHub Actions" -perfil volateis -alvos lab/remoto/tmp/alvos.txt \

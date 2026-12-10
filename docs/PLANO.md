@@ -65,7 +65,7 @@ Legenda de estado: ✅ feito · 🔶 feito, falta validação em VM do mantenedo
 | Pacote criptografado com a chave pública da equipe + subcomando `decifrar` | P1 | Sem a chave privada não abre; decifrado, o `verificar` dá íntegro | ✅ (formato age; provado na CI, inclusive abrindo com a ferramenta `age`) |
 | Envio por HTTPS para URL pré-assinada (S3, MinIO, Azure Blob, GCS) ou pasta de rede, com retentativa e conferência de hash | P1 | Envio ao MinIO sobrevive a queda de rede e o hash no destino confere | 🔶 (provado na CI com URL pré-assinada num servidor S3 compatível, o SeaweedFS, derrubado durante o envio; o MinIO deixou de distribuir binários e imagens da edição comunitária, então falta só o teste no MinIO do mantenedor, se ele ainda for usado) |
 | `triagem remoto`: lista de máquinas via SSH (Linux) e WinRM (Windows), em paralelo, registrando na custódia quem disparou | P1 | 5 máquinas num comando, sem sobrar binário nelas | ✅ (CI: 5 máquinas Linux por SSH e um Windows Server por WinRM; falta repetir em VMs do mantenedor) |
-| `triagem consolidar`: ranking por risco, raridade (o que aparece em 1 de N máquinas), IOC por máquina | P1 | Entre 5 máquinas, a atacada aparece em primeiro e suas persistências como raras | ⬜ |
+| `triagem consolidar`: ranking por risco, raridade (o que aparece em 1 de N máquinas), IOC por máquina | P1 | Entre 5 máquinas, a atacada aparece em primeiro e suas persistências como raras | ✅ (CI: 5 máquinas Linux, uma com os cenários do laboratório; as outras quatro com risco 0 e nenhum item raro) |
 | Guia de disparo por GPO, Intune, Ansible e PsExec | P2 | Testado em pelo menos um | ⬜ |
 | Envio por SFTP | P3 | Mesmo critério do HTTPS | ⬜ |
 

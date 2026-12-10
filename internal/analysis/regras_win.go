@@ -246,7 +246,7 @@ func regrasWindows(c *Coleta) []Achado {
 	// Pastas temporárias e públicas: executáveis e scripts.
 	var lista []string
 	for _, r := range c.CSV("arquivos/temporarios.csv") {
-		if extExecutavelWindows.MatchString(r["caminho"]) {
+		if extExecutavelWindows.MatchString(r["caminho"]) && !c.ehOColetor(r["sha256"]) {
 			lista = append(lista, r["mtime_utc"]+"  "+r["caminho"]+"  "+r["sha256"])
 		}
 	}
