@@ -100,3 +100,24 @@ func TestCasarPadroesWindows(t *testing.T) {
 		}
 	}
 }
+
+func TestRisco(t *testing.T) {
+	casos := []struct {
+		as    []Achado
+		nota  int
+		faixa string
+	}{
+		{nil, 0, "baixo"},
+		{[]Achado{{Severidade: Media, Categoria: "execucao"}}, 15, "moderado"},
+		{[]Achado{{Severidade: Critica, Categoria: "credenciais"}}, 70, "crítico"},
+		{[]Achado{{Severidade: Alta, Categoria: "execucao"}, {Severidade: Alta, Categoria: "persistencia"}, {Severidade: Media, Categoria: "rede"}}, 40, "alto"},
+		{[]Achado{{Severidade: Critica, Categoria: "a"}, {Severidade: Critica, Categoria: "b"}, {Severidade: Critica, Categoria: "c"}}, 100, "crítico"},
+		{[]Achado{{Severidade: Critica, Categoria: "a", NaLinhaBase: true}}, 0, "baixo"},
+	}
+	for i, c := range casos {
+		r := CalcularRisco(c.as, true)
+		if r.Pontuacao != c.nota || r.Faixa != c.faixa {
+			t.Errorf("caso %d: %d %s (%v), esperado %d %s", i, r.Pontuacao, r.Faixa, r.Componentes, c.nota, c.faixa)
+		}
+	}
+}

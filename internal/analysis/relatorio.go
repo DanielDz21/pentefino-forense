@@ -1,12 +1,13 @@
 package analysis
 
 import (
+	"encoding/json"
 	"html/template"
 	"io"
 	"time"
 )
 
-const limiteEventosHTML = 3000
+const limiteEventosHTML = 20000
 
 // HTML gera o relatório de triagem autossuficiente (sem recursos externos).
 func (r *Resultado) HTML(w io.Writer) error {
@@ -31,8 +32,25 @@ func (r *Resultado) HTML(w io.Writer) error {
 		ev = append(dest, outros...)
 		sortEventos(ev)
 	}
+	type evJS struct {
+		T  string `json:"t"`
+		F  string `json:"f"`
+		Ti string `json:"ti"`
+		D  string `json:"d"`
+		A  string `json:"a,omitempty"`
+		N  string `json:"n,omitempty"`
+		X  bool   `json:"x,omitempty"`
+	}
+	lista := make([]evJS, 0, len(ev))
+	for _, e := range ev {
+		lista = append(lista, evJS{e.Horario.UTC().Format("2006-01-02 15:04:05"), e.Fonte, e.Tipo, e.Descricao, e.Arquivo, e.Nivel, e.Destaque})
+	}
+	js, err := json.Marshal(lista) // json.Marshal já escapa <, > e &
+	if err != nil {
+		return err
+	}
 	dados := map[string]any{
-		"R": r, "M": r.Coleta, "Eventos": ev, "Cortados": cortados,
+		"R": r, "M": r.Coleta, "Eventos": ev, "Cortados": cortados, "EventosJSON": template.JS(js),
 		"Sevs": []Severidade{Critica, Alta, Media, Baixa, Info},
 	}
 	return tpl.Execute(w, dados)
@@ -62,6 +80,9 @@ var tpl = template.Must(template.New("r").Funcs(template.FuncMap{
 	},
 	"dur": func(a, b time.Time) string { return b.Sub(a).Round(time.Second).String() },
 	"cnt": func(m map[string]int, s Severidade) int { return m[s.String()] },
+	"faixaCls": func(f string) string {
+		return map[string]string{"crítico": "critica", "alto": "alta", "moderado": "media", "baixo": "ok"}[f]
+	},
 }).Parse(htmlTpl))
 
 const htmlTpl = `<!DOCTYPE html>
@@ -92,6 +113,14 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;p
 th{position:sticky;top:0;background:var(--card)}td.d{word-break:break-word}tr.dest td{background:rgba(217,98,43,.12)}
 .tabela{max-height:640px;overflow:auto;border:1px solid var(--bd);border-radius:8px}
 input[type=search]{width:100%;padding:9px 12px;border:1px solid var(--bd);border-radius:8px;background:var(--card);color:var(--tx);margin:0 0 10px;font-size:14px}
+.risco{display:flex;gap:16px;align-items:center;margin:10px 0}.nota{border:3px solid var(--n);border-radius:12px;padding:6px 14px;text-align:center;min-width:86px}
+.nota b{display:block;font-size:30px;color:var(--n);line-height:1.1}.nota span{font-size:12px;color:var(--mut)}
+.hist{display:flex;align-items:flex-end;gap:1px;height:90px;border-bottom:1px solid var(--bd);margin:6px 0 2px;cursor:crosshair}
+.hist div{flex:1;background:var(--info);opacity:.55;min-width:2px;position:relative}.hist div i{position:absolute;left:0;right:0;bottom:0;background:var(--alta)}
+.hist div:hover{opacity:1}.hist div.sel{opacity:1;outline:1px solid var(--tx)}
+.eixo{display:flex;justify-content:space-between;font-size:11px;color:var(--mut)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.chips label{border:1px solid var(--bd);border-radius:14px;padding:2px 10px;font-size:12.5px;cursor:pointer}
+.chips input{margin:0 4px 0 0}td.n span{display:inline-block;width:10px;height:10px;border-radius:50%}
 .aviso{border-left:6px solid var(--media)}.ok{color:var(--ok);font-weight:600}.nok{color:var(--critica);font-weight:600}
 .ajuda{color:var(--mut);font-size:14px}.ajuda li{margin:2px 0}nav a{color:#fff;margin-right:16px;font-size:14px}
 footer{color:var(--mut);font-size:12px;text-align:center;padding:20px}
@@ -107,6 +136,8 @@ footer{color:var(--mut);font-size:12px;text-align:center;padding:20px}
   <h2>Conclusão da triagem</h2>
   <p><b>{{.R.Veredito}}</b></p>
   <p class="ajuda">Integridade da coleta: {{if .R.Integro}}<span class="ok">íntegra, todos os hashes conferem</span>{{else}}<span class="nok">DIVERGENTE</span>{{end}}{{if .R.ArquivoBase}} · comparada com a linha de base <b>{{.R.ArquivoBase}}</b>{{end}}{{if .R.TotalIOCs}} · {{.R.TotalIOCs}} indicadores (IOCs) verificados{{end}}</p>
+  <div class="risco"><div class="nota" style="--n:var(--{{faixaCls .R.Risco.Faixa}})"><b>{{.R.Risco.Pontuacao}}</b><span>de 100</span></div>
+  <div><b>Risco {{.R.Risco.Faixa}}</b><div class="ajuda">Como a nota foi calculada: {{range $i, $c := .R.Risco.Componentes}}{{if $i}}; {{end}}{{$c}}{{end}}.{{if .R.Risco.Taticas}} Categorias: {{range $i, $c := .R.Risco.Taticas}}{{if $i}}, {{end}}{{$c}}{{end}}.{{end}} A nota serve para priorizar máquinas; não é probabilidade.</div></div></div>
   {{with .R.Sigma}}<p class="ajuda">Logs de eventos: {{.Eventos}} eventos de {{len .Arquivos}} arquivo(s) EVTX avaliados por {{.Regras}} regras Sigma ({{.Pacote}}){{if .Corrompidos}}; {{.Corrompidos}} registros corrompidos ignorados{{end}}; {{.Deteccoes}} evento(s) detectado(s).</p>{{end}}
 </section>
 
@@ -168,13 +199,17 @@ footer{color:var(--mut);font-size:12px;text-align:center;padding:20px}
 </tbody></table></div></section>
 {{end}}{{end}}
 
-<section class="card" id="linha"><h2>Linha do tempo ({{len .Eventos}} eventos)</h2>
-<p class="ajuda">Horários em UTC. Reúne início de processos, eventos do sistema, modificação de arquivos, execuções (Prefetch) e os achados com horário. Linhas em destaque correspondem a achados.{{if .Cortados}} {{.Cortados}} eventos mais antigos foram omitidos aqui; a lista completa está em linha_do_tempo.csv.{{end}}</p>
-<input type="search" placeholder="Filtrar linha do tempo (ex.: powershell, 4625, /tmp)…" data-alvo="tlinha">
-<label class="ajuda"><input type="checkbox" id="sodest"> mostrar só os destaques</label>
-<div class="tabela"><table id="tlinha"><thead><tr><th style="width:150px">Horário (UTC)</th><th>Fonte</th><th>Tipo</th><th>Descrição</th></tr></thead><tbody>
-{{range .Eventos}}<tr{{if .Destaque}} class="dest"{{end}}><td>{{t .Horario}}</td><td>{{.Fonte}}</td><td>{{.Tipo}}</td><td class="d">{{.Descricao}}</td></tr>{{end}}
-</tbody></table></div></section>
+<section class="card" id="linha"><h2>Linha do tempo (<span id="lt-total">{{len .Eventos}}</span> eventos)</h2>
+<p class="ajuda">Horários em UTC. Reúne processos, eventos do sistema, execuções (Prefetch, BAM, UserAssist, Amcache), detecções Sigma, dispositivos USB, arquivos e achados. O gráfico mostra a quantidade de eventos por período (em laranja, os destaques); clique numa barra para ver só aquele período.{{if .Cortados}} {{.Cortados}} eventos mais antigos foram omitidos aqui; a lista completa está em linha_do_tempo.csv.{{end}}</p>
+<div id="lt-hist" class="hist" title="clique para filtrar o período"></div><div class="eixo"><span id="lt-ini"></span><span id="lt-per"></span><span id="lt-fim"></span></div>
+<div class="chips" id="lt-fontes"></div>
+<input type="search" id="lt-busca" placeholder="Filtrar linha do tempo (ex.: powershell, 4625, mimikatz, nome do usuário)…">
+<label class="ajuda"><input type="checkbox" id="sodest"> só destaques</label> <button id="lt-limpa" style="display:none">limpar período</button> <span class="ajuda" id="lt-cont"></span>
+<div class="tabela"><table id="tlinha"><thead><tr><th style="width:12px"></th><th style="width:150px">Horário (UTC)</th><th>Fonte</th><th>Tipo</th><th>Descrição</th></tr></thead><tbody></tbody></table></div>
+<button id="lt-mais" style="display:none;margin-top:8px">mostrar mais</button>
+<noscript><p>Ative o JavaScript para navegar pela linha do tempo, ou abra linha_do_tempo.csv.</p></noscript>
+<script type="application/json" id="lt-dados">{{.EventosJSON}}</script>
+</section>
 
 <section class="card" id="coleta"><h2>Dados da coleta</h2><div class="grid">
 <div><span>Caso</span>{{.M.CaseID}}</div><div><span>Responsável</span>{{.M.Examiner}}</div>
@@ -196,10 +231,43 @@ footer{color:var(--mut);font-size:12px;text-align:center;padding:20px}
     var algum=Object.keys(ativos).some(function(k){return ativos[k]});
     document.querySelectorAll('details.achado').forEach(function(d){d.style.display=(!algum||ativos[d.dataset.sev])?'':'none'});
   }});
-  function filtra(inp){var q=inp.value.toLowerCase(),t=document.getElementById(inp.dataset.alvo),so=inp.dataset.alvo==='tlinha'&&document.getElementById('sodest').checked;
-    t.querySelectorAll('tbody tr').forEach(function(tr){tr.style.display=((!q||tr.textContent.toLowerCase().indexOf(q)>=0)&&(!so||tr.classList.contains('dest')))?'':'none'})}
-  document.querySelectorAll('input[type=search]').forEach(function(i){i.oninput=function(){filtra(i)}});
-  var sd=document.getElementById('sodest');if(sd)sd.onchange=function(){filtra(document.querySelector('input[data-alvo=tlinha]'))};
+  function filtra(inp){var q=inp.value.toLowerCase(),t=document.getElementById(inp.dataset.alvo);
+    t.querySelectorAll('tbody tr').forEach(function(tr){tr.style.display=(!q||tr.textContent.toLowerCase().indexOf(q)>=0)?'':'none'})}
+  document.querySelectorAll('input[type=search][data-alvo]').forEach(function(i){i.oninput=function(){filtra(i)}});
+})();
+(function(){
+  var ev=JSON.parse(document.getElementById('lt-dados').textContent||'[]');if(!ev.length)return;
+  var $=function(id){return document.getElementById(id)};
+  var cores={'crítica':'var(--critica)','alta':'var(--alta)','média':'var(--media)','baixa':'var(--baixa)','info':'var(--info)'};
+  var ms=ev.map(function(e){return Date.parse(e.t.replace(' ','T')+'Z')});
+  var ini=Math.min.apply(null,ms),fim=Math.max.apply(null,ms),span=Math.max(fim-ini,1);
+  var H=3600e3,D=24*H,passo=span<=3*D?H:(span<=120*D?D:7*D),nb=Math.min(Math.floor(span/passo)+1,400);
+  if(nb===400)passo=Math.ceil(span/399);
+  var fontes={},ativas={},per=null,q='',so=false,lim=500;
+  ev.forEach(function(e){fontes[e.f]=(fontes[e.f]||0)+1});
+  Object.keys(fontes).sort().forEach(function(f){ativas[f]=true;var l=document.createElement('label');
+    l.innerHTML='<input type="checkbox" checked>'+f.replace(/[<&]/g,'')+' ('+fontes[f]+')';l.firstChild.onchange=function(){ativas[f]=this.checked;lim=500;desenha()};$('lt-fontes').appendChild(l)});
+  function passa(e,i,semPer){if(!ativas[e.f])return false;if(so&&!e.x)return false;if(!semPer&&per&&(ms[i]<per[0]||ms[i]>=per[1]))return false;
+    if(q){var s=(e.t+' '+e.f+' '+e.ti+' '+e.d+' '+(e.a||'')).toLowerCase();if(s.indexOf(q)<0)return false}return true}
+  function fmt(t){return new Date(t).toISOString().slice(0,passo<D?16:10).replace('T',' ')}
+  function hist(){var tot=new Array(nb).fill(0),dst=new Array(nb).fill(0),mx=1;
+    ev.forEach(function(e,i){if(!passa(e,i,true))return;var b=Math.floor((ms[i]-ini)/passo);tot[b]++;if(e.x)dst[b]++;});
+    tot.forEach(function(v){if(v>mx)mx=v});var h=$('lt-hist');h.innerHTML='';
+    tot.forEach(function(v,b){var d=document.createElement('div'),a=ini+b*passo;d.style.height=(v?Math.max(3,90*v/mx):0)+'px';
+      d.title=fmt(a)+': '+v+' evento(s)'+(dst[b]?', '+dst[b]+' destaque(s)':'');if(dst[b]){var k=document.createElement('i');k.style.height=(100*dst[b]/v)+'%';d.appendChild(k)}
+      if(per&&per[0]===a)d.className='sel';d.onclick=function(){per=[a,a+passo];lim=500;$('lt-limpa').style.display='';desenha()};h.appendChild(d)});
+    $('lt-ini').textContent=fmt(ini);$('lt-fim').textContent=fmt(fim);$('lt-per').textContent=per?('período: '+fmt(per[0])):''}
+  function desenha(){hist();var tb=document.querySelector('#tlinha tbody'),html=[],n=0,m=0;
+    ev.forEach(function(e,i){if(!passa(e,i))return;m++;if(n>=lim)return;n++;
+      var c=e.n?'<span style="background:'+(cores[e.n]||'var(--info)')+'" title="'+e.n+'"></span>':'';
+      html.push('<tr'+(e.x?' class="dest"':'')+'><td class="n">'+c+'</td><td>'+e.t+'</td><td>'+esc(e.f)+'</td><td>'+esc(e.ti)+'</td><td class="d">'+esc(e.d)+(e.a?'<br><small style="color:var(--mut)">'+esc(e.a)+'</small>':'')+'</td></tr>')});
+    tb.innerHTML=html.join('');$('lt-cont').textContent=m+' evento(s) no filtro'+(m>n?', mostrando '+n:'');$('lt-mais').style.display=m>n?'':'none'}
+  function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+  var tmr;$('lt-busca').oninput=function(){var v=this.value.toLowerCase();clearTimeout(tmr);tmr=setTimeout(function(){q=v;lim=500;desenha()},150)};
+  $('sodest').onchange=function(){so=this.checked;lim=500;desenha()};
+  $('lt-limpa').onclick=function(){per=null;this.style.display='none';desenha()};
+  $('lt-mais').onclick=function(){lim+=1000;desenha()};
+  desenha();
 })();
 </script>
 </body></html>`

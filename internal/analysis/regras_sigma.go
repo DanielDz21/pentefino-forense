@@ -86,7 +86,7 @@ func regrasSigma(c *Coleta, conj *sigma.Conjunto) ([]Achado, []Evento, ResumoSig
 				}
 				if len(linha) < 5000 && nivelSigma[r.Nivel] >= Media {
 					linha = append(linha, Evento{Horario: e.Horario, Fonte: "Sigma", Tipo: "detecção " + nivelSigma[r.Nivel].String(),
-						Descricao: r.Titulo + " | " + resumir(resumoEvento(&e), 300), Arquivo: arq, Destaque: true})
+						Descricao: r.Titulo + " | " + resumir(resumoEvento(&e), 300), Arquivo: arq, Destaque: true, Nivel: nivelSigma[r.Nivel].String()})
 				}
 			})
 			return nil
@@ -145,9 +145,6 @@ func achadoSigma(d *deteccao) Achado {
 		rec += " Falsos positivos conhecidos: " + strings.Join(r.FalsosPos, "; ") + "."
 	}
 	a := novo("sigma."+r.ID, sev, cat, tec, titulo, expl, rec)
-	if a.TecnicaNome == "" && tec != "" {
-		a.TecnicaNome = tec
-	}
 	a.Sigma = &FonteSigma{ID: r.ID, Autor: r.Autor, Arquivo: r.Arquivo, Nivel: r.Nivel, Status: r.Status,
 		Tecnicas: r.Tecnicas(), Referencias: r.Referencias, Ocorrencias: d.qtd,
 		Licenca: "Detection Rule License 1.1 (https://github.com/SigmaHQ/Detection-Rule-License)"}

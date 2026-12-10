@@ -45,6 +45,7 @@ type Resultado struct {
 	Host         map[string]any     `json:"host,omitempty"`
 	Sigma        *ResumoSigma       `json:"sigma,omitempty"`
 	Windows      *ArtefatosWindows  `json:"artefatos_windows,omitempty"`
+	Risco        Risco              `json:"risco"`
 }
 
 // Analisar executa todas as regras sobre a coleta.
@@ -178,6 +179,7 @@ func Analisar(caminho string, op Opcoes, versao string) (*Resultado, error) {
 		r.Nivel = max(r.Nivel, a.Severidade)
 	}
 	r.Veredito = veredito(r.Nivel)
+	r.Risco = CalcularRisco(r.Achados, r.Integro)
 	return r, nil
 }
 

@@ -17,6 +17,7 @@ type Evento struct {
 	Descricao string    `json:"descricao"`
 	Arquivo   string    `json:"arquivo"`
 	Destaque  bool      `json:"destaque"` // ligado a um achado médio ou mais grave
+	Nivel     string    `json:"nivel,omitempty"` // severidade do achado ou da detecção, quando houver
 }
 
 func itoa(n int) string { return strconv.Itoa(n) }
@@ -65,7 +66,7 @@ func LinhaDoTempo(c *Coleta, achados []Achado) []Evento {
 	}
 	for _, a := range achados {
 		if a.Horario != nil && a.Severidade >= Media {
-			ev = append(ev, Evento{Horario: *a.Horario, Fonte: "achado", Tipo: "achado " + a.Severidade.String(), Descricao: a.Titulo, Arquivo: firstEvid(a), Destaque: true})
+			ev = append(ev, Evento{Horario: *a.Horario, Fonte: "achado", Tipo: "achado " + a.Severidade.String(), Descricao: a.Titulo, Arquivo: firstEvid(a), Destaque: true, Nivel: a.Severidade.String()})
 		}
 	}
 	// coleta em si, para referência
