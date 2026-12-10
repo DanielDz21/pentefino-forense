@@ -156,7 +156,8 @@ if nu or mu:
 
 # ---- Atalhos: LECmd ----
 nl = jsonl("lnk.jsonl")
-ml = csv_com("TargetIDAbsolutePath")
+# o CSV do JLECmd também tem TargetIDAbsolutePath; o do LECmd não tem AppId
+ml = [r for r in csv_com("TargetIDAbsolutePath") if "AppId" not in r]
 if nl or ml:
     deles = {os.path.basename(r["SourceFile"]).lower(): r for r in ml}
     dif = []
@@ -179,7 +180,8 @@ if nl or ml:
 
 # ---- Jump Lists: JLECmd ----
 nj = jsonl("jumplist.jsonl")
-mj = csv_com("EntryNumber")
+# o CSV do MFTECmd para o $J também tem EntryNumber; o do JLECmd tem AppId
+mj = [r for r in csv_com("EntryNumber") if "AppId" in r]
 if nj or mj:
     def chave_jl(arq, numero):
         return os.path.basename(arq).lower() + "|" + str(numero).lower()

@@ -67,6 +67,14 @@ jobs:
               if a["severidade"] in ("crítica", "alta", "média"):
                   print(f"| {a['severidade']} | {a['titulo']} | {a.get('tecnica','')} |")
           PY
+          python - <<'PY'
+          import json, glob
+          r = json.load(open(glob.glob("sim/*_analise/achados.json")[0], encoding="utf-8"))
+          regras = {a["regra"] for a in r["achados"]}
+          for esperada in ("win.usn.executado_apagado", "nav.download.programa", "lnx.auditd.comando", "lnx.docker.raiz_montada"):
+              print("achado dos cenários novos:", esperada, "sim" if esperada in regras else "não")
+          print("navegadores:", r.get("navegadores"), "| linux:", r.get("artefatos_linux", {}) and {k: v for k, v in r["artefatos_linux"].items() if k != "conteineres"})
+          PY
       - name: Conferir cenários
         run: |
           echo "### Linha de base (${{ runner.os }})" >> "$GITHUB_STEP_SUMMARY"
@@ -83,15 +91,17 @@ jobs:
       - name: Conferir bodyfile com o mactime e o auditd com o ausearch (Linux)
         if: runner.os == 'Linux'
         run: |
-          mkdir -p ext && unzip -q -o sim/*.zip 'arquivos/bodyfile.txt' 'arquivos/var/log/audit/*' -d ext || true
-          linhas=$(wc -l < ext/arquivos/bodyfile.txt)
-          mactime -b ext/arquivos/bodyfile.txt -d -z UTC > mactime.csv
+          mkdir -p ext && unzip -q -o sim/*.zip '*arquivos/bodyfile.txt' '*arquivos/var/log/audit/*' -d ext || true
+          corpo=$(find ext -name bodyfile.txt | head -1)
+          audit=$(find ext -path '*/var/log/audit/audit.log' | head -1)
+          linhas=$(wc -l < "$corpo")
+          mactime -b "$corpo" -d -z UTC > mactime.csv
           echo "bodyfile: $linhas arquivo(s); mactime: $(wc -l < mactime.csv) linha(s)"
           test "$linhas" -gt 1000 && test "$(wc -l < mactime.csv)" -gt "$linhas"
           grep -q '/etc/passwd' mactime.csv
-          if [ -f ext/arquivos/var/log/audit/audit.log ] && command -v ausearch >/dev/null; then
-            ./triagem interpretar -tipo auditd ext/arquivos/var/log/audit/audit.log > auditd.jsonl
-            python lab/conferir_auditd.py ext/arquivos/var/log/audit/audit.log auditd.jsonl
+          if [ -n "$audit" ] && command -v ausearch >/dev/null; then
+            ./triagem interpretar -tipo auditd "$audit" > auditd.jsonl
+            python lab/conferir_auditd.py "$audit" auditd.jsonl
           else
             echo "auditd não gerou log nesta máquina: conferência com o ausearch pulada"
           fi

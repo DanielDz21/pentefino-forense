@@ -99,14 +99,14 @@ jobs:
           New-Item -ItemType Directory lnks | Out-Null
           Get-ChildItem "$env:ProgramData\Microsoft\Windows\Start Menu\Programs" -Recurse -Filter *.lnk |
             Group-Object Name | ForEach-Object { Copy-Item -LiteralPath $_.Group[0].FullName -Destination lnks }
-          $lnks = Get-ChildItem lnks -Filter *.lnk | ForEach-Object FullName
+          $lnks = @(Get-ChildItem lnks -Filter *.lnk | ForEach-Object FullName)
           ./triagem.exe interpretar -tipo lnk -saida nosso\lnk.jsonl @lnks
           & (exe LECmd) -d lnks --csv ezout\lnk -q
           $jl = Get-ChildItem (Join-Path $d 'arquivos\C\Users') -Recurse -Filter *.automaticDestinations-ms -ErrorAction SilentlyContinue
           if ($jl) {
             New-Item -ItemType Directory jls | Out-Null
             $jl | Group-Object Name | ForEach-Object { Copy-Item -LiteralPath $_.Group[0].FullName -Destination jls }
-            $arqs = Get-ChildItem jls | ForEach-Object FullName
+            $arqs = @(Get-ChildItem jls | ForEach-Object FullName)
             ./triagem.exe interpretar -tipo jumplist -saida nosso\jumplist.jsonl @arqs
             & (exe JLECmd) -d jls --csv ezout\jumplist -q
           }
