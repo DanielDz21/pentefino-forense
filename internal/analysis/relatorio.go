@@ -100,7 +100,7 @@ footer{color:var(--mut);font-size:12px;text-align:center;padding:20px}
 <header>
   <h1>Relatório de triagem forense</h1>
   <p>{{.M.Hostname}} · {{.M.OS}}/{{.M.Arch}} · caso <b>{{.M.CaseID}}</b> · coleta de {{t .M.Started}} UTC</p>
-  <nav style="margin-top:12px"><a href="#achados">Achados</a>{{if .R.Mudancas}}<a href="#mudancas">O que mudou</a>{{end}}<a href="#linha">Linha do tempo</a><a href="#coleta">Coleta</a><a href="comunicado_anpd_rascunho.html">Rascunho ANPD</a></nav>
+  <nav style="margin-top:12px"><a href="#achados">Achados</a>{{if .R.Mudancas}}<a href="#mudancas">O que mudou</a>{{end}}{{if .R.Windows}}{{if .R.Windows.Execucoes}}<a href="#execucoes">Programas executados</a>{{end}}{{if .R.Windows.USB}}<a href="#usb">USB</a>{{end}}{{end}}<a href="#linha">Linha do tempo</a><a href="#coleta">Coleta</a><a href="comunicado_anpd_rascunho.html">Rascunho ANPD</a></nav>
 </header>
 <main>
 <section class="card veredito" style="--n:var(--{{cls .R.Nivel}})">
@@ -152,6 +152,21 @@ footer{color:var(--mut);font-size:12px;text-align:center;padding:20px}
 {{range .R.Mudancas}}<tr><td><span class="sev {{cls .Peso}}">{{.Peso}}</span></td><td>{{.Categoria}}</td><td>{{.Tipo}}</td><td class="d">{{.Item}}</td><td>{{.Arquivo}}</td></tr>{{end}}
 </tbody></table></div></section>
 {{end}}
+
+{{with .R.Windows}}{{if .Execucoes}}
+<section class="card" id="execucoes"><h2>Programas executados ou presentes ({{len .Execucoes}} registros)</h2>
+<p class="ajuda">Reúne Prefetch, Amcache, Shimcache, BAM e UserAssist, lidos diretamente dos arquivos coletados{{if .Hives}} (hives: {{range $i, $h := .Hives}}{{if $i}}; {{end}}{{$h}}{{end}}){{end}}. O significado do horário muda conforme a fonte: veja a coluna "tipo". Shimcache e Amcache provam que o arquivo existiu, não necessariamente que rodou.{{if gt (len .Execucoes) 3000}} Aqui aparecem os 3.000 mais recentes; a lista completa está em execucoes.csv.{{end}}</p>
+<input type="search" placeholder="Filtrar (ex.: temp, psexec, nome do usuário)…" data-alvo="texec">
+<div class="tabela"><table id="texec"><thead><tr><th style="width:150px">Horário (UTC)</th><th>Tipo</th><th>Fonte</th><th>Caminho</th><th>Execuções</th><th>Usuário</th><th>Detalhe</th></tr></thead><tbody>
+{{range $i, $x := .Execucoes}}{{if lt $i 3000}}<tr><td>{{t $x.Horario}}</td><td>{{$x.TipoHorario}}</td><td>{{$x.Fonte}}</td><td class="d">{{$x.Caminho}}</td><td>{{if $x.Execucoes}}{{$x.Execucoes}}{{end}}</td><td>{{$x.Usuario}}</td><td class="d">{{$x.Detalhe}}{{if $x.SHA1}} sha1 {{$x.SHA1}}{{end}}</td></tr>{{end}}{{end}}
+</tbody></table></div></section>
+{{end}}{{if .USB}}
+<section class="card" id="usb"><h2>Dispositivos de armazenamento USB ({{len .USB}})</h2>
+<p class="ajuda">Dispositivos já conectados, segundo o registro (USBSTOR). Útil para avaliar vazamento de dados por mídia removível.</p>
+<div class="tabela"><table><thead><tr><th>Dispositivo</th><th>Serial</th><th>Primeira conexão (UTC)</th><th>Última conexão (UTC)</th><th>Última remoção (UTC)</th></tr></thead><tbody>
+{{range .USB}}<tr><td class="d">{{if .Nome}}{{.Nome}}{{else}}{{.Dispositivo}}{{end}}</td><td>{{.Serial}}</td><td>{{t .Primeira}}</td><td>{{t .Ultima}}</td><td>{{t .Remocao}}</td></tr>{{end}}
+</tbody></table></div></section>
+{{end}}{{end}}
 
 <section class="card" id="linha"><h2>Linha do tempo ({{len .Eventos}} eventos)</h2>
 <p class="ajuda">Horários em UTC. Reúne início de processos, eventos do sistema, modificação de arquivos, execuções (Prefetch) e os achados com horário. Linhas em destaque correspondem a achados.{{if .Cortados}} {{.Cortados}} eventos mais antigos foram omitidos aqui; a lista completa está em linha_do_tempo.csv.{{end}}</p>

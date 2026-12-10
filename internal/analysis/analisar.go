@@ -44,6 +44,7 @@ type Resultado struct {
 	TotalIOCs    int                `json:"total_iocs,omitempty"`
 	Host         map[string]any     `json:"host,omitempty"`
 	Sigma        *ResumoSigma       `json:"sigma,omitempty"`
+	Windows      *ArtefatosWindows  `json:"artefatos_windows,omitempty"`
 }
 
 // Analisar executa todas as regras sobre a coleta.
@@ -72,6 +73,11 @@ func Analisar(caminho string, op Opcoes, versao string) (*Resultado, error) {
 	switch c.SO() {
 	case "windows":
 		r.Achados = regrasWindows(c)
+		art, as, linha, av := artefatosWindows(c)
+		r.Windows = &art
+		r.Achados = append(r.Achados, as...)
+		r.Avisos = append(r.Avisos, av...)
+		linhaSigma = append(linhaSigma, linha...)
 		if !op.SemSigma {
 			conj, err := sigma.Embutido()
 			if err != nil {
@@ -90,7 +96,8 @@ func Analisar(caminho string, op Opcoes, versao string) (*Resultado, error) {
 					r.Avisos = append(r.Avisos, "Regra Sigma ignorada: "+rc.Motivo)
 				}
 			}
-			r.Sigma, linhaSigma = &res, linha
+			r.Sigma = &res
+			linhaSigma = append(linhaSigma, linha...)
 		}
 	case "linux":
 		r.Achados = regrasLinux(c)
@@ -218,6 +225,23 @@ func (r *Resultado) Gravar(dir string, coleta string) ([]string, error) {
 	}
 	if err := grava("linha_do_tempo.csv", func(f *os.File) error { return EscreverLinhaTempoCSV(f, r.Eventos) }); err != nil {
 		return gerados, err
+	}
+	if r.Windows != nil && len(r.Windows.Execucoes) > 0 {
+		if err := grava("execucoes.csv", func(f *os.File) error {
+			w := csv.NewWriter(f)
+			_ = w.Write([]string{"horario_utc", "tipo_horario", "fonte", "programa", "caminho", "execucoes", "usuario", "sha1", "detalhe", "arquivo"})
+			for _, x := range r.Windows.Execucoes {
+				t := ""
+				if !x.Horario.IsZero() {
+					t = x.Horario.Format(time.RFC3339)
+				}
+				_ = w.Write([]string{t, x.TipoHorario, x.Fonte, x.Programa, x.Caminho, fmt.Sprint(x.Execucoes), x.Usuario, x.SHA1, x.Detalhe, x.Arquivo})
+			}
+			w.Flush()
+			return w.Error()
+		}); err != nil {
+			return gerados, err
+		}
 	}
 	if len(r.Mudancas) > 0 {
 		if err := grava("mudancas_linha_de_base.csv", func(f *os.File) error {

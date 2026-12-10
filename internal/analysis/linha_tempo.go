@@ -58,7 +58,7 @@ func LinhaDoTempo(c *Coleta, achados []Achado) []Evento {
 		if strings.HasPrefix(e.File, "arquivos/") && !e.SourceMTime.IsZero() {
 			tipo := "arquivo coletado modificado"
 			if strings.HasSuffix(strings.ToLower(e.File), ".pf") {
-				tipo = "execução (Prefetch)"
+				continue // as execuções vêm do conteúdo do Prefetch (até 8 horários por arquivo)
 			}
 			add(e.SourceMTime, "arquivos", tipo, e.Source, e.File)
 		}
