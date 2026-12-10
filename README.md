@@ -7,7 +7,7 @@
 Um único executável que, em minutos, coleta as evidências de um incidente na ordem certa, com hash e cadeia de custódia,<br>
 e entrega um <b>relatório de triagem em português</b> que diz o que é suspeito, por quê e o que fazer.
 
-![Go](https://img.shields.io/badge/Go-1.22%2B-00ADD8?logo=go&logoColor=white)
+![Go](https://img.shields.io/badge/Go-1.26%2B-00ADD8?logo=go&logoColor=white)
 ![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011%20%7C%20Server%202016%2B-0078D6?logo=windows&logoColor=white)
 ![Linux](https://img.shields.io/badge/Linux-Debian%20%7C%20Ubuntu%20%7C%20RHEL-FCC624?logo=linux&logoColor=black)
 ![Dependências](https://img.shields.io/badge/depend%C3%AAncias-2%20(yaml.v3%2C%20age)-success)
@@ -566,7 +566,7 @@ O desenho completo, com as decisões de projeto e o plano de validação em labo
 
 ## 🔨 Compilar a partir do código
 
-Requer [Go](https://go.dev/dl/) 1.22 ou superior. As dependências externas são [`filippo.io/age`](https://github.com/FiloSottile/age) (BSD) e [`gopkg.in/yaml.v3`](https://github.com/go-yaml/yaml) (licenças MIT e Apache 2.0): a primeira cifra o pacote, a segunda lê as definições de artefatos.
+Requer [Go](https://go.dev/dl/) 1.26 ou superior. As dependências externas são [`filippo.io/age`](https://github.com/FiloSottile/age) (BSD) e [`gopkg.in/yaml.v3`](https://github.com/go-yaml/yaml) (licenças MIT e Apache 2.0): a primeira cifra o pacote, a segunda lê as definições de artefatos.
 
 ```bash
 git clone https://github.com/DanielDz21/triagem-forense.git

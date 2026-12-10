@@ -65,12 +65,14 @@ type Manifest struct {
 	Profile    string `json:"perfil"`
 	// ProfileDescription e ProfileQuestions vêm dos perfis por cenário: dizem
 	// para que a coleta foi feita e a quais perguntas ela deve responder.
-	ProfileDescription string    `json:"perfil_descricao,omitempty"`
-	ProfileQuestions   []string  `json:"perfil_perguntas,omitempty"`
-	LocalTZ            string    `json:"fuso_local"`
-	Started            time.Time `json:"inicio_utc"`
-	Finished           time.Time `json:"fim_utc"`
-	Entries            []Entry   `json:"artefatos"`
+	ProfileDescription string   `json:"perfil_descricao,omitempty"`
+	ProfileQuestions   []string `json:"perfil_perguntas,omitempty"`
+	// DisparadoPor identifica quem iniciou a coleta à distância (triagem remoto).
+	DisparadoPor string    `json:"disparado_por,omitempty"`
+	LocalTZ      string    `json:"fuso_local"`
+	Started      time.Time `json:"inicio_utc"`
+	Finished     time.Time `json:"fim_utc"`
+	Entries      []Entry   `json:"artefatos"`
 	// Definicoes lista os arquivos de definição de artefatos usados, com hash,
 	// para que outro examinador saiba exatamente o que foi mandado coletar.
 	Definicoes []DefinitionSource `json:"definicoes,omitempty"`

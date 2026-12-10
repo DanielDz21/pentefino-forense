@@ -28,6 +28,9 @@ func WriteCustody(dir string, m *Manifest, manifestSHA string) error {
 	line("Sistema operacional", m.OS+" / "+m.Arch)
 	line("Usuário de execução", m.RunAsUser)
 	line("Privilégio administrativo", simNao(m.Privileged))
+	if m.DisparadoPor != "" {
+		line("Disparo remoto", m.DisparadoPor)
+	}
 	line("Fuso horário do equipamento", m.LocalTZ)
 
 	b.WriteString("\n3. AQUISIÇÃO\n")

@@ -57,6 +57,8 @@ func main() {
 		err = cmdPerfis(os.Args[2:])
 	case "analisar":
 		err = cmdAnalyze(os.Args[2:])
+	case "remoto":
+		err = cmdRemoto(os.Args[2:])
 	case "enviar":
 		err = cmdEnviar(os.Args[2:])
 	case "decifrar":
@@ -90,6 +92,7 @@ Comandos:
   coletar     executa a coleta no equipamento atual
   verificar   confere a integridade de uma coleta (pasta ou .zip)
   analisar    gera relatório de triagem, linha do tempo e rascunho ANPD de uma coleta
+  remoto      coleta em várias máquinas por SSH ou WinRM, em paralelo, sem deixar o binário nelas
   enviar      manda um pacote para uma URL pré-assinada (S3, MinIO, Azure, GCS) ou pasta de rede
   decifrar    abre um pacote cifrado (.zip.age) com a chave privada da equipe
   chaves      gera o par de chaves para assinar pacotes de evidência
@@ -160,6 +163,7 @@ func cmdCollect(args []string) (err error) {
 	cifrar := fs.String("cifrar", "", "chave pública de cifragem da equipe (age1... ou arquivo, de \"triagem chaves -cifragem\"): o pacote sai cifrado (.zip.age) e as cópias em claro são apagadas")
 	enviar := fs.String("enviar", "", "ao final, envia o pacote: URL https pré-assinada para PUT (S3, MinIO, Azure Blob, GCS; use {arquivo} no caminho para mandar também hash e assinatura) ou pasta de rede")
 	enviarHTTP := fs.Bool("enviar-http", false, "aceita destino http://, sem TLS (só para laboratório)")
+	disparadoPor := fs.String("disparado-por", "", "quem disparou a coleta à distância (preenchido pelo \"triagem remoto\"); vai para a cadeia de custódia")
 	silencioso := fs.Bool("silencioso", false, "não escreve no console (para disparo por GPO, Intune ou agendador); o progresso fica em coleta.log")
 	_ = fs.Parse(args)
 	var priv ed25519.PrivateKey
@@ -244,7 +248,7 @@ func cmdCollect(args []string) (err error) {
 		CaseID: *caseID, Examiner: *examiner, Notes: *notes,
 		Hostname: host, OS: runtime.GOOS, Arch: runtime.GOARCH,
 		RunAsUser: runAs, Privileged: isPrivileged(), Profile: nomePerfil(prof, cenario),
-		LocalTZ: zone, Started: start, Definicoes: fontes,
+		LocalTZ: zone, Started: start, Definicoes: fontes, DisparadoPor: *disparadoPor,
 	}
 
 	lg.Printf("%s %s | caso %s | responsável %s", toolName, version, *caseID, *examiner)

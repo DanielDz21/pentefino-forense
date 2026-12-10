@@ -84,6 +84,61 @@ jobs:
           # 4) pasta de rede: o pacote e os arquivos que o acompanham, relidos e conferidos
           ./triagem enviar "$PWD/rede/caso" "$pacote"
           (cd cifrada && for f in *; do case "$f" in *.envio.json) ;; *) cmp "$f" "../rede/caso/$f" ;; esac; done)
+      - name: Coleta remota por SSH em 5 máquinas, sem sobrar nada nelas (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          lab/remoto/subir.sh 5
+          ./triagem remoto -caso REMOTO-${{ github.run_number }} -responsavel "GitHub Actions" -perfil volateis -sudo \
+            -alvos lab/remoto/tmp/alvos.txt -chave-ssh lab/remoto/tmp/chave -hosts-conhecidos lab/remoto/tmp/known_hosts -aceitar-chave-nova \
+            -chave chaves/triagem_chave_privada.pem -saida remota
+          test "$(ls remota/*/*.zip | wc -l)" = 5
+          for z in remota/*/*.zip; do
+            ./triagem verificar -chave-publica chaves/triagem_chave_publica.pem "$z" | tail -1
+            unzip -p "$z" '*cadeia_de_custodia.txt' | grep -q "Disparo remoto:.*GitHub Actions.*por ssh, como analista"
+          done
+          # nenhuma máquina ficou com o binário, a pasta temporária ou processo do coletor
+          for i in 1 2 3 4 5; do
+            test -z "$(docker exec triagem-alvo-$i sh -c 'find / -xdev \( -name "triagem*" -o -name ".triagem*" \) 2>/dev/null; pgrep triagem')"
+          done
+          # chave de máquina que mudou é recusada; a coleta segue nas outras e o comando sai com erro
+          docker exec triagem-alvo-5 sh -c 'rm /etc/ssh/ssh_host_* && ssh-keygen -A >/dev/null' && docker restart triagem-alvo-5 && sleep 3
+          if ./triagem remoto -caso REMOTO-B -responsavel "GitHub Actions" -perfil volateis -alvos lab/remoto/tmp/alvos.txt \
+            -chave-ssh lab/remoto/tmp/chave -hosts-conhecidos lab/remoto/tmp/known_hosts -saida remota2 > remoto2.log; then echo "chave trocada foi aceita"; exit 1; fi
+          grep -q "CHAVE DA MÁQUINA MUDOU" remoto2.log
+          test "$(ls remota2/*/*.zip | wc -l)" = 4
+          lab/remoto/subir.sh parar
+      - name: Coleta remota por WinRM, sem sobrar nada na máquina (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $senha = "Tr1agem-" + [guid]::NewGuid().ToString("N").Substring(0, 16) + "!"
+          net user triagemlab $senha /add | Out-Null
+          net localgroup Administrators triagemlab /add | Out-Null
+          reg add HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System /v LocalAccountTokenFilterPolicy /t REG_DWORD /d 1 /f | Out-Null
+          Enable-PSRemoting -Force -SkipNetworkProfileCheck | Out-Null
+          $cert = New-SelfSignedCertificate -DnsName localhost -CertStoreLocation Cert:\LocalMachine\My
+          New-Item -Path WSMan:\localhost\Listener -Transport HTTPS -Address * -CertificateThumbPrint $cert.Thumbprint -Force | Out-Null
+          $impressao = ([BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash($cert.RawData)) -replace '-', '').ToLower()
+          $env:TRIAGEM_SENHA = $senha
+          # sem a impressão, o certificado autoassinado é recusado
+          ./triagem remoto -caso WINRM-A -responsavel "GitHub Actions" -perfil volateis -saida remota0 winrm://triagemlab@localhost
+          if ($LASTEXITCODE -eq 0) { throw "certificado não validado foi aceito" }
+          ./triagem remoto -caso WINRM-${{ github.run_number }} -responsavel "GitHub Actions" -perfil volateis -winrm-impressao $impressao -saida remota winrm://triagemlab@localhost
+          if ($LASTEXITCODE -ne 0) { throw "a coleta remota por WinRM falhou" }
+          $zip = Get-ChildItem remota\localhost\*.zip
+          ./triagem verificar $zip.FullName
+          if ($LASTEXITCODE -ne 0) { throw "pacote não íntegro" }
+          Expand-Archive $zip.FullName -DestinationPath aberto-winrm
+          $custodia = Get-ChildItem aberto-winrm -Recurse -Filter cadeia_de_custodia.txt | Get-Content -Raw
+          if ($custodia -notmatch "Disparo remoto:.*por winrm, como triagemlab") { throw "custódia sem o disparo remoto" }
+          if ($custodia -notmatch "Privilégio administrativo:\s+sim") { throw "a coleta remota não rodou como administrador" }
+          if (Get-ChildItem "$env:SystemRoot\Temp" -Filter "triagem-*" -ErrorAction SilentlyContinue) { throw "sobrou pasta temporária" }
+          if (Get-Process triagem -ErrorAction SilentlyContinue | Where-Object { $_.Id -ne $PID -and $_.SessionId -eq 0 }) { throw "sobrou processo do coletor" }
+          # senha errada é recusada
+          $env:TRIAGEM_SENHA = "errada"
+          ./triagem remoto -caso WINRM-B -responsavel "GitHub Actions" -perfil volateis -winrm-impressao $impressao -saida remota3 winrm://triagemlab@localhost
+          if ($LASTEXITCODE -eq 0) { throw "senha errada foi aceita" }
+          exit 0
       - name: O pacote cifrado abre com a ferramenta age (Linux)
         if: runner.os == 'Linux'
         run: |
