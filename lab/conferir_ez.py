@@ -211,7 +211,7 @@ if os.path.exists(corpo) and mm:
         t = ts(s)
         return int(t.timestamp()) if t else 0
 
-    dif, vistos = [], set()
+    dif, vistos, desempate = [], set(), []
     with open(corpo, encoding="utf-8") as f:
         for linha in f:
             c = linha.rstrip("\n").split("|")
@@ -235,6 +235,22 @@ if os.path.exists(corpo) and mm:
                         and (("(deleted)" in c[1]) == (r["InUse"] != "True")):
                     ok = True
                     break
+            if not ok and not c[3].startswith("d") and "(deleted)" not in c[1]:
+                # Só o tamanho difere? Em arquivo com vários fluxos espalhados por registros de
+                # extensão (compactação WOF), o MFTECmd às vezes informa o tamanho do fluxo com
+                # nome. O desempate é o próprio sistema de arquivos: vale quem bate com ele.
+                sem_tam = False
+                for r in candidatos:
+                    dele = (seg(r["LastAccess0x10"]), seg(r["LastModified0x10"]), seg(r["LastRecordChange0x10"]), seg(r["Created0x10"]))
+                    if dele == nosso_reg and r["FileName"].lower() == caminho.rsplit("\\", 1)[-1] and r["InUse"] == "True":
+                        sem_tam = True
+                try:
+                    no_disco = os.path.getsize(c[1])
+                except OSError:
+                    no_disco = -1
+                if sem_tam and no_disco == int(c[6]):
+                    desempate.append(f"{c[1]}: {c[6]} bytes no disco e no nosso, {candidatos[0]['FileSize']} no MFTECmd")
+                    ok = True
             if not ok:
                 r = candidatos[0]
                 dif.append(f"{ent}-{seq}: nós {linha.strip()} | MFTECmd {r['ParentPath']}\\{r['FileName']} tam {r['FileSize']} "
@@ -242,6 +258,7 @@ if os.path.exists(corpo) and mm:
     faltam = [k for k in deles if k not in vistos]
     confere("Bodyfile da $MFT x MFTECmd", not dif and not faltam,
             f"{len(vistos)} registros nossos, {len(deles)} do MFTECmd" + (f"; {len(faltam)} só no MFTECmd, ex.: {faltam[:3]}" if faltam else "")
+            + (f"; {len(desempate)} tamanho(s) em que o MFTECmd difere de nós e do sistema de arquivos, ex.: {desempate[0]}" if desempate else "")
             + ("; " + "; ".join(dif[:6]) + f" (total {len(dif)})" if dif else ""))
 else:
     print("AVISO Bodyfile: $MFT não coletada ou MFTECmd sem saída")
