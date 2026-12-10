@@ -13,12 +13,14 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 - `-silencioso`, para disparo por GPO, Intune ou agendador.
 - Leitor NTFS em modo bruto com suporte a `$ATTRIBUTE_LIST` (MFT e arquivos muito fragmentados), diretórios grandes, streams nomeados e trechos esparsos. Novo tipo de coleta `ntfs:` nas definições.
 - Novos artefatos no perfil completo do Windows: `ntfs.usnjrnl` (`$UsnJrnl:$J`, sem o trecho esparso inicial) e `ntfs.logfile` (`$LogFile`).
+- Workflow `memoria.yml`: captura real de RAM com AVML 0.21 e WinPmem 4.0 no GitHub Actions, conferida pelo Volatility 3 e pela presença do identificador do caso na imagem.
 - Licença Apache 2.0, `NOTICE`, política de segurança, guia de contribuição e este histórico.
 
 ### Corrigido
 
 - A cópia da `$MFT` falhava em volumes com a MFT muito fragmentada (`$ATTRIBUTE_LIST`).
 - Leituras do volume bruto agora são sempre alinhadas a 4 KB, exigência do Windows em discos de setor nativo de 4 KB.
+- Captura de RAM com o AVML atual (v0.15 em diante, que usa `avml acquire <arquivo>`); antes falhava com "unrecognized subcommand".
 - Expansão de `%VAR%` não entra mais em laço quando o valor da variável contém `%`.
 
 ### Alterado
