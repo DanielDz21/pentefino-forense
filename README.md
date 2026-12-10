@@ -13,8 +13,10 @@ e entrega um <b>relatório de triagem em português</b> que diz o que é suspeit
 ![Dependências](https://img.shields.io/badge/depend%C3%AAncias-2%20(yaml.v3%2C%20age)-success)
 ![Licença](https://img.shields.io/badge/licen%C3%A7a-Apache%202.0-blue)
 [![CI](https://github.com/DanielDz21/triagem-forense/actions/workflows/ci.yml/badge.svg)](https://github.com/DanielDz21/triagem-forense/actions/workflows/ci.yml)
-![Versão](https://img.shields.io/badge/vers%C3%A3o-0.2.0-blue)
+![Versão](https://img.shields.io/badge/vers%C3%A3o-1.0.0-blue)
 ![Status](https://img.shields.io/badge/status-prova%20de%20conceito-orange)
+
+**Português** • [English](README.en.md) • [Início rápido em 5 minutos](docs/INICIO_RAPIDO.md) • [Playbooks por cenário](docs/PLAYBOOKS.md)
 
 [O problema](#-o-problema) •
 [Diferenciais](#-o-que-o-torna-diferente) •
@@ -74,6 +76,9 @@ Ferramentas consagradas como KAPE, Velociraptor, CyLR e UAC são excelentes para
 | 🖧 **Coleta remota** | `triagem remoto` coleta em várias máquinas em paralelo, por SSH (Linux) e WinRM (Windows): leva o binário, coleta, traz o pacote conferindo o hash e apaga o que levou. Quem disparou fica na cadeia de custódia. Ver [docs/REMOTO.md](docs/REMOTO.md); para disparar por Ansible, PsExec, GPO ou Intune, [docs/DISPARO.md](docs/DISPARO.md). |
 | 🧮 **Consolidação entre máquinas** | `triagem consolidar` cruza as coletas de um incidente: máquinas por ordem de risco, o que é raro (existe em uma só entre as parecidas) e em quais máquinas cada indicador apareceu. |
 | 📤 **Envio do pacote** | Com `-enviar`, o pacote vai para uma URL pré-assinada (S3, MinIO, Azure Blob, GCS) ou para uma pasta de rede. Repete a tentativa quando a rede cai e confere o que chegou ao destino; a assinatura da URL nunca aparece em tela, log ou recibo. |
+| 🔄 **Exportação** | `triagem exportar` leva a linha do tempo e os achados para o Timesketch, o Elastic/OpenSearch/Wazuh (ECS 8.11), o formato `l2tcsv` do log2timeline e o bodyfile do `mactime`. A CI importa de verdade em cada um. Ver [docs/EXPORTACAO.md](docs/EXPORTACAO.md). |
+| 📄 **Relatório técnico em PDF** | Além do relatório HTML, a análise grava `relatorio_tecnico.pdf`, organizado pelas fases do NIST SP 800-86 (coleta, exame, análise e relato), com o SHA-256 de cada artefato em anexo: é o documento para anexar a laudo, chamado ou registro do incidente. |
+| 🧾 **Release verificável** | Build reproduzível (o mesmo commit gera os mesmos binários, byte a byte), SBOM CycloneDX e `SHA256SUMS` assinado em cada release. Ver [docs/RELEASE.md](docs/RELEASE.md). |
 | ✅ **Verificação posterior** | O comando `verificar` recalcula os hashes e aponta qualquer arquivo alterado, removido ou acrescentado depois da coleta. |
 | 🛡️ **Resistente a adulteração local** | Só executa programas de diretórios do sistema, com `PATH` controlado. No Linux, processos e conexões são lidos direto do `/proc`, sem depender de `ps` ou `ss`, que um atacante pode ter trocado. |
 | 👻 **Detecta binários apagados** | No Linux, calcula o hash do executável de cada processo via `/proc/<pid>/exe`, o que funciona mesmo depois que o malware apagou o próprio arquivo do disco. |
@@ -83,9 +88,11 @@ Ferramentas consagradas como KAPE, Velociraptor, CyLR e UAC são excelentes para
 
 ## 🚀 Início rápido
 
+> Primeira vez? O [início rápido em 5 minutos](docs/INICIO_RAPIDO.md) leva da suspeita ao relatório sem pressupor experiência. Já sabe o tipo de incidente? Vá aos [playbooks por cenário](docs/PLAYBOOKS.md).
+
 ### 1. Obtenha o executável
 
-Baixe o binário do seu sistema na página de [Releases](../../releases) e confira o hash com o arquivo `SHA256SUMS` publicado junto:
+Baixe o binário do seu sistema na página de [Releases](../../releases) e confira o hash com o arquivo `SHA256SUMS` publicado junto (a assinatura dele e a reprodução do build estão em [docs/RELEASE.md](docs/RELEASE.md)):
 
 | Sistema | Arquivo |
 |---|---|
@@ -165,6 +172,7 @@ erro: RESULTADO: 2 divergência(s) encontrada(s)
 | `triagem coletar [opções]` | Executa a coleta no equipamento atual |
 | `triagem verificar [-chave-publica chave.pem] <pasta ou .zip>` | Confere a integridade de uma coleta e, se houver, a assinatura e o carimbo do tempo |
 | `triagem analisar [-base BASE.zip] [-ioc iocs.txt] [-yara regras.yar] [-sigma pasta] [-sem-sigma] <coleta>` | Gera relatório, linha do tempo, nota de risco e rascunho ANPD de uma coleta (o `coletar` já faz isso ao final) |
+| `triagem exportar [-formato timesketch,ecs,ecs-bulk,l2tcsv,bodyfile] [-saida pasta] <coleta>` | Exporta a linha do tempo e os achados para Timesketch, Elastic (ECS), log2timeline e `mactime` ([docs/EXPORTACAO.md](docs/EXPORTACAO.md)) |
 | `triagem interpretar [-tipo ...] [-sigma] <arquivo>...` | Lê artefatos avulsos (`.evtx`, `.pf`, hives do registro, `$UsnJrnl:$J`, `.lnk`, Jump Lists, bancos SQLite, wtmp/btmp, `audit.log`) e escreve JSON, um objeto por linha |
 | `triagem chaves -saida pasta` | Gera o par de chaves da equipe para assinar pacotes |
 | `triagem assinar -chave chave.pem [-tsa padrao] <pacote.zip>` | Assina um pacote e obtém carimbo do tempo RFC 3161 |
@@ -412,6 +420,7 @@ SRV-WEB01_INC-2027-001_20270115T120000Z.zip.sig        ← assinatura (com -chav
 SRV-WEB01_INC-2027-001_20270115T120000Z.zip.tsr        ← carimbo do tempo (com -tsa)
 SRV-WEB01_INC-2027-001_20270115T120000Z_analise/       ← fora do pacote de evidência
 ├── relatorio.html                ← relatório de triagem
+├── relatorio_tecnico.pdf         ← relatório técnico pelas fases do NIST SP 800-86, com anexo de hashes
 ├── achados.json
 ├── linha_do_tempo.csv
 ├── execucoes.csv, arquivos_recentes.csv, usn.csv   ← Windows
@@ -577,13 +586,16 @@ git clone https://github.com/DanielDz21/triagem-forense.git
 cd triagem-forense
 
 go test ./...          # roda os testes automatizados
-./build.sh v0.1.0      # gera dist/ para Windows e Linux (amd64 e arm64) com SHA256SUMS
+./build.sh v1.0.0      # gera dist/ para Windows e Linux (amd64 e arm64), o SBOM e o SHA256SUMS
 ```
+
+O build é reproduzível: o mesmo commit gera os mesmos binários, byte a byte, em qualquer máquina. Veja [docs/RELEASE.md](docs/RELEASE.md).
 
 ### Integração contínua e releases
 
 - **CI** ([ci.yml](.github/workflows/ci.yml)): a cada push, roda os testes e executa uma coleta completa de verdade em Windows e Linux, seguida do `verificar`. O manifesto de cada coleta fica disponível como artefato da execução.
-- **Release** ([release.yml](.github/workflows/release.yml)): ao publicar uma release no GitHub (ex.: tag `v0.2.0`), os binários de todas as plataformas são compilados e anexados automaticamente, com o `SHA256SUMS`.
+- **Release** ([release.yml](.github/workflows/release.yml)): ao publicar uma release no GitHub (ex.: tag `v0.2.0`), os binários de todas as plataformas são compilados e anexados automaticamente, com o SBOM (CycloneDX) e o `SHA256SUMS` assinado com a chave de release.
+- **Interoperabilidade** ([interoperabilidade.yml](.github/workflows/interoperabilidade.yml)): importa a exportação num Timesketch, num Elasticsearch com o ECS em modo estrito e num OpenSearch, e abre o bodyfile no `mactime`.
 
 Para compilar só para o seu sistema: `go build -o triagem ./cmd/triagem`.
 
@@ -634,6 +646,9 @@ O plano completo até a v1.0.0, com o estado de cada entrega, está em [docs/PLA
 - [x] Histórico e downloads de Chrome, Edge, Brave e Firefox (leitor próprio de SQLite)
 - [x] Linux: wtmp/btmp, auditd, bodyfile para o `mactime` e inventário do Docker
 - [x] Definições de artefatos em YAML, personalizáveis pela equipe sem recompilar
+- [x] Exportação para Timesketch, Elastic (ECS), log2timeline e `mactime`
+- [x] Relatório técnico em PDF pelas fases do NIST SP 800-86
+- [x] Build reproduzível, SBOM e `SHA256SUMS` assinado nas releases
 - [ ] Assinatura de código do executável (Authenticode)
 
 ## 🎓 Contexto acadêmico

@@ -40,7 +40,7 @@ fim deste arquivo).
 
 ```sh
 go build -o triagem ./cmd/triagem   # binário local
-./build.sh v0.5.0                   # binários de release em dist/ + SHA256SUMS
+./build.sh v1.0.0                   # binários de release em dist/ + SBOM + SHA256SUMS (build reproduzível)
 gofmt -l .                          # precisa sair vazio (a CI confere)
 go vet ./...
 go test ./...
@@ -50,7 +50,7 @@ go test ./internal/artefatos/evtx -fuzz FuzzChunk -fuzztime 60s   # fuzzing dos 
 
 Subcomandos: `coletar`, `verificar`, `listar` (`-so windows -markdown` gera a
 tabela de docs/DESENHO.md), `analisar`, `interpretar` (artefato solto para
-JSON lines), `chaves`, `assinar`, `decifrar`, `enviar`, `remoto`, `consolidar`, `definicoes`, `perfis`, `versao`.
+JSON lines), `exportar`, `chaves`, `assinar`, `decifrar`, `enviar`, `remoto`, `consolidar`, `definicoes`, `perfis`, `versao`.
 
 ## Mapa do código
 
@@ -68,15 +68,18 @@ JSON lines), `chaves`, `assinar`, `decifrar`, `enviar`, `remoto`, `consolidar`, 
 | `internal/artefatos/evtx/` | Leitor EVTX próprio (BinXML) |
 | `internal/artefatos/prefetch/` | Prefetch v17 a v31, incluindo MAM/LZXPRESS Huffman |
 | `internal/artefatos/registro/` | Leitor regf com replay de .LOG1/.LOG2; Shimcache, Amcache, UserAssist, BAM, serviços, autoexecução, USB |
-| `internal/artefatos/usn/`, `mft/` | Diário USN (`$UsnJrnl:$J`) e árvore de diretórios da `$MFT` |
+| `internal/artefatos/usn/`, `mft/` | Diário USN (`$UsnJrnl:$J`); `$MFT`: árvore de diretórios, datas e tamanho, juntando nome longo e conteúdo de registros de extensão |
 | `internal/artefatos/lnk/`, `jumplist/` | Atalhos (MS-SHLLINK) e Jump Lists (CFB + DestList; customDestinations) |
 | `internal/artefatos/sqlite/` | Leitor próprio de SQLite, só leitura, com `-wal` (histórico de navegadores); sem dependência externa |
 | `internal/artefatos/utmp/`, `auditd/` | wtmp/btmp/utmp e log do auditd (Linux) |
 | `internal/sigma/` | Motor Sigma; `regras/sigmahq.zip` embutido (2.080 regras, DRL 1.1; `gerar_pacote.go` regenera; o zip tem exceção no .gitignore) |
 | `internal/analysis/` | Análise do pacote: regras próprias Win/Linux, Sigma, IOC/YARA, linha de base, linha do tempo, risco, relatório HTML, rascunho ANPD |
+| `internal/analysis/exportar.go` | `triagem exportar`: Timesketch, ECS (8.11), l2tcsv e bodyfile (no Windows, da `$MFT`); docs/EXPORTACAO.md |
+| `internal/analysis/laudo.go`, `internal/pdf/` | `relatorio_tecnico.pdf` pelas fases do NIST SP 800-86; gerador de PDF próprio (fontes padrão, WinAnsi) |
+| `cmd/sbom/` | SBOM CycloneDX lido dos binários; usado pelo `build.sh`. Módulo novo precisa de licença registrada nele e no NOTICE |
 | `internal/analysis/consolidar.go` | `triagem consolidar`: ranking por risco, raridade entre máquinas e IOC por máquina |
 | `lab/` | Laboratório: `simular`/`limpar` com 15 cenários Windows e 13 Linux (W14 e L10 a L12 opcionais: pedem Python, Docker ou auditd), `conferir.py`, `conferir_ez.py`, `conferir_auditd.py`, `gerar_historico.py`, ROTEIRO.md |
-| `docs/` | DESENHO (arquitetura), ANALISE, DEFINICOES, ASSINATURA, GUIA_EQUIPES, PLANO |
+| `docs/` | DESENHO (arquitetura), ANALISE, DEFINICOES, ASSINATURA, GUIA_EQUIPES, INICIO_RAPIDO, PLAYBOOKS, EXPORTACAO, RELEASE, PLANO; `README.en.md` na raiz (manter em dia com o README) |
 
 ## Regras de qualidade
 
@@ -98,16 +101,25 @@ JSON lines), `chaves`, `assinar`, `decifrar`, `enviar`, `remoto`, `consolidar`, 
 | `ci.yml` | govulncheck, gofmt, vet e testes em windows-latest e ubuntu-latest, coleta real assinada com TSA + `verificar` |
 | `laboratorio.yml` | Roda os cenários de ataque e a linha de base (push na main ou manual); no Linux abre o bodyfile no `mactime` e compara o auditd com o `ausearch` |
 | `memoria.yml` | Captura real de RAM com AVML e WinPmem e confere com Volatility 3 |
-| `conferencia.yml` | Compara `interpretar` com PECmd, AppCompatCacheParser, AmcacheParser, EvtxECmd, MFTECmd, LECmd e JLECmd no Windows |
-| `release.yml` | Compila e anexa binários quando o mantenedor publica a release |
+| `conferencia.yml` | Compara `interpretar` com PECmd, AppCompatCacheParser, AmcacheParser, EvtxECmd, MFTECmd, LECmd e JLECmd no Windows, e o bodyfile da `$MFT` com o MFTECmd |
+| `interoperabilidade.yml` | Importa a exportação num Timesketch, num Elasticsearch com ECS estrito e num OpenSearch; `mactime` e colunas do l2tcsv |
+| `release.yml` | Compila, gera o SBOM, assina o `SHA256SUMS` (segredo `CHAVE_RELEASE`) e anexa tudo quando o mantenedor publica a release |
+
+O `ci.yml` também prova o build reproduzível (dois builds em pastas diferentes, Linux x Windows), valida o SBOM e a assinatura do `SHA256SUMS`.
 
 ## Onde paramos (2026-12-10)
 
 - Releases publicadas: v0.1.0, v0.2.0, v0.3.0 (Fase 1), v0.4.0 (Fase 2, PR #2)
   e v0.5.0 (Fase 3, PR #4: perfis por cenário, pacote cifrado, envio, `remoto`,
   `consolidar` e guia de disparo).
-- Próximo passo de código: Fase 4 (v1.0.0): exportação Timesketch/ECS/bodyfile,
-  PDF para laudo, SBOM e build reproduzível, docs PT/EN e início rápido.
+- Fase 4 (v1.0.0) no PR #6: exportação Timesketch/ECS/l2tcsv/bodyfile, relatório
+  técnico em PDF, build reproduzível, SBOM, `SHA256SUMS` assinado e documentação
+  de produto (README PT e EN, início rápido, playbooks).
+- Para fechar a Fase 4, falta o mantenedor: revisar o `relatorio_tecnico.pdf`;
+  criar a chave de release (docs/RELEASE.md); pedir a uma pessoa de fora que
+  siga o docs/INICIO_RAPIDO.md; decidir a publicação do repositório e a v1.0.0.
+- A prova do Timesketch roda só na CI (`interoperabilidade.yml`), não na
+  máquina de desenvolvimento.
 - Pendências do mantenedor: rodar o roteiro `lab/ROTEIRO.md` numa VM Windows
   10/11 (inclui WinPmem e conferência do NTFS com FTK Imager); repetir a Fase 3
   fora da CI: `triagem remoto` em 4 a 5 VMs (SSH e WinRM, inclusive conta de

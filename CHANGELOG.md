@@ -4,6 +4,21 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não publicado]
 
+Fase 4 do plano: interoperabilidade e lançamento.
+
+### Adicionado
+
+- Exportação: `triagem exportar` grava a linha do tempo e os achados de uma coleta em `timesketch.jsonl` (Timesketch), `ecs.ndjson` e `ecs_bulk.ndjson` (Elastic Common Schema 8.11, para Elasticsearch, OpenSearch e Wazuh), `linha_do_tempo_l2t.csv` (formato `l2tcsv` do log2timeline) e `bodyfile.txt` (para o `mactime`; no Windows, gerado da `$MFT`). O workflow novo `interoperabilidade.yml` importa a exportação num Timesketch, num Elasticsearch com o modelo do ECS em modo estrito e num OpenSearch (docs/EXPORTACAO.md).
+- Relatório técnico em PDF: a análise grava `relatorio_tecnico.pdf`, organizado pelas fases do NIST SP 800-86 (coleta, exame, análise e relato), com integridade, assinatura e carimbo do pacote, achados com evidência e técnica do ATT&CK, cronologia dos eventos em destaque, alcance e limites, e o SHA-256 de cada artefato em anexo. O gerador de PDF é próprio (`internal/pdf`), sem dependência nova, e o mesmo resultado gera o mesmo arquivo.
+- Build reproduzível: o mesmo commit gera binários idênticos, byte a byte, em qualquer máquina e pasta. A CI compila duas vezes em pastas diferentes, no Linux e no Windows, e compara.
+- SBOM CycloneDX 1.5 (`triagem-forense.cdx.json`) em cada release, lido dos próprios binários, com as regras Sigma embutidas.
+- `SHA256SUMS` assinado na release (Ed25519 com a chave de release, e carimbo do tempo), conferido com `triagem verificar -chave-publica ... SHA256SUMS`. O `verificar` passa a aceitar arquivo avulso assinado (docs/RELEASE.md).
+- Documentação de produto: início rápido em 5 minutos (docs/INICIO_RAPIDO.md), playbooks por cenário (docs/PLAYBOOKS.md) e README em inglês (README.en.md).
+
+### Corrigido
+
+- Leitor de `$MFT`: arquivos com `$ATTRIBUTE_LIST` tinham o nome longo e o conteúdo em registros de extensão e apareciam com o nome curto (8.3) na árvore de diretórios. O leitor passa a ler também datas e tamanho, conferidos com o MFTECmd.
+
 ## [0.5.0] - 2026-12-10
 
 ### Adicionado

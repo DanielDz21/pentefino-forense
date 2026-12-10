@@ -262,12 +262,19 @@ func (d *Documento) Campo(rotulo, valor string) {
 	if strings.TrimSpace(valor) == "" {
 		valor = "não registrado"
 	}
-	linhas := quebrar(winAnsi(valor), Normal, 10, util-col)
+	// um valor de uma palavra só (hash, impressão digital) encolhe até caber na linha
+	corpo := 10.0
+	if v := winAnsi(valor); !strings.ContainsAny(v, " \n") {
+		for corpo > 8 && larguraTexto(v, Normal, corpo) > util-col {
+			corpo -= 0.5
+		}
+	}
+	linhas := quebrar(winAnsi(valor), Normal, corpo, util-col)
 	d.espaco(float64(len(linhas)) * 13.8)
 	d.texto(margemEsq, d.y-13.8+2.8, Negrito, 9.5, 0.25, winAnsi(rotulo))
 	for _, l := range linhas {
 		d.y -= 13.8
-		d.texto(margemEsq+col, d.y+2.8, Normal, 10, 0.1, l)
+		d.texto(margemEsq+col, d.y+2.8, Normal, corpo, 0.1, l)
 	}
 	d.Pular(1)
 }

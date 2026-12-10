@@ -5,6 +5,7 @@
 | Arquivo | Conteúdo |
 |---|---|
 | `relatorio.html` | Relatório autossuficiente (abre offline): conclusão, achados por severidade, o que mudou desde a linha de base, linha do tempo e dados da coleta |
+| `relatorio_tecnico.pdf` | Relatório técnico pelas fases do NIST SP 800-86 (coleta, exame, análise e relato), para anexar a laudo, chamado ou registro do incidente: identificação, integridade e assinatura do pacote, achados de severidade média ou maior com evidência, cronologia dos destaques, alcance e limites, espaço para assinatura e o SHA-256 de cada artefato em anexo |
 | `achados.json` | Os mesmos achados em formato estruturado, para integrar a SIEM ou planilhas |
 | `linha_do_tempo.csv` | Todos os eventos com horário em UTC (abre no Excel ou no Timeline Explorer) |
 | `execucoes.csv` | Vestígios de execução do Windows: Prefetch, Amcache, Shimcache, BAM e UserAssist (com o significado de cada horário) |

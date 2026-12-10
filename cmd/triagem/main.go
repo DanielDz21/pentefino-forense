@@ -651,6 +651,11 @@ func runAnalysis(alvo, saida string, op analysis.Opcoes) error {
 		}
 	}
 	fmt.Println("relatório:", arqs[0])
+	for _, f := range arqs {
+		if strings.HasSuffix(f, ".pdf") {
+			fmt.Println("relatório técnico (PDF, para anexar a laudo ou registro do incidente):", f)
+		}
+	}
 	return nil
 }
 
