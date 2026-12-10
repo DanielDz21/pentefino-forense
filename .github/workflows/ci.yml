@@ -6,6 +6,18 @@ on:
   pull_request:
 
 jobs:
+  vulnerabilidades:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: govulncheck
+        run: go run golang.org/x/vuln/cmd/govulncheck@latest ./...
+      - name: gofmt
+        run: test -z "$(gofmt -l .)" || (gofmt -l . && exit 1)
+
   testes:
     strategy:
       fail-fast: false
@@ -49,6 +61,24 @@ jobs:
           if (-not ($bloq | Where-Object Name -eq 'Amcache.hve')) { throw 'Amcache.hve não coletado' }
           if (-not ($bloq | Where-Object Name -eq 'NTUSER.DAT')) { throw 'NTUSER.DAT não coletado' }
           if (Get-CimInstance Win32_ShadowCopy) { throw 'a cópia de sombra temporária não foi removida' }
+      - name: Conferir $UsnJrnl e $LogFile lidos em modo bruto (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $d = Get-ChildItem saida -Directory | Where-Object Name -notlike '*_analise' | Select-Object -First 1
+          $j = Join-Path $d.FullName 'arquivos\C\$Extend\$UsnJrnl%3A$J'
+          $l = Join-Path $d.FullName 'arquivos\C\$LogFile'
+          if (-not (Test-Path -LiteralPath $j)) { throw '$UsnJrnl:$J não coletado' }
+          if (-not (Test-Path -LiteralPath $l)) { throw '$LogFile não coletado' }
+          $b = [IO.File]::ReadAllBytes($j)
+          # primeiro registro USN não nulo: versão principal 2 ou 3 no deslocamento 4
+          $i = 0; while ($i -lt $b.Length -and [BitConverter]::ToUInt32($b, $i) -eq 0) { $i += 8 }
+          $ver = [BitConverter]::ToUInt16($b, $i + 4)
+          "UsnJrnl:`$J: $($b.Length) bytes, primeiro registro no byte $i, versão $ver"
+          if ($ver -ne 2 -and $ver -ne 3) { throw 'conteúdo do $J não parece um diário USN' }
+          $lb = [IO.File]::ReadAllBytes($l)[0..3]
+          if ([Text.Encoding]::ASCII.GetString($lb) -ne 'RSTR') { throw '$LogFile sem assinatura RSTR' }
+          "LogFile: $((Get-Item -LiteralPath $l).Length) bytes, assinatura RSTR"
       - name: Resumo dos artefatos
         shell: bash
         run: |
