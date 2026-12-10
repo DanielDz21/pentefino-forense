@@ -15,6 +15,7 @@ import (
 	"io"
 	"log"
 	"os"
+	"os/exec"
 	"os/signal"
 	"os/user"
 	"path/filepath"
@@ -274,6 +275,9 @@ func ramArtifact(ferramenta string) (collector.Artifact, error) {
 	switch {
 	case strings.HasPrefix(nome, "avml"):
 		ext = "lime"
+		if avmlComSubcomandos(abs) {
+			args = []string{abs, "acquire", "{OUT}"}
+		}
 	case strings.HasPrefix(nome, "go-winpmem"):
 		args = []string{abs, "acquire", "{OUT}"}
 	}
@@ -566,4 +570,22 @@ func cmdDefinicoes(args []string) error {
 	}
 	fs.Usage()
 	return fmt.Errorf("informe -exportar ou -validar")
+}
+
+// avmlComSubcomandos diz se o AVML é de uma versão com subcomandos
+// ("avml acquire <arquivo>"); as antigas recebem o arquivo direto ("avml <arquivo>").
+func avmlComSubcomandos(bin string) bool {
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+	out, _ := exec.CommandContext(ctx, bin, "--help").CombinedOutput()
+	return avmlAjudaTemAcquire(string(out))
+}
+
+func avmlAjudaTemAcquire(ajuda string) bool {
+	for _, l := range strings.Split(ajuda, "\n") {
+		if f := strings.Fields(l); len(f) > 0 && f[0] == "acquire" {
+			return true
+		}
+	}
+	return false
 }
