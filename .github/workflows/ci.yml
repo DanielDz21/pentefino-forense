@@ -44,6 +44,19 @@ jobs:
           ./triagem verificar -chave-publica chaves/triagem_chave_publica.pem saida/*.zip
           test -f saida/*.zip.sig && test -f saida/*.zip.tsr
           test -f saida/*_analise/relatorio.html && test -f saida/*_analise/comunicado_anpd_rascunho.html
+      - name: Assistente de coleta responde às perguntas e entrega o relatório
+        shell: bash
+        run: |
+          # Sem terminal e sem argumentos, vale a ajuda (código 2), e não o assistente.
+          ./triagem < /dev/null > /dev/null 2>&1 && { echo "sem terminal deveria mostrar a ajuda e sair com erro"; exit 1; }
+          # Respostas: 6 = "não sei" (perfil rápido), nome, caso (padrão), pasta (padrão da opção).
+          printf '6\nGitHub Actions\n\n' | ./triagem assistente -saida assistente -sem-elevar -sem-abrir | tee assistente.txt
+          grep -q "O que aconteceu?" assistente.txt
+          grep -q "Coleta concluída" assistente.txt
+          grep -q "Resultado da triagem automática" assistente.txt
+          ls assistente/*.zip assistente/*_analise/relatorio.html
+          ./triagem verificar assistente/*.zip
+
       - name: Pacote cifrado só abre com a chave privada
         shell: bash
         run: |

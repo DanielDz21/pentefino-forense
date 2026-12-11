@@ -50,6 +50,11 @@ act on.
 
 ## Quick start
 
+No terminal needed: double-click the executable and a wizard (in Portuguese)
+asks what happened, picks the collection profile, requests administrator
+rights, collects, and opens the report. The commands below do the same from
+the command line.
+
 **1. Download** the binary for the suspect machine from the Releases page and
 put it on a USB drive: `triagem_windows_amd64.exe`, `triagem_windows_arm64.exe`,
 `triagem_linux_amd64` or `triagem_linux_arm64`. To check the download, see

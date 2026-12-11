@@ -48,7 +48,7 @@ go test ./internal/collector -run Referencia -atualizar   # depois de mudar defi
 go test ./internal/artefatos/evtx -fuzz FuzzChunk -fuzztime 60s   # fuzzing dos leitores
 ```
 
-Subcomandos: `coletar`, `verificar`, `listar` (`-so windows -markdown` gera a
+Subcomandos: `assistente` (o que abre com duplo clique, sem argumentos; `cmd/triagem/assistente*.go`), `coletar`, `verificar`, `listar` (`-so windows -markdown` gera a
 tabela de docs/DESENHO.md), `analisar`, `interpretar` (artefato solto para
 JSON lines), `exportar`, `chaves`, `assinar`, `decifrar`, `enviar`, `remoto`, `consolidar`, `definicoes`, `perfis`, `versao`.
 
