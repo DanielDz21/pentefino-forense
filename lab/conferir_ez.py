@@ -13,6 +13,9 @@ import os
 import sys
 from datetime import datetime, timezone
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from despejar_mft import Bruto  # noqa: E402
+
 ez, nosso = sys.argv[1], sys.argv[2]
 falhas = []
 
@@ -212,7 +215,7 @@ if os.path.exists(corpo) and mm:
         t = ts(s)
         return int(t.timestamp()) if t else 0
 
-    dif, vistos, desempate, indefinidos = [], set(), [], []
+    dif, vistos, desempate, desempate_bruto, bruto = [], set(), [], [], None
     with open(corpo, encoding="utf-8") as f:
         for linha in f:
             c = linha.rstrip("\n").split("|")
@@ -253,22 +256,30 @@ if os.path.exists(corpo) and mm:
                     desempate.append(f"{c[1]}: {c[6]} bytes no disco e no nosso, {candidatos[0]['FileSize']} no MFTECmd")
                     ok = True
                 elif sem_tam and no_disco != int(candidatos[0]["FileSize"] or 0):
-                    # Sem desempate: o disco não confirma nenhum dos dois. Acontece com log aberto
-                    # pelo sistema (ETW em LogFiles\WMI\RtBackup), que a conta do teste não
-                    # consegue ler (-1) ou que continuou crescendo depois da cópia da $MFT. Fica
-                    # registrado com os três valores, sem reprovar, até o limite de 10 arquivos.
-                    indefinidos.append(f"{c[1]}: {c[6]} bytes no nosso, {candidatos[0]['FileSize']} no MFTECmd, {no_disco} no disco (-1 = sem acesso)")
-                    ok = True
+                    # O disco não desempata: arquivo aberto pelo sistema (log de ETW em
+                    # LogFiles\\WMI\\RtBackup), que a conta do teste não lê (-1) ou que continuou
+                    # crescendo. O desempate passa a ser o dado bruto da $MFT, lido por um
+                    # terceiro código: o tamanho real do fluxo $DATA sem nome, no trecho de VCN 0,
+                    # esteja ele no registro base ou num de extensão.
+                    origem = candidatos[0].get("SourceFile", "")
+                    if bruto is None and os.path.exists(origem):
+                        bruto = Bruto(origem)
+                    lido = bruto.tamanho(ent) if bruto else None
+                    if lido == int(c[6]):
+                        desempate_bruto.append(f"{c[1]}: {c[6]} bytes no nosso e no dado bruto da $MFT, {candidatos[0]['FileSize']} no MFTECmd")
+                        ok = True
+                    else:
+                        no_disco = f"{no_disco} (dado bruto da $MFT: {lido})"
             if not ok:
                 r = candidatos[0]
                 dif.append(f"{ent}-{seq}: nós {linha.strip()} | MFTECmd {r['ParentPath']}\\{r['FileName']} tam {r['FileSize']} "
                            f"A {r['LastAccess0x10']} M {r['LastModified0x10']} C {r['LastRecordChange0x10']} B {r['Created0x10']} dir {r['IsDirectory']} uso {r['InUse']}"
                            + (f" | no disco agora: {no_disco} bytes" if not c[3].startswith("d") and "(deleted)" not in c[1] else ""))
     faltam = [k for k in deles if k not in vistos]
-    confere("Bodyfile da $MFT x MFTECmd", not dif and not faltam and len(indefinidos) <= 10,
+    confere("Bodyfile da $MFT x MFTECmd", not dif and not faltam,
             f"{len(vistos)} registros nossos, {len(deles)} do MFTECmd" + (f"; {len(faltam)} só no MFTECmd, ex.: {faltam[:3]}" if faltam else "")
             + (f"; {len(desempate)} tamanho(s) em que o MFTECmd difere de nós e do sistema de arquivos, ex.: {desempate[0]}" if desempate else "")
-            + (f"; {len(indefinidos)} tamanho(s) sem desempate, sem desempate pelo disco (arquivo aberto pelo sistema; tolerados até 10): " + "; ".join(indefinidos[:3]) if indefinidos else "")
+            + (f"; {len(desempate_bruto)} tamanho(s) em que o disco não desempata e o dado bruto da $MFT confirma o nosso: " + "; ".join(desempate_bruto[:3]) if desempate_bruto else "")
             + ("; " + "; ".join(dif[:6]) + f" (total {len(dif)})" if dif else ""))
 else:
     print("AVISO Bodyfile: $MFT não coletada ou MFTECmd sem saída")

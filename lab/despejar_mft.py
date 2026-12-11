@@ -80,6 +80,47 @@ def descrever(num, reg):
                   f"alocado {aloc}, real {real}, inicializado {ini}" + ("" if vi == 0 else "  (tamanhos só valem no trecho de VCN 0)"))
 
 
+class Bruto:
+    """Tamanho do conteúdo de um arquivo lido direto da $MFT, juntando as extensões."""
+
+    def __init__(self, caminho):
+        self.caminho, self.extensoes = caminho, None
+
+    def _indexar(self):
+        self.extensoes = {}
+        with open(self.caminho, "rb") as f:
+            num = 0
+            while True:
+                bloco = f.read(TAM * 4096)
+                if not bloco:
+                    break
+                for i in range(0, len(bloco) - TAM + 1, TAM):
+                    if bloco[i:i + 4] == b"FILE":
+                        base = struct.unpack_from("<Q", bloco, i + 0x20)[0] & 0xFFFFFFFFFFFF
+                        if base:
+                            self.extensoes.setdefault(base, []).append(num)
+                    num += 1
+
+    def tamanho(self, entrada):
+        """Tamanho real do fluxo $DATA sem nome, ou None se não houver."""
+        if self.extensoes is None:
+            self._indexar()
+        with open(self.caminho, "rb") as f:
+            for r in [entrada] + self.extensoes.get(entrada, []):
+                f.seek(r * TAM)
+                reg = corrigir(f.read(TAM))
+                if reg[:4] != b"FILE":
+                    continue
+                for a in atributos(reg):
+                    if struct.unpack_from("<I", a, 0)[0] != 0x80 or a[9] != 0:
+                        continue
+                    if a[8] == 0:
+                        return struct.unpack_from("<I", a, 0x10)[0]
+                    if struct.unpack_from("<Q", a, 0x10)[0] == 0:
+                        return struct.unpack_from("<Q", a, 0x30)[0]
+        return None
+
+
 def main():
     if len(sys.argv) < 3:
         sys.exit(__doc__)

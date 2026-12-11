@@ -225,6 +225,11 @@ type no struct {
 type Arvore struct {
 	nos    map[uint64]no
 	longos map[uint64]bool // entradas cujo nome longo já foi visto
+	// apagados guarda as pastas apagadas cujo registro ainda não foi reaproveitado,
+	// pela referência que os filhos ainda apontam: o NTFS soma 1 à sequência do
+	// registro ao liberá-lo, então a pasta apagada de sequência N+1 é a que os
+	// filhos conhecem como N.
+	apagados map[uint64]no
 }
 
 func chave(entrada uint64, seq uint16) uint64 { return entrada&0xFFFFFFFFFFFF | uint64(seq)<<48 }
@@ -255,9 +260,20 @@ func (a *Arvore) CarregarDiretorios(r io.Reader) error {
 }
 
 // Registrar acrescenta o registro à árvore, se ele for (ou puder ser) um
-// diretório em uso. O nome longo, que pode estar num registro de extensão,
+// diretório em uso, ou um diretório apagado cujo registro ainda existe (para
+// dar caminho aos arquivos apagados junto com a pasta). O nome longo, que pode estar num registro de extensão,
 // prevalece sobre o nome curto do registro base, venha em que ordem vier.
 func (a *Arvore) Registrar(x Registro) {
+	if x.Nome != "" && !x.EmUso && x.Diretorio && !x.Extensao && x.Sequencia > 0 {
+		k := chave(x.Entrada, x.Sequencia-1)
+		if _, tem := a.apagados[k]; !tem || !x.NomeDOS {
+			if a.apagados == nil {
+				a.apagados = map[uint64]no{}
+			}
+			a.apagados[k] = no{x.Pai, x.SeqPai, x.Nome}
+		}
+		return
+	}
 	if x.Nome == "" || !x.EmUso || !(x.Diretorio || x.Extensao) {
 		return
 	}
@@ -285,7 +301,10 @@ func (a *Arvore) Caminho(entrada uint64, seq uint16) (caminho string, completo b
 		}
 		n, ok := a.nos[chave(entrada, seq)]
 		if !ok {
-			break
+			// pasta apagada, com o registro ainda intacto
+			if n, ok = a.apagados[chave(entrada, seq)]; !ok {
+				break
+			}
 		}
 		partes = append(partes, n.nome)
 		entrada, seq = n.pai, n.seqPai

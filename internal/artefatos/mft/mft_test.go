@@ -146,3 +146,25 @@ func TestNomeLongoEConteudoEmExtensao(t *testing.T) {
 		}
 	}
 }
+
+// Pasta apagada com o registro ainda intacto: o NTFS soma 1 à sequência ao
+// liberar o registro, e os filhos continuam apontando para a sequência antiga.
+func TestCaminhoDePastaApagada(t *testing.T) {
+	a := NovaArvore()
+	a.Registrar(Registro{Entrada: 30, Sequencia: 2, Pai: 5, SeqPai: 5, Nome: "Windows", Diretorio: true, EmUso: true})
+	// "CbsTemp" era 40-7; apagada, o registro passou a 40-8
+	a.Registrar(Registro{Entrada: 40, Sequencia: 8, Pai: 30, SeqPai: 2, Nome: "CbsTemp", Diretorio: true})
+	// "Sub" era 41-3, filha de 40-7; apagada junto
+	a.Registrar(Registro{Entrada: 41, Sequencia: 4, Pai: 40, SeqPai: 7, Nome: "Sub", Diretorio: true})
+	if c, ok := a.Caminho(41, 3); c != `\Windows\CbsTemp\Sub` || !ok {
+		t.Errorf("filho de pasta apagada: %q %v", c, ok)
+	}
+	// registro reaproveitado: a sequência não bate, o caminho segue desconhecido
+	if c, ok := a.Caminho(40, 5); ok || c != "?" {
+		t.Errorf("referência antiga a registro reaproveitado: %q %v", c, ok)
+	}
+	// a pasta apagada não passa a valer como pasta em uso
+	if a.Tem(40, 8) || a.Tem(40, 7) {
+		t.Error("pasta apagada entrou como diretório em uso")
+	}
+}

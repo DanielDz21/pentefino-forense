@@ -23,6 +23,8 @@ Fase 4 do plano: interoperabilidade e lançamento.
 
 ### Corrigido
 
+- Leitor de `$MFT`: arquivo apagado junto com a pasta saía sem caminho (`?/nome`). Quando o registro da pasta apagada ainda existe, o caminho é reconstruído (o NTFS soma 1 à sequência ao liberar o registro; os filhos apontam para a anterior). Achado na conferência com o MFTECmd, em 83 arquivos temporários apagados durante a coleta.
+
 - Leitor de `$MFT`: arquivos com `$ATTRIBUTE_LIST` tinham o nome longo e o conteúdo em registros de extensão e apareciam com o nome curto (8.3) na árvore de diretórios. O leitor passa a ler também datas e tamanho, conferidos com o MFTECmd.
 
 ## [0.5.0] - 2026-12-10
