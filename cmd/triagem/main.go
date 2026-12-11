@@ -71,6 +71,8 @@ func main() {
 		err = cmdRemoto(os.Args[2:])
 	case "consolidar":
 		err = cmdConsolidar(os.Args[2:])
+	case "central":
+		err = cmdCentral(os.Args[2:])
 	case "exportar":
 		err = cmdExportar(os.Args[2:])
 	case "enviar":
@@ -118,6 +120,7 @@ Comandos:
   exportar    grava a linha do tempo para Timesketch, Elastic/OpenSearch/Wazuh (ECS), l2tcsv e bodyfile
   enviar      manda um pacote para uma URL pré-assinada (S3, MinIO, Azure, GCS) ou pasta de rede
   decifrar    abre um pacote cifrado (.zip.age) com a chave privada da equipe
+  central     fica rodando na máquina da equipe: recebe os pacotes, confere, analisa, consolida e avisa
   regras      valida regras de achado da equipe (YAML) e mostra o que elas achariam numa coleta
   excecoes    valida o arquivo de exceções da equipe e mostra o que ele aceitaria numa coleta
   hashes      gera a lista de hashes conhecidos a partir da coleta de uma máquina limpa
@@ -469,7 +472,7 @@ func cmdEnviar(args []string) error {
 		return fmt.Errorf("uso: triagem enviar [-tentativas N] <URL pré-assinada ou pasta de rede> <pacote.zip ou pacote.zip.age>")
 	}
 	if info, err := os.Stat(pos[1]); err != nil || info.IsDir() {
-		return fmt.Errorf("%s não é um pacote (.zip ou .zip.age)", pos[1])
+		return fmt.Errorf("%s não é um pacote (.zip ou .zip.age); uso: triagem enviar <destino> <pacote>", envio.SemSegredo(pos[1]))
 	}
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
 	defer stop()

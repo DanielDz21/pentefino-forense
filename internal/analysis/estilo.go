@@ -56,3 +56,10 @@ code,pre,small{font-family:var(--mono)}code{font-size:12.5px;word-break:break-al
 ul{margin:4px 0;padding-left:20px}
 footer{max-width:1120px;margin:0 auto;padding:10px 24px 28px;color:var(--mut);font:11.5px var(--mono)}
 `
+
+// EstiloHTML devolve o ícone e a folha de estilo da identidade visual, para
+// as páginas geradas fora deste pacote (o índice da central).
+func EstiloHTML() string { return iconeHTML + "<style>" + cssIdentidade + "</style>" }
+
+// MarcaHTML devolve a marca (as três barras e o nome), já em HTML.
+func MarcaHTML() string { return `<div class="marca">` + marcaSVG + `triagem-forense</div>` }

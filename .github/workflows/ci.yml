@@ -57,6 +57,33 @@ jobs:
           ls assistente/*.zip assistente/*_analise/relatorio.html
           ./triagem verificar assistente/*.zip
 
+      - name: Central recebe por HTTP, analisa e põe pacote adulterado em quarentena (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          TOKEN=$(./triagem central -novo-token)
+          echo "$TOKEN ci" > tokens-central.txt
+          ./triagem central -pasta central -escutar 127.0.0.1:8446 -token-arquivo tokens-central.txt -painel -espera 2s -intervalo 2s > central.log 2>&1 &
+          CENTRAL=$!
+          for i in $(seq 30); do curl -sf http://127.0.0.1:8446/saude > /dev/null && break; sleep 1; done
+          DEST="http://127.0.0.1:8446/receber/{arquivo}?token=$TOKEN"
+          ./triagem coletar -caso CENTRAL -responsavel "GitHub Actions" -saida para-central -analisar=false -silencioso -enviar "$DEST" -enviar-http
+          for i in $(seq 60); do grep -q '"resultado":"analisado"' central/estado.jsonl 2>/dev/null && break; sleep 2; done
+          grep -q '"resultado":"analisado"' central/estado.jsonl
+          ls central/saida/*_analise/relatorio.html central/saida/index.html
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8446/painel/)" = 401
+          curl -sf -u "ci:$TOKEN" http://127.0.0.1:8446/painel/ | grep -q "Central de triagem"
+          test "$(curl -s -o /dev/null -w '%{http_code}' -X PUT --data-binary x "http://127.0.0.1:8446/receber/a.zip?token=errado")" = 404
+          # o mesmo pacote com um byte trocado e outro nome: quarentena
+          cp para-central/*.zip adulterado_CASO_20270101T000000Z.zip
+          printf 'X' | dd of=adulterado_CASO_20270101T000000Z.zip bs=1 seek=2000 conv=notrunc 2> /dev/null
+          sed "s/  .*/  adulterado_CASO_20270101T000000Z.zip/" para-central/*.zip.sha256 > adulterado_CASO_20270101T000000Z.zip.sha256
+          ./triagem enviar -http "$DEST" adulterado_CASO_20270101T000000Z.zip
+          for i in $(seq 60); do grep -q '"resultado":"quarentena"' central/estado.jsonl && break; sleep 2; done
+          grep -q '"resultado":"quarentena"' central/estado.jsonl
+          ls central/quarentena/*/MOTIVO.txt
+          kill $CENTRAL; wait $CENTRAL || true
+          grep -q "central encerrada" central.log
+
       - name: Pacote cifrado só abre com a chave privada
         shell: bash
         run: |
