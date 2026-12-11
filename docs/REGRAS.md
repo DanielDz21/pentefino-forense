@@ -93,6 +93,9 @@ cada formato, e é exercitado pelos testes e pelo laboratório:
 
 ## Limites
 
+- O próprio coletor aparece na coleta (lista de processos, pasta de saída).
+  Regra sobre processos precisa de um `exceto` para ele, como no exemplo; a
+  ferramenta não faz esse desconto sozinha nas regras da equipe.
 - Uma regra olha um registro por vez: não correlaciona duas linhas nem dois
   arquivos, e não conta ocorrências ("mais de 10 falhas de login"). Para logs
   de eventos do Windows com correlação, use regras Sigma (`-sigma`).
