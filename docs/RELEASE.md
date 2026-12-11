@@ -18,14 +18,16 @@ Get-FileHash triagem_windows_amd64.exe            # Windows: compare com o SHA25
 
 Para confirmar que o `SHA256SUMS` é o que o projeto publicou, verifique a
 assinatura com a chave pública de release, publicada no repositório em
-`docs/chave_release_publica.pem` a partir da primeira release assinada:
+[`docs/chave_release_publica.pem`](chave_release_publica.pem). A impressão
+digital dela é `76cd:1928:36db:7c0a:71aa:463c:9043:9cf2`; o `verificar` mostra a
+da chave que assinou, e as duas têm de ser iguais:
 
 ```sh
 triagem verificar -chave-publica chave_release_publica.pem SHA256SUMS
 ```
 
 ```text
-assinatura: válida, feita pela chave informada (xxxx:xxxx:...) em 2027-02-09T12:00:00Z
+assinatura: válida, feita pela chave informada (76cd:1928:36db:7c0a:71aa:463c:9043:9cf2) em 2027-02-09T12:00:00Z
 carimbo do tempo: o pacote existia em 2027-02-09T12:00:01Z UTC (TSA http://timestamp.digicert.com, ...)
 RESULTADO: assinatura confere (arquivo avulso, sem manifesto de coleta)
 ```

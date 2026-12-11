@@ -161,6 +161,10 @@ sha256sum -c SHA256SUMS --ignore-missing
 triagem verificar -chave-publica chave_release_publica.pem SHA256SUMS
 ```
 
+The release public key is in
+[docs/chave_release_publica.pem](docs/chave_release_publica.pem); its
+fingerprint is `76cd:1928:36db:7c0a:71aa:463c:9043:9cf2`.
+
 Builds are reproducible. The same commit yields byte-identical binaries on any
 machine, so you can prove a release binary came from the published source:
 

@@ -117,8 +117,11 @@ O `ci.yml` também prova o build reproduzível (dois builds em pastas diferentes
   técnico em PDF, build reproduzível, SBOM, `SHA256SUMS` assinado e documentação
   de produto (README PT e EN, início rápido, playbooks).
 - Para fechar a Fase 4, falta o mantenedor: revisar o `relatorio_tecnico.pdf`;
-  criar a chave de release (docs/RELEASE.md); pedir a uma pessoa de fora que
-  siga o docs/INICIO_RAPIDO.md; decidir a publicação do repositório e a v1.0.0.
+  pedir a uma pessoa de fora que siga o docs/INICIO_RAPIDO.md; decidir a publicação do repositório e a v1.0.0.
+- A chave de release já existe: a pública está em
+  `docs/chave_release_publica.pem` e a privada no segredo `CHAVE_RELEASE`. A
+  primeira release assinada ainda não saiu, então o caminho do `release.yml`
+  com a chave de verdade ainda não foi exercitado.
 - A prova do Timesketch roda só na CI (`interoperabilidade.yml`), não na
   máquina de desenvolvimento.
 - Pendências do mantenedor: rodar o roteiro `lab/ROTEIRO.md` numa VM Windows

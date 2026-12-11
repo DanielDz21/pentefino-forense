@@ -75,7 +75,7 @@ Legenda de estado: ✅ feito · 🔶 feito, falta validação em VM do mantenedo
 |---|---|---|---|
 | Exportação Timesketch (JSONL), ECS (NDJSON para Elastic/OpenSearch/Wazuh), CSV de super linha do tempo e bodyfile | P1 | Importação real no Timesketch e no Elastic em contêiner, sem erro de campo | ✅ (`interoperabilidade.yml`: Timesketch, Elasticsearch com ECS estrito e OpenSearch; bodyfile da `$MFT` conferido com o MFTECmd) |
 | Relatório para laudo em PDF, pelas fases do NIST SP 800-86, com anexo de hashes | P1 | Revisão do mantenedor aprova | 🔶 (`relatorio_tecnico.pdf` gerado em toda análise; falta a revisão do mantenedor) |
-| SBOM, checksums assinados, build reproduzível | P1 | Dois builds do mesmo commit geram o mesmo hash; SBOM na release | 🔶 (CI compara dois builds no Linux e no Windows; SBOM e assinatura no `release.yml`; falta o mantenedor criar a chave de release, docs/RELEASE.md) |
+| SBOM, checksums assinados, build reproduzível | P1 | Dois builds do mesmo commit geram o mesmo hash; SBOM na release | 🔶 (CI compara dois builds no Linux e no Windows; SBOM e assinatura no `release.yml`; chave de release criada e publicada em `docs/chave_release_publica.pem`; a primeira release assinada confirma o caminho completo) |
 | Documentação de produto: README PT e EN, início rápido em 5 min, playbooks por cenário, guia de definições | P1 | Pessoa de fora faz coleta e lê relatório só com o início rápido | 🔶 (README PT e EN, INICIO_RAPIDO, PLAYBOOKS, DEFINICOES; falta o teste com uma pessoa de fora) |
 | Repositório público, release v1.0.0 e divulgação | P1 | Decisão do mantenedor | ⬜ |
 | Site de documentação (GitHub Pages) | P3 | Só depois de público | ⬜ |

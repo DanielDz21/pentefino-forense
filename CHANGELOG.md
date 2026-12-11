@@ -12,7 +12,7 @@ Fase 4 do plano: interoperabilidade e lançamento.
 - Relatório técnico em PDF: a análise grava `relatorio_tecnico.pdf`, organizado pelas fases do NIST SP 800-86 (coleta, exame, análise e relato), com integridade, assinatura e carimbo do pacote, achados com evidência e técnica do ATT&CK, cronologia dos eventos em destaque, alcance e limites, e o SHA-256 de cada artefato em anexo. O gerador de PDF é próprio (`internal/pdf`), sem dependência nova, e o mesmo resultado gera o mesmo arquivo.
 - Build reproduzível: o mesmo commit gera binários idênticos, byte a byte, em qualquer máquina e pasta. A CI compila duas vezes em pastas diferentes, no Linux e no Windows, e compara.
 - SBOM CycloneDX 1.5 (`triagem-forense.cdx.json`) em cada release, lido dos próprios binários, com as regras Sigma embutidas.
-- `SHA256SUMS` assinado na release (Ed25519 com a chave de release, e carimbo do tempo), conferido com `triagem verificar -chave-publica ... SHA256SUMS`. O `verificar` passa a aceitar arquivo avulso assinado (docs/RELEASE.md).
+- `SHA256SUMS` assinado na release (Ed25519 com a chave de release, publicada em `docs/chave_release_publica.pem`, e carimbo do tempo), conferido com `triagem verificar -chave-publica ... SHA256SUMS`. O `verificar` passa a aceitar arquivo avulso assinado (docs/RELEASE.md).
 - Documentação de produto: início rápido em 5 minutos (docs/INICIO_RAPIDO.md), playbooks por cenário (docs/PLAYBOOKS.md) e README em inglês (README.en.md).
 
 ### Alterado
