@@ -17,6 +17,7 @@ ez, nosso = sys.argv[1], sys.argv[2]
 falhas = []
 
 
+
 def jsonl(nome):
     p = os.path.join(nosso, nome)
     if not os.path.exists(p):
@@ -211,7 +212,7 @@ if os.path.exists(corpo) and mm:
         t = ts(s)
         return int(t.timestamp()) if t else 0
 
-    dif, vistos, desempate = [], set(), []
+    dif, vistos, desempate, indefinidos = [], set(), [], []
     with open(corpo, encoding="utf-8") as f:
         for linha in f:
             c = linha.rstrip("\n").split("|")
@@ -251,14 +252,22 @@ if os.path.exists(corpo) and mm:
                 if sem_tam and no_disco == int(c[6]):
                     desempate.append(f"{c[1]}: {c[6]} bytes no disco e no nosso, {candidatos[0]['FileSize']} no MFTECmd")
                     ok = True
+                elif sem_tam and no_disco not in (-1, int(candidatos[0]["FileSize"] or 0)):
+                    # Três tamanhos diferentes: o nosso, o do MFTECmd e o do disco agora. É arquivo
+                    # que continuou sendo gravado depois da cópia da $MFT (log aberto), e o sistema
+                    # de arquivos já não serve de desempate. Fica registrado, sem reprovar.
+                    indefinidos.append(f"{c[1]}: {c[6]} bytes no nosso, {candidatos[0]['FileSize']} no MFTECmd, {no_disco} no disco agora")
+                    ok = True
             if not ok:
                 r = candidatos[0]
                 dif.append(f"{ent}-{seq}: nós {linha.strip()} | MFTECmd {r['ParentPath']}\\{r['FileName']} tam {r['FileSize']} "
-                           f"A {r['LastAccess0x10']} M {r['LastModified0x10']} C {r['LastRecordChange0x10']} B {r['Created0x10']} dir {r['IsDirectory']} uso {r['InUse']}")
+                           f"A {r['LastAccess0x10']} M {r['LastModified0x10']} C {r['LastRecordChange0x10']} B {r['Created0x10']} dir {r['IsDirectory']} uso {r['InUse']}"
+                           + (f" | no disco agora: {no_disco} bytes" if not c[3].startswith("d") and "(deleted)" not in c[1] else ""))
     faltam = [k for k in deles if k not in vistos]
-    confere("Bodyfile da $MFT x MFTECmd", not dif and not faltam,
+    confere("Bodyfile da $MFT x MFTECmd", not dif and not faltam and len(indefinidos) <= 10,
             f"{len(vistos)} registros nossos, {len(deles)} do MFTECmd" + (f"; {len(faltam)} só no MFTECmd, ex.: {faltam[:3]}" if faltam else "")
             + (f"; {len(desempate)} tamanho(s) em que o MFTECmd difere de nós e do sistema de arquivos, ex.: {desempate[0]}" if desempate else "")
+            + (f"; {len(indefinidos)} tamanho(s) sem desempate, em que nós, o MFTECmd e o disco dão três valores (arquivo gravado depois da cópia da $MFT; tolerados até 10): " + "; ".join(indefinidos[:3]) if indefinidos else "")
             + ("; " + "; ".join(dif[:6]) + f" (total {len(dif)})" if dif else ""))
 else:
     print("AVISO Bodyfile: $MFT não coletada ou MFTECmd sem saída")
