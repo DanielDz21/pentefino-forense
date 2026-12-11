@@ -8,6 +8,8 @@ Fase 4 do plano: interoperabilidade e lançamento.
 
 ### Adicionado
 
+- História do incidente: o relatório (HTML, `relatorio_tecnico.pdf` e `achados.json`) passa a trazer "o que aconteceu, em ordem": os achados de severidade média ou maior pela data e pela etapa do ataque (entrada, execução, permanência, ocultação de rastros, saída de dados...), seguidos de "o que esta história não diz" (lacunas, como a falta de indício de como o acesso começou), "o que fazer agora" e "o que não fazer", conforme as etapas encontradas. É hipótese de trabalho montada sobre os achados; não acrescenta detecção nova.
+
 - Assistente de coleta: abrir o executável com duplo clique (ou `triagem` sem argumentos num terminal, ou `triagem assistente`) faz quatro perguntas em linguagem comum, escolhe o perfil pelo tipo de incidente, pede a permissão de administrador (UAC no Windows), coleta, mostra o veredito e abre o relatório no navegador. Sem terminal interativo (agendador, GPO), `triagem` sem argumentos continua mostrando a ajuda.
 
 - Exportação: `triagem exportar` grava a linha do tempo e os achados de uma coleta em `timesketch.jsonl` (Timesketch), `ecs.ndjson` e `ecs_bulk.ndjson` (Elastic Common Schema 8.11, para Elasticsearch, OpenSearch e Wazuh), `linha_do_tempo_l2t.csv` (formato `l2tcsv` do log2timeline) e `bodyfile.txt` (para o `mactime`; no Windows, gerado da `$MFT`). O workflow novo `interoperabilidade.yml` importa a exportação num Timesketch, num Elasticsearch com o modelo do ECS em modo estrito e num OpenSearch (docs/EXPORTACAO.md).

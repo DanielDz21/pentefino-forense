@@ -188,6 +188,32 @@ func (r *Resultado) PDF(w io.Writer, pacote string) error {
 	}
 	d.Nota("A nota soma pesos por achado (crítico 35, alto 12, médio 4, baixo 1) e por categoria de ataque distinta, limitada a 100. Serve para ordenar equipamentos, não mede dano.")
 
+	if h := r.Historia; h != nil {
+		d.Subsecao("Sequência dos indícios")
+		d.Paragrafo("Os achados de severidade média ou maior, na ordem das datas registradas no equipamento e pela etapa do ataque a que correspondem. É hipótese de trabalho para orientar a resposta, não conclusão sobre autoria.")
+		var linhas [][]string
+		passos := append(append([]Passo{}, h.Passos...), h.SemData...)
+		corte := 0
+		if len(passos) > maxDestaquesLaudo {
+			corte = len(passos) - maxDestaquesLaudo
+			passos = passos[:maxDestaquesLaudo]
+		}
+		for _, p := range passos {
+			quando := "sem data"
+			if p.Horario != nil {
+				quando = p.Horario.UTC().Format("02/01/2006 15:04:05")
+			}
+			linhas = append(linhas, []string{quando, p.Fase, resumir(p.Texto, 220)})
+		}
+		d.Tabela([]pdf.Coluna{{Titulo: "Horário (UTC)", Fracao: 18}, {Titulo: "Etapa", Fracao: 24}, {Titulo: "Indício", Fracao: 58}}, linhas)
+		if corte > 0 {
+			d.Nota(fmt.Sprintf("Mostrados os %d primeiros; outros %d estão em achados.json.", maxDestaquesLaudo, corte))
+		}
+		for _, l := range h.Lacunas {
+			d.Item(l)
+		}
+	}
+
 	relevantes, menores := 0, 0
 	for _, a := range r.Achados {
 		if a.Severidade < Media {
@@ -255,6 +281,18 @@ func (r *Resultado) PDF(w io.Writer, pacote string) error {
 	// ---- 4. Relato ----
 	d.Secao("4. Relato")
 	d.Paragrafo("Conclusão da triagem: " + r.Veredito)
+	if h := r.Historia; h != nil {
+		d.Subsecao("Providências imediatas")
+		for _, f := range h.FazerAgora {
+			d.Item(f)
+		}
+		if len(h.NaoFazer) > 0 {
+			d.Subsecao("O que não fazer")
+			for _, f := range h.NaoFazer {
+				d.Item(f)
+			}
+		}
+	}
 	if relevantes > 0 {
 		d.Subsecao("Providências recomendadas")
 		visto := map[string]bool{}

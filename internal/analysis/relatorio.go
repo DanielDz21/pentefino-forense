@@ -129,6 +129,15 @@ main button:not([data-sev]){font:12px var(--mono);border:1px solid var(--tinta);
 .aviso{border-top-color:var(--media)}.ok,.nok{font-weight:600}.ok{color:var(--ok)}.nok{color:var(--critica)}
 .ajuda li{margin:2px 0}
 .longa{content-visibility:auto;contain-intrinsic-size:auto 700px}
+.hist-inc ol{list-style:none;margin:10px 0 0;padding:0;border-left:2px solid var(--tinta)}
+.hist-inc li{position:relative;padding:0 0 13px 18px;border-left:4px solid var(--c);margin-left:-3px}
+.hist-inc li:last-child{padding-bottom:2px}
+.hist-inc .qd{font:12px var(--mono);color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+.hist-inc .oq{font:600 16px/1.35 var(--serif)}
+.hist-inc .dt{font:12px/1.4 var(--mono);color:var(--mut);overflow-wrap:anywhere}
+.hist-inc h3{margin-top:18px}
+.duas{display:grid;grid-template-columns:1fr 1fr;gap:0 28px}.duas ul{margin:6px 0 0;padding-left:18px}.duas li{margin:5px 0}
+@media (max-width:640px){.duas{grid-template-columns:1fr}}
 @media (max-width:640px){.veredito{grid-template-columns:1fr}.placar{text-align:left}.cont{grid-template-columns:repeat(2,1fr)}h1{font-size:27px}}
 @media print{.cont,input,nav,main button{display:none}details{page-break-inside:avoid}.tabela{max-height:none}.longa{content-visibility:visible}header{background:none;color:#000}.marca{color:#000}}
 </style></head><body>
@@ -136,7 +145,7 @@ main button:not([data-sev]){font:12px var(--mono);border:1px solid var(--tinta);
   <div class="marca">` + marcaSVG + `triagem-forense</div>
   <h1>Relatório de triagem</h1>
   <dl class="ficha"><div><dt>Caso</dt><dd>{{.M.CaseID}}</dd></div><div><dt>Equipamento</dt><dd>{{.M.Hostname}}</dd></div><div><dt>Sistema</dt><dd>{{.M.OS}}/{{.M.Arch}}</dd></div><div><dt>Coleta (UTC)</dt><dd>{{t .M.Started}}</dd></div><div><dt>Perfil</dt><dd>{{.M.Profile}}</dd></div></dl>
-  <nav><a href="#achados">Achados</a>{{if .R.Mudancas}}<a href="#mudancas">O que mudou</a>{{end}}{{if .R.Windows}}{{if .R.Windows.Execucoes}}<a href="#execucoes">Programas executados</a>{{end}}{{if .R.Windows.USB}}<a href="#usb">USB</a>{{end}}{{if .R.Windows.Recentes}}<a href="#recentes">Arquivos abertos</a>{{end}}{{end}}{{if .R.Linux}}<a href="#linux">Sessões e contêineres</a>{{end}}{{if .R.Downloads}}<a href="#downloads">Downloads</a>{{end}}<a href="#linha">Linha do tempo</a><a href="#coleta">Coleta</a><a href="comunicado_anpd_rascunho.html">Rascunho ANPD</a></nav>
+  <nav>{{if .R.Historia}}<a href="#historia">O que aconteceu</a>{{end}}<a href="#achados">Achados</a>{{if .R.Mudancas}}<a href="#mudancas">O que mudou</a>{{end}}{{if .R.Windows}}{{if .R.Windows.Execucoes}}<a href="#execucoes">Programas executados</a>{{end}}{{if .R.Windows.USB}}<a href="#usb">USB</a>{{end}}{{if .R.Windows.Recentes}}<a href="#recentes">Arquivos abertos</a>{{end}}{{end}}{{if .R.Linux}}<a href="#linux">Sessões e contêineres</a>{{end}}{{if .R.Downloads}}<a href="#downloads">Downloads</a>{{end}}<a href="#linha">Linha do tempo</a><a href="#coleta">Coleta</a><a href="comunicado_anpd_rascunho.html">Rascunho ANPD</a></nav>
 </div></header><div class="escala"></div>
 <main>
 <section class="veredito" style="--n:var(--{{cls .R.Nivel}})">
@@ -147,6 +156,19 @@ main button:not([data-sev]){font:12px var(--mono);border:1px solid var(--tinta);
   <p class="ajuda">Como a nota foi calculada: {{range $i, $c := .R.Risco.Componentes}}{{if $i}}; {{end}}{{$c}}{{end}}.{{if .R.Risco.Taticas}} Categorias: {{range $i, $c := .R.Risco.Taticas}}{{if $i}}, {{end}}{{$c}}{{end}}.{{end}} A nota serve para priorizar máquinas; não é probabilidade.</p>
   {{with .R.Sigma}}<p class="ajuda">Logs de eventos: {{.Eventos}} eventos de {{len .Arquivos}} arquivo(s) EVTX avaliados por {{.Regras}} regras Sigma ({{.Pacote}}){{if .Corrompidos}}; {{.Corrompidos}} registros corrompidos ignorados{{end}}; {{.Deteccoes}} evento(s) detectado(s).</p>{{end}}
 </section>
+
+{{with .R.Historia}}
+<section class="card hist-inc" id="historia"><h2>O que aconteceu, em ordem</h2>
+<p class="ajuda">Montado a partir dos achados de severidade média ou maior, pela data de cada um. É uma hipótese de trabalho para orientar a resposta, não uma conclusão: cada passo corresponde a um achado, detalhado mais abaixo.{{if .Fases}} Etapas com indício: {{range $i, $f := .Fases}}{{if $i}}, {{end}}{{$f}}{{end}}.{{end}}</p>
+{{if .Passos}}<ol>{{range .Passos}}<li style="--c:var(--{{cls .Severidade}})"><div class="qd">{{tp .Horario}} · {{.Fase}}</div><div class="oq">{{.Texto}}</div>{{if .Detalhe}}<div class="dt">{{.Detalhe}}</div>{{end}}</li>{{end}}</ol>{{end}}
+{{if .SemData}}<h3>Indícios sem data conhecida</h3><ol>{{range .SemData}}<li style="--c:var(--{{cls .Severidade}})"><div class="qd">{{.Fase}}</div><div class="oq">{{.Texto}}</div>{{if .Detalhe}}<div class="dt">{{.Detalhe}}</div>{{end}}</li>{{end}}</ol>{{end}}
+{{if .Lacunas}}<h3>O que esta história não diz</h3><ul class="ajuda">{{range .Lacunas}}<li>{{.}}</li>{{end}}</ul>{{end}}
+<div class="duas">
+<div><h3>O que fazer agora</h3><ul>{{range .FazerAgora}}<li>{{.}}</li>{{end}}</ul></div>
+{{if .NaoFazer}}<div><h3>O que não fazer</h3><ul>{{range .NaoFazer}}<li>{{.}}</li>{{end}}</ul></div>{{end}}
+</div>
+</section>
+{{end}}
 
 <section>
   <div class="cont" id="filtros">

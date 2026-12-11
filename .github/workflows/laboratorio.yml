@@ -73,6 +73,10 @@ jobs:
           regras = {a["regra"] for a in r["achados"]}
           for esperada in ("win.usn.executado_apagado", "nav.download.programa", "lnx.auditd.comando", "lnx.docker.raiz_montada", "lnx.persistencia.cron_script", "lnx.persistencia.cron_caminho"):
               print("achado dos cenários novos:", esperada, "sim" if esperada in regras else "não")
+          h = r.get("historia") or {}
+          print("história do incidente:", len(h.get("passos", [])), "passo(s) com data,", len(h.get("sem_data", [])), "sem data; etapas:", h.get("fases"))
+          if not h.get("passos") or not h.get("fazer_agora"):
+              raise SystemExit("a coleta simulada deveria gerar a história do incidente")
           print("navegadores:", r.get("navegadores"), "| linux:", r.get("artefatos_linux", {}) and {k: v for k, v in r["artefatos_linux"].items() if k != "conteineres"})
           PY
       - name: Conferir cenários
