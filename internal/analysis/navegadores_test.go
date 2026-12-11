@@ -27,10 +27,10 @@ func TestHistoricoDeNavegadores(t *testing.T) {
 	}
 	d := r.Downloads[0]
 	quando := time.Date(2027, 1, 10, 12, 0, 0, 0, time.UTC)
-	if d.URL != "https://triagem-lab.example.com/ferramenta-lab.exe" || d.Destino != `C:\Users\Public\triagem-lab\ferramenta-lab.exe` ||
+	if d.URL != "https://bemtevi-lab.example.com/ferramenta-lab.exe" || d.Destino != `C:\Users\Public\bemtevi-lab\ferramenta-lab.exe` ||
 		!d.Horario.Equal(quando) || !d.Fim.Equal(quando.Add(2*time.Second)) || d.Bytes != 4096 || d.Estado != "concluído" ||
-		d.Navegador != "Chrome" || d.Usuario != "ana" || d.Perfil != "Default" || d.Origem != "https://triagem-lab.example.com/baixar" ||
-		d.SHA256 != "67c3f6ef635ea4f0d06a3a702c773ea1788d81b3b59801a2e3ac1227065b99f8" {
+		d.Navegador != "Chrome" || d.Usuario != "ana" || d.Perfil != "Default" || d.Origem != "https://bemtevi-lab.example.com/baixar" ||
+		d.SHA256 != "dbfb6dfed7c9a3828f13820e94a5534da210f81951d9976bf60a24c39a67acc8" {
 		t.Errorf("download inesperado: %+v", d)
 	}
 	var regras []string

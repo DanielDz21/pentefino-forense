@@ -1,18 +1,18 @@
 $ bemtevi chaves -saida chaves/assinatura && bemtevi chaves -cifragem -saida chaves/cifragem && ls -l chaves/*
 chave privada: chaves/assinatura/bemtevi_chave_privada.pem  (guarde com segurança; não leve para o equipamento investigado se puder assinar depois)
 chave pública: chaves/assinatura/bemtevi_chave_publica.pem
-impressão digital: d604:e059:db05:b473:8b50:32fb:7434:7071  (publique para quem for verificar)
+impressão digital: d3f9:9a2e:75df:18fa:90cd:e998:6d35:48ad  (publique para quem for verificar)
 chave privada de cifragem: chaves/cifragem/bemtevi_cifra_chave_privada.txt  (fica só com a equipe; sem ela o pacote não abre)
 chave pública de cifragem: chaves/cifragem/bemtevi_cifra_chave_publica.txt
-  age1g3gehfhx7ydqluh07lhuhryzn8g7zduwd9qk6lukted0xcu8yudqdy39rs
+  age1et7sg6t35nu720lmh4vnfpvfg63zlr2nvgan24zzpgn0t4ez8v2stf28ng
   (vai com o coletor: bemtevi coletar -cifrar bemtevi_cifra_chave_publica.txt ...)
 chaves/assinatura:
 total 8
--rw------- 1 root root 119 Dec 11 22:10 bemtevi_chave_privada.pem
--rw-r--r-- 1 root root 113 Dec 11 22:10 bemtevi_chave_publica.pem
+-rw------- 1 root root 119 Dec 11 22:25 bemtevi_chave_privada.pem
+-rw-r--r-- 1 root root 113 Dec 11 22:25 bemtevi_chave_publica.pem
 
 chaves/cifragem:
 total 8
--rw------- 1 root root 233 Dec 11 22:10 bemtevi_cifra_chave_privada.txt
--rw-r--r-- 1 root root 141 Dec 11 22:10 bemtevi_cifra_chave_publica.txt
+-rw------- 1 root root 233 Dec 11 22:25 bemtevi_cifra_chave_privada.txt
+-rw-r--r-- 1 root root 141 Dec 11 22:25 bemtevi_cifra_chave_publica.txt
 [código de saída: 0]

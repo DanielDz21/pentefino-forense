@@ -124,7 +124,7 @@ jobs:
           d = glob.glob("amostras-x/*/")[0]
           m = json.load(open(d + "amostras.json"))
           ok = [a for a in m["amostras"] if a["status"] == "ok"]
-          assert any(a["caminho"].endswith("triagem-lab-atualiza.sh") for a in ok), m
+          assert any(a["caminho"].endswith("bemtevi-lab-atualiza.sh") for a in ok), m
           for a in ok:
               assert hashlib.sha256(open(d + a["arquivo"], "rb").read()).hexdigest() == a["sha256"], a
           print(len(ok), "amostra(s) conferida(s)")

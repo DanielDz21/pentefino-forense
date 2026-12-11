@@ -1,9 +1,9 @@
-$ bemtevi regras -validar repo/docs/exemplos/regras -testar coletas/srv-web01_INC-2027-001_20261211T221019Z.zip
+$ bemtevi regras -validar repo/docs/exemplos/regras -testar coletas/srv-web01_INC-2027-001_20261211T222525Z.zip
 3 regra(s) válida(s) em repo/docs/exemplos/regras
-1 regra(s) dispararam em coletas/srv-web01_INC-2027-001_20261211T221019Z.zip
+1 regra(s) dispararam em coletas/srv-web01_INC-2027-001_20261211T222525Z.zip
 
 [média] Agendamento do cron sem dono conhecido (3 ocorrências)  (equipe.cron_fora_do_expediente)
-    arquivos/etc/cron.d/triagem-lab: */30 * * * * root /bin/true triagem-lab-cron
-    arquivos/etc/cron.d/triagem-lab-script: 0 0 30 2 * root /usr/local/bin/triagem-lab-atualiza.sh >/dev/null 2>&1
-    arquivos/etc/cron.d/triagem-lab-script: 0 0 30 2 * root sh /tmp/.triagem-lab/payload.sh
+    arquivos/etc/cron.d/bemtevi-lab: */30 * * * * root /bin/true bemtevi-lab-cron
+    arquivos/etc/cron.d/bemtevi-lab-script: 0 0 30 2 * root /usr/local/bin/bemtevi-lab-atualiza.sh >/dev/null 2>&1
+    arquivos/etc/cron.d/bemtevi-lab-script: 0 0 30 2 * root sh /tmp/.bemtevi-lab/payload.sh
 [código de saída: 0]

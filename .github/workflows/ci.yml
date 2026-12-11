@@ -100,11 +100,11 @@ jobs:
       - name: Envio para armazenamento S3 com URL pré-assinada, com queda do servidor (Linux)
         if: runner.os == 'Linux'
         env:
-          AWS_ACCESS_KEY_ID: triagem-lab
-          AWS_SECRET_ACCESS_KEY: triagem-lab-segredo
+          AWS_ACCESS_KEY_ID: bemtevi-lab
+          AWS_SECRET_ACCESS_KEY: bemtevi-lab-segredo
         run: |
           pip install -q boto3
-          echo '{"identities":[{"name":"bemtevi","credentials":[{"accessKey":"triagem-lab","secretKey":"triagem-lab-segredo"}],"actions":["Admin","Read","Write","List","Tagging"]}]}' > s3.json
+          echo '{"identities":[{"name":"bemtevi","credentials":[{"accessKey":"bemtevi-lab","secretKey":"bemtevi-lab-segredo"}],"actions":["Admin","Read","Write","List","Tagging"]}]}' > s3.json
           docker run -d --name s3 -p 127.0.0.1:8333:8333 -v "$PWD/s3.json:/etc/s3.json:ro" chrislusf/seaweedfs:latest server -s3 -s3.config=/etc/s3.json
           for i in $(seq 1 60); do curl -s -o /dev/null --max-time 2 http://127.0.0.1:8333/ && break; sleep 2; done
           python lab/s3_lab.py criar
@@ -138,13 +138,13 @@ jobs:
           done
           # nenhuma máquina ficou com o binário, a pasta temporária ou processo do coletor
           for i in 1 2 3 4 5; do
-            test -z "$(docker exec triagem-alvo-$i sh -c 'find / -xdev \( -name "triagem*" -o -name ".triagem*" \) 2>/dev/null; pgrep triagem')"
+            test -z "$(docker exec bemtevi-alvo-$i sh -c 'find / -xdev \( -name "bemtevi*" -o -name ".bemtevi*" \) 2>/dev/null; pgrep bemtevi')"
           done
           # uma das cinco é atacada (cenários do laboratório); coleta em todas e consolida
-          docker cp lab/linux/simular.sh triagem-alvo-3:/tmp/simular.sh
-          docker exec triagem-alvo-3 sh /tmp/simular.sh --sim-estou-no-laboratorio
-          docker exec triagem-alvo-3 sha256sum /tmp/.triagem-lab/payload.sh | cut -c1-64 > iocs.txt
-          docker exec triagem-alvo-3 rm /tmp/simular.sh
+          docker cp lab/linux/simular.sh bemtevi-alvo-3:/tmp/simular.sh
+          docker exec bemtevi-alvo-3 sh /tmp/simular.sh --sim-estou-no-laboratorio
+          docker exec bemtevi-alvo-3 sha256sum /tmp/.bemtevi-lab/payload.sh | cut -c1-64 > iocs.txt
+          docker exec bemtevi-alvo-3 rm /tmp/simular.sh
           inicio=$(date +%s)
           ./bemtevi remoto -caso FROTA-${{ github.run_number }} -responsavel "GitHub Actions" -perfil completo -sudo \
             -alvos lab/remoto/tmp/alvos.txt -chave-ssh lab/remoto/tmp/chave -hosts-conhecidos lab/remoto/tmp/known_hosts -saida frota
@@ -177,10 +177,10 @@ jobs:
             unzip -p "$z" '*cadeia_de_custodia.txt' | grep -q "Disparo remoto:.*por Ansible"
           done
           for i in 1 2 3 4 5; do
-            test -z "$(docker exec triagem-alvo-$i sh -c 'find /var/tmp /tmp -maxdepth 1 -name ".bemtevi-*" ! -name ".triagem-lab" 2>/dev/null; pgrep -x triagem')"
+            test -z "$(docker exec bemtevi-alvo-$i sh -c 'find /var/tmp /tmp -maxdepth 1 -name ".bemtevi-*" ! -name ".bemtevi-lab" 2>/dev/null; pgrep -x bemtevi')"
           done
           # chave de máquina que mudou é recusada; a coleta segue nas outras e o comando sai com erro
-          docker exec triagem-alvo-5 sh -c 'rm /etc/ssh/ssh_host_* && ssh-keygen -A >/dev/null' && docker restart triagem-alvo-5 && sleep 3
+          docker exec bemtevi-alvo-5 sh -c 'rm /etc/ssh/ssh_host_* && ssh-keygen -A >/dev/null' && docker restart bemtevi-alvo-5 && sleep 3
           if ./bemtevi remoto -caso REMOTO-B -responsavel "GitHub Actions" -perfil volateis -alvos lab/remoto/tmp/alvos.txt \
             -chave-ssh lab/remoto/tmp/chave -hosts-conhecidos lab/remoto/tmp/known_hosts -saida remota2 > remoto2.log; then echo "chave trocada foi aceita"; exit 1; fi
           grep -q "CHAVE DA MÁQUINA MUDOU" remoto2.log
@@ -191,8 +191,8 @@ jobs:
         shell: powershell
         run: |
           $senha = "Tr1agem-" + [guid]::NewGuid().ToString("N").Substring(0, 16) + "!"
-          New-LocalUser -Name triagemlab -Password (ConvertTo-SecureString $senha -AsPlainText -Force) -PasswordNeverExpires | Out-Null
-          Add-LocalGroupMember -Group Administrators -Member triagemlab
+          New-LocalUser -Name bemtevilab -Password (ConvertTo-SecureString $senha -AsPlainText -Force) -PasswordNeverExpires | Out-Null
+          Add-LocalGroupMember -Group Administrators -Member bemtevilab
           reg add HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System /v LocalAccountTokenFilterPolicy /t REG_DWORD /d 1 /f | Out-Null
           Enable-PSRemoting -Force -SkipNetworkProfileCheck | Out-Null
           $cert = New-SelfSignedCertificate -DnsName localhost -CertStoreLocation Cert:\LocalMachine\My
@@ -201,22 +201,22 @@ jobs:
           $impressao = ([BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash($cert.RawData)) -replace '-', '').ToLower()
           $env:BEMTEVI_SENHA = $senha
           # sem a impressão, o certificado autoassinado é recusado
-          ./bemtevi remoto -caso WINRM-A -responsavel "GitHub Actions" -perfil volateis -saida remota0 winrm://triagemlab@localhost
+          ./bemtevi remoto -caso WINRM-A -responsavel "GitHub Actions" -perfil volateis -saida remota0 winrm://bemtevilab@localhost
           if ($LASTEXITCODE -eq 0) { throw "certificado não validado foi aceito" }
-          ./bemtevi remoto -caso WINRM-${{ github.run_number }} -responsavel "GitHub Actions" -perfil volateis -winrm-impressao $impressao -saida remota winrm://triagemlab@localhost
+          ./bemtevi remoto -caso WINRM-${{ github.run_number }} -responsavel "GitHub Actions" -perfil volateis -winrm-impressao $impressao -saida remota winrm://bemtevilab@localhost
           if ($LASTEXITCODE -ne 0) { throw "a coleta remota por WinRM falhou" }
           $zip = Get-ChildItem remota\localhost\*.zip
           ./bemtevi verificar $zip.FullName
           if ($LASTEXITCODE -ne 0) { throw "pacote não íntegro" }
           Expand-Archive $zip.FullName -DestinationPath aberto-winrm
           $custodia = Get-ChildItem aberto-winrm -Recurse -Filter cadeia_de_custodia.txt | Get-Content -Raw
-          if ($custodia -notmatch "Disparo remoto:.*por winrm, como triagemlab") { throw "custódia sem o disparo remoto" }
+          if ($custodia -notmatch "Disparo remoto:.*por winrm, como bemtevilab") { throw "custódia sem o disparo remoto" }
           if ($custodia -notmatch "Privilégio administrativo:\s+sim") { throw "a coleta remota não rodou como administrador" }
           if (Get-ChildItem "$env:SystemRoot\Temp" -Filter "bemtevi-*" -ErrorAction SilentlyContinue) { throw "sobrou pasta temporária" }
           if (Get-Process bemtevi -ErrorAction SilentlyContinue | Where-Object { $_.Id -ne $PID -and $_.SessionId -eq 0 }) { throw "sobrou processo do coletor" }
           # senha errada é recusada
           $env:BEMTEVI_SENHA = "errada"
-          ./bemtevi remoto -caso WINRM-B -responsavel "GitHub Actions" -perfil volateis -winrm-impressao $impressao -saida remota3 winrm://triagemlab@localhost
+          ./bemtevi remoto -caso WINRM-B -responsavel "GitHub Actions" -perfil volateis -winrm-impressao $impressao -saida remota3 winrm://bemtevilab@localhost
           if ($LASTEXITCODE -eq 0) { throw "senha errada foi aceita" }
           exit 0
       - name: O pacote cifrado abre com a ferramenta age (Linux)

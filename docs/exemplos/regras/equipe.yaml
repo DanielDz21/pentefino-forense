@@ -13,7 +13,7 @@ regras:
       todas:
         - { campo: linha, regex: '^\s*[0-9*@]' }      # é uma linha de agendamento
       qualquer:
-        - { campo: linha, contem: 'triagem-lab' }     # troque pelo que a sua equipe não reconhece
+        - { campo: linha, contem: 'bemtevi-lab' }     # troque pelo que a sua equipe não reconhece
     exceto:
       - { campo: linha, contem: 'backup-oficial' }
     explicacao: 'A equipe mantém uma lista dos agendamentos aprovados. Este não está nela.'

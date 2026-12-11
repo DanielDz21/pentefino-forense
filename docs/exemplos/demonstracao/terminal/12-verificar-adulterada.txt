@@ -1,5 +1,5 @@
-$ bemtevi verificar adulterada/srv-web01_INC-2027-001_20261211T221019Z
-caso INC-2027-001 | host srv-web01 | coleta 2026-12-11T22:10:19Z | 60 arquivos conferidos
+$ bemtevi verificar adulterada/srv-web01_INC-2027-001_20261211T222525Z
+caso INC-2027-001 | host srv-web01 | coleta 2026-12-11T22:25:25Z | 60 arquivos conferidos
   arquivos/etc/passwd                                          hash divergente
   plantado.txt                                                 não consta do manifesto
 erro: RESULTADO: 2 divergência(s) encontrada(s)

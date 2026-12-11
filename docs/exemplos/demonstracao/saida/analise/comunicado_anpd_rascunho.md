@@ -1,6 +1,6 @@
 # Rascunho: comunicação de incidente de segurança à ANPD
 
-> **Rascunho gerado automaticamente pelo bemtevi-forense v1.0.0-dev em 2026-12-11 22:10 UTC.** Ele reúne os fatos técnicos da coleta forense e organiza os campos da comunicação conforme o art. 6º da Resolução CD/ANPD nº 15/2024. **Não envie sem a revisão do encarregado (DPO) e da área jurídica.** A comunicação oficial é feita pelo formulário eletrônico da ANPD. Os campos marcados **[PREENCHER]** dependem de informações do negócio que a coleta não tem.
+> **Rascunho gerado automaticamente pelo bemtevi-forense v1.0.0-dev em 2026-12-11 22:25 UTC.** Ele reúne os fatos técnicos da coleta forense e organiza os campos da comunicação conforme o art. 6º da Resolução CD/ANPD nº 15/2024. **Não envie sem a revisão do encarregado (DPO) e da área jurídica.** A comunicação oficial é feita pelo formulário eletrônico da ANPD. Os campos marcados **[PREENCHER]** dependem de informações do negócio que a coleta não tem.
 
 ## Prazos
 
@@ -23,8 +23,8 @@
 | Campo | Conteúdo |
 |---|---|
 | Data e hora do conhecimento do incidente | **[PREENCHER]** |
-| Data provável da ocorrência | A partir de **2026-12-11 22:10 UTC** (indício mais antigo de severidade alta na coleta; confirmar) |
-| Coleta de evidências | 2026-12-11 22:10 a 22:10 UTC, por Ana Souza, ferramenta bemtevi-forense v1.0.0-dev |
+| Data provável da ocorrência | A partir de **2026-12-11 22:25 UTC** (indício mais antigo de severidade alta na coleta; confirmar) |
+| Coleta de evidências | 2026-12-11 22:25 a 22:25 UTC, por Ana Souza, ferramenta bemtevi-forense v1.0.0-dev |
 | Motivo de eventual demora na comunicação | **[PREENCHER]** |
 
 ## 3. Descrição do incidente
@@ -36,7 +36,7 @@
 **Indícios técnicos encontrados (severidade alta ou crítica):**
 
 - Indicador de comprometimento encontrado (ip): 203.0.113.9 (C2 informado pela inteligência de ameaças).
-- Script chamado pelo cron contém comando suspeito: /usr/local/bin/triagem-lab-atualiza.sh (MITRE ATT&CK T1053.003) em 2026-12-11 22:10 UTC.
+- Script chamado pelo cron contém comando suspeito: /usr/local/bin/bemtevi-lab-atualiza.sh (MITRE ATT&CK T1053.003) em 2026-12-11 22:25 UTC.
 - Arquivos de inicialização do shell: 2 itens novos desde a linha de base.
 - Binário SUID/SGID fora dos diretórios do sistema (MITRE ATT&CK T1548.001).
 - Binários SUID/SGID: 1 item novo desde a linha de base.
@@ -80,7 +80,7 @@
 **Medidas previstas para reverter ou mitigar os efeitos:**
 
 - Trate a máquina como comprometida, isole-a e procure o mesmo indicador nas demais.
-- Preserve o script (SHA-256 51b7b5efdb705edfe532e1ab4c7c3d85be732c71d26e19a35ed265e2e8dc3862), remova o agendamento e investigue quem criou ou alterou o arquivo.
+- Preserve o script (SHA-256 65a8069d25952557e50c3a146c689df0f03a51c7872c922dbaa18ad1c0a03375), remova o agendamento e investigue quem criou ou alterou o arquivo.
 - Confirme cada item com a equipe responsável pela máquina. O que não tiver explicação deve ser tratado como malicioso.
 - Remova o bit SUID (chmod u-s) após preservar o arquivo e analise-o.
 - **[PREENCHER]**
@@ -97,4 +97,4 @@ Deve conter: natureza e categoria dos dados, medidas de segurança, riscos e imp
 
 ---
 
-Evidências de apoio: pacote `srv-web01_INC-2027-001_20261211T221019Z.zip` (caso INC-2027-001), relatório de triagem e linha do tempo gerados pela mesma análise.
+Evidências de apoio: pacote `srv-web01_INC-2027-001_20261211T222525Z.zip` (caso INC-2027-001), relatório de triagem e linha do tempo gerados pela mesma análise.

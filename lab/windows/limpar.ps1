@@ -4,27 +4,27 @@
     powershell -ExecutionPolicy Bypass -File .\limpar.ps1
 #>
 $ErrorActionPreference = 'SilentlyContinue'
-$estadoArq = "$env:ProgramData\triagem-lab-estado.json"
+$estadoArq = "$env:ProgramData\bemtevi-lab-estado.json"
 $estado = if (Test-Path $estadoArq) { Get-Content $estadoArq -Raw | ConvertFrom-Json } else { $null }
 
 if ($estado.PidW7) { Stop-Process -Id $estado.PidW7 -Force }
-Remove-ItemProperty -Path 'HKLM:\Software\Microsoft\Windows\CurrentVersion\Run' -Name 'TriagemLab'
-Unregister-ScheduledTask -TaskName 'TriagemLab' -Confirm:$false
-& sc.exe delete TriagemLab | Out-Null
-Remove-MpPreference -ExclusionPath 'C:\TriagemLab'
+Remove-ItemProperty -Path 'HKLM:\Software\Microsoft\Windows\CurrentVersion\Run' -Name 'BemteviLab'
+Unregister-ScheduledTask -TaskName 'BemteviLab' -Confirm:$false
+& sc.exe delete BemteviLab | Out-Null
+Remove-MpPreference -ExclusionPath 'C:\BemteviLab'
 
 $ns = 'root\subscription'
-Get-WmiObject -Namespace $ns -Class __FilterToConsumerBinding | Where-Object { $_.Filter -like '*TriagemLab*' } | Remove-WmiObject
-Get-WmiObject -Namespace $ns -Class __EventFilter -Filter "Name='TriagemLab'" | Remove-WmiObject
-Get-WmiObject -Namespace $ns -Class CommandLineEventConsumer -Filter "Name='TriagemLab'" | Remove-WmiObject
+Get-WmiObject -Namespace $ns -Class __FilterToConsumerBinding | Where-Object { $_.Filter -like '*BemteviLab*' } | Remove-WmiObject
+Get-WmiObject -Namespace $ns -Class __EventFilter -Filter "Name='BemteviLab'" | Remove-WmiObject
+Get-WmiObject -Namespace $ns -Class CommandLineEventConsumer -Filter "Name='BemteviLab'" | Remove-WmiObject
 
-Remove-LocalUser -Name 'labtriagem'
-Remove-Item -Recurse -Force "$env:PUBLIC\triagem-lab"
-Remove-Item -Force "$env:APPDATA\Microsoft\Windows\Recent\TRIAGEM-LAB documento-lab.lnk"
-Remove-Item -Recurse -Force "$env:SystemDrive\Users\triagem-lab-perfil"
-Remove-Item -Force "$env:SystemDrive\inetpub\wwwroot\triagem-lab.aspx"
-if (Test-Path "$env:SystemDrive\inetpub\wwwroot\.triagem-lab-criada") {
-    Remove-Item -Force "$env:SystemDrive\inetpub\wwwroot\.triagem-lab-criada"
+Remove-LocalUser -Name 'labbemtevi'
+Remove-Item -Recurse -Force "$env:PUBLIC\bemtevi-lab"
+Remove-Item -Force "$env:APPDATA\Microsoft\Windows\Recent\BEMTEVI-LAB documento-lab.lnk"
+Remove-Item -Recurse -Force "$env:SystemDrive\Users\bemtevi-lab-perfil"
+Remove-Item -Force "$env:SystemDrive\inetpub\wwwroot\bemtevi-lab.aspx"
+if (Test-Path "$env:SystemDrive\inetpub\wwwroot\.bemtevi-lab-criada") {
+    Remove-Item -Force "$env:SystemDrive\inetpub\wwwroot\.bemtevi-lab-criada"
     if (-not (Get-ChildItem "$env:SystemDrive\inetpub\wwwroot" -Force)) { Remove-Item -Force "$env:SystemDrive\inetpub\wwwroot" }
     if ((Test-Path "$env:SystemDrive\inetpub") -and -not (Get-ChildItem "$env:SystemDrive\inetpub" -Force)) { Remove-Item -Force "$env:SystemDrive\inetpub" }
 }

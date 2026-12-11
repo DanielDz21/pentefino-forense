@@ -1,7 +1,7 @@
-$ bemtevi consolidar -saida consolidado coletas/srv-web01_INC-2027-001_20261211T221019Z.zip coletas/srv-arquivos01_INC-2027-002_20261211T221019Z.zip
+$ bemtevi consolidar -saida consolidado coletas/srv-web01_INC-2027-001_20261211T222525Z.zip coletas/srv-arquivos01_INC-2027-002_20261211T222526Z.zip
 consolidando 2 coleta(s)
-  analisando coletas/srv-arquivos01_INC-2027-002_20261211T221019Z.zip
-  analisando coletas/srv-web01_INC-2027-001_20261211T221019Z.zip
+  analisando coletas/srv-arquivos01_INC-2027-002_20261211T222526Z.zip
+  analisando coletas/srv-web01_INC-2027-001_20261211T222525Z.zip
 
 #   MÁQUINA                      SISTEMA  RISCO          RAROS  IOC
 1   srv-arquivos01               linux     70 crítico    0      0

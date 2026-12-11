@@ -3,7 +3,7 @@
 
 Gera um banco "History" (Chrome, Edge e derivados) e/ou um "places.sqlite"
 (Firefox) com o esquema dos navegadores, contendo algumas visitas e o download
-de https://triagem-lab.example.com/ferramenta-lab.exe. Nada é baixado de
+de https://bemtevi-lab.example.com/ferramenta-lab.exe. Nada é baixado de
 verdade. Usado pelos cenários W14 e L10 e pelos testes da análise.
 
 uso: python3 gerar_historico.py [--chrome CAMINHO] [--firefox CAMINHO]
@@ -16,8 +16,8 @@ import os
 import sqlite3
 import time
 
-URL = "https://triagem-lab.example.com/ferramenta-lab.exe"
-PAGINA = "https://triagem-lab.example.com/baixar"
+URL = "https://bemtevi-lab.example.com/ferramenta-lab.exe"
+PAGINA = "https://bemtevi-lab.example.com/baixar"
 
 ESQUEMA_CHROME = """
 CREATE TABLE meta(key LONGVARCHAR NOT NULL UNIQUE PRIMARY KEY, value LONGVARCHAR);
@@ -51,14 +51,14 @@ def novo(caminho, esquema, wal):
 def chrome(caminho, destino, quando, wal):
     con = novo(caminho, ESQUEMA_CHROME, wal)
     t = lambda s: int((s + 11644473600) * 1000000)  # microssegundos desde 1601
-    paginas = [("https://www.example.org/", "Exemplo", quando - 600), (PAGINA, "TRIAGEM-LAB baixar ferramenta", quando - 30), (URL, "", quando)]
+    paginas = [("https://www.example.org/", "Exemplo", quando - 600), (PAGINA, "BEMTEVI-LAB baixar ferramenta", quando - 30), (URL, "", quando)]
     for i, (u, titulo, s) in enumerate(paginas, 1):
         con.execute("insert into urls(id,url,title,visit_count,last_visit_time) values(?,?,?,1,?)", (i, u, titulo, t(s)))
         con.execute("insert into visits(id,url,visit_time,from_visit,transition) values(?,?,?,?,?)", (i, i, t(s), i - 1, 805306368))
-    sha = hashlib.sha256(b"TRIAGEM-LAB").digest()
+    sha = hashlib.sha256(b"BEMTEVI-LAB").digest()
     con.execute("insert into downloads values(1,'9a3c0c0e-0000-4000-8000-747269616765',?,?,?,4096,4096,1,0,0,?,?,0,0,0,?,?,'',?,'','GET','','','','','','application/x-msdownload','application/x-msdownload')",
-                (destino, destino, t(quando), sha, t(quando + 2), PAGINA, "https://triagem-lab.example.com/", PAGINA))
-    con.execute("insert into downloads_url_chains values(1,0,?)", ("https://triagem-lab.example.com/redir?id=1",))
+                (destino, destino, t(quando), sha, t(quando + 2), PAGINA, "https://bemtevi-lab.example.com/", PAGINA))
+    con.execute("insert into downloads_url_chains values(1,0,?)", ("https://bemtevi-lab.example.com/redir?id=1",))
     con.execute("insert into downloads_url_chains values(1,1,?)", (URL,))
     con.commit()
     return con
@@ -67,7 +67,7 @@ def chrome(caminho, destino, quando, wal):
 def firefox(caminho, destino, quando, wal):
     con = novo(caminho, ESQUEMA_FIREFOX, wal)
     us = lambda s: int(s * 1000000)  # microssegundos desde 1970
-    paginas = [("https://www.example.org/", "Exemplo", quando - 600), (PAGINA, "TRIAGEM-LAB baixar ferramenta", quando - 30), (URL, "ferramenta-lab.exe", quando)]
+    paginas = [("https://www.example.org/", "Exemplo", quando - 600), (PAGINA, "BEMTEVI-LAB baixar ferramenta", quando - 30), (URL, "ferramenta-lab.exe", quando)]
     for i, (u, titulo, s) in enumerate(paginas, 1):
         con.execute("insert into moz_places(id,url,title,visit_count,last_visit_date) values(?,?,?,1,?)", (i, u, titulo, us(s)))
         con.execute("insert into moz_historyvisits(id,from_visit,place_id,visit_date,visit_type) values(?,?,?,?,?)", (i, i - 1, i, us(s), 7 if u == URL else 1))
@@ -85,7 +85,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--chrome", help="caminho do banco History a criar")
     ap.add_argument("--firefox", help="caminho do banco places.sqlite a criar")
-    ap.add_argument("--destino", default=r"C:\Users\Public\triagem-lab\ferramenta-lab.exe", help="arquivo que o download teria gravado")
+    ap.add_argument("--destino", default=r"C:\Users\Public\bemtevi-lab\ferramenta-lab.exe", help="arquivo que o download teria gravado")
     ap.add_argument("--quando", type=float, default=None, help="horário do download (segundos desde 1970; padrão: agora)")
     ap.add_argument("--wal", action="store_true", help="deixa os dados no arquivo -wal, como num navegador aberto")
     a = ap.parse_args()

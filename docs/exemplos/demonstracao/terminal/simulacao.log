@@ -1,17 +1,17 @@
-== Simulando cenários (marcador TRIAGEM-LAB) ==
-  [ok]    L1 cron em /etc/cron.d/triagem-lab
+== Simulando cenários (marcador BEMTEVI-LAB) ==
+  [ok]    L1 cron em /etc/cron.d/bemtevi-lab
   [pulou] L2 systemd não está em uso nesta máquina
   [ok]    L3 chave adicionada a /root/.ssh/authorized_keys
   [pulou] L4 não foi possível manter o processo em execução
-  [ok]    L5 serviço escutando em 127.0.0.1:4444 (PID 2632)
-  [ok]    L6 conta labtriagem criada (bloqueada para login) e adicionada a sudo/wheel
-  [ok]    L7 arquivo /tmp/.triagem-lab/payload.sh
-  [ok]    L8 binário SUID /var/tmp/triagem-lab-suid
+  [ok]    L5 serviço escutando em 127.0.0.1:4444 (PID 2633)
+  [ok]    L6 conta labbemtevi criada (bloqueada para login) e adicionada a sudo/wheel
+  [ok]    L7 arquivo /tmp/.bemtevi-lab/payload.sh
+  [ok]    L8 binário SUID /var/tmp/bemtevi-lab-suid
   [ok]    L9 3 eventos de falha de login registrados no log de autenticação
-  [ok]    L10 histórico do Firefox com download de ferramenta-lab.sh em /home/labtriagem/.mozilla/firefox/triagem-lab.default
+  [ok]    L10 histórico do Firefox com download de ferramenta-lab.sh em /home/labbemtevi/.mozilla/firefox/bemtevi-lab.default
   [pulou] L11 Docker não está disponível
   [pulou] L12 auditd não está disponível (instale o pacote auditd para este cenário)
-  [ok]    L13 script /var/www/html/triagem-lab.php
-  [ok]    L14 cron /etc/cron.d/triagem-lab-script chama /usr/local/bin/triagem-lab-atualiza.sh
+  [ok]    L13 script /var/www/html/bemtevi-lab.php
+  [ok]    L14 cron /etc/cron.d/bemtevi-lab-script chama /usr/local/bin/bemtevi-lab-atualiza.sh
 
 Pronto. Agora rode a coleta (perfil completo) e depois: python3 lab/conferir.py <coleta.zip>
