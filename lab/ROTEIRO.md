@@ -68,6 +68,7 @@ Este roteiro valida, em ambiente controlado, se o **triagem-forense** revela as 
 | L10 | T1105 Transferência de ferramenta | Cria um histórico do Firefox, com os dados ainda no `-wal`, com o download de `ferramenta-lab.sh` (precisa de Python) | `arquivos/home/labtriagem/.mozilla/firefox/*/places.sqlite` (perfil completo); `navegacao.csv` |
 | L11 | T1611 Escape para o hospedeiro | Cria (sem iniciar) o contêiner `triagem-lab`, privilegiado e com `/` montada, a partir de uma imagem vazia (precisa de Docker) | `docker/inspecao.json`; achado na análise |
 | L13 | T1505.003 Webshell | Cria `/var/www/html/triagem-lab.php`, que só imprime um texto | `arquivos/web.csv` (perfil completo ou `servidor-web`); achado na análise |
+| L14 | T1053.003 Cron | Cria `/etc/cron.d/triagem-lab-script`, com horário que nunca chega (30 de fevereiro), chamando o script `/usr/local/bin/triagem-lab-atualiza.sh` (que só imprime o texto de um shell reverso) e o arquivo do L7 em `/tmp` | `persistencia/cron_alvos.jsonl`; dois achados na análise |
 | L12 | T1027 Ofuscação | Liga uma regra de auditoria para `execve` e roda `base64 -d` (precisa do auditd) | `arquivos/var/log/audit/audit.log`; `auditd_execucoes.csv` e achado na análise |
 
 ## 4. Procedimento

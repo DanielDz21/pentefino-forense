@@ -71,7 +71,7 @@ jobs:
           import json, glob
           r = json.load(open(glob.glob("sim/*_analise/achados.json")[0], encoding="utf-8"))
           regras = {a["regra"] for a in r["achados"]}
-          for esperada in ("win.usn.executado_apagado", "nav.download.programa", "lnx.auditd.comando", "lnx.docker.raiz_montada"):
+          for esperada in ("win.usn.executado_apagado", "nav.download.programa", "lnx.auditd.comando", "lnx.docker.raiz_montada", "lnx.persistencia.cron_script", "lnx.persistencia.cron_caminho"):
               print("achado dos cenários novos:", esperada, "sim" if esperada in regras else "não")
           print("navegadores:", r.get("navegadores"), "| linux:", r.get("artefatos_linux", {}) and {k: v for k, v in r["artefatos_linux"].items() if k != "conteineres"})
           PY

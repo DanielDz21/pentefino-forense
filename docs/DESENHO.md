@@ -116,6 +116,7 @@ Gerado por `triagem listar -markdown`. A coluna Fase segue a ordem de volatilida
 | 3. Sistema e contas | `docker.redes` | Redes do Docker | rapido | sim |
 | 3. Sistema e contas | `docker.volumes` | Volumes do Docker | rapido | sim |
 | 4. Persistência | `persistencia.cron` | Crontabs do sistema e de usuários | rapido |  |
+| 4. Persistência | `persistencia.cron_alvos` | Arquivos executados pelos agendamentos do cron: data, hash e, nos scripts, o conteúdo | rapido |  |
 | 4. Persistência | `persistencia.systemd_units` | Unidades systemd ativas | rapido |  |
 | 4. Persistência | `persistencia.systemd_arquivos` | Unidades systemd habilitadas | rapido |  |
 | 4. Persistência | `persistencia.systemd_timers` | Timers systemd | rapido |  |

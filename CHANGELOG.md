@@ -17,6 +17,8 @@ Fase 4 do plano: interoperabilidade e lançamento.
 
 ### Alterado
 
+- Cron no Linux: a análise deixa de olhar só o texto da linha do agendamento. A coleta passa a registrar cada arquivo que os crontabs executam (`persistencia/cron_alvos.jsonl`: data, SHA-256 e, nos scripts, o conteúdo), e há dois achados novos: cron que executa arquivo de `/tmp`, `/var/tmp` ou `/dev/shm`, e script chamado pelo cron que contém comando malicioso (shell reverso, minerador, download executado no shell). Antes, um cron que chamava um script de nome inocente passava em branco. Cenário L14 no laboratório.
+
 - Identidade visual própria no relatório HTML, no consolidado e no rascunho da ANPD: papel e tinta, títulos em serifa, rótulos e dados em fonte de largura fixa, a régua de escala das fotos periciais e a marca de três barras (a ordem de volatilidade). Continua leve: um arquivo só, fontes do sistema, sem imagem, biblioteca, sombra ou animação; as seções com tabelas longas só são desenhadas quando chegam à tela.
 
 ### Corrigido
@@ -61,8 +63,6 @@ Fase 2 do plano: análise profunda.
 - Laboratório: cenários W12 a W14 e L10 a L12; `conferencia.yml` compara também com MFTECmd, LECmd e JLECmd; `laboratorio.yml` abre o bodyfile no `mactime` e compara o auditd com o `ausearch`.
 - Workflow `conferencia.yml`: compara Prefetch, Shimcache, Amcache e EVTX com PECmd, AppCompatCacheParser, AmcacheParser e EvtxECmd na mesma máquina.
 - Perfil completo do Windows exporta também os logs de BITS, CodeIntegrity, Firewall e AppLocker.
-
-### Alterado
 
 - NTUSER.DAT, UsrClass.dat e Amcache.hve (com os logs) são lidos do NTFS em modo bruto já no perfil padrão, sem cópia de sombra. O hive SYSTEM também passou ao perfil padrão.
 

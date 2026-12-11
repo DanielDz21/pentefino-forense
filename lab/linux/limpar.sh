@@ -6,7 +6,7 @@ set -u
 for f in /run/triagem-lab-l4.pid /run/triagem-lab-l5.pid; do
   [ -f "$f" ] && kill "$(cat "$f")" 2>/dev/null; rm -f "$f"
 done
-rm -f /etc/cron.d/triagem-lab
+rm -f /etc/cron.d/triagem-lab /etc/cron.d/triagem-lab-script /usr/local/bin/triagem-lab-atualiza.sh
 if [ -f /etc/systemd/system/triagem-lab.service ]; then
   systemctl disable --now triagem-lab.service >/dev/null 2>&1
   rm -f /etc/systemd/system/triagem-lab.service

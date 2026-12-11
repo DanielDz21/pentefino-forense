@@ -351,6 +351,7 @@ flowchart LR
 | 3. Sistema e contas | `docker.redes` | Redes do Docker | rapido | sim |
 | 3. Sistema e contas | `docker.volumes` | Volumes do Docker | rapido | sim |
 | 4. Persistência | `persistencia.cron` | Crontabs do sistema e de usuários | rapido |  |
+| 4. Persistência | `persistencia.cron_alvos` | Arquivos executados pelos agendamentos do cron: data, hash e, nos scripts, o conteúdo | rapido |  |
 | 4. Persistência | `persistencia.systemd_units` | Unidades systemd ativas | rapido |  |
 | 4. Persistência | `persistencia.systemd_arquivos` | Unidades systemd habilitadas | rapido |  |
 | 4. Persistência | `persistencia.systemd_timers` | Timers systemd | rapido |  |
@@ -384,7 +385,7 @@ Alguns artefatos foram escolhidos por revelarem técnicas comuns de ataque (refe
 - **Chaves Run/RunOnce, Winlogon, serviços, tarefas agendadas e assinaturas WMI**: os mecanismos de persistência mais usados no Windows (T1547, T1543, T1053, T1546.003).
 - **Exclusões do Microsoft Defender**: atacantes costumam adicionar exclusões antes de soltar o malware (T1562.001).
 - **Cache DNS e conexões com PID**: mostram comunicação com servidores de comando e controle.
-- **`ld.so.preload`, `authorized_keys`, crontabs e unidades systemd locais**: persistência e rootkits de userland no Linux (T1574.006, T1098.004, T1053.003, T1543.002).
+- **`ld.so.preload`, `authorized_keys`, crontabs (com os arquivos que eles executam e o conteúdo dos scripts) e unidades systemd locais**: persistência e rootkits de userland no Linux (T1574.006, T1098.004, T1053.003, T1543.002).
 - **Diário USN, atalhos recentes e Jump Lists**: mostram programas criados, executados e apagados e os arquivos que cada usuário abriu, inclusive em pendrives e pastas de rede (T1070.004, T1005).
 - **Histórico de navegadores** (perfil completo): cada download com URL, arquivo gravado, horário e, no Chrome e no Edge, o SHA-256 (T1105, T1204.002).
 - **wtmp, btmp, auditd, bodyfile e Docker** no Linux: logins e falhas com origem, comandos executados mesmo que o histórico do shell tenha sido apagado, datas dos arquivos de sistema para o `mactime` e contêineres privilegiados ou com a raiz da máquina montada (T1611).
@@ -603,7 +604,7 @@ Para compilar só para o seu sistema: `go build -o triagem ./cmd/triagem`.
 
 A pasta [`lab/`](lab/) traz um laboratório completo para provar que a coleta revela técnicas reais de ataque:
 
-- **28 cenários inofensivos** que imitam técnicas do MITRE ATT&CK, 15 no Windows e 13 no Linux: chave Run, tarefa agendada, serviço, PowerShell codificado, exclusão no Defender, assinatura WMI, conta administradora nova, cron, systemd, chave SSH, processo com binário apagado, SUID, força bruta, programa executado e apagado, documento aberto, download pelo navegador, contêiner privilegiado e outros.
+- **29 cenários inofensivos** que imitam técnicas do MITRE ATT&CK, 15 no Windows e 14 no Linux: chave Run, tarefa agendada, serviço, PowerShell codificado, exclusão no Defender, assinatura WMI, conta administradora nova, cron, systemd, chave SSH, processo com binário apagado, SUID, força bruta, programa executado e apagado, documento aberto, download pelo navegador, contêiner privilegiado e outros.
 - Scripts para **simular** e para **desfazer** cada cenário (`simular.ps1`/`limpar.ps1` e `simular.sh`/`limpar.sh`).
 - O [`conferir.py`](lab/conferir.py), que lê uma coleta e mostra quais cenários aparecem e em qual arquivo está a evidência.
 - O [roteiro passo a passo](lab/ROTEIRO.md), com o ambiente, os critérios de aceitação e a planilha de métricas.

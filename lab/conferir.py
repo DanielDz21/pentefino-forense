@@ -89,6 +89,8 @@ CENARIOS = {
          [("arquivos/var/log/audit/audit.log*", r'key="triagem-lab"', "texto")]),
         ("L13", "Script deixado na pasta do site", "T1505.003",
          [("arquivos/web.csv", r"triagem-lab\.php", "texto")]),
+        ("L14", "Cron que chama script com comando suspeito", "T1053.003",
+         [("persistencia/cron_alvos.jsonl", r'triagem-lab-atualiza\.sh.*/dev/tcp/', "texto")]),
     ],
 }
 

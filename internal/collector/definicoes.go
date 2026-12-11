@@ -47,7 +47,7 @@ type definicao struct {
 	OmitirEsparsoInicial bool `yaml:"omitir_esparso_inicial,omitempty"` // só com ntfs
 
 	Nativo       string   `yaml:"nativo,omitempty"`
-	Pastas       []string `yaml:"pastas,omitempty"`       // nativos varrer_pastas e bodyfile
+	Pastas       []string `yaml:"pastas,omitempty"`       // nativos varrer_pastas, bodyfile e alvos_cron
 	Profundidade int      `yaml:"profundidade,omitempty"` // nativos varrer_pastas e bodyfile
 }
 
@@ -75,6 +75,12 @@ var nativos = map[string]func(d definicao) (FuncCollector, error){
 			return nil, fmt.Errorf("varrer_pastas exige pastas e profundidade > 0")
 		}
 		return scanDirs(d.Pastas, d.Profundidade), nil
+	},
+	"alvos_cron": func(d definicao) (FuncCollector, error) {
+		if len(d.Pastas) == 0 {
+			return nil, fmt.Errorf("alvos_cron exige em pastas os arquivos de agendamento a ler")
+		}
+		return alvosCron(d.Pastas), nil
 	},
 	"bodyfile": func(d definicao) (FuncCollector, error) {
 		if len(d.Pastas) == 0 || d.Profundidade <= 0 {

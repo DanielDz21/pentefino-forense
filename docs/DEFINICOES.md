@@ -73,6 +73,7 @@ Campos desconhecidos são rejeitados, para que um erro de digitação não vire 
 | `conexoes_proc` | Conexões lidas de `/proc/net`, com o processo dono | |
 | `mft` | `$MFT` do volume do sistema, lida do disco em modo bruto | |
 | `varrer_pastas` | Lista arquivos com tamanho, data e SHA-256, sem copiá-los | `pastas: [...]`, `profundidade: N` |
+| `alvos_cron` | Linux: lê as tabelas de agendamento do cron e registra cada arquivo que elas executam, uma linha JSON por arquivo: caminho, onde é citado, modo, tamanho, data, SHA-256 e, se for um script de texto de até 256 KiB, o conteúdo. Não segue os scripts de `/etc/cron.daily` e semelhantes, que já são copiados inteiros | `pastas: [...]` (os arquivos de agendamento a ler) |
 | `bodyfile` | Linux: grava inode, modo, dono, tamanho e as quatro datas (acesso, modificação, mudança e criação) de cada arquivo no formato body 3.x do Sleuth Kit, para o `mactime`. Não lê o conteúdo nem desce em outros sistemas de arquivos montados | `pastas: [...]`, `profundidade: N` |
 
 ## Perfis por cenário

@@ -17,6 +17,19 @@ artefatos:
       - '/var/spool/cron/crontabs/*'
       - '/etc/anacrontab'
 
+  - id: persistencia.cron_alvos
+    descricao: 'Arquivos executados pelos agendamentos do cron: data, hash e, nos scripts, o conteúdo'
+    categoria: persistencia
+    fase: persistencia
+    nativo: alvos_cron
+    pastas:
+      - '/etc/crontab'
+      - '/etc/cron.d/*'
+      - '/var/spool/cron/*'
+      - '/var/spool/cron/crontabs/*'
+      - '/etc/anacrontab'
+    saida: persistencia/cron_alvos.jsonl
+
   - id: persistencia.systemd_units
     descricao: 'Unidades systemd ativas'
     categoria: persistencia
