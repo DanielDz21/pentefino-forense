@@ -1,0 +1,132 @@
+{
+  "ferramenta": "triagem-forense v1.0.0-dev",
+  "gerado_em_utc": "2026-12-11T18:50:02.15109218Z",
+  "maquinas": [
+    {
+      "posicao": 1,
+      "host": "srv-arquivos01",
+      "sistema": "linux",
+      "caso": "INC-2027-002",
+      "coleta_utc": "2026-12-11T18:50:02.050221167Z",
+      "pacote": "coletas/srv-arquivos01_INC-2027-002_20261211T185002Z.zip",
+      "integridade_ok": true,
+      "risco": {
+        "pontuacao": 70,
+        "faixa": "crítico",
+        "componentes": [
+          "1 achado(s) crítica × 35 = 35",
+          "1 achado(s) alta × 12 = 12",
+          "1 achado(s) média × 4 = 4",
+          "2 categorias de ataque diferentes: +5",
+          "mínimo para quem tem achado crítica: 70"
+        ],
+        "categorias_envolvidas": [
+          "execucao",
+          "persistencia"
+        ]
+      },
+      "contagem_por_severidade": {
+        "alta": 1,
+        "crítica": 1,
+        "média": 1
+      },
+      "principais_achados": [
+        "Script chamado pelo cron contém comando suspeito: /usr/local/bin/triagem-lab-atualiza.sh",
+        "Cron executa arquivo de diretório temporário: triagem-lab-script"
+      ],
+      "itens_raros": 0,
+      "itens_raros_de_peso_alto": 0,
+      "indicadores_encontrados": 0,
+      "relatorio": "srv-arquivos01/relatorio.html"
+    },
+    {
+      "posicao": 2,
+      "host": "srv-web01",
+      "sistema": "linux",
+      "caso": "INC-2027-001",
+      "coleta_utc": "2026-12-11T18:50:01.417668595Z",
+      "pacote": "coletas/srv-web01_INC-2027-001_20261211T185001Z.zip",
+      "integridade_ok": true,
+      "risco": {
+        "pontuacao": 70,
+        "faixa": "crítico",
+        "componentes": [
+          "1 achado(s) crítica × 35 = 35",
+          "2 achado(s) alta × 12 = 24",
+          "1 achado(s) média × 4 = 4",
+          "2 achado(s) baixa × 1 = 2",
+          "2 categorias de ataque diferentes: +5"
+        ],
+        "categorias_envolvidas": [
+          "execucao",
+          "persistencia"
+        ]
+      },
+      "contagem_por_severidade": {
+        "alta": 2,
+        "baixa": 2,
+        "crítica": 1,
+        "média": 1
+      },
+      "principais_achados": [
+        "Script chamado pelo cron contém comando suspeito: /usr/local/bin/triagem-lab-atualiza.sh",
+        "Binário SUID/SGID fora dos diretórios do sistema",
+        "Cron executa arquivo de diretório temporário: triagem-lab-script"
+      ],
+      "itens_raros": 0,
+      "itens_raros_de_peso_alto": 0,
+      "indicadores_encontrados": 0,
+      "relatorio": "srv-web01/relatorio.html"
+    }
+  ],
+  "itens_raros": null,
+  "achados_por_maquina": [
+    {
+      "regra": "lnx.persistencia.cron_script",
+      "severidade": "crítica",
+      "titulo": "Script chamado pelo cron contém comando suspeito: /usr/local/bin/triagem-lab-atualiza.sh",
+      "tecnica": "T1053.003",
+      "maquinas": [
+        "srv-arquivos01",
+        "srv-web01"
+      ],
+      "de": 2
+    },
+    {
+      "regra": "lnx.arquivos.suid",
+      "severidade": "alta",
+      "titulo": "Binário SUID/SGID fora dos diretórios do sistema",
+      "tecnica": "T1548.001",
+      "maquinas": [
+        "srv-web01"
+      ],
+      "de": 2
+    },
+    {
+      "regra": "lnx.persistencia.cron_caminho",
+      "severidade": "alta",
+      "titulo": "Cron executa arquivo de diretório temporário: triagem-lab-script",
+      "tecnica": "T1053.003",
+      "maquinas": [
+        "srv-arquivos01",
+        "srv-web01"
+      ],
+      "de": 2
+    },
+    {
+      "regra": "lnx.arquivos.executaveis_temp",
+      "severidade": "média",
+      "titulo": "1 arquivo(s) executável(is) em /tmp, /var/tmp ou /dev/shm",
+      "tecnica": "T1074.001",
+      "maquinas": [
+        "srv-arquivos01",
+        "srv-web01"
+      ],
+      "de": 2
+    }
+  ],
+  "indicadores_por_maquina": null,
+  "avisos": [
+    "raridade não calculada para linux: há 2 máquina(s) e são precisas pelo menos 3 para comparar"
+  ]
+}

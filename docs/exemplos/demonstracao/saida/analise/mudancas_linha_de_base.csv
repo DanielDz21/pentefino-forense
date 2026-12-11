@@ -1,0 +1,13 @@
+categoria,tipo,item,arquivo,peso
+Arquivos de inicialização do shell,novo,/home/labtriagem/.bashrc (sha256 342099da4dd2),arquivos/home/labtriagem/.bashrc,alta
+Arquivos de inicialização do shell,novo,/home/labtriagem/.profile (sha256 28b4a453b68d),arquivos/home/labtriagem/.profile,alta
+Binários SUID/SGID,novo,/var/tmp/triagem-lab-suid,arquivos/suid_sgid.txt,alta
+Chaves SSH autorizadas,novo,/root/.ssh/authorized_keys: ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFRSSUFHRU0tTEFCLWNoYXZl… TRIAGEM-LAB-cenario-L3,arquivos/root/.ssh/authorized_keys,alta
+Entradas de cron,novo,/etc/cron.d/triagem-lab-script: 0 0 30 2 * root /usr/local/bin/triagem-lab-atualiza.sh >/dev/null 2>&1,arquivos/etc/cron.d/triagem-lab-script,alta
+Entradas de cron,novo,/etc/cron.d/triagem-lab-script: 0 0 30 2 * root sh /tmp/.triagem-lab/payload.sh,arquivos/etc/cron.d/triagem-lab-script,alta
+Entradas de cron,novo,/etc/cron.d/triagem-lab: */30 * * * * root /bin/true triagem-lab-cron,arquivos/etc/cron.d/triagem-lab,alta
+Grupos privilegiados,novo,sudo: labtriagem,arquivos/etc/group,alta
+Contas com shell,novo,"labtriagem (uid 1001, /bin/bash)",arquivos/etc/passwd,média
+Executáveis em pastas temporárias,novo,/tmp/.triagem-lab/payload.sh | 21760c3a648d7d96420bfbd9c67aa3882ea0a42da1b545861138ec90cf16aa47,arquivos/temporarios.csv,média
+Portas em escuta,novo,tcp 127.0.0.1:4444 | /usr/bin/python3.12,rede/conexoes_proc.csv,média
+Executáveis de processos,novo,/usr/bin/python3.12,processos/processos_proc.csv,baixa

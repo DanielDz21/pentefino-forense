@@ -1,0 +1,48 @@
+$ triagem listar -so linux -perfil rapido
+10  sistema.host                   rapido       Identificação do host, relógio e interfaces
+10  processos.proc                 rapido       Processos lidos de /proc, com hash do executável
+10  processos.ps                   rapido       Árvore de processos (ps)
+10  rede.conexoes_proc             rapido       Conexões lidas de /proc/net, com processo dono
+10  rede.conexoes                  rapido       Conexões e sockets em escuta, com processo (ss)
+10  sessoes.ativas                 rapido       Usuários com sessão ativa
+10  sistema.modulos                rapido       Módulos do kernel carregados
+20  rede.interfaces                rapido       Endereços das interfaces
+20  rede.rotas                     rapido       Tabela de rotas
+20  rede.vizinhos                  rapido       Tabela ARP/vizinhos
+20  rede.firewall_nft              rapido  sim  Regras de firewall (nftables)
+20  rede.firewall_iptables         rapido  sim  Regras de firewall (iptables)
+20  rede.config                    rapido       hosts, resolv.conf e nsswitch
+30  sistema.uname                  rapido       Kernel e versão
+30  sistema.release                rapido       Distribuição
+30  sistema.uptime                 rapido       Tempo ligado e carga
+30  sistema.montagens              rapido       Sistemas de arquivos montados
+30  sistema.disco                  rapido       Uso de disco
+30  contas.arquivos                rapido       passwd, group e sudoers
+30  contas.ultimos_logins          rapido       Últimos logins (wtmp)
+30  contas.logins_falhos           rapido  sim  Logins falhos (btmp)
+30  contas.wtmp                    rapido       Registros binários de sessão: wtmp (logins, logouts e inicializações) e utmp (sessões abertas)
+30  contas.btmp                    rapido  sim  Registro binário das tentativas de login com falha (btmp)
+30  contas.lastlog                 rapido       Último login por conta
+30  sistema.pacotes                rapido       Pacotes instalados
+30  docker.conteineres             rapido  sim  Contêineres do Docker, inclusive os parados
+30  docker.inspecao                rapido  sim  Configuração completa de cada contêiner (docker inspect): imagem, comando, montagens, privilégios e rede
+30  docker.imagens                 rapido  sim  Imagens do Docker, com identificador completo
+30  docker.redes                   rapido  sim  Redes do Docker
+30  docker.volumes                 rapido  sim  Volumes do Docker
+40  persistencia.cron              rapido       Crontabs do sistema e de usuários
+40  persistencia.cron_alvos        rapido       Arquivos executados pelos agendamentos do cron: data, hash e, nos scripts, o conteúdo
+40  persistencia.systemd_units     rapido       Unidades systemd ativas
+40  persistencia.systemd_arquivos  rapido       Unidades systemd habilitadas
+40  persistencia.systemd_timers    rapido       Timers systemd
+40  persistencia.systemd_locais    rapido       Unidades criadas localmente (/etc e usuários)
+40  persistencia.preload           rapido       ld.so.preload (indício de rootkit em userland)
+40  persistencia.ssh               rapido       authorized_keys e configuração do sshd
+40  persistencia.shell_rc          rapido       Arquivos de inicialização de shell
+50  logs.historico_shell           rapido       Histórico de comandos dos usuários
+50  logs.autenticacao              rapido       Logs de autenticação
+50  logs.sistema                   rapido       Logs gerais do sistema
+50  logs.journal_recente           rapido       Journal dos últimos 7 dias
+50  logs.dmesg                     rapido       Mensagens do kernel
+60  arquivos.temporarios           rapido       Arquivos em /tmp, /var/tmp e /dev/shm, com hash
+60  arquivos.bodyfile              rapido       Datas (acesso, modificação, mudança e criação), dono e permissões dos arquivos de sistema, no formato bodyfile do Sleuth Kit (mactime)
+[código de saída: 0]

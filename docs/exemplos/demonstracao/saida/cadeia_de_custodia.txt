@@ -1,0 +1,37 @@
+REGISTRO DE CADEIA DE CUSTÓDIA: COLETA DE TRIAGEM
+========================================================================
+
+1. IDENTIFICAÇÃO
+Caso / incidente:                INC-2027-001
+Responsável pela coleta:         Ana Souza
+Observações:                     Alerta do monitoramento: conexao de saida suspeita
+
+2. EQUIPAMENTO DE ORIGEM
+Hostname:                        srv-web01
+Sistema operacional:             linux / amd64
+Usuário de execução:             root
+Privilégio administrativo:       sim
+Fuso horário do equipamento:     UTC
+
+3. AQUISIÇÃO
+Ferramenta:                      triagem-forense v1.0.0-dev
+SHA-256 da ferramenta:           0b01fe92a15207211d80556f200f718bedb36a22bb3113ed62af528d88b70498
+Perfil de coleta:                completo
+Definições de artefatos:         embutidas na ferramenta
+Início (UTC):                    2026-12-11T18:50:01Z
+Fim (UTC):                       2026-12-11T18:50:01Z
+Duração:                         0s
+Artefatos:                       57 ok, 0 parciais, 3 falhas, 16 indisponíveis, 0 ignorados
+
+4. INTEGRIDADE
+SHA-256 de manifesto.json:       3c2813323a514e439d3ce6ac6ea3b92c9b8337fbc54211bbafab9859da362260
+Os hashes individuais de cada arquivo estão em SHA256SUMS e em manifesto.json.
+O hash do pacote .zip é gravado ao lado dele, em <pacote>.zip.sha256.
+Verificação: triagem verificar <pasta ou .zip>   (ou: sha256sum -c SHA256SUMS)
+
+5. TRANSFERÊNCIAS DE CUSTÓDIA (preencher à mão)
+Data/hora | Entregue por | Recebido por | Finalidade | Assinaturas
+________________________________________________________________________
+________________________________________________________________________
+________________________________________________________________________
+________________________________________________________________________

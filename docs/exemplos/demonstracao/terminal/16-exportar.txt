@@ -1,0 +1,13 @@
+$ triagem exportar -formato timesketch,ecs,l2tcsv,bodyfile -saida exportacao coletas/srv-web01_INC-2027-001_20261211T185001Z.zip && ls -l exportacao && head -c 600 exportacao/*timesketch*.jsonl
+gerado: exportacao/bodyfile.txt (207777 bytes)
+gerado: exportacao/ecs.ndjson (35814 bytes)
+gerado: exportacao/linha_do_tempo_l2t.csv (15478 bytes)
+gerado: exportacao/timesketch.jsonl (19416 bytes)
+45 evento(s) da linha do tempo de srv-web01 exportado(s)
+total 276
+-rw-r--r-- 1 root root 207777 Dec 11 18:50 bodyfile.txt
+-rw-r--r-- 1 root root  35814 Dec 11 18:50 ecs.ndjson
+-rw-r--r-- 1 root root  15478 Dec 11 18:50 linha_do_tempo_l2t.csv
+-rw-r--r-- 1 root root  19416 Dec 11 18:50 timesketch.jsonl
+{"arquivo_coleta":"arquivos/etc/nsswitch.conf","caminho":"/etc/nsswitch.conf","caso":"INC-2027-001","data_type":"triagem:arquivo","datetime":"2022-08-02T15:34:43.000000+00:00","hostname":"srv-web01","message":"/etc/nsswitch.conf","sha256":"eec30745bade42a3f3f792e4d4192e57d2bcfe8e472433b1de426fe39a39cddb","source_short":"arquivos","timestamp_desc":"arquivo coletado modificado"}
+{"arquivo_coleta":"arquivos/etc/cron.daily/dpkg","caminho":"/etc/cron.daily/dpkg","caso":"INC-2027-001","data_type":"triagem:arquivo","datetime":"2024-02-05T02:31:16.000000+00:00","hostname":"srv-web01","message":"/etc/c[código de saída: 0]

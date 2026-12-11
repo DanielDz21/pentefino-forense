@@ -1,0 +1,12 @@
+$ triagem consolidar -saida consolidado coletas/srv-web01_INC-2027-001_20261211T185001Z.zip coletas/srv-arquivos01_INC-2027-002_20261211T185002Z.zip
+consolidando 2 coleta(s)
+  analisando coletas/srv-arquivos01_INC-2027-002_20261211T185002Z.zip
+  analisando coletas/srv-web01_INC-2027-001_20261211T185001Z.zip
+
+#   MÁQUINA                      SISTEMA  RISCO          RAROS  IOC
+1   srv-arquivos01               linux     70 crítico    0      0
+2   srv-web01                    linux     70 crítico    0      0
+aviso: raridade não calculada para linux: há 2 máquina(s) e são precisas pelo menos 3 para comparar
+
+consolidado: consolidado/consolidado.html
+[código de saída: 0]

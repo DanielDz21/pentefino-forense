@@ -31,54 +31,54 @@ custódia) e análise embutida, para a equipe pequena.
 Prioridades: **P1** entra de qualquer jeito na v1.0; **P2** entra se a fase
 andar no ritmo; **P3** vai para depois da v1.0 se faltar tempo.
 
-Legenda de estado: ✅ feito · 🔶 feito, falta validação em VM do mantenedor · ⬜ a fazer
+Legenda de estado: **feito** · **falta VM** (feito, falta validação em VM do mantenedor) · **a fazer**
 
 ## Fase 1: Base sólida (9/12 a 22/12, v0.3.0) — publicada em 2026-12-10
 
 | Entrega | Prior. | Pronto quando | Estado |
 |---|---|---|---|
-| Artefatos em arquivos de definição (embutidos e personalizáveis por pasta externa) | P1 | Coleta na CI gera os mesmos arquivos antes e depois; artefato novo sem recompilar | ✅ |
-| NTFS bruto completo: $ATTRIBUTE_LIST e arquivos bloqueados (NTUSER.DAT, UsrClass.dat, Amcache.hve, $UsnJrnl:$J, $LogFile, SRUDB.dat) | P1 | Hash de cada arquivo extraído de disco fragmentado bate com o FTK Imager; fuzzing sem pânico | 🔶 (fuzzing e teste de fragmentação na CI ok; falta conferir com FTK Imager em VM) |
-| Captura de RAM validada com AVML e WinPmem | P1 | Volatility 3 lista processos das imagens | ✅ (memoria.yml na CI) |
-| LICENSE (Apache 2.0), SECURITY.md, CONTRIBUTING.md, CHANGELOG.md | P1 | Licença aplicada | ✅ |
-| Limites por artefato e modo silencioso (GPO/Intune) | P2 | Coleta com limite não trava em pasta de 50 GB e registra o corte | ✅ |
-| govulncheck e regressão com pacotes de referência na CI | P2 | CI falha se a saída de referência mudar | ✅ |
+| Artefatos em arquivos de definição (embutidos e personalizáveis por pasta externa) | P1 | Coleta na CI gera os mesmos arquivos antes e depois; artefato novo sem recompilar | feito |
+| NTFS bruto completo: $ATTRIBUTE_LIST e arquivos bloqueados (NTUSER.DAT, UsrClass.dat, Amcache.hve, $UsnJrnl:$J, $LogFile, SRUDB.dat) | P1 | Hash de cada arquivo extraído de disco fragmentado bate com o FTK Imager; fuzzing sem pânico | falta VM (fuzzing e teste de fragmentação na CI ok; falta conferir com FTK Imager em VM) |
+| Captura de RAM validada com AVML e WinPmem | P1 | Volatility 3 lista processos das imagens | feito (memoria.yml na CI) |
+| LICENSE (Apache 2.0), SECURITY.md, CONTRIBUTING.md, CHANGELOG.md | P1 | Licença aplicada | feito |
+| Limites por artefato e modo silencioso (GPO/Intune) | P2 | Coleta com limite não trava em pasta de 50 GB e registra o corte | feito |
+| govulncheck e regressão com pacotes de referência na CI | P2 | CI falha se a saída de referência mudar | feito |
 
 ## Fase 2: Análise profunda (23/12 a 12/1, v0.4.0) — publicada em 2026-12-10
 
 | Entrega | Prior. | Pronto quando | Estado |
 |---|---|---|---|
-| Leitor nativo de EVTX | P1 | Eventos e campos batem com o EvtxECmd | ✅ (conferencia.yml) |
-| Registro: Shimcache, Amcache, UserAssist, BAM, serviços, Run, USB | P1 | Confere com RECmd, AppCompatCacheParser e AmcacheParser | ✅ (Shimcache e Amcache na CI; demais com hives de teste) |
-| Prefetch, inclusive o comprimido do Win10/11 | P1 | Nomes, contagem e 8 últimas datas batem com o PECmd | ✅ (arquivos de teste do PECmd; runner da CI não grava Prefetch) |
-| Motor Sigma com regras do SigmaHQ (DRL 1.1, com atribuição) | P1 | Cada um dos 11 cenários Windows do lab dispara ao menos uma regra; VM limpa sem alerta alto | 🔶 (2.080 regras carregadas; falta rodar o lab/ numa VM com Sigma ligado) |
-| Nota de risco e linha do tempo interativa no HTML | P1 | VM atacada pontua acima da limpa; linha do tempo abre com 100 mil eventos | 🔶 (feito; limite atual de 20 mil eventos no HTML) |
-| $UsnJrnl, LNK e Jump Lists na linha do tempo | P2 | Arquivo criado e apagado aparece com as duas datas | ✅ (cenários W12 e W13; conferência com MFTECmd, LECmd e JLECmd na CI) |
-| Histórico de Chrome, Edge e Firefox | P2 | Download do cenário aparece com URL e data | ✅ (leitor próprio de SQLite, sem dependência nova; cenários W14 e L10) |
-| Linux: auditd, wtmp, bodyfile de diretórios de sistema, inventário Docker | P2 | 9 cenários Linux detectados e bodyfile abre no mactime | ✅ (cenários L11 e L12; `mactime` e `ausearch` no `laboratorio.yml`) |
+| Leitor nativo de EVTX | P1 | Eventos e campos batem com o EvtxECmd | feito (conferencia.yml) |
+| Registro: Shimcache, Amcache, UserAssist, BAM, serviços, Run, USB | P1 | Confere com RECmd, AppCompatCacheParser e AmcacheParser | feito (Shimcache e Amcache na CI; demais com hives de teste) |
+| Prefetch, inclusive o comprimido do Win10/11 | P1 | Nomes, contagem e 8 últimas datas batem com o PECmd | feito (arquivos de teste do PECmd; runner da CI não grava Prefetch) |
+| Motor Sigma com regras do SigmaHQ (DRL 1.1, com atribuição) | P1 | Cada um dos 11 cenários Windows do lab dispara ao menos uma regra; VM limpa sem alerta alto | falta VM (2.080 regras carregadas; falta rodar o lab/ numa VM com Sigma ligado) |
+| Nota de risco e linha do tempo interativa no HTML | P1 | VM atacada pontua acima da limpa; linha do tempo abre com 100 mil eventos | falta VM (feito; limite atual de 20 mil eventos no HTML) |
+| $UsnJrnl, LNK e Jump Lists na linha do tempo | P2 | Arquivo criado e apagado aparece com as duas datas | feito (cenários W12 e W13; conferência com MFTECmd, LECmd e JLECmd na CI) |
+| Histórico de Chrome, Edge e Firefox | P2 | Download do cenário aparece com URL e data | feito (leitor próprio de SQLite, sem dependência nova; cenários W14 e L10) |
+| Linux: auditd, wtmp, bodyfile de diretórios de sistema, inventário Docker | P2 | 9 cenários Linux detectados e bodyfile abre no mactime | feito (cenários L11 e L12; `mactime` e `ausearch` no `laboratorio.yml`) |
 
 ## Fase 3: Uso em escala (13/1 a 26/1, v0.5.0)
 
 | Entrega | Prior. | Pronto quando | Estado |
 |---|---|---|---|
-| Perfis por cenário: ransomware, vazamento, conta comprometida, servidor web invadido, só voláteis | P1 | Cada perfil documenta as perguntas que responde e passa nos cenários do lab | ✅ (docs/PERFIS.md; conferido por perfil no `laboratorio.yml`) |
-| Pacote criptografado com a chave pública da equipe + subcomando `decifrar` | P1 | Sem a chave privada não abre; decifrado, o `verificar` dá íntegro | ✅ (formato age; provado na CI, inclusive abrindo com a ferramenta `age`) |
-| Envio por HTTPS para URL pré-assinada (S3, MinIO, Azure Blob, GCS) ou pasta de rede, com retentativa e conferência de hash | P1 | Envio ao MinIO sobrevive a queda de rede e o hash no destino confere | 🔶 (provado na CI com URL pré-assinada num servidor S3 compatível, o SeaweedFS, derrubado durante o envio; o MinIO deixou de distribuir binários e imagens da edição comunitária, então falta só o teste no MinIO do mantenedor, se ele ainda for usado) |
-| `triagem remoto`: lista de máquinas via SSH (Linux) e WinRM (Windows), em paralelo, registrando na custódia quem disparou | P1 | 5 máquinas num comando, sem sobrar binário nelas | ✅ (CI: 5 máquinas Linux por SSH e um Windows Server por WinRM; falta repetir em VMs do mantenedor) |
-| `triagem consolidar`: ranking por risco, raridade (o que aparece em 1 de N máquinas), IOC por máquina | P1 | Entre 5 máquinas, a atacada aparece em primeiro e suas persistências como raras | ✅ (CI: 5 máquinas Linux, uma com os cenários do laboratório; as outras quatro com risco 0 e nenhum item raro) |
-| Guia de disparo por GPO, Intune, Ansible e PsExec | P2 | Testado em pelo menos um | ✅ (docs/DISPARO.md; o playbook Ansible roda na CI em 5 máquinas; PsExec, GPO e Intune são receitas a validar no ambiente do mantenedor) |
-| Envio por SFTP | P3 | Mesmo critério do HTTPS | ⬜ |
+| Perfis por cenário: ransomware, vazamento, conta comprometida, servidor web invadido, só voláteis | P1 | Cada perfil documenta as perguntas que responde e passa nos cenários do lab | feito (docs/PERFIS.md; conferido por perfil no `laboratorio.yml`) |
+| Pacote criptografado com a chave pública da equipe + subcomando `decifrar` | P1 | Sem a chave privada não abre; decifrado, o `verificar` dá íntegro | feito (formato age; provado na CI, inclusive abrindo com a ferramenta `age`) |
+| Envio por HTTPS para URL pré-assinada (S3, MinIO, Azure Blob, GCS) ou pasta de rede, com retentativa e conferência de hash | P1 | Envio ao MinIO sobrevive a queda de rede e o hash no destino confere | falta VM (provado na CI com URL pré-assinada num servidor S3 compatível, o SeaweedFS, derrubado durante o envio; o MinIO deixou de distribuir binários e imagens da edição comunitária, então falta só o teste no MinIO do mantenedor, se ele ainda for usado) |
+| `triagem remoto`: lista de máquinas via SSH (Linux) e WinRM (Windows), em paralelo, registrando na custódia quem disparou | P1 | 5 máquinas num comando, sem sobrar binário nelas | feito (CI: 5 máquinas Linux por SSH e um Windows Server por WinRM; falta repetir em VMs do mantenedor) |
+| `triagem consolidar`: ranking por risco, raridade (o que aparece em 1 de N máquinas), IOC por máquina | P1 | Entre 5 máquinas, a atacada aparece em primeiro e suas persistências como raras | feito (CI: 5 máquinas Linux, uma com os cenários do laboratório; as outras quatro com risco 0 e nenhum item raro) |
+| Guia de disparo por GPO, Intune, Ansible e PsExec | P2 | Testado em pelo menos um | feito (docs/DISPARO.md; o playbook Ansible roda na CI em 5 máquinas; PsExec, GPO e Intune são receitas a validar no ambiente do mantenedor) |
+| Envio por SFTP | P3 | Mesmo critério do HTTPS | a fazer |
 
 ## Fase 4: Interoperabilidade e lançamento (27/1 a 9/2, v1.0.0)
 
 | Entrega | Prior. | Pronto quando | Estado |
 |---|---|---|---|
-| Exportação Timesketch (JSONL), ECS (NDJSON para Elastic/OpenSearch/Wazuh), CSV de super linha do tempo e bodyfile | P1 | Importação real no Timesketch e no Elastic em contêiner, sem erro de campo | ✅ (`interoperabilidade.yml`: Timesketch, Elasticsearch com ECS estrito e OpenSearch; bodyfile da `$MFT` conferido com o MFTECmd) |
-| Relatório para laudo em PDF, pelas fases do NIST SP 800-86, com anexo de hashes | P1 | Revisão do mantenedor aprova | 🔶 (`relatorio_tecnico.pdf` gerado em toda análise; falta a revisão do mantenedor) |
-| SBOM, checksums assinados, build reproduzível | P1 | Dois builds do mesmo commit geram o mesmo hash; SBOM na release | 🔶 (CI compara dois builds no Linux e no Windows; SBOM e assinatura no `release.yml`; chave de release criada e publicada em `docs/chave_release_publica.pem`; a primeira release assinada confirma o caminho completo) |
-| Documentação de produto: README PT e EN, início rápido em 5 min, playbooks por cenário, guia de definições | P1 | Pessoa de fora faz coleta e lê relatório só com o início rápido | 🔶 (README PT e EN, INICIO_RAPIDO, PLAYBOOKS, DEFINICOES; falta o teste com uma pessoa de fora) |
-| Repositório público, release v1.0.0 e divulgação | P1 | Decisão do mantenedor | ⬜ |
-| Site de documentação (GitHub Pages) | P3 | Só depois de público | ⬜ |
+| Exportação Timesketch (JSONL), ECS (NDJSON para Elastic/OpenSearch/Wazuh), CSV de super linha do tempo e bodyfile | P1 | Importação real no Timesketch e no Elastic em contêiner, sem erro de campo | feito (`interoperabilidade.yml`: Timesketch, Elasticsearch com ECS estrito e OpenSearch; bodyfile da `$MFT` conferido com o MFTECmd) |
+| Relatório para laudo em PDF, pelas fases do NIST SP 800-86, com anexo de hashes | P1 | Revisão do mantenedor aprova | falta VM (`relatorio_tecnico.pdf` gerado em toda análise; falta a revisão do mantenedor) |
+| SBOM, checksums assinados, build reproduzível | P1 | Dois builds do mesmo commit geram o mesmo hash; SBOM na release | falta VM (CI compara dois builds no Linux e no Windows; SBOM e assinatura no `release.yml`; chave de release criada e publicada em `docs/chave_release_publica.pem`; a primeira release assinada confirma o caminho completo) |
+| Documentação de produto: README PT e EN, início rápido em 5 min, playbooks por cenário, guia de definições | P1 | Pessoa de fora faz coleta e lê relatório só com o início rápido | falta VM (README PT e EN, INICIO_RAPIDO, PLAYBOOKS, DEFINICOES; falta o teste com uma pessoa de fora) |
+| Repositório público, release v1.0.0 e divulgação | P1 | Decisão do mantenedor | a fazer |
+| Site de documentação (GitHub Pages) | P3 | Só depois de público | a fazer |
 
 ### Quatro frentes a mais na v1.0.0 (decididas em 2026-12-11)
 

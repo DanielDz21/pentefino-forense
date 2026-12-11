@@ -7,6 +7,7 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 Fase 4 do plano: interoperabilidade e lançamento.
 
 ### Adicionado
+- **Manual completo** em docs/MANUAL.md: a ferramenta inteira num documento só, com as telas, os relatórios e os registros de uma execução real de ponta a ponta. O roteiro da execução, a saída de cada comando e os arquivos gerados estão em docs/exemplos/demonstracao.
 
 - `triagem central`: processo que fica na máquina da equipe e trata sozinho cada pacote que chega, por pasta vigiada ou por HTTP (o mesmo `PUT` do `coletar -enviar`, com token e TLS). Confere hash, selo e assinatura, decifra, analisa, refaz o consolidado e o índice, e avisa por webhook; o que falha na conferência vai para a quarentena com o motivo. Painel só de leitura com `-painel`. O pacote de amostras nunca é decifrado. Guia em docs/CENTRAL.md.
 

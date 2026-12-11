@@ -1,6 +1,6 @@
 <div align="center">
 
-# 🔎 triagem-forense
+# triagem-forense
 
 **Coletor de triagem forense automatizada para endpoints Windows e Linux**
 
@@ -16,24 +16,24 @@ e entrega um <b>relatório de triagem em português</b> que diz o que é suspeit
 ![Versão](https://img.shields.io/badge/vers%C3%A3o-1.0.0-blue)
 ![Status](https://img.shields.io/badge/status-prova%20de%20conceito-orange)
 
-**Português** • [English](README.en.md) • [Início rápido em 5 minutos](docs/INICIO_RAPIDO.md) • [Playbooks por cenário](docs/PLAYBOOKS.md)
+**Português** • [English](README.en.md) • [Manual completo](docs/MANUAL.md) • [Início rápido em 5 minutos](docs/INICIO_RAPIDO.md) • [Playbooks por cenário](docs/PLAYBOOKS.md)
 
-[O problema](#-o-problema) •
-[Diferenciais](#-o-que-o-torna-diferente) •
-[Recursos](#-recursos) •
-[Início rápido](#-início-rápido) •
-[O que é coletado](#-o-que-é-coletado) •
-[Integridade](#-integridade-e-cadeia-de-custódia) •
-[Arquitetura](#%EF%B8%8F-arquitetura) •
-[Normas](#-aderência-às-normas) •
-[Laboratório](#-laboratório-de-validação) •
-[Limitações](#%EF%B8%8F-limitações-conhecidas)
+[O problema](#o-problema) •
+[Diferenciais](#o-que-o-torna-diferente) •
+[Recursos](#recursos) •
+[Início rápido](#início-rápido) •
+[O que é coletado](#o-que-é-coletado) •
+[Integridade](#integridade-e-cadeia-de-custódia) •
+[Arquitetura](#arquitetura) •
+[Normas](#aderência-às-normas) •
+[Laboratório](#laboratório-de-validação) •
+[Limitações](#limitações-conhecidas)
 
 </div>
 
 ---
 
-## 🎯 O problema
+## O problema
 
 Quando um alerta dispara em uma estação ou servidor, a primeira pergunta é: **isto é um incidente real e preciso isolar a máquina agora?** Para responder, o analista precisa ver quais processos estão rodando, para onde a máquina está se conectando, quem está logado, o que foi configurado para iniciar sozinho e o que os logs mostram.
 
@@ -44,56 +44,56 @@ O **triagem-forense** automatiza essa primeira etapa da resposta a incidentes. E
 > [!IMPORTANT]
 > Ferramenta **defensiva**, para uso por equipes de segurança e resposta a incidentes em equipamentos sob sua responsabilidade ou com **autorização formal**.
 
-## 🌟 O que o torna diferente
+## O que o torna diferente
 
-Ferramentas consagradas como KAPE, Velociraptor, CyLR e UAC são excelentes para **coletar**. Transformar a coleta em decisão, porém, costuma exigir um especialista e várias outras ferramentas. O triagem-forense foi pensado para a realidade de equipes brasileiras pequenas e médias, que nem sempre têm esse especialista:
+KAPE, Velociraptor, CyLR e UAC resolvem bem a coleta. Transformar a coleta em decisão costuma exigir um especialista e outras ferramentas. O triagem-forense foi feito para equipes brasileiras pequenas e médias, que nem sempre têm esse especialista:
 
 | Diferencial | O que entrega |
 |---|---|
-| 📊 **Relatório de triagem automático** | Ao final da coleta, um relatório HTML (abre offline) com a conclusão em uma frase, achados por severidade, técnica MITRE ATT&CK, explicação em linguagem simples e o que fazer em cada caso. [Saiba mais](docs/ANALISE.md) |
-| 🔁 **Comparação com a linha de base** | Colete a máquina saudável antes; no incidente, o relatório mostra **só o que mudou** em 24 categorias (contas, serviços, tarefas, chaves Run, cron, SUID, portas...). O que já existia perde prioridade e o ruído cai. |
-| ⚖️ **Pronto para a LGPD** | Gera o rascunho da comunicação de incidente à ANPD conforme a Resolução CD/ANPD nº 15/2024, já preenchido com os fatos técnicos, a data provável da ocorrência, os sistemas afetados e as medidas tomadas. |
-| ✍️ **Cadeia de custódia com valor probatório** | Assinatura digital Ed25519 do pacote e carimbo do tempo RFC 3161 de uma autoridade independente, com guia para assinar também com certificado ICP-Brasil. [Saiba mais](docs/ASSINATURA.md) |
-| 🕒 **Linha do tempo interativa** | Processos, eventos do Windows, journal, Prefetch, BAM, UserAssist, Amcache, USB, detecções Sigma e achados numa única linha do tempo em UTC, com histograma clicável e filtros. |
-| 🧬 **Análise profunda própria** | Leitores próprios de EVTX, Prefetch (inclusive o comprimido do Windows 10/11) e registro (aplicando os logs de transação), conferidos na CI contra as ferramentas de Eric Zimmerman, e 2 mil regras Sigma do SigmaHQ. Funciona também no Linux. |
-| 🚦 **Nota de risco por máquina** | De 0 a 100, com a conta explicada, para decidir qual equipamento investigar primeiro. |
-| 🎯 **IOCs e YARA** | Procura hashes, IPs e domínios de inteligência de ameaças (aceita a notação `1.2.3[.]4`) e roda regras YARA sobre os arquivos coletados. |
-| 🧠 **Do volátil ao bloqueado** | Captura de RAM integrada (AVML/WinPmem), leitor NTFS próprio que copia direto do disco a `$MFT`, o `$UsnJrnl:$J` e o `$LogFile` (mesmo com a MFT muito fragmentada), e arquivos que o Windows mantém travados (NTUSER.DAT, UsrClass.dat e Amcache lidos do NTFS; SRUM via cópia de sombra temporária). |
-| 🇧🇷 **Feito em português, para quem não é especialista** | Interface, relatório, registros e um [guia passo a passo](docs/GUIA_EQUIPES.md) para equipes sem analista forense, alinhado à NIST SP 800-61, NIST SP 800-86 e ISO/IEC 27037. |
+| **Relatório de triagem automático** | Ao final da coleta, um relatório HTML (abre offline) com a conclusão em uma frase, achados por severidade, técnica MITRE ATT&CK, explicação em linguagem simples e o que fazer em cada caso. [Saiba mais](docs/ANALISE.md) |
+| **Comparação com a linha de base** | Colete a máquina saudável antes; no incidente, o relatório mostra **só o que mudou** em 24 categorias (contas, serviços, tarefas, chaves Run, cron, SUID, portas...). O que já existia perde prioridade e o ruído cai. |
+| **Pronto para a LGPD** | Gera o rascunho da comunicação de incidente à ANPD conforme a Resolução CD/ANPD nº 15/2024, já preenchido com os fatos técnicos, a data provável da ocorrência, os sistemas afetados e as medidas tomadas. |
+| **Cadeia de custódia com valor probatório** | Assinatura digital Ed25519 do pacote e carimbo do tempo RFC 3161 de uma autoridade independente, com guia para assinar também com certificado ICP-Brasil. [Saiba mais](docs/ASSINATURA.md) |
+| **Linha do tempo interativa** | Processos, eventos do Windows, journal, Prefetch, BAM, UserAssist, Amcache, USB, detecções Sigma e achados numa única linha do tempo em UTC, com histograma clicável e filtros. |
+| **Análise profunda própria** | Leitores próprios de EVTX, Prefetch (inclusive o comprimido do Windows 10/11) e registro (aplicando os logs de transação), conferidos na CI contra as ferramentas de Eric Zimmerman, e 2 mil regras Sigma do SigmaHQ. Funciona também no Linux. |
+| **Nota de risco por máquina** | De 0 a 100, com a conta explicada, para decidir qual equipamento investigar primeiro. |
+| **IOCs e YARA** | Procura hashes, IPs e domínios de inteligência de ameaças (aceita a notação `1.2.3[.]4`) e roda regras YARA sobre os arquivos coletados. |
+| **Do volátil ao bloqueado** | Captura de RAM integrada (AVML/WinPmem), leitor NTFS próprio que copia direto do disco a `$MFT`, o `$UsnJrnl:$J` e o `$LogFile` (mesmo com a MFT muito fragmentada), e arquivos que o Windows mantém travados (NTUSER.DAT, UsrClass.dat e Amcache lidos do NTFS; SRUM via cópia de sombra temporária). |
+| **Em português, para quem não é especialista** | Interface, relatório, registros e um [guia passo a passo](docs/GUIA_EQUIPES.md) para equipes sem analista forense, alinhado à NIST SP 800-61, NIST SP 800-86 e ISO/IEC 27037. |
 
 <p align="center"><img src="docs/img/relatorio.png" alt="Relatório de triagem gerado após um ataque simulado em laboratório" width="820"></p>
 <p align="center"><sub>Relatório de um servidor Linux comprometido (dados de exemplo): biblioteca em <code>ld.so.preload</code>, conta com UID 0, indicador de comprometimento e implante com o binário apagado.</sub></p>
 
-## ✨ Recursos
+## Recursos
 
 | | |
 |---|---|
-| 📦 **Binário único, sem instalação** | Escrito em Go, com duas dependências externas (YAML e cifragem age). Roda a partir de um pendrive, sem Python, sem .NET e sem instalar nada no equipamento investigado. |
-| ⏱️ **Ordem de volatilidade** | Coleta primeiro o que se perde mais rápido (processos e conexões) e por último o que persiste (logs e arquivos). |
-| 🔐 **SHA-256 de tudo** | Cada evidência tem seu hash calculado no momento em que é gravada. O manifesto, o pacote final e o próprio executável da ferramenta também têm hash. |
-| 📝 **Cadeia de custódia** | Gera o registro com caso, responsável, equipamento, horários em UTC, ferramenta e hashes, além de campos para assinar as transferências. |
-| 🔒 **Pacote cifrado** | Com `-cifrar`, o pacote sai cifrado com a chave pública da equipe (formato [age](https://age-encryption.org)) e as cópias em claro são apagadas: pode ficar no equipamento, numa pasta de rede ou num armazenamento de terceiros. Só a chave privada abre (`triagem decifrar`). |
-| 🖧 **Coleta remota** | `triagem remoto` coleta em várias máquinas em paralelo, por SSH (Linux) e WinRM (Windows): leva o binário, coleta, traz o pacote conferindo o hash e apaga o que levou. Quem disparou fica na cadeia de custódia. Ver [docs/REMOTO.md](docs/REMOTO.md); para disparar por Ansible, PsExec, GPO ou Intune, [docs/DISPARO.md](docs/DISPARO.md). |
-| 🧮 **Consolidação entre máquinas** | `triagem consolidar` cruza as coletas de um incidente: máquinas por ordem de risco, o que é raro (existe em uma só entre as parecidas) e em quais máquinas cada indicador apareceu. |
-| 📤 **Envio do pacote** | Com `-enviar`, o pacote vai para uma URL pré-assinada (S3, MinIO, Azure Blob, GCS) ou para uma pasta de rede. Repete a tentativa quando a rede cai e confere o que chegou ao destino; a assinatura da URL nunca aparece em tela, log ou recibo. |
-| 🔄 **Exportação** | `triagem exportar` leva a linha do tempo e os achados para o Timesketch, o Elastic/OpenSearch/Wazuh (ECS 8.11), o formato `l2tcsv` do log2timeline e o bodyfile do `mactime`. A CI importa de verdade em cada um. Ver [docs/EXPORTACAO.md](docs/EXPORTACAO.md). |
-| 🧭 **História do incidente** | O relatório conta o que os indícios sugerem que aconteceu, em ordem e por etapa do ataque, diz o que a narrativa não consegue responder e lista o que fazer agora e o que não fazer. Quem não é da área entende; quem é chega aos achados de origem. |
-| 💽 **Disco montado e amostras** | `-raiz` coleta de um disco de máquina desligada ou de uma imagem montada, inclusive disco de Windows lido num Linux. `-amostras` leva os arquivos suspeitos num pacote à parte, sempre cifrado, para análise de malware. Ver [docs/DISCO_E_AMOSTRAS.md](docs/DISCO_E_AMOSTRAS.md). |
-| 📥 **Central automática** | `triagem central` fica rodando na máquina da equipe: recebe os pacotes dos coletores, confere o selo, decifra, analisa, atualiza o consolidado e avisa por webhook quando há comprometimento provável. Pacote adulterado vai para a quarentena. Ver [docs/CENTRAL.md](docs/CENTRAL.md). |
-| 🎯 **Menos falso positivo** | Exceções da equipe com motivo, autor e validade (o achado aceito continua visível, fora da nota de risco), lista de hashes conhecidos da imagem padrão e consulta opcional de reputação no VirusTotal ou MalwareBazaar, só com o hash. Ver [docs/REPUTACAO.md](docs/REPUTACAO.md). |
-| 🧩 **Regras da equipe** | Além das regras próprias, do Sigma, de IOC e de YARA, a equipe escreve detecções em YAML sobre qualquer arquivo de texto, CSV ou JSONL do pacote, valida e testa contra uma coleta antes de usar. Ver [docs/REGRAS.md](docs/REGRAS.md). |
-| 📄 **Relatório técnico em PDF** | Além do relatório HTML, a análise grava `relatorio_tecnico.pdf`, organizado pelas fases do NIST SP 800-86 (coleta, exame, análise e relato), com o SHA-256 de cada artefato em anexo: é o documento para anexar a laudo, chamado ou registro do incidente. |
-| 🧾 **Release verificável** | Build reproduzível (o mesmo commit gera os mesmos binários, byte a byte), SBOM CycloneDX e `SHA256SUMS` assinado em cada release com a [chave de release](docs/chave_release_publica.pem) (impressão digital `76cd:1928:36db:7c0a:71aa:463c:9043:9cf2`). Ver [docs/RELEASE.md](docs/RELEASE.md). |
-| ✅ **Verificação posterior** | O comando `verificar` recalcula os hashes e aponta qualquer arquivo alterado, removido ou acrescentado depois da coleta. |
-| 🛡️ **Resistente a adulteração local** | Só executa programas de diretórios do sistema, com `PATH` controlado. No Linux, processos e conexões são lidos direto do `/proc`, sem depender de `ps` ou `ss`, que um atacante pode ter trocado. |
-| 👻 **Detecta binários apagados** | No Linux, calcula o hash do executável de cada processo via `/proc/<pid>/exe`, o que funciona mesmo depois que o malware apagou o próprio arquivo do disco. |
-| 🧭 **Leitores próprios dos artefatos** | EVTX, Prefetch, registro, diário USN, atalhos, Jump Lists, histórico de navegadores (SQLite), wtmp/btmp e auditd são interpretados por código da própria ferramenta e conferidos com as ferramentas de referência. A coleta de um Windows pode ser analisada num Linux. |
-| 🧩 **Falha isolada e transparente** | Um artefato que falha não interrompe a coleta, e tudo o que não pôde ser coletado fica registrado com o motivo. |
-| 🇧🇷 **Em português** | Interface, nomes de pastas e registro de custódia em português. |
+| **Binário único, sem instalação** | Escrito em Go, com duas dependências externas (YAML e cifragem age). Roda a partir de um pendrive, sem Python, sem .NET e sem instalar nada no equipamento investigado. |
+| ⏱ **Ordem de volatilidade** | Coleta primeiro o que se perde mais rápido (processos e conexões) e por último o que persiste (logs e arquivos). |
+| **SHA-256 de tudo** | Cada evidência tem seu hash calculado no momento em que é gravada. O manifesto, o pacote final e o próprio executável da ferramenta também têm hash. |
+| **Cadeia de custódia** | Gera o registro com caso, responsável, equipamento, horários em UTC, ferramenta e hashes, além de campos para assinar as transferências. |
+| **Pacote cifrado** | Com `-cifrar`, o pacote sai cifrado com a chave pública da equipe (formato [age](https://age-encryption.org)) e as cópias em claro são apagadas: pode ficar no equipamento, numa pasta de rede ou num armazenamento de terceiros. Só a chave privada abre (`triagem decifrar`). |
+| **Coleta remota** | `triagem remoto` coleta em várias máquinas em paralelo, por SSH (Linux) e WinRM (Windows): leva o binário, coleta, traz o pacote conferindo o hash e apaga o que levou. Quem disparou fica na cadeia de custódia. Ver [docs/REMOTO.md](docs/REMOTO.md); para disparar por Ansible, PsExec, GPO ou Intune, [docs/DISPARO.md](docs/DISPARO.md). |
+| **Consolidação entre máquinas** | `triagem consolidar` cruza as coletas de um incidente: máquinas por ordem de risco, o que é raro (existe em uma só entre as parecidas) e em quais máquinas cada indicador apareceu. |
+| **Envio do pacote** | Com `-enviar`, o pacote vai para uma URL pré-assinada (S3, MinIO, Azure Blob, GCS) ou para uma pasta de rede. Repete a tentativa quando a rede cai e confere o que chegou ao destino; a assinatura da URL nunca aparece em tela, log ou recibo. |
+| **Exportação** | `triagem exportar` leva a linha do tempo e os achados para o Timesketch, o Elastic/OpenSearch/Wazuh (ECS 8.11), o formato `l2tcsv` do log2timeline e o bodyfile do `mactime`. A CI importa de verdade em cada um. Ver [docs/EXPORTACAO.md](docs/EXPORTACAO.md). |
+| **História do incidente** | O relatório conta o que os indícios sugerem que aconteceu, em ordem e por etapa do ataque, diz o que a narrativa não consegue responder e lista o que fazer agora e o que não fazer. Quem não é da área entende; quem é chega aos achados de origem. |
+| **Disco montado e amostras** | `-raiz` coleta de um disco de máquina desligada ou de uma imagem montada, inclusive disco de Windows lido num Linux. `-amostras` leva os arquivos suspeitos num pacote à parte, sempre cifrado, para análise de malware. Ver [docs/DISCO_E_AMOSTRAS.md](docs/DISCO_E_AMOSTRAS.md). |
+| **Central automática** | `triagem central` fica rodando na máquina da equipe: recebe os pacotes dos coletores, confere o selo, decifra, analisa, atualiza o consolidado e avisa por webhook quando há comprometimento provável. Pacote adulterado vai para a quarentena. Ver [docs/CENTRAL.md](docs/CENTRAL.md). |
+| **Menos falso positivo** | Exceções da equipe com motivo, autor e validade (o achado aceito continua visível, fora da nota de risco), lista de hashes conhecidos da imagem padrão e consulta opcional de reputação no VirusTotal ou MalwareBazaar, só com o hash. Ver [docs/REPUTACAO.md](docs/REPUTACAO.md). |
+| **Regras da equipe** | Além das regras próprias, do Sigma, de IOC e de YARA, a equipe escreve detecções em YAML sobre qualquer arquivo de texto, CSV ou JSONL do pacote, valida e testa contra uma coleta antes de usar. Ver [docs/REGRAS.md](docs/REGRAS.md). |
+| **Relatório técnico em PDF** | Além do relatório HTML, a análise grava `relatorio_tecnico.pdf`, organizado pelas fases do NIST SP 800-86 (coleta, exame, análise e relato), com o SHA-256 de cada artefato em anexo: é o documento para anexar a laudo, chamado ou registro do incidente. |
+| **Release verificável** | Build reproduzível (o mesmo commit gera os mesmos binários, byte a byte), SBOM CycloneDX e `SHA256SUMS` assinado em cada release com a [chave de release](docs/chave_release_publica.pem) (impressão digital `76cd:1928:36db:7c0a:71aa:463c:9043:9cf2`). Ver [docs/RELEASE.md](docs/RELEASE.md). |
+| **Verificação posterior** | O comando `verificar` recalcula os hashes e aponta qualquer arquivo alterado, removido ou acrescentado depois da coleta. |
+| **Resistente a adulteração local** | Só executa programas de diretórios do sistema, com `PATH` controlado. No Linux, processos e conexões são lidos direto do `/proc`, sem depender de `ps` ou `ss`, que um atacante pode ter trocado. |
+| **Detecta binários apagados** | No Linux, calcula o hash do executável de cada processo via `/proc/<pid>/exe`, o que funciona mesmo depois que o malware apagou o próprio arquivo do disco. |
+| **Leitores próprios dos artefatos** | EVTX, Prefetch, registro, diário USN, atalhos, Jump Lists, histórico de navegadores (SQLite), wtmp/btmp e auditd são interpretados por código da própria ferramenta e conferidos com as ferramentas de referência. A coleta de um Windows pode ser analisada num Linux. |
+| **Falha isolada e transparente** | Um artefato que falha não interrompe a coleta, e tudo o que não pôde ser coletado fica registrado com o motivo. |
+| **Em português** | Interface, nomes de pastas e registro de custódia em português. |
 
-## 🚀 Início rápido
+## Início rápido
 
-> Primeira vez? O [início rápido em 5 minutos](docs/INICIO_RAPIDO.md) leva da suspeita ao relatório sem pressupor experiência. Já sabe o tipo de incidente? Vá aos [playbooks por cenário](docs/PLAYBOOKS.md).
+> O [manual](docs/MANUAL.md) descreve a ferramenta inteira, com as telas de uma execução real. Primeira vez? O [início rápido em 5 minutos](docs/INICIO_RAPIDO.md) leva da suspeita ao relatório sem pressupor experiência. Já sabe o tipo de incidente? Vá aos [playbooks por cenário](docs/PLAYBOOKS.md).
 
 ### 1. Obtenha o executável
 
@@ -106,7 +106,7 @@ Baixe o binário do seu sistema na página de [Releases](../../releases) e confi
 | Linux 64 bits | `triagem_linux_amd64` |
 | Linux ARM (ex.: Graviton, Raspberry Pi 64 bits) | `triagem_linux_arm64` |
 
-Ou compile a partir do código, como explicado em [Compilar a partir do código](#-compilar-a-partir-do-código).
+Ou compile a partir do código, como explicado em [Compilar a partir do código](#compilar-a-partir-do-código).
 
 > **Sem terminal:** dois cliques no executável abrem um assistente que pergunta o que aconteceu, escolhe o perfil de coleta, pede a permissão de administrador, coleta e abre o relatório. O restante desta seção é para quem prefere a linha de comando.
 
@@ -172,7 +172,7 @@ Se algo foi alterado, a saída aponta exatamente o quê:
 erro: RESULTADO: 2 divergência(s) encontrada(s)
 ```
 
-## 🧰 Comandos e opções
+## Comandos e opções
 
 | Comando | O que faz |
 |---|---|
@@ -235,7 +235,7 @@ Além desses dois, há **perfis por cenário**, que escolhem os artefatos pelo t
 | **`conta-comprometida`** | Login estranho ou conta criada sem autorização: origem, força bruta e acessos deixados para trás |
 | **`servidor-web`** | Site invadido: webshell, comandos lançados pelo servidor web, escalada e persistência |
 
-## 📋 O que é coletado
+## O que é coletado
 
 A coleta acontece em seis fases, da mais volátil para a menos volátil:
 
@@ -255,7 +255,7 @@ flowchart LR
 ```
 
 <details>
-<summary><b>🪟 Windows (61 artefatos)</b></summary>
+<summary><b>Windows (61 artefatos)</b></summary>
 
 | Fase | Artefato | Descrição | Perfil | Admin |
 |---|---|---|---|---|
@@ -324,7 +324,7 @@ flowchart LR
 </details>
 
 <details>
-<summary><b>🐧 Linux (52 artefatos)</b></summary>
+<summary><b>Linux (52 artefatos)</b></summary>
 
 | Fase | Artefato | Descrição | Perfil | Admin |
 |---|---|---|---|---|
@@ -400,7 +400,7 @@ Alguns artefatos foram escolhidos por revelarem técnicas comuns de ataque (refe
 - **wtmp, btmp, auditd, bodyfile e Docker** no Linux: logins e falhas com origem, comandos executados mesmo que o histórico do shell tenha sido apagado, datas dos arquivos de sistema para o `mactime` e contêineres privilegiados ou com a raiz da máquina montada (T1611).
 - **Arquivos em `/tmp`, `/dev/shm`, `%TEMP%` e `C:\Users\Public`**: locais preferidos para deixar ferramentas e cargas maliciosas.
 
-## 📁 Estrutura da coleta
+## Estrutura da coleta
 
 ```text
 SRV-WEB01_INC-2027-001_20270115T120000Z/
@@ -452,7 +452,7 @@ Cada artefato recebe um **status** no manifesto:
 
 Nada é omitido em silêncio. Saber o que **não** foi coletado, e por quê, também faz parte da documentação da evidência.
 
-## 🔐 Integridade e cadeia de custódia
+## Integridade e cadeia de custódia
 
 A integridade é garantida em camadas:
 
@@ -518,7 +518,7 @@ ________________________________________________________________________
 
 </details>
 
-## 🏗️ Arquitetura
+## Arquitetura
 
 ```text
 cmd/triagem/              interface de linha de comando
@@ -575,7 +575,7 @@ Os testes automatizados garantem que identificadores e destinos são únicos, qu
 
 O desenho completo, com as decisões de projeto e o plano de validação em laboratório, está em [docs/DESENHO.md](docs/DESENHO.md).
 
-## 📐 Aderência às normas
+## Aderência às normas
 
 | Requisito | Referência | Como a ferramenta atende |
 |---|---|---|
@@ -587,7 +587,7 @@ O desenho completo, com as decisões de projeto e o plano de validação em labo
 | Documentar o que não pôde ser coletado | NIST SP 800-86 (seção 3.1) | Status `indisponivel`, `ignorado` e `falha` no manifesto |
 | Permitir verificação por terceiros | ISO/IEC 27037 (auditabilidade e repetibilidade) | Comando `verificar` e `SHA256SUMS` compatível com `sha256sum -c` |
 
-## 🔨 Compilar a partir do código
+## Compilar a partir do código
 
 Requer [Go](https://go.dev/dl/) 1.26 ou superior. As dependências externas são [`filippo.io/age`](https://github.com/FiloSottile/age) (BSD) e [`gopkg.in/yaml.v3`](https://github.com/go-yaml/yaml) (licenças MIT e Apache 2.0): a primeira cifra o pacote, a segunda lê as definições de artefatos.
 
@@ -609,7 +609,7 @@ O build é reproduzível: o mesmo commit gera os mesmos binários, byte a byte, 
 
 Para compilar só para o seu sistema: `go build -o triagem ./cmd/triagem`.
 
-## 🧪 Laboratório de validação
+## Laboratório de validação
 
 A pasta [`lab/`](lab/) traz um laboratório completo para provar que a coleta revela técnicas reais de ataque:
 
@@ -625,7 +625,7 @@ O workflow [`laboratorio.yml`](.github/workflows/laboratorio.yml) executa o rote
 | Windows Server (GitHub Actions) | **15 de 15** (100%) | 0 |
 | Ubuntu (GitHub Actions) | **13 de 13** (100%) | 0 |
 
-## ⚠️ Limitações conhecidas
+## Limitações conhecidas
 
 - **A captura de RAM usa ferramenta externa**: [WinPmem](https://github.com/Velocidex/WinPmem) ou [AVML](https://github.com/microsoft/avml), colocada ao lado do executável (`-memoria auto`). Ela não é embutida para manter o binário pequeno e sem drivers.
 - O SRUM depende do serviço de cópias de sombra (VSS) do Windows, e a cópia criada é removida ao final.
@@ -635,9 +635,9 @@ O workflow [`laboratorio.yml`](.github/workflows/laboratorio.yml) executa o rote
 - A análise automática é heurística: pode ter falsos positivos e falsos negativos. Ela prioriza a investigação, não a substitui.
 - A coleta no Windows usa o Windows PowerShell 5.1, presente desde o Windows 10 e o Server 2016.
 - Como toda coleta *live*, a ferramenta roda sobre um sistema possivelmente comprometido. Um rootkit de kernel pode esconder processos e conexões de qualquer coletor que rode em modo usuário.
-- A cada alteração, a [CI](.github/workflows/ci.yml) executa a coleta completa num Windows Server e num Ubuntu reais (GitHub Actions) e confere a integridade do resultado. Os cenários de ataque simulados também rodam automaticamente, como descrito em [Laboratório de validação](#-laboratório-de-validação).
+- A cada alteração, a [CI](.github/workflows/ci.yml) executa a coleta completa num Windows Server e num Ubuntu reais (GitHub Actions) e confere a integridade do resultado. Os cenários de ataque simulados também rodam automaticamente, como descrito em [Laboratório de validação](#laboratório-de-validação).
 
-## 🗺️ Próximos passos
+## Próximos passos
 
 O plano completo até a v1.0.0, com o estado de cada entrega, está em [docs/PLANO.md](docs/PLANO.md).
 
@@ -661,15 +661,15 @@ O plano completo até a v1.0.0, com o estado de cada entrega, está em [docs/PLA
 - [x] Build reproduzível, SBOM e `SHA256SUMS` assinado nas releases
 - [ ] Assinatura de código do executável (Authenticode)
 
-## 🎓 Contexto acadêmico
+## Contexto acadêmico
 
 Este projeto nasceu como prova de conceito do **Projeto de Aplicação** da pós-graduação em **Segurança da Informação** da **PUC-Campinas**. O trabalho propõe a padronização da triagem forense em endpoints de uma organização, com base na NIST SP 800-86 e na ISO/IEC 27037. Esta ferramenta é a parte prática da proposta: ela automatiza a coleta descrita no procedimento e é validada em ambiente de laboratório.
 
-## 📄 Licença
+## Licença
 
 Distribuído sob a [Licença Apache 2.0](LICENSE). Veja também [NOTICE](NOTICE), o [guia de contribuição](CONTRIBUTING.md), a [política de segurança](SECURITY.md) e o [histórico de mudanças](CHANGELOG.md).
 
-## 📚 Referências
+## Referências
 
 - KENT, K. et al. **NIST SP 800-86**: Guide to Integrating Forensic Techniques into Incident Response. NIST, 2006.
 - ISO/IEC. **ISO/IEC 27037:2012**: Guidelines for identification, collection, acquisition and preservation of digital evidence.

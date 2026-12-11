@@ -1,0 +1,18 @@
+$ triagem chaves -saida chaves/assinatura && triagem chaves -cifragem -saida chaves/cifragem && ls -l chaves/*
+chave privada: chaves/assinatura/triagem_chave_privada.pem  (guarde com segurança; não leve para o equipamento investigado se puder assinar depois)
+chave pública: chaves/assinatura/triagem_chave_publica.pem
+impressão digital: 3a83:eb89:4f75:fc72:eba9:6f64:b37b:1899  (publique para quem for verificar)
+chave privada de cifragem: chaves/cifragem/triagem_cifra_chave_privada.txt  (fica só com a equipe; sem ela o pacote não abre)
+chave pública de cifragem: chaves/cifragem/triagem_cifra_chave_publica.txt
+  age1h0q5070s2attdr68h5eehd0qqguuxwlew3d6qekswaahf70utp2swujm4a
+  (vai com o coletor: triagem coletar -cifrar triagem_cifra_chave_publica.txt ...)
+chaves/assinatura:
+total 8
+-rw------- 1 root root 119 Dec 11 18:49 triagem_chave_privada.pem
+-rw-r--r-- 1 root root 113 Dec 11 18:49 triagem_chave_publica.pem
+
+chaves/cifragem:
+total 8
+-rw------- 1 root root 233 Dec 11 18:49 triagem_cifra_chave_privada.txt
+-rw-r--r-- 1 root root 141 Dec 11 18:49 triagem_cifra_chave_publica.txt
+[código de saída: 0]

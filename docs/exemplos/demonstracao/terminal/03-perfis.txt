@@ -1,0 +1,46 @@
+$ triagem perfis
+volateis
+  Só o que se perde ao desligar: processos, conexões e sessões. Para os primeiros minutos, antes de isolar ou desligar a máquina
+  artefatos: 16 no Windows, 12 no Linux
+  - O que está em execução agora, com qual linha de comando e a partir de qual arquivo?
+  - Com quais endereços a máquina está conversando e qual processo abriu cada conexão?
+  - Quem está com sessão aberta, local ou remota?
+
+ransomware
+  Máquina cifrada ou com nota de resgate: reconstrói a entrada, a execução, a persistência e o apagamento de rastros
+  artefatos: 56 no Windows, 48 no Linux
+  - Por onde o atacante entrou (RDP, SMB, serviço exposto, conta válida) e quando?
+  - Qual programa cifrou os arquivos, de onde ele veio e quando rodou pela primeira vez?
+  - As defesas foram desligadas, as cópias de sombra apagadas ou os logs limpos?
+  - Há persistência que faria o ataque voltar depois da restauração?
+  - A máquina se conectou a outras da rede (movimento lateral)?
+
+vazamento
+  Suspeita de cópia ou envio indevido de dados: o que foi aberto, por quem, e para onde pode ter saído
+  artefatos: 31 no Windows, 25 no Linux
+  - Quais arquivos e pastas cada usuário abriu, e em que datas?
+  - Houve uso de pendrive, disco externo ou pasta de rede?
+  - O que foi baixado ou enviado pelo navegador (webmail, nuvem, sites de compartilhamento)?
+  - Rodou alguma ferramenta de compactação, sincronização ou envio de arquivos?
+  - Para quais endereços externos a máquina se conectou?
+
+conta-comprometida
+  Senha vazada, login de origem estranha ou conta criada sem autorização: quem entrou, de onde, e o que deixou para trás
+  artefatos: 30 no Windows, 26 no Linux
+  - De quais endereços e em quais horários a conta fez login?
+  - Houve tentativa de adivinhar senha antes do login que deu certo?
+  - Alguma conta foi criada, promovida a administradora ou teve a senha trocada?
+  - O que a conta executou depois de entrar?
+  - Ficou algum acesso que sobrevive à troca da senha (chave SSH, tarefa, serviço, conta nova)?
+
+servidor-web
+  Site ou aplicação web invadida: webshell, comando lançado pelo servidor web, escalada de privilégio e persistência
+  artefatos: 53 no Windows, 52 no Linux
+  - Há arquivo novo ou alterado na pasta do site ou nas pastas temporárias (webshell, ferramenta)?
+  - O processo do servidor web lançou shell, interpretador ou ferramenta de rede?
+  - Quais requisições antecederam a invasão, e de quais endereços?
+  - O atacante escalou privilégio (SUID, sudo, serviço) ou criou persistência?
+  - Há conexão de saída do servidor para a internet (shell reverso, mineração)?
+
+Use: triagem coletar -perfil <id> ...   |   triagem listar -perfil <id> -so windows
+[código de saída: 0]
