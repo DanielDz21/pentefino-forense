@@ -41,10 +41,13 @@ type Achado struct {
 	Categoria    string      `json:"categoria"` // persistencia, execucao, rede, contas, evasao, credenciais, exfiltracao, ioc...
 	Evidencias   []Evidencia `json:"evidencias"`
 	Horario      *time.Time  `json:"horario_utc,omitempty"`
-	Chave        string      `json:"-"` // identifica o item para comparação com a linha de base
-	NaLinhaBase  bool        `json:"presente_na_linha_de_base,omitempty"`
-	NovoNaBase   bool        `json:"novo_desde_linha_de_base,omitempty"`
-	Sigma        *FonteSigma `json:"sigma,omitempty"`
+	// Arquivos são os caminhos, na máquina de origem, dos arquivos que o achado
+	// aponta como suspeitos. É o que "coletar -amostras" copia.
+	Arquivos    []string    `json:"arquivos_na_maquina,omitempty"`
+	Chave       string      `json:"-"` // identifica o item para comparação com a linha de base
+	NaLinhaBase bool        `json:"presente_na_linha_de_base,omitempty"`
+	NovoNaBase  bool        `json:"novo_desde_linha_de_base,omitempty"`
+	Sigma       *FonteSigma `json:"sigma,omitempty"`
 }
 
 // FonteSigma identifica a regra Sigma que gerou o achado. Autor e caminho da
@@ -142,6 +145,16 @@ func (a Achado) com(arquivo, trecho string) Achado {
 		trecho = trecho[:600] + "…"
 	}
 	a.Evidencias = append(a.Evidencias, Evidencia{Arquivo: arquivo, Trecho: trecho})
+	return a
+}
+
+// arq registra arquivos da máquina que o achado aponta como suspeitos.
+func (a Achado) arq(caminhos ...string) Achado {
+	for _, p := range caminhos {
+		if p != "" {
+			a.Arquivos = append(a.Arquivos, p)
+		}
+	}
 	return a
 }
 

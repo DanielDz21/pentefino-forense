@@ -86,6 +86,9 @@ type Env struct {
 	Privileged  bool
 	MaxFileSize int64  // bytes; arquivos maiores são ignorados na cópia e no hash
 	OutDir      string // pasta da própria coleta, excluída das varreduras
+	// Raiz, quando preenchida, é a pasta onde está montado o disco a coletar
+	// (máquina desligada ou imagem); OS passa a ser o sistema do disco.
+	Raiz string
 	// Cenario, quando preenchido, escolhe os artefatos no lugar de Profile.
 	Cenario *PerfilCenario
 }

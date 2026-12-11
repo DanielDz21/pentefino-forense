@@ -28,6 +28,9 @@ func WriteCustody(dir string, m *Manifest, manifestSHA string) error {
 	line("Sistema operacional", m.OS+" / "+m.Arch)
 	line("Usuário de execução", m.RunAsUser)
 	line("Privilégio administrativo", simNao(m.Privileged))
+	if m.DiscoMontado != "" {
+		line("Origem", "disco montado em "+m.DiscoMontado+", lido na máquina "+m.MaquinaDaColeta+" (não é coleta de máquina ligada)")
+	}
 	if m.DisparadoPor != "" {
 		line("Disparo remoto", m.DisparadoPor)
 	}

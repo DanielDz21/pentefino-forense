@@ -8,6 +8,9 @@ Fase 4 do plano: interoperabilidade e lançamento.
 
 ### Adicionado
 
+- `coletar -raiz <pasta>`: coleta de um disco montado (máquina desligada ou imagem), com `-so` e `-host`. Entram os artefatos que são arquivos, no mesmo desenho da coleta viva (EVTX e colmeias do registro lidos direto do disco); o que exige a máquina ligada fica ignorado com o motivo. Disco de Windows pode ser lido num Linux. Links simbólicos são resolvidos dentro do disco. Manifesto, cadeia de custódia e relatório registram a origem.
+- `coletar -amostras <chave pública>`: copia os arquivos apontados pelos achados de severidade alta ou crítica para um pacote à parte, sempre cifrado (`<coleta>_amostras.zip.age`), com manifesto próprio (caminho, SHA-256, achados de origem, hash do pacote principal). Os achados ganham o campo `arquivos_na_maquina`. Guia em docs/DISCO_E_AMOSTRAS.md.
+
 - Regras de achado da equipe em YAML: `analisar -regras <pasta>` e `coletar -regras <pasta>` aplicam detecções próprias sobre o pacote, sem mexer no código. Cada regra aponta arquivos do pacote, o formato (linhas, CSV ou JSON por linha) e as condições (`contem`, `igual`, `regex`, `ausente`, com `todas`, `qualquer` e `exceto`). `triagem regras -validar <pasta> [-testar <coleta>]` confere as regras e mostra o que achariam. Guia em docs/REGRAS.md, com exemplos.
 
 - História do incidente: o relatório (HTML, `relatorio_tecnico.pdf` e `achados.json`) passa a trazer "o que aconteceu, em ordem": os achados de severidade média ou maior pela data e pela etapa do ataque (entrada, execução, permanência, ocultação de rastros, saída de dados...), seguidos de "o que esta história não diz" (lacunas, como a falta de indício de como o acesso começou), "o que fazer agora" e "o que não fazer", conforme as etapas encontradas. É hipótese de trabalho montada sobre os achados; não acrescenta detecção nova.

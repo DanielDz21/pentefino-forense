@@ -78,6 +78,8 @@ JSON lines), `exportar`, `chaves`, `assinar`, `decifrar`, `enviar`, `remoto`, `c
 | `internal/analysis/exportar.go` | `triagem exportar`: Timesketch, ECS (8.11), l2tcsv e bodyfile (no Windows, da `$MFT`); docs/EXPORTACAO.md |
 | `internal/analysis/laudo.go`, `internal/pdf/` | `relatorio_tecnico.pdf` pelas fases do NIST SP 800-86; gerador de PDF próprio (fontes padrão, WinAnsi) |
 | `cmd/sbom/` | SBOM CycloneDX lido dos binários; usado pelo `build.sh`. Módulo novo precisa de licença registrada nele e no NOTICE |
+| `internal/collector/raiz.go` | `coletar -raiz`: coleta de disco montado. Todo caminho passa por `resolverNaRaiz` (link absoluto ou `..` nunca sai do disco); `Env.Globs`/`Env.NoDisco` são o que os coletores nativos de arquivo usam. docs/DISCO_E_AMOSTRAS.md |
+| `cmd/triagem/amostras.go` | `coletar -amostras`: pacote cifrado com os arquivos de `Achado.Arquivos` (regra nova que conhece o arquivo suspeito deve chamar `.arq(caminho)`) |
 | `internal/analysis/regras_equipe.go` | Regras de achado da equipe em YAML (`-regras`, `triagem regras -validar/-testar`); formato em docs/REGRAS.md, exemplo em docs/exemplos/regras (usado nos testes e no laboratório) |
 | `internal/analysis/historia.go` | História do incidente: achados em ordem de data e por etapa do ataque (técnica ATT&CK → etapa), lacunas e providências. Não cria achado; só reorganiza. Regra: falar em indício, nunca em certeza |
 | `internal/analysis/estilo.go` | Identidade visual dos HTML (relatório, consolidado, rascunho ANPD): CSS e marca compartilhados. Regra: leve, só fontes do sistema, sem imagem, biblioteca, sombra ou animação |

@@ -41,12 +41,12 @@ func regrasLinux(c *Coleta) []Achado {
 			as = append(as, novo("lnx.processo.exe_apagado", sev, "evasao", "T1070.004",
 				"Processo com executável apagado: "+nome, expl,
 				"O hash foi calculado a partir da memória (/proc/<pid>/exe). Copie o binário com 'cp /proc/<pid>/exe' antes de encerrar o processo e analise-o.").
-				com("processos/processos_proc.csv", trecho+" | sha256 "+r["sha256_exe"]).em(t).chave("proc|"+exe))
+				com("processos/processos_proc.csv", trecho+" | sha256 "+r["sha256_exe"]).em(t).chave("proc|"+exe).arq("/proc/"+r["pid"]+"/exe"))
 		} else if exe != "" && caminhoSuspeitoLinux(exe) {
 			as = append(as, novo("lnx.processo.caminho", Alta, "execucao", "T1074.001",
 				"Processo executando de diretório temporário: "+nome, "Programas legítimos não rodam de /tmp, /dev/shm ou /var/tmp, locais usados por invasores para deixar ferramentas.",
 				"Copie o binário, calcule o hash e verifique como ele chegou à máquina.").
-				com("processos/processos_proc.csv", trecho).em(t).chave("proc|"+exe))
+				com("processos/processos_proc.csv", trecho).em(t).chave("proc|"+exe).arq(exe))
 		}
 		if strings.HasPrefix(exe, "/memfd:") {
 			as = append(as, novo("lnx.processo.memfd", Critica, "evasao", "T1620",
@@ -181,15 +181,16 @@ func regrasLinux(c *Coleta) []Achado {
 		if !padrao {
 			as = append(as, novo("lnx.arquivos.suid", Alta, "persistencia", "T1548.001",
 				"Binário SUID/SGID fora dos diretórios do sistema", "Um executável com SUID roda com os privilégios do dono (geralmente root). Fora das pastas do sistema, é típico de porta dos fundos para escalar privilégio.",
-				"Remova o bit SUID (chmod u-s) após preservar o arquivo e analise-o.").com("arquivos/suid_sgid.txt", l).chave("suid|"+pth))
+				"Remova o bit SUID (chmod u-s) após preservar o arquivo e analise-o.").com("arquivos/suid_sgid.txt", l).chave("suid|"+pth).arq(pth))
 		}
 	}
 
 	// Diretórios temporários: executáveis.
-	var lista []string
+	var lista, caminhosTemp []string
 	for _, r := range c.CSV("arquivos/temporarios.csv") {
 		if strings.HasPrefix(r["modo"], "-") && strings.Contains(r["modo"], "x") && !c.ehOColetor(r["sha256"]) {
 			lista = append(lista, r["mtime_utc"]+"  "+r["modo"]+"  "+r["caminho"]+"  "+r["sha256"])
+			caminhosTemp = append(caminhosTemp, r["caminho"])
 		}
 	}
 	if len(lista) > 0 {
@@ -205,7 +206,7 @@ func regrasLinux(c *Coleta) []Achado {
 			}
 			a = a.com("arquivos/temporarios.csv", l)
 		}
-		as = append(as, a)
+		as = append(as, a.arq(caminhosTemp...))
 	}
 
 	// Autenticação: força bruta e força bruta seguida de sucesso.
@@ -273,7 +274,7 @@ func regrasCronAlvos(c *Coleta) []Achado {
 						"Cron executa arquivo de diretório temporário: "+f[strings.LastIndex(f, "/")+1:],
 						"O agendamento executa "+alvo+", que fica numa pasta em que qualquer usuário grava. Programa legítimo não costuma ser instalado ali; é um lugar comum para o atacante deixar o que quer manter rodando.",
 						"Preserve o arquivo executado, analise-o e remova o agendamento depois de investigar quem o criou.").
-						com(f, strings.TrimSpace(l)).em(e.SourceMTime).chave("cron_caminho|"+f+"|"+alvo))
+						com(f, strings.TrimSpace(l)).em(e.SourceMTime).chave("cron_caminho|"+f+"|"+alvo).arq(alvo))
 				}
 			}
 		}
@@ -325,7 +326,7 @@ func regrasCronAlvos(c *Coleta) []Achado {
 			"Script chamado pelo cron contém comando suspeito: "+a.Caminho,
 			"O cron executa este script periodicamente (agendado em "+strings.Join(a.CitadoEm, ", ")+"). O conteúdo indica "+strings.Join(motivos, "; ")+". A linha do agendamento, sozinha, não mostra isso.",
 			"Preserve o script (SHA-256 "+a.SHA256+"), remova o agendamento e investigue quem criou ou alterou o arquivo.").
-			chave("cron_script|" + a.Caminho)
+			chave("cron_script|" + a.Caminho).arq(a.Caminho)
 		for i, s := range linhas {
 			if i == 5 {
 				ach = ach.com(arq, fmt.Sprintf("%s: ... e mais %d linha(s)", a.Caminho, len(linhas)-5))

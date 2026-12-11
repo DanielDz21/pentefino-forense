@@ -52,7 +52,7 @@ func regrasWindows(c *Coleta) []Achado {
 				"Processo em execução a partir de pasta temporária ou de usuário: "+pr.nome,
 				"Programas legítimos raramente rodam de pastas como Temp, Public ou Downloads, que são usadas por malware para se instalar sem privilégio.",
 				"Envie o hash do executável para análise (ex.: VirusTotal) e verifique como ele chegou à máquina.").
-				com("processos/processos.csv", trecho).em(tempo(pr.inicio)).chave("proc|"+strings.ToLower(pr.caminho)))
+				com("processos/processos.csv", trecho).em(tempo(pr.inicio)).chave("proc|"+strings.ToLower(pr.caminho)).arq(pr.caminho))
 		}
 		// Processos do Office ou navegador abrindo shell.
 		if pai, ok := procs[pr.ppid]; ok {
@@ -274,7 +274,7 @@ func regrasWindows(c *Coleta) []Achado {
 			as = append(as, novo("win.persistencia.startup", Media, "persistencia", "T1547.001",
 				"Arquivo na pasta Inicializar: "+f[strings.LastIndex(f, "/")+1:],
 				"Tudo o que está na pasta Inicializar é executado no logon do usuário.",
-				"Confirme se o atalho ou arquivo é esperado.").com(f, e.Source).em(e.SourceMTime).chave("startup|"+lf))
+				"Confirme se o atalho ou arquivo é esperado.").com(f, e.Source).em(e.SourceMTime).chave("startup|"+lf).arq(e.Source))
 		}
 	}
 

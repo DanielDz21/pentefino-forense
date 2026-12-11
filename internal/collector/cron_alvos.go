@@ -43,18 +43,19 @@ type AlvoCron struct {
 // inocente esconde o que de fato roda.
 func alvosCron(globs []string) FuncCollector {
 	return func(ctx context.Context, env Env, w io.Writer) error {
-		casas := casasDosUsuarios("/etc/passwd")
+		passwd, _ := env.NoDisco("/etc/passwd")
+		casas := casasDosUsuarios(passwd)
 		citados := map[string][]string{}
 		var ordem []string
 		for _, g := range globs {
-			tabelas, _ := filepath.Glob(expandEnv(g))
-			sort.Strings(tabelas)
-			for _, tab := range tabelas {
+			reais, tabelas := env.Globs([]string{g})
+			sort.Sort(paresOrdenados{tabelas, reais})
+			for i, tab := range tabelas {
 				formato, ok := cron.FormatoDe(filepath.ToSlash(tab))
 				if !ok {
 					continue
 				}
-				dados, err := lerLimitado(tab, 4<<20)
+				dados, err := lerLimitado(reais[i], 4<<20)
 				if err != nil {
 					continue
 				}
@@ -88,7 +89,11 @@ func alvosCron(globs []string) FuncCollector {
 			if ctx.Err() != nil {
 				return ctx.Err()
 			}
-			if err := enc.Encode(descreverAlvoCron(alvo, citados[alvo], env.MaxFileSize)); err != nil {
+			real, err := env.NoDisco(alvo)
+			if err != nil {
+				real = ""
+			}
+			if err := enc.Encode(descreverAlvoCron(alvo, real, env.EmDisco(), citados[alvo], env.MaxFileSize)); err != nil {
 				return err
 			}
 		}
@@ -96,11 +101,19 @@ func alvosCron(globs []string) FuncCollector {
 	}
 }
 
-func descreverAlvoCron(caminho string, citadoEm []string, maxHash int64) AlvoCron {
+// descreverAlvoCron examina o arquivo. "real" é onde ele está para leitura: o
+// próprio caminho na máquina viva, ou o caminho dentro do disco montado (já
+// com os links resolvidos lá dentro).
+func descreverAlvoCron(caminho, real string, emDisco bool, citadoEm []string, maxHash int64) AlvoCron {
 	a := AlvoCron{Caminho: caminho, CitadoEm: citadoEm}
-	real := caminho
-	if alvo, err := filepath.EvalSymlinks(caminho); err == nil && alvo != caminho {
-		a.Destino, real = alvo, alvo
+	if real == "" {
+		a.Estado, a.Observacao = "ausente", "caminho não resolvido"
+		return a
+	}
+	if !emDisco {
+		if alvo, err := filepath.EvalSymlinks(caminho); err == nil && alvo != caminho {
+			a.Destino, real = alvo, alvo
+		}
 	}
 	info, err := os.Stat(real)
 	switch {
@@ -205,4 +218,14 @@ func contem(lista []string, s string) bool {
 		}
 	}
 	return false
+}
+
+// paresOrdenados ordena duas listas paralelas pela primeira.
+type paresOrdenados struct{ chaves, valores []string }
+
+func (p paresOrdenados) Len() int           { return len(p.chaves) }
+func (p paresOrdenados) Less(i, j int) bool { return p.chaves[i] < p.chaves[j] }
+func (p paresOrdenados) Swap(i, j int) {
+	p.chaves[i], p.chaves[j] = p.chaves[j], p.chaves[i]
+	p.valores[i], p.valores[j] = p.valores[j], p.valores[i]
 }

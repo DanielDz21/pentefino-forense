@@ -43,6 +43,9 @@ act on.
   MITRE ATT&CK mapping, baseline comparison, a 0 to 100 risk score, a unified
   timeline, an HTML report and a PDF technical report organised by the NIST
   SP 800-86 phases.
+- **Mounted disk and samples.** `-raiz` collects from a mounted disk or image
+  (a Windows disk can be read on Linux); `-amostras` copies the suspicious
+  files into a separate, always-encrypted package.
 - **Team rules.** Detections written in YAML over any text, CSV or JSONL file
   in the package, validated and tested against a collection (`triagem regras`).
 - **Incident story**: the report lays out what the evidence suggests happened, in

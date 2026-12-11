@@ -80,6 +80,18 @@ Legenda de estado: ✅ feito · 🔶 feito, falta validação em VM do mantenedo
 | Repositório público, release v1.0.0 e divulgação | P1 | Decisão do mantenedor | ⬜ |
 | Site de documentação (GitHub Pages) | P3 | Só depois de público | ⬜ |
 
+### Quatro frentes a mais na v1.0.0 (decididas em 2026-12-11)
+
+Para servir a quem não usa terminal e a quem faz análise funda. Um PR por
+frente, empilhados sobre o da Fase 4:
+
+| Frente | Para quem | Estado |
+|---|---|---|
+| Assistente de duplo clique (`triagem` sem argumentos) | leigo | PR #7; falta o mantenedor testar o duplo clique com UAC numa VM |
+| História do incidente e "o que fazer agora" no relatório | leigo | PR #8 |
+| Regras de achado da equipe em YAML (`-regras`) | avançado | PR #9 |
+| Disco montado (`-raiz`) e pacote de amostras (`-amostras`) | avançado | PR #10; falta o mantenedor repetir com um disco real de máquina desligada (Windows e Linux) |
+
 ## Depois da v1.0
 
 macOS (Unified Logs, LaunchAgents, quarentena); Kubernetes e contêineres a

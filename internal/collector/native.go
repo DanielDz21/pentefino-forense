@@ -165,12 +165,9 @@ func scanDirs(roots []string, maxDepth int) FuncCollector {
 	return func(ctx context.Context, env Env, w io.Writer) error {
 		cw := csv.NewWriter(w)
 		_ = cw.Write([]string{"caminho", "tamanho", "modo", "mtime_utc", "sha256"})
-		var expanded []string
-		for _, r := range roots {
-			m, _ := filepath.Glob(expandEnv(r))
-			expanded = append(expanded, m...)
-		}
-		for _, root := range expanded {
+		expanded, origens := env.Globs(roots)
+		for i, root := range expanded {
+			origem := origens[i]
 			rootDepth := strings.Count(filepath.Clean(root), string(filepath.Separator))
 			_ = filepath.WalkDir(root, func(p string, d fs.DirEntry, err error) error {
 				if ctx.Err() != nil {
@@ -196,7 +193,7 @@ func scanDirs(roots []string, maxDepth int) FuncCollector {
 				if info.Mode().IsRegular() {
 					sum = hashLimited(p, env.MaxFileSize)
 				}
-				_ = cw.Write([]string{p, strconv.FormatInt(info.Size(), 10), info.Mode().String(),
+				_ = cw.Write([]string{env.mostrar(root, origem, p), strconv.FormatInt(info.Size(), 10), info.Mode().String(),
 					info.ModTime().UTC().Format(time.RFC3339), sum})
 				return nil
 			})

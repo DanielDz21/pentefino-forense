@@ -71,6 +71,8 @@ func (r *Runner) Run(ctx context.Context, arts []Artifact) {
 			r.skip(a, "requer privilégio administrativo")
 		case r.semEspaco(0):
 			r.skip(a, r.motivoLimite())
+		case r.Env.EmDisco() && r.coletarDoDisco(a):
+			// tratado (ou ignorado, com o motivo) pela coleta de disco montado
 		case len(a.Paths) > 0:
 			r.copyPaths(a)
 		case len(a.Shadow) > 0:
