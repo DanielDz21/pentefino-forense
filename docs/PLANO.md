@@ -90,6 +90,7 @@ frente, empilhados sobre o da Fase 4:
 | Assistente de duplo clique (`triagem` sem argumentos) | leigo | PR #7; falta o mantenedor testar o duplo clique com UAC numa VM |
 | História do incidente e "o que fazer agora" no relatório | leigo | PR #8 |
 | Regras de achado da equipe em YAML (`-regras`) | avançado | PR #9 |
+| Exceções da equipe, hashes conhecidos e reputação por hash | os dois | PR #11; falta o mantenedor fazer uma consulta real ao VirusTotal/MalwareBazaar com a chave dele |
 | Disco montado (`-raiz`) e pacote de amostras (`-amostras`) | avançado | PR #10; falta o mantenedor repetir com um disco real de máquina desligada (Windows e Linux) |
 
 ## Depois da v1.0

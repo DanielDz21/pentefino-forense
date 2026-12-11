@@ -21,6 +21,8 @@ func cmdConsolidar(args []string) error {
 	yara := fl.String("yara", "", "arquivo de regras YARA (requer o binário yara instalado)")
 	sigmaDir := fl.String("sigma", "", "pasta com regras Sigma adicionais (.yml)")
 	semSigma := fl.Bool("sem-sigma", false, "não aplicar regras Sigma aos logs EVTX")
+	regras := fl.String("regras", "", "pasta com regras de achado da equipe (*.yaml)")
+	falsoPos := registrarFalsoPositivo(fl, true)
 	saida := fl.String("saida", "", "pasta do consolidado (padrão: \"consolidado\" dentro da primeira pasta informada)")
 	var pos []string
 	for len(args) > 0 {
@@ -51,7 +53,8 @@ func cmdConsolidar(args []string) error {
 		return fmt.Errorf("nenhuma coleta (.zip ou pasta com %s) encontrada", evidence.ManifestFile)
 	}
 	fmt.Printf("consolidando %d coleta(s)\n", len(coletas))
-	op := analysis.Opcoes{IOC: *ioc, YARA: *yara, Sigma: *sigmaDir, SemSigma: *semSigma}
+	op := analysis.Opcoes{IOC: *ioc, YARA: *yara, Sigma: *sigmaDir, SemSigma: *semSigma, Regras: *regras}
+	falsoPos.aplicar(&op)
 	c, err := analysis.Consolidar(coletas, op, version, *saida, func(f string, a ...any) { fmt.Printf("  "+f+"\n", a...) })
 	if err != nil {
 		for _, a := range c.Avisos {

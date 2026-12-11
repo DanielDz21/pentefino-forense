@@ -254,6 +254,20 @@ func (r *Resultado) PDF(w io.Writer, pacote string) error {
 	if menores > 0 {
 		d.Nota(fmt.Sprintf("Há ainda %d achado(s) de severidade baixa ou informativa, detalhados em relatorio.html e achados.json.", menores))
 	}
+	if len(r.Aceitos) > 0 {
+		d.Subsecao("Achados aceitos pela equipe")
+		d.Paragrafo(fmt.Sprintf("%d achado(s) foram tirados da lista acima e da nota de risco por exceções informadas na análise: itens que a equipe já investigou e considera legítimos.", len(r.Aceitos)))
+		for _, ac := range r.Aceitos {
+			validade := "sem validade"
+			if ac.Validade != "" {
+				validade = "válida até " + ac.Validade
+			}
+			d.Item(fmt.Sprintf("[%s] %s (%s). Motivo: %s. Decidido por %s; %s.", ac.Achado.Severidade, ac.Achado.Titulo, ac.Achado.Regra, ac.Motivo, ac.Autor, validade))
+		}
+	}
+	if rp := r.Reputacao; rp != nil {
+		d.Nota(fmt.Sprintf("Reputação de hashes consultada em %s (só os hashes foram enviados): %d consulta(s), %d resposta(s) do cache, %d apontado(s) como malicioso(s).", rp.Fonte, rp.Consultados, rp.DoCache, rp.Maliciosos))
+	}
 
 	var destaques []Evento
 	for _, e := range r.Eventos {

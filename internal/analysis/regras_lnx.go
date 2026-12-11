@@ -46,7 +46,7 @@ func regrasLinux(c *Coleta) []Achado {
 			as = append(as, novo("lnx.processo.caminho", Alta, "execucao", "T1074.001",
 				"Processo executando de diretório temporário: "+nome, "Programas legítimos não rodam de /tmp, /dev/shm ou /var/tmp, locais usados por invasores para deixar ferramentas.",
 				"Copie o binário, calcule o hash e verifique como ele chegou à máquina.").
-				com("processos/processos_proc.csv", trecho).em(t).chave("proc|"+exe).arq(exe))
+				com("processos/processos_proc.csv", trecho).em(t).chave("proc|"+exe).arq(exe).hash(r["sha256_exe"]))
 		}
 		if strings.HasPrefix(exe, "/memfd:") {
 			as = append(as, novo("lnx.processo.memfd", Critica, "evasao", "T1620",
@@ -326,7 +326,7 @@ func regrasCronAlvos(c *Coleta) []Achado {
 			"Script chamado pelo cron contém comando suspeito: "+a.Caminho,
 			"O cron executa este script periodicamente (agendado em "+strings.Join(a.CitadoEm, ", ")+"). O conteúdo indica "+strings.Join(motivos, "; ")+". A linha do agendamento, sozinha, não mostra isso.",
 			"Preserve o script (SHA-256 "+a.SHA256+"), remova o agendamento e investigue quem criou ou alterou o arquivo.").
-			chave("cron_script|" + a.Caminho).arq(a.Caminho)
+			chave("cron_script|" + a.Caminho).arq(a.Caminho).hash(a.SHA256)
 		for i, s := range linhas {
 			if i == 5 {
 				ach = ach.com(arq, fmt.Sprintf("%s: ... e mais %d linha(s)", a.Caminho, len(linhas)-5))

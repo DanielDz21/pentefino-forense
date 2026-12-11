@@ -1,6 +1,7 @@
 package analysis
 
 import (
+	"context"
 	"encoding/csv"
 	"encoding/json"
 	"fmt"
@@ -11,6 +12,7 @@ import (
 	"time"
 
 	"github.com/DanielDz21/triagem-forense/internal/evidence"
+	"github.com/DanielDz21/triagem-forense/internal/reputacao"
 	"github.com/DanielDz21/triagem-forense/internal/sigma"
 )
 
@@ -24,6 +26,19 @@ type Opcoes struct {
 	SemSigma bool   // não aplicar regras Sigma (nem as embutidas)
 
 	Regras string // pasta com regras de achado da equipe em YAML (opcional)
+
+	Excecoes   string // arquivo de exceções da equipe (opcional)
+	HashesBons string // arquivo ou pasta com SHA-256 conhecidos da equipe (opcional)
+
+	// Reputacao é o serviço a consultar pelos hashes dos achados ("virustotal"
+	// ou "malwarebazaar"); vazio não consulta nada. Só o hash sai da máquina.
+	Reputacao          string
+	ReputacaoCache     string          // arquivo de cache; vazio usa o padrão do usuário
+	ReputacaoMax       int             // consultas por análise; 0 usa 50
+	ReputacaoFonte     reputacao.Fonte // para testes: substitui o serviço
+	ReputacaoIntervalo time.Duration   // pausa entre consultas; 0 usa o padrão do serviço
+
+	Agora time.Time // para testes: data de referência da validade das exceções
 }
 
 // Resultado completo de uma análise.
@@ -53,6 +68,8 @@ type Resultado struct {
 	Navegacao    []Navegacao        `json:"-"` // visitas e downloads (navegacao.csv)
 	Risco        Risco              `json:"risco"`
 	Historia     *Historia          `json:"historia,omitempty"`
+	Aceitos      []Aceito           `json:"achados_aceitos,omitempty"`
+	Reputacao    *ResumoReputacao   `json:"reputacao,omitempty"`
 }
 
 // Analisar executa todas as regras sobre a coleta.
@@ -205,6 +222,58 @@ func Analisar(caminho string, op Opcoes, versao string) (*Resultado, error) {
 			}
 		}
 		r.Achados = append(r.Achados, achadosDeMudancas(r.Mudancas)...)
+	}
+
+	preencherHashes(r.Achados)
+	if op.HashesBons != "" {
+		bons, err := reputacao.CarregarLista(op.HashesBons)
+		if err != nil {
+			return nil, fmt.Errorf("hashes conhecidos: %w", err)
+		}
+		aplicarHashesBons(r.Achados, bons)
+	}
+	if op.Reputacao != "" || op.ReputacaoFonte != nil {
+		fonte := op.ReputacaoFonte
+		if fonte == nil {
+			var err error
+			if fonte, err = reputacao.Nova(op.Reputacao); err != nil {
+				return nil, fmt.Errorf("reputação: %w", err)
+			}
+		}
+		arqCache := op.ReputacaoCache
+		if arqCache == "" {
+			arqCache = reputacao.CaminhoPadraoDoCache()
+		}
+		limite := op.ReputacaoMax
+		if limite <= 0 {
+			limite = 50
+		}
+		intervalo := op.ReputacaoIntervalo
+		if intervalo == 0 && fonte.Nome() == "virustotal" {
+			intervalo = 16 * time.Second // a chave gratuita aceita 4 consultas por minuto
+		}
+		ctx, cancelar := context.WithTimeout(context.Background(), 20*time.Minute)
+		resumo, avisos := aplicarReputacao(ctx, r.Achados, fonte, reputacao.AbrirCache(arqCache), limite, intervalo)
+		cancelar()
+		r.Reputacao = resumo
+		r.Avisos = append(r.Avisos, avisos...)
+	}
+	if op.Excecoes != "" {
+		exs, err := CarregarExcecoes(op.Excecoes)
+		if err != nil {
+			return nil, fmt.Errorf("exceções da equipe:\n%w", err)
+		}
+		agora := op.Agora
+		if agora.IsZero() {
+			agora = time.Now()
+		}
+		var uso UsoExcecoes
+		r.Achados, r.Aceitos, uso = AplicarExcecoes(r.Achados, exs, c.Manifest.Hostname, agora)
+		for i, vencida := range uso.Vencidas {
+			if vencida {
+				r.Avisos = append(r.Avisos, fmt.Sprintf("Exceção vencida em %s e não aplicada: regra %s (%s). Renove a validade ou retire-a do arquivo.", exs[i].Validade, exs[i].Regra, exs[i].Motivo))
+			}
+		}
 	}
 
 	r.Achados = agrupar(r.Achados)
@@ -417,6 +486,10 @@ func agrupar(as []Achado) []Achado {
 		if len(g.Evidencias) < 25 {
 			g.Evidencias = append(g.Evidencias, a.Evidencias...)
 		}
+		g.Arquivos = append(g.Arquivos, a.Arquivos...)
+		g.Hashes = append(g.Hashes, a.Hashes...)
+		g.Conhecido = g.Conhecido && a.Conhecido
+		g.Malicioso = g.Malicioso || a.Malicioso
 		if a.Horario != nil && (g.Horario == nil || a.Horario.Before(*g.Horario)) {
 			g.Horario = a.Horario
 		}

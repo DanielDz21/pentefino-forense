@@ -8,6 +8,10 @@ Fase 4 do plano: interoperabilidade e lançamento.
 
 ### Adicionado
 
+- Exceções da equipe (`-excecoes arquivo.yaml`, em `analisar`, `coletar` e `consolidar`): achados já investigados saem da lista principal, da nota de risco e da história, mas ficam em "Achados aceitos pela equipe" no relatório, no PDF e no JSON, com motivo, autor e validade. `triagem excecoes -validar [-testar <coleta>]`.
+- Hashes conhecidos (`-hashes-bons`, lista gerada por `triagem hashes -de <coleta limpa>`): achado só com arquivos conhecidos desce um nível. Os achados ganham os campos `hashes`, `arquivo_conhecido` e `reputacao_maliciosa`.
+- Consulta opcional de reputação (`-reputacao virustotal|malwarebazaar`, só na análise): envia apenas o hash, com cache, limite de consultas e chave por variável de ambiente; arquivo malicioso sobe o achado para crítica. Guia em docs/REPUTACAO.md.
+
 - `coletar -raiz <pasta>`: coleta de um disco montado (máquina desligada ou imagem), com `-so` e `-host`. Entram os artefatos que são arquivos, no mesmo desenho da coleta viva (EVTX e colmeias do registro lidos direto do disco); o que exige a máquina ligada fica ignorado com o motivo. Disco de Windows pode ser lido num Linux. Links simbólicos são resolvidos dentro do disco. Manifesto, cadeia de custódia e relatório registram a origem.
 - `coletar -amostras <chave pública>`: copia os arquivos apontados pelos achados de severidade alta ou crítica para um pacote à parte, sempre cifrado (`<coleta>_amostras.zip.age`), com manifesto próprio (caminho, SHA-256, achados de origem, hash do pacote principal). Os achados ganham o campo `arquivos_na_maquina`. Guia em docs/DISCO_E_AMOSTRAS.md.
 
