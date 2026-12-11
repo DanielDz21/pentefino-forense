@@ -89,63 +89,70 @@ const htmlTpl = `<!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Relatório de triagem: {{.M.Hostname}} · caso {{.M.CaseID}}</title>
-<style>
-:root{--bg:#f6f7f9;--card:#fff;--tx:#1d2330;--mut:#5b6474;--bd:#e2e5ea;--critica:#b4231b;--alta:#d9622b;--media:#c99a06;--baixa:#3a7bd5;--info:#6b7685;--ok:#1e8e4e}
-@media (prefers-color-scheme:dark){:root{--bg:#12151b;--card:#1b2029;--tx:#e6e9ee;--mut:#9aa3b2;--bd:#2b3240}}
-*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--tx)}
-header{background:#14213d;color:#fff;padding:28px 32px}header h1{margin:0 0 4px;font-size:24px}header p{margin:0;opacity:.85}
-main{max-width:1180px;margin:0 auto;padding:24px}
-.card{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:18px 20px;margin:0 0 18px}
-h2{font-size:19px;margin:0 0 12px}h3{font-size:16px;margin:0}
-.veredito{border-left:6px solid var(--n);font-size:17px}.veredito b{color:var(--n)}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px 24px}.grid div span{display:block;color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
-.cont{display:flex;gap:10px;flex-wrap:wrap}.cont button{border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:8px;padding:10px 16px;cursor:pointer;font-size:14px;min-width:110px;text-align:left}
-.cont button b{display:block;font-size:24px}.cont button.on{outline:2px solid var(--tx)}
-.sev{display:inline-block;border-radius:5px;padding:1px 8px;font-size:12px;font-weight:600;color:#fff;text-transform:uppercase;letter-spacing:.03em;margin-right:8px}
-.critica{background:var(--critica)}.alta{background:var(--alta)}.media{background:var(--media)}.baixa{background:var(--baixa)}.info{background:var(--info)}
-details.achado{border:1px solid var(--bd);border-left:5px solid var(--c);border-radius:8px;margin:0 0 10px;background:var(--card)}
-details.achado summary{padding:12px 14px;cursor:pointer;list-style:none;display:flex;align-items:center;flex-wrap:wrap;gap:4px}
+` + iconeHTML + `
+<style>` + cssIdentidade + `
+.veredito{display:grid;grid-template-columns:auto 1fr;gap:6px 30px;align-items:center;background:var(--folha);border:1px solid var(--regua);border-top:5px solid var(--n);padding:20px 24px 14px;margin:26px 0 0}
+.placar{text-align:center;color:var(--n)}.placar b{display:block;font:600 68px/1 var(--serif)}.placar span{font:600 11px var(--mono);text-transform:uppercase;letter-spacing:.08em}
+.frase{font:600 23px/1.3 var(--serif);margin:2px 0 0}
+.metro{grid-column:1/-1;height:12px;margin:10px 0 4px;border:1px solid var(--tinta);position:relative}
+.metro i{display:block;height:100%;background:var(--n)}
+.metro::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 1px),var(--tinta) calc(10% - 1px) 10%)}
+.veredito .ajuda{grid-column:1/-1;margin:2px 0}
+.cont{display:grid;grid-template-columns:repeat(5,1fr);margin:14px 0 0;border:1px solid var(--regua);background:var(--folha)}
+.cont button{border:0;border-right:1px solid var(--regua);border-top:4px solid var(--c);background:none;color:var(--tinta);padding:8px 14px 10px;cursor:pointer;text-align:left;font:600 11px var(--mono);text-transform:uppercase;letter-spacing:.08em}
+.cont button:last-child{border-right:0}.cont button b{display:block;font:600 30px/1.1 var(--serif);letter-spacing:0}
+.cont button.on{background:var(--tinta);color:var(--papel)}
+details.ajuda{margin-top:10px}summary{cursor:pointer}
+#achados{margin-top:30px;border-top:2px solid var(--tinta);padding-top:14px}
+details.achado{border-bottom:1px solid var(--regua);border-left:4px solid var(--c);background:var(--folha)}
+details.achado:first-of-type{border-top:1px solid var(--regua)}
+details.achado summary{padding:11px 14px;list-style:none;display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 4px}
 details.achado summary::-webkit-details-marker{display:none}
-details.achado .corpo{padding:0 16px 14px}.tag{font-size:12px;color:var(--mut);margin-left:auto}
-.tag a{color:inherit}.lbl{font-weight:600;font-size:13px;color:var(--mut);margin:10px 0 2px}
-pre{background:rgba(127,127,127,.1);border-radius:6px;padding:8px 10px;white-space:pre-wrap;word-break:break-all;font-size:12.5px;margin:4px 0}
-table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--bd);vertical-align:top}
-th{position:sticky;top:0;background:var(--card)}td.d{word-break:break-word}tr.dest td{background:rgba(217,98,43,.12)}
-.tabela{max-height:640px;overflow:auto;border:1px solid var(--bd);border-radius:8px}
-input[type=search]{width:100%;padding:9px 12px;border:1px solid var(--bd);border-radius:8px;background:var(--card);color:var(--tx);margin:0 0 10px;font-size:14px}
-.risco{display:flex;gap:16px;align-items:center;margin:10px 0}.nota{border:3px solid var(--n);border-radius:12px;padding:6px 14px;text-align:center;min-width:86px}
-.nota b{display:block;font-size:30px;color:var(--n);line-height:1.1}.nota span{font-size:12px;color:var(--mut)}
-.hist{display:flex;align-items:flex-end;gap:1px;height:90px;border-bottom:1px solid var(--bd);margin:6px 0 2px;cursor:crosshair}
-.hist div{flex:1;background:var(--info);opacity:.55;min-width:2px;position:relative}.hist div i{position:absolute;left:0;right:0;bottom:0;background:var(--alta)}
-.hist div:hover{opacity:1}.hist div.sel{opacity:1;outline:1px solid var(--tx)}
-.eixo{display:flex;justify-content:space-between;font-size:11px;color:var(--mut)}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.chips label{border:1px solid var(--bd);border-radius:14px;padding:2px 10px;font-size:12.5px;cursor:pointer}
-.chips input{margin:0 4px 0 0}td.n span{display:inline-block;width:10px;height:10px;border-radius:50%}
-.aviso{border-left:6px solid var(--media)}.ok{color:var(--ok);font-weight:600}.nok{color:var(--critica);font-weight:600}
-.ajuda{color:var(--mut);font-size:14px}.ajuda li{margin:2px 0}nav a{color:#fff;margin-right:16px;font-size:14px}
-footer{color:var(--mut);font-size:12px;text-align:center;padding:20px}
-@media print{.cont,input,nav{display:none}details{page-break-inside:avoid}details.achado:not([open]) .corpo{display:block}.tabela{max-height:none}}
+details.achado summary::before{content:"+";font:14px var(--mono);color:var(--mut);width:18px}
+details.achado[open] summary::before{content:"\2212"}
+details.achado .corpo{padding:0 18px 14px 36px}
+.tag{font:12px var(--mono);color:var(--mut);margin-left:auto}.tag a{color:inherit}
+.lbl{margin:12px 0 2px}
+pre{border-left:2px solid var(--regua);padding:4px 12px;white-space:pre-wrap;word-break:break-all;font-size:12.5px;margin:6px 0}
+pre b{color:var(--marca)}
+th{position:sticky;top:0}td.d{word-break:break-word}tr.dest td{background:rgba(194,80,26,.11)}
+.tabela{max-height:640px;overflow:auto;border:1px solid var(--regua);background:var(--folha)}
+input[type=search]{width:100%;padding:8px 10px;border:1px solid var(--regua);border-bottom:2px solid var(--tinta);border-radius:0;background:var(--folha);color:var(--tinta);margin:0 0 10px;font:14px var(--sans)}
+main button:not([data-sev]){font:12px var(--mono);border:1px solid var(--tinta);background:none;color:var(--tinta);padding:4px 10px;cursor:pointer}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px 24px}.grid span{display:block}
+.hist{display:flex;align-items:flex-end;gap:1px;height:90px;border-bottom:1px solid var(--tinta);margin:6px 0 2px;cursor:crosshair}
+.hist div{flex:1;background:var(--mut);min-width:2px;position:relative}.hist div i{position:absolute;left:0;right:0;bottom:0;background:var(--alta)}
+.hist div:hover,.hist div.sel{background:var(--tinta)}
+.eixo{display:flex;justify-content:space-between;font:11px var(--mono);color:var(--mut)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.chips label{border:1px solid var(--regua);background:var(--folha);padding:2px 9px;font:12px var(--mono);cursor:pointer}
+.chips input{margin:0 5px 0 0}td.n span{display:inline-block;width:9px;height:9px}
+.aviso{border-top-color:var(--media)}.ok,.nok{font-weight:600}.ok{color:var(--ok)}.nok{color:var(--critica)}
+.ajuda li{margin:2px 0}
+.longa{content-visibility:auto;contain-intrinsic-size:auto 700px}
+@media (max-width:640px){.veredito{grid-template-columns:1fr}.placar{text-align:left}.cont{grid-template-columns:repeat(2,1fr)}h1{font-size:27px}}
+@media print{.cont,input,nav,main button{display:none}details{page-break-inside:avoid}.tabela{max-height:none}.longa{content-visibility:visible}header{background:none;color:#000}.marca{color:#000}}
 </style></head><body>
-<header>
-  <h1>Relatório de triagem forense</h1>
-  <p>{{.M.Hostname}} · {{.M.OS}}/{{.M.Arch}} · caso <b>{{.M.CaseID}}</b> · coleta de {{t .M.Started}} UTC</p>
-  <nav style="margin-top:12px"><a href="#achados">Achados</a>{{if .R.Mudancas}}<a href="#mudancas">O que mudou</a>{{end}}{{if .R.Windows}}{{if .R.Windows.Execucoes}}<a href="#execucoes">Programas executados</a>{{end}}{{if .R.Windows.USB}}<a href="#usb">USB</a>{{end}}{{if .R.Windows.Recentes}}<a href="#recentes">Arquivos abertos</a>{{end}}{{end}}{{if .R.Linux}}<a href="#linux">Sessões e contêineres</a>{{end}}{{if .R.Downloads}}<a href="#downloads">Downloads</a>{{end}}<a href="#linha">Linha do tempo</a><a href="#coleta">Coleta</a><a href="comunicado_anpd_rascunho.html">Rascunho ANPD</a></nav>
-</header>
+<header><div class="topo">
+  <div class="marca">` + marcaSVG + `triagem-forense</div>
+  <h1>Relatório de triagem</h1>
+  <dl class="ficha"><div><dt>Caso</dt><dd>{{.M.CaseID}}</dd></div><div><dt>Equipamento</dt><dd>{{.M.Hostname}}</dd></div><div><dt>Sistema</dt><dd>{{.M.OS}}/{{.M.Arch}}</dd></div><div><dt>Coleta (UTC)</dt><dd>{{t .M.Started}}</dd></div><div><dt>Perfil</dt><dd>{{.M.Profile}}</dd></div></dl>
+  <nav><a href="#achados">Achados</a>{{if .R.Mudancas}}<a href="#mudancas">O que mudou</a>{{end}}{{if .R.Windows}}{{if .R.Windows.Execucoes}}<a href="#execucoes">Programas executados</a>{{end}}{{if .R.Windows.USB}}<a href="#usb">USB</a>{{end}}{{if .R.Windows.Recentes}}<a href="#recentes">Arquivos abertos</a>{{end}}{{end}}{{if .R.Linux}}<a href="#linux">Sessões e contêineres</a>{{end}}{{if .R.Downloads}}<a href="#downloads">Downloads</a>{{end}}<a href="#linha">Linha do tempo</a><a href="#coleta">Coleta</a><a href="comunicado_anpd_rascunho.html">Rascunho ANPD</a></nav>
+</div></header><div class="escala"></div>
 <main>
-<section class="card veredito" style="--n:var(--{{cls .R.Nivel}})">
-  <h2>Conclusão da triagem</h2>
-  <p><b>{{.R.Veredito}}</b></p>
+<section class="veredito" style="--n:var(--{{cls .R.Nivel}})">
+  <div class="placar" style="--n:var(--{{faixaCls .R.Risco.Faixa}})"><b>{{.R.Risco.Pontuacao}}</b><span>de 100 · risco {{.R.Risco.Faixa}}</span></div>
+  <div><div class="rot">Conclusão da triagem</div><p class="frase">{{.R.Veredito}}</p></div>
+  <div class="metro" style="--n:var(--{{faixaCls .R.Risco.Faixa}})" title="nota de risco: {{.R.Risco.Pontuacao}} de 100"><i style="width:{{.R.Risco.Pontuacao}}%"></i></div>
   <p class="ajuda">Integridade da coleta: {{if .R.Integro}}<span class="ok">íntegra, todos os hashes conferem</span>{{else}}<span class="nok">DIVERGENTE</span>{{end}}{{if .R.ArquivoBase}} · comparada com a linha de base <b>{{.R.ArquivoBase}}</b>{{end}}{{if .R.TotalIOCs}} · {{.R.TotalIOCs}} indicadores (IOCs) verificados{{end}}</p>
-  <div class="risco"><div class="nota" style="--n:var(--{{faixaCls .R.Risco.Faixa}})"><b>{{.R.Risco.Pontuacao}}</b><span>de 100</span></div>
-  <div><b>Risco {{.R.Risco.Faixa}}</b><div class="ajuda">Como a nota foi calculada: {{range $i, $c := .R.Risco.Componentes}}{{if $i}}; {{end}}{{$c}}{{end}}.{{if .R.Risco.Taticas}} Categorias: {{range $i, $c := .R.Risco.Taticas}}{{if $i}}, {{end}}{{$c}}{{end}}.{{end}} A nota serve para priorizar máquinas; não é probabilidade.</div></div></div>
+  <p class="ajuda">Como a nota foi calculada: {{range $i, $c := .R.Risco.Componentes}}{{if $i}}; {{end}}{{$c}}{{end}}.{{if .R.Risco.Taticas}} Categorias: {{range $i, $c := .R.Risco.Taticas}}{{if $i}}, {{end}}{{$c}}{{end}}.{{end}} A nota serve para priorizar máquinas; não é probabilidade.</p>
   {{with .R.Sigma}}<p class="ajuda">Logs de eventos: {{.Eventos}} eventos de {{len .Arquivos}} arquivo(s) EVTX avaliados por {{.Regras}} regras Sigma ({{.Pacote}}){{if .Corrompidos}}; {{.Corrompidos}} registros corrompidos ignorados{{end}}; {{.Deteccoes}} evento(s) detectado(s).</p>{{end}}
 </section>
 
-<section class="card">
+<section>
   <div class="cont" id="filtros">
-    {{range .Sevs}}<button data-sev="{{cls .}}" style="border-left:5px solid var(--{{cls .}})"><b>{{cnt $.R.Contagem .}}</b>{{.}}</button>{{end}}
+    {{range .Sevs}}<button data-sev="{{cls .}}" class="{{cls .}}" title="mostrar só os achados desta severidade"><b>{{cnt $.R.Contagem .}}</b>{{.}}</button>{{end}}
   </div>
-  <details class="ajuda" style="margin-top:12px"><summary>Como ler este relatório</summary><ul>
+  <details class="ajuda"><summary>Como ler este relatório</summary><ul>
     <li><b>Crítica:</b> indício forte de comprometimento. Isole o equipamento.</li>
     <li><b>Alta:</b> comportamento típico de ataque que precisa de explicação imediata.</li>
     <li><b>Média:</b> pode ser legítimo, mas merece verificação.</li>
@@ -161,7 +168,7 @@ footer{color:var(--mut);font-size:12px;text-align:center;padding:20px}
 {{if not .R.Achados}}<div class="card">Nenhum achado.</div>{{end}}
 {{range .R.Achados}}
 <details class="achado" data-sev="{{cls .Severidade}}" style="--c:var(--{{cls .Severidade}})" {{if ge .Severidade 3}}open{{end}}>
-  <summary><span class="sev {{cls .Severidade}}">{{.Severidade}}</span><h3>{{.Titulo}}</h3>
+  <summary><span class="sev">{{.Severidade}}</span><h3>{{.Titulo}}</h3>
     <span class="tag">{{if .NovoNaBase}}novo desde a linha de base{{if .Tecnica}} · {{end}}{{end}}{{if .NaLinhaBase}}já existia na linha de base{{if .Tecnica}} · {{end}}{{end}}{{if .Tecnica}}<a href="{{.URLTecnica}}" target="_blank" rel="noopener">{{.Tecnica}}</a>{{if .TecnicaNome}} {{.TecnicaNome}}{{end}}{{end}}{{if .Horario}} · {{tp .Horario}}{{end}}</span></summary>
   <div class="corpo">
     <div class="lbl">O que significa</div><div>{{.Explicacao}}</div>
@@ -176,7 +183,7 @@ footer{color:var(--mut);font-size:12px;text-align:center;padding:20px}
 </section>
 
 {{if .R.Mudancas}}
-<section class="card" id="mudancas"><h2>O que mudou desde a linha de base ({{len .R.Mudancas}})</h2>
+<section class="card longa" id="mudancas"><h2>O que mudou desde a linha de base ({{len .R.Mudancas}})</h2>
 <p class="ajuda">Linha de base: {{.R.Base.Hostname}}, coletada em {{t .R.Base.Started}} UTC (caso {{.R.Base.CaseID}}). "Novo" é o que apareceu depois; "removido" é o que existia e sumiu.</p>
 <input type="search" placeholder="Filtrar mudanças…" data-alvo="tmud">
 <div class="tabela"><table id="tmud"><thead><tr><th>Peso</th><th>Categoria</th><th>Tipo</th><th>Item</th><th>Arquivo</th></tr></thead><tbody>
@@ -185,7 +192,7 @@ footer{color:var(--mut);font-size:12px;text-align:center;padding:20px}
 {{end}}
 
 {{with .R.Windows}}{{if .Execucoes}}
-<section class="card" id="execucoes"><h2>Programas executados ou presentes ({{len .Execucoes}} registros)</h2>
+<section class="card longa" id="execucoes"><h2>Programas executados ou presentes ({{len .Execucoes}} registros)</h2>
 <p class="ajuda">Reúne Prefetch, Amcache, Shimcache, BAM e UserAssist, lidos diretamente dos arquivos coletados{{if .Hives}} (hives: {{range $i, $h := .Hives}}{{if $i}}; {{end}}{{$h}}{{end}}){{end}}. O significado do horário muda conforme a fonte: veja a coluna "tipo". Shimcache e Amcache provam que o arquivo existiu, não necessariamente que rodou.{{if gt (len .Execucoes) 3000}} Aqui aparecem os 3.000 mais recentes; a lista completa está em execucoes.csv.{{end}}</p>
 <input type="search" placeholder="Filtrar (ex.: temp, psexec, nome do usuário)…" data-alvo="texec">
 <div class="tabela"><table id="texec"><thead><tr><th style="width:150px">Horário (UTC)</th><th>Tipo</th><th>Fonte</th><th>Caminho</th><th>Execuções</th><th>Usuário</th><th>Detalhe</th></tr></thead><tbody>
@@ -198,7 +205,7 @@ footer{color:var(--mut);font-size:12px;text-align:center;padding:20px}
 {{range .USB}}<tr><td class="d">{{if .Nome}}{{.Nome}}{{else}}{{.Dispositivo}}{{end}}</td><td>{{.Serial}}</td><td>{{t .Primeira}}</td><td>{{t .Ultima}}</td><td>{{t .Remocao}}</td></tr>{{end}}
 </tbody></table></div></section>
 {{end}}{{if .Recentes}}
-<section class="card" id="recentes"><h2>Arquivos e pastas abertos pelos usuários ({{len .Recentes}})</h2>
+<section class="card longa" id="recentes"><h2>Arquivos e pastas abertos pelos usuários ({{len .Recentes}})</h2>
 <p class="ajuda">Vem dos atalhos da pasta Recent e das Jump Lists (as listas de recentes e fixados de cada aplicativo). Cada linha prova que o destino foi aberto naquela conta; a data e o tamanho do destino são os do momento em que o atalho foi gravado. Unidades removíveis e de rede ajudam a avaliar cópia de dados para fora da máquina.{{if gt (len .Recentes) 2000}} Aqui aparecem os 2.000 mais recentes; a lista completa está em arquivos_recentes.csv.{{end}}</p>
 <input type="search" data-alvo="trecentes" placeholder="Filtrar (ex.: nome do arquivo, usuário, removível)…">
 <div class="tabela"><table id="trecentes"><thead><tr><th style="width:150px">Último uso (UTC)</th><th>Fonte</th><th>Usuário</th><th>Destino</th><th>Unidade</th><th>Modificação do destino</th><th>Detalhe</th></tr></thead><tbody>
@@ -215,14 +222,14 @@ footer{color:var(--mut);font-size:12px;text-align:center;padding:20px}
 {{range .Conteineres}}<tr><td>{{t .Criado}}</td><td>{{.Nome}}<br><small>{{.ID}}</small></td><td class="d">{{.Imagem}}</td><td class="d">{{.Comando}}</td><td>{{.Estado}}</td><td class="d">{{range .Montagens}}{{.}}<br>{{end}}</td><td>{{if .Privilegiado}}<b>privilegiado</b> {{end}}{{if eq .Rede "host"}}rede da máquina {{end}}{{if eq .PID "host"}}processos da máquina {{end}}{{range .Capacidades}}{{.}} {{end}}</td></tr>{{end}}
 </tbody></table></div>{{end}}</section>
 {{end}}
-{{with .R.Navegadores}}<section class="card" id="downloads"><h2>Navegadores: {{.Downloads}} download(s) e {{.Visitas}} visita(s)</h2>
+{{with .R.Navegadores}}<section class="card longa" id="downloads"><h2>Navegadores: {{.Downloads}} download(s) e {{.Visitas}} visita(s)</h2>
 <p class="ajuda">Lido do histórico de {{len .Bancos}} perfil(is) de navegador (Chrome, Edge e derivados do Chromium; Firefox). O hash SHA-256 só existe nos navegadores baseados no Chromium. As visitas estão em navegacao.csv e, as mais recentes, na linha do tempo.</p>
 {{if $.R.Downloads}}<input type="search" data-alvo="tdown" placeholder="Filtrar downloads (ex.: .exe, nome do site, usuário)…">
 <div class="tabela"><table id="tdown"><thead><tr><th style="width:150px">Início (UTC)</th><th>Navegador</th><th>Usuário</th><th>URL</th><th>Arquivo gravado</th><th>Tamanho</th><th>Estado</th></tr></thead><tbody>
 {{range $i, $x := $.R.Downloads}}{{if lt $i 2000}}<tr><td>{{t $x.Horario}}</td><td>{{$x.Navegador}}</td><td>{{$x.Usuario}}</td><td class="d">{{$x.URL}}</td><td class="d">{{$x.Destino}}{{if $x.SHA256}}<br><small>sha256 {{$x.SHA256}}</small>{{end}}</td><td>{{$x.Bytes}}</td><td>{{$x.Estado}}{{if $x.Sinalizado}}<br><b>{{$x.Sinalizado}}</b>{{end}}</td></tr>{{end}}{{end}}
 </tbody></table></div>{{end}}</section>
 {{end}}
-<section class="card" id="linha"><h2>Linha do tempo (<span id="lt-total">{{len .Eventos}}</span> eventos)</h2>
+<section class="card longa" id="linha"><h2>Linha do tempo (<span id="lt-total">{{len .Eventos}}</span> eventos)</h2>
 <p class="ajuda">Horários em UTC. Reúne processos, eventos do sistema, execuções (Prefetch, BAM, UserAssist, Amcache), detecções Sigma, dispositivos USB, arquivos abertos (atalhos e Jump Lists), criações e exclusões do diário USN, navegação e downloads, arquivos e achados. O gráfico mostra a quantidade de eventos por período (em laranja, os destaques); clique numa barra para ver só aquele período.{{if .Cortados}} {{.Cortados}} eventos mais antigos foram omitidos aqui; a lista completa está em linha_do_tempo.csv.{{end}}</p>
 <div id="lt-hist" class="hist" title="clique para filtrar o período"></div><div class="eixo"><span id="lt-ini"></span><span id="lt-per"></span><span id="lt-fim"></span></div>
 <div class="chips" id="lt-fontes"></div>
@@ -248,6 +255,7 @@ footer{color:var(--mut);font-size:12px;text-align:center;padding:20px}
 {{end}}</pre>{{end}}
 </section>
 </main>
+<div class="escala"></div>
 <footer>Gerado por {{.R.Ferramenta}} em {{t .R.GeradoEm}} UTC · Análise automática para triagem; confirme os achados antes de tomar decisões definitivas.</footer>
 <script>
 (function(){

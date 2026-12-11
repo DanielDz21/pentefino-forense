@@ -62,7 +62,7 @@ Ferramentas consagradas como KAPE, Velociraptor, CyLR e UAC são excelentes para
 | 🇧🇷 **Feito em português, para quem não é especialista** | Interface, relatório, registros e um [guia passo a passo](docs/GUIA_EQUIPES.md) para equipes sem analista forense, alinhado à NIST SP 800-61, NIST SP 800-86 e ISO/IEC 27037. |
 
 <p align="center"><img src="docs/img/relatorio.png" alt="Relatório de triagem gerado após um ataque simulado em laboratório" width="820"></p>
-<p align="center"><sub>Relatório gerado pelo laboratório de validação: força bruta com login bem-sucedido, implante com binário apagado e persistências novas desde a linha de base.</sub></p>
+<p align="center"><sub>Relatório de um servidor Linux comprometido (dados de exemplo): biblioteca em <code>ld.so.preload</code>, conta com UID 0, indicador de comprometimento e implante com o binário apagado.</sub></p>
 
 ## ✨ Recursos
 

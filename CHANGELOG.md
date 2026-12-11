@@ -15,6 +15,10 @@ Fase 4 do plano: interoperabilidade e lançamento.
 - `SHA256SUMS` assinado na release (Ed25519 com a chave de release, e carimbo do tempo), conferido com `triagem verificar -chave-publica ... SHA256SUMS`. O `verificar` passa a aceitar arquivo avulso assinado (docs/RELEASE.md).
 - Documentação de produto: início rápido em 5 minutos (docs/INICIO_RAPIDO.md), playbooks por cenário (docs/PLAYBOOKS.md) e README em inglês (README.en.md).
 
+### Alterado
+
+- Identidade visual própria no relatório HTML, no consolidado e no rascunho da ANPD: papel e tinta, títulos em serifa, rótulos e dados em fonte de largura fixa, a régua de escala das fotos periciais e a marca de três barras (a ordem de volatilidade). Continua leve: um arquivo só, fontes do sistema, sem imagem, biblioteca, sombra ou animação; as seções com tabelas longas só são desenhadas quando chegam à tela.
+
 ### Corrigido
 
 - Leitor de `$MFT`: arquivos com `$ATTRIBUTE_LIST` tinham o nome longo e o conteúdo em registros de extensão e apareciam com o nome curto (8.3) na árvore de diretórios. O leitor passa a ler também datas e tamanho, conferidos com o MFTECmd.

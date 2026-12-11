@@ -22,13 +22,16 @@ func mdInline(s string) string {
 // (títulos, parágrafos, listas, caixas de seleção, tabelas e citações).
 func mdParaHTML(w io.Writer, titulo, md string) error {
 	var b strings.Builder
-	b.WriteString(`<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>` + html.EscapeString(titulo) + `</title><style>
-body{font:15px/1.6 system-ui,"Segoe UI",Roboto,sans-serif;max-width:900px;margin:30px auto;padding:0 20px;color:#1d2330}
-h1{font-size:24px}h2{font-size:18px;margin-top:28px;border-bottom:1px solid #e2e5ea;padding-bottom:4px}
-table{border-collapse:collapse;width:100%;margin:8px 0}td,th{border:1px solid #d5d9e0;padding:6px 10px;text-align:left;vertical-align:top}th{background:#f2f4f7}
-blockquote{border-left:5px solid #c99a06;background:#fff8e1;margin:12px 0;padding:8px 14px}b{font-weight:600}
-code{background:#f2f4f7;padding:1px 4px;border-radius:4px}ul{padding-left:22px}li.chk{list-style:none;margin-left:-20px}
-@media print{body{margin:0}}</style></head><body>`)
+	b.WriteString(`<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>` + html.EscapeString(titulo) + `</title>` + iconeHTML + `<style>` + cssIdentidade + `
+body{background:var(--folha)}
+.doc{max-width:860px;margin:0 auto;padding:8px 24px 30px}
+.doc h1{font-size:28px;margin:22px 0 10px}.doc h2{margin-top:28px;border-top:2px solid var(--tinta);padding-top:10px}
+td,th{border:1px solid var(--regua)}
+blockquote{border-left:4px solid var(--media);margin:12px 0;padding:6px 14px;background:var(--papel)}b{font-weight:600}
+li.chk{list-style:none;margin-left:-20px}
+.selo{max-width:860px;margin:0 auto;padding:16px 24px 12px;color:var(--marca)}
+@media print{.escala{display:none}}
+</style></head><body><div class="selo marca">` + marcaSVG + `triagem-forense</div><div class="escala"></div><div class="doc">`)
 	linhas := strings.Split(md, "\n")
 	emLista, emTabela := false, false
 	fecha := func() {
@@ -96,7 +99,7 @@ code{background:#f2f4f7;padding:1px 4px;border-radius:4px}ul{padding-left:22px}l
 		}
 	}
 	fecha()
-	b.WriteString("</body></html>")
+	b.WriteString("</div></body></html>")
 	_, err := io.WriteString(w, b.String())
 	return err
 }

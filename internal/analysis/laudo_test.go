@@ -43,6 +43,9 @@ func TestRelatorioTecnicoPDF(t *testing.T) {
 		os.WriteFile(p, pdf, 0o644)
 	}
 	out := t.TempDir()
+	if p := os.Getenv("TRIAGEM_SAIDA_TESTE"); p != "" { // para olhar os arquivos gerados
+		out = p
+	}
 	gerados, err := r.Gravar(out, dir)
 	if err != nil {
 		t.Fatal(err)

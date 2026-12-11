@@ -349,24 +349,18 @@ var tplConsolidado = template.Must(template.New("consolidado").Funcs(template.Fu
 	},
 }).Parse(`<!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Consolidado da triagem</title>
-<style>
-:root{--bg:#f6f7f9;--card:#fff;--tx:#1d2330;--mut:#5b6474;--bd:#e2e5ea;--critica:#b4231b;--alta:#d9622b;--media:#c99a06;--baixa:#3a7bd5;--info:#6b7685}
-@media (prefers-color-scheme:dark){:root{--bg:#12151b;--card:#1b2029;--tx:#e6e9ee;--mut:#9aa3b2;--bd:#2b3240}}
-*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--tx)}
-header{background:#14213d;color:#fff;padding:28px 32px}header h1{margin:0 0 4px;font-size:24px}header p{margin:0;opacity:.85}
-main{max-width:1180px;margin:0 auto;padding:24px}
-.card{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:18px 20px;margin:0 0 18px;overflow-x:auto}
-h2{font-size:18px;margin:0 0 10px}h3{font-size:15px;margin:16px 0 6px}
-table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--bd);vertical-align:top}
-th{color:var(--mut);font-weight:600;white-space:nowrap}
-.nota{display:inline-block;min-width:44px;text-align:center;font-weight:700;color:#fff;border-radius:6px;padding:2px 8px}
-.critica{background:var(--critica)}.alta{background:var(--alta)}.media{background:var(--media)}.baixa{background:var(--baixa)}.info{background:var(--info)}
-.sev{display:inline-block;color:#fff;border-radius:4px;padding:0 7px;font-size:12px;font-weight:600}
-.mut{color:var(--mut)}code{font:13px ui-monospace,Consolas,monospace;word-break:break-all}
-ul{margin:4px 0;padding-left:18px}a{color:inherit}
+` + iconeHTML + `<title>Consolidado da triagem</title>
+<style>` + cssIdentidade + `
+.card{overflow-x:auto}h3{margin:18px 0 6px}
+.nota{display:inline-block;min-width:46px;text-align:center;font:700 16px var(--mono);color:var(--c);border:2px solid var(--c);padding:1px 6px}
+td a{color:inherit}
+@media print{header{background:none;color:#000}.marca{color:#000}}
 </style></head><body>
-<header><h1>Consolidado da triagem</h1><p>{{.Total}} máquina(s) · gerado em {{data .C.GeradoEm}} · {{.C.Ferramenta}}</p></header>
+<header><div class="topo">
+  <div class="marca">` + marcaSVG + `triagem-forense</div>
+  <h1>Consolidado da triagem</h1>
+  <dl class="ficha"><div><dt>Máquinas</dt><dd>{{.Total}}</dd></div><div><dt>Gerado em</dt><dd>{{data .C.GeradoEm}}</dd></div><div><dt>Ferramenta</dt><dd>{{.C.Ferramenta}}</dd></div></dl>
+</div></header><div class="escala"></div>
 <main>
 {{if .C.Avisos}}<div class="card"><h2>Avisos</h2><ul>{{range .C.Avisos}}<li>{{.}}</li>{{end}}</ul></div>{{end}}
 <div class="card"><h2>Máquinas por ordem de risco</h2>
@@ -399,5 +393,5 @@ ul{margin:4px 0;padding-left:18px}a{color:inherit}
 {{range .C.Achados}}<tr><td><span class="sev {{classe .Severidade}}">{{.Severidade}}</span></td><td>{{.Titulo}}{{if .Tecnica}} <span class="mut">({{.Tecnica}})</span>{{end}}</td>
 <td>{{len .Maquinas}} de {{.De}}: {{junta .Maquinas}}</td></tr>{{end}}</table>
 {{else}}<p class="mut">Nenhum achado de severidade média ou maior.</p>{{end}}</div>
-</main></body></html>
+</main><div class="escala"></div><footer>Consolidado gerado por {{.C.Ferramenta}} · raro não é malicioso: é por onde começar a olhar.</footer></body></html>
 `))
