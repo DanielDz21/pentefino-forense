@@ -3,6 +3,7 @@ package analysis
 import (
 	"os"
 	"path/filepath"
+	"reflect"
 	"strings"
 	"testing"
 	"time"
@@ -124,5 +125,54 @@ func TestRisco(t *testing.T) {
 		if r.Pontuacao != c.nota || r.Faixa != c.faixa {
 			t.Errorf("caso %d: %d %s (%v), esperado %d %s", i, r.Pontuacao, r.Faixa, r.Componentes, c.nota, c.faixa)
 		}
+	}
+}
+
+func TestHistoriaDoIncidente(t *testing.T) {
+	h := func(s string) *time.Time { x, _ := time.Parse(time.RFC3339, s); return &x }
+	r := &Resultado{Integro: true, Nivel: Critica, Coleta: &evidence.Manifest{Privileged: true}, Achados: []Achado{
+		{Regra: "p", Severidade: Alta, Titulo: "Tarefa agendada suspeita", Tecnica: "T1053.005", Categoria: "persistencia", Horario: h("2027-01-10T10:07:00Z"), Evidencias: []Evidencia{{Arquivo: "a", Trecho: "linha  com\n espaços"}}},
+		{Regra: "e", Severidade: Critica, Titulo: "Força bruta seguida de login", Tecnica: "T1110", Categoria: "credenciais", Horario: h("2027-01-10T10:02:00Z")},
+		{Regra: "x", Severidade: Alta, Titulo: "Envio para nuvem", Tecnica: "T1567", Categoria: "exfiltracao"},
+		{Regra: "b", Severidade: Baixa, Titulo: "Contexto", Horario: h("2027-01-10T09:00:00Z")},
+		{Regra: "lb", Severidade: Alta, Titulo: "Já existia", Tecnica: "T1543.003", NaLinhaBase: true, Horario: h("2027-01-01T00:00:00Z")},
+		{Regra: "s", Severidade: Media, Titulo: "Sem técnica", Categoria: "ioc", Horario: h("2027-01-10T10:09:00Z")},
+	}}
+	hist := MontarHistoria(r)
+	if hist == nil || len(hist.Passos) != 3 || len(hist.SemData) != 1 {
+		t.Fatalf("história: %+v", hist)
+	}
+	if hist.Passos[0].FaseID != "acesso_inicial" || hist.Passos[1].FaseID != "persistencia" || hist.Passos[2].FaseID != "outros" {
+		t.Errorf("ordem ou fase: %+v", hist.Passos)
+	}
+	if hist.Passos[1].Detalhe != "linha com espaços" || hist.SemData[0].FaseID != "exfiltracao" {
+		t.Errorf("detalhe %q, sem data %+v", hist.Passos[1].Detalhe, hist.SemData)
+	}
+	if !reflect.DeepEqual(hist.Fases, []string{"Entrada", "Permanência na máquina", "Saída de dados", "Outros indícios"}) {
+		t.Errorf("fases: %v", hist.Fases)
+	}
+	tudo := strings.Join(append(append([]string{}, hist.FazerAgora...), hist.NaoFazer...), "\n")
+	for _, q := range []string{"Isole a máquina", "Troque as senhas", "mecanismos de permanência", "ANPD", "Não desligue"} {
+		if !strings.Contains(tudo, q) {
+			t.Errorf("providências sem %q", q)
+		}
+	}
+	if strings.Contains(strings.Join(hist.Lacunas, "\n"), "como o acesso começou") {
+		t.Error("há indício de entrada; a lacuna não deveria aparecer")
+	}
+	if !strings.Contains(strings.Join(hist.Lacunas, "\n"), "1 indício(s) não têm data") {
+		t.Errorf("lacunas: %v", hist.Lacunas)
+	}
+
+	// só persistência, sem entrada e sem privilégio: as lacunas são ditas
+	r2 := &Resultado{Integro: true, Nivel: Media, Coleta: &evidence.Manifest{}, Achados: []Achado{{Regra: "p", Severidade: Media, Titulo: "x", Tecnica: "T1547.001"}}}
+	h2 := MontarHistoria(r2)
+	lac := strings.Join(h2.Lacunas, "\n")
+	if !strings.Contains(lac, "como o acesso começou") || !strings.Contains(lac, "sem privilégio") || len(h2.NaoFazer) != 0 {
+		t.Errorf("lacunas %v, não fazer %v", h2.Lacunas, h2.NaoFazer)
+	}
+	// máquina limpa: sem história
+	if MontarHistoria(&Resultado{Integro: true, Achados: []Achado{{Severidade: Baixa}, {Severidade: Alta, NaLinhaBase: true}}}) != nil {
+		t.Error("máquina limpa não deveria ter história")
 	}
 }

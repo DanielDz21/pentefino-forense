@@ -50,6 +50,7 @@ type Resultado struct {
 	Downloads    []Navegacao        `json:"downloads,omitempty"`
 	Navegacao    []Navegacao        `json:"-"` // visitas e downloads (navegacao.csv)
 	Risco        Risco              `json:"risco"`
+	Historia     *Historia          `json:"historia,omitempty"`
 }
 
 // Analisar executa todas as regras sobre a coleta.
@@ -207,6 +208,7 @@ func Analisar(caminho string, op Opcoes, versao string) (*Resultado, error) {
 	}
 	r.Veredito = veredito(r.Nivel)
 	r.Risco = CalcularRisco(r.Achados, r.Integro)
+	r.Historia = MontarHistoria(r)
 	return r, nil
 }
 

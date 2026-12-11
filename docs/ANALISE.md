@@ -5,6 +5,7 @@
 | Arquivo | Conteúdo |
 |---|---|
 | `relatorio.html` | Relatório autossuficiente (abre offline): conclusão, achados por severidade, o que mudou desde a linha de base, linha do tempo e dados da coleta |
+| (dentro do `relatorio.html`, do PDF e do `achados.json`) | **História do incidente**: os achados de severidade média ou maior em ordem de data, com a etapa do ataque de cada um, as lacunas da narrativa e as providências ("o que fazer agora", "o que não fazer"). Só aparece quando há achado desse nível que não existia na linha de base |
 | `relatorio_tecnico.pdf` | Relatório técnico pelas fases do NIST SP 800-86 (coleta, exame, análise e relato), para anexar a laudo, chamado ou registro do incidente: identificação, integridade e assinatura do pacote, achados de severidade média ou maior com evidência, cronologia dos destaques, alcance e limites, espaço para assinatura e o SHA-256 de cada artefato em anexo |
 | `achados.json` | Os mesmos achados em formato estruturado, para integrar a SIEM ou planilhas |
 | `linha_do_tempo.csv` | Todos os eventos com horário em UTC (abre no Excel ou no Timeline Explorer) |

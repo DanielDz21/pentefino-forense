@@ -43,6 +43,9 @@ act on.
   MITRE ATT&CK mapping, baseline comparison, a 0 to 100 risk score, a unified
   timeline, an HTML report and a PDF technical report organised by the NIST
   SP 800-86 phases.
+- **Incident story**: the report lays out what the evidence suggests happened, in
+  order and by attack stage, states what the narrative cannot answer, and lists
+  what to do now and what not to do.
 - **Fleet use.** Remote collection over SSH and WinRM, upload to pre-signed
   URLs, and cross-machine consolidation (risk ranking, rare items, IOC hits).
 - **Interoperability.** Exports to Timesketch, Elastic Common Schema
