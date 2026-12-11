@@ -8,6 +8,8 @@ Fase 4 do plano: interoperabilidade e lançamento.
 
 ### Adicionado
 
+- Assistente de coleta: abrir o executável com duplo clique (ou `triagem` sem argumentos num terminal, ou `triagem assistente`) faz quatro perguntas em linguagem comum, escolhe o perfil pelo tipo de incidente, pede a permissão de administrador (UAC no Windows), coleta, mostra o veredito e abre o relatório no navegador. Sem terminal interativo (agendador, GPO), `triagem` sem argumentos continua mostrando a ajuda.
+
 - Exportação: `triagem exportar` grava a linha do tempo e os achados de uma coleta em `timesketch.jsonl` (Timesketch), `ecs.ndjson` e `ecs_bulk.ndjson` (Elastic Common Schema 8.11, para Elasticsearch, OpenSearch e Wazuh), `linha_do_tempo_l2t.csv` (formato `l2tcsv` do log2timeline) e `bodyfile.txt` (para o `mactime`; no Windows, gerado da `$MFT`). O workflow novo `interoperabilidade.yml` importa a exportação num Timesketch, num Elasticsearch com o modelo do ECS em modo estrito e num OpenSearch (docs/EXPORTACAO.md).
 - Relatório técnico em PDF: a análise grava `relatorio_tecnico.pdf`, organizado pelas fases do NIST SP 800-86 (coleta, exame, análise e relato), com integridade, assinatura e carimbo do pacote, achados com evidência e técnica do ATT&CK, cronologia dos eventos em destaque, alcance e limites, e o SHA-256 de cada artefato em anexo. O gerador de PDF é próprio (`internal/pdf`), sem dependência nova, e o mesmo resultado gera o mesmo arquivo.
 - Build reproduzível: o mesmo commit gera binários idênticos, byte a byte, em qualquer máquina e pasta. A CI compila duas vezes em pastas diferentes, no Linux e no Windows, e compara.

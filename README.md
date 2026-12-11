@@ -103,6 +103,8 @@ Baixe o binário do seu sistema na página de [Releases](../../releases) e confi
 
 Ou compile a partir do código, como explicado em [Compilar a partir do código](#-compilar-a-partir-do-código).
 
+> **Sem terminal:** dois cliques no executável abrem um assistente que pergunta o que aconteceu, escolhe o perfil de coleta, pede a permissão de administrador, coleta e abre o relatório. O restante desta seção é para quem prefere a linha de comando.
+
 ### 2. Copie para uma mídia externa
 
 Leve o executável num pendrive ou compartilhamento de rede e grave a coleta **nesse mesmo destino**. Assim você evita escrever no disco do equipamento investigado, onde poderia sobrescrever arquivos apagados que ainda são recuperáveis.

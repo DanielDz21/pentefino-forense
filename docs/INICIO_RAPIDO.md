@@ -21,7 +21,12 @@ Não precisa instalar nada. Para conferir o que baixou, veja
 
 ## 2. Rode a coleta (2 minutos, na máquina suspeita)
 
-Troque `INC-2027-001` pelo número do chamado e `Ana Souza` pelo seu nome. Eles
+**O caminho mais simples: duplo clique.** Abra o pendrive e dê dois cliques no
+programa. Ele faz quatro perguntas (o que aconteceu, seu nome, o número do
+chamado e onde salvar), pede a permissão de administrador, coleta e abre o
+relatório no navegador. No Linux, num terminal: `sudo /media/usb/triagem_linux_amd64`.
+
+Quem prefere a linha de comando usa o `coletar`, abaixo. Troque `INC-2027-001` pelo número do chamado e `Ana Souza` pelo seu nome. Eles
 vão para o registro de custódia.
 
 **Windows:** menu Iniciar → digite `powershell` → clique com o botão direito →

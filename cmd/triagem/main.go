@@ -42,11 +42,21 @@ var version = "dev"
 
 func main() {
 	if len(os.Args) < 2 {
+		// Duplo clique, ou "triagem" sozinho num terminal: o assistente conduz a coleta.
+		if entradaInterativa() {
+			if err := cmdAssistente(nil, true); err != nil {
+				fmt.Fprintln(os.Stderr, "erro:", err)
+				os.Exit(1)
+			}
+			return
+		}
 		usage()
 		os.Exit(2)
 	}
 	var err error
 	switch os.Args[1] {
+	case "assistente":
+		err = cmdAssistente(os.Args[2:], false)
 	case "coletar":
 		err = cmdCollect(os.Args[2:])
 	case "verificar":
@@ -93,6 +103,7 @@ func usage() {
 	fmt.Fprintf(os.Stderr, `%s %s: triagem forense automatizada para endpoints Windows e Linux
 
 Comandos:
+  assistente  conduz a coleta com perguntas simples (é o que abre com duplo clique, sem argumentos)
   coletar     executa a coleta no equipamento atual
   verificar   confere a integridade de uma coleta (pasta ou .zip)
   analisar    gera relatório de triagem, linha do tempo e rascunho ANPD de uma coleta
