@@ -127,6 +127,24 @@ jobs:
           $global:LASTEXITCODE = 0
       - name: Comparar
         run: python lab/conferir_ez.py ezout nosso
+      - name: Dado bruto da $MFT nos tamanhos sem desempate
+        if: always()
+        run: |
+          # O log de ETW aberto pelo sistema é o caso conhecido em que o disco não desempata.
+          $mft = Get-ChildItem -Recurse -File -Filter MFT | Where-Object { $_.Directory.Name -eq 'ntfs' } | Select-Object -First 1
+          if ($mft) {
+            python lab/despejar_mft.py $mft.FullName EtwRTDefenderApiLogger.etl
+            "--- MFTECmd"
+            Get-ChildItem ezout\mft -Filter *.csv | ForEach-Object {
+              Get-Content -LiteralPath $_.FullName -TotalCount 1
+              Select-String -LiteralPath $_.FullName -SimpleMatch 'EtwRTDefenderApiLogger.etl' | ForEach-Object Line
+            }
+            "--- nosso bodyfile"
+            Get-ChildItem nosso -Recurse -File | Select-String -SimpleMatch 'EtwRTDefenderApiLogger.etl' | ForEach-Object Line
+            "--- sistema de arquivos"
+            cmd /c dir /a 'C:\Windows\System32\LogFiles\WMI\RtBackup'
+          }
+          $global:LASTEXITCODE = 0
       - uses: actions/upload-artifact@v4
         if: always()
         with:
