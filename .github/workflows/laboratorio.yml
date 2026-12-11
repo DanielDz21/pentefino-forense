@@ -79,6 +79,13 @@ jobs:
               raise SystemExit("a coleta simulada deveria gerar a história do incidente")
           print("navegadores:", r.get("navegadores"), "| linux:", r.get("artefatos_linux", {}) and {k: v for k, v in r["artefatos_linux"].items() if k != "conteineres"})
           PY
+      - name: Regras da equipe (exemplo de docs/) disparam na simulação e não na linha de base
+        if: runner.os == 'Linux'
+        run: |
+          ./triagem regras -validar docs/exemplos/regras -testar sim/*.zip | tee regras-sim.txt
+          grep -q "equipe.cron_fora_do_expediente" regras-sim.txt
+          ./triagem regras -validar docs/exemplos/regras -testar base/*.zip | tee regras-base.txt
+          grep -q "^0 regra(s) dispararam" regras-base.txt
       - name: Conferir cenários
         run: |
           echo "### Linha de base (${{ runner.os }})" >> "$GITHUB_STEP_SUMMARY"

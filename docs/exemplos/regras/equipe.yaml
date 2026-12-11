@@ -1,0 +1,50 @@
+# Exemplo de regras de achado da equipe. Formato em docs/REGRAS.md.
+# Valide com: triagem regras -validar docs/exemplos/regras
+regras:
+  - id: equipe.cron_fora_do_expediente
+    titulo: 'Agendamento do cron sem dono conhecido'
+    severidade: media
+    tecnica: T1053.003
+    categoria: persistencia
+    so: linux
+    onde: ['arquivos/etc/cron.d/*', 'arquivos/var/spool/cron/crontabs/*']
+    formato: linhas
+    quando:
+      todas:
+        - { campo: linha, regex: '^\s*[0-9*@]' }      # é uma linha de agendamento
+      qualquer:
+        - { campo: linha, contem: 'triagem-lab' }     # troque pelo que a sua equipe não reconhece
+    exceto:
+      - { campo: linha, contem: 'backup-oficial' }
+    explicacao: 'A equipe mantém uma lista dos agendamentos aprovados. Este não está nela.'
+    recomendacao: 'Confirme com o dono do servidor quem criou o agendamento e para quê.'
+
+  - id: equipe.script_do_cron_gravavel
+    titulo: 'Script chamado pelo cron pode ser alterado por qualquer usuário'
+    severidade: alta
+    tecnica: T1053.003
+    categoria: persistencia
+    so: linux
+    onde: 'persistencia/cron_alvos.jsonl'
+    formato: jsonl
+    quando:
+      todas:
+        - { campo: estado, igual: arquivo }
+        - { campo: modo, regex: '^-.{7}w' }           # o bit de escrita para "outros"
+    explicacao: 'O cron executa este arquivo, e qualquer conta da máquina pode trocar o conteúdo dele.'
+    recomendacao: 'Tire a permissão de escrita (chmod o-w) e confira se o conteúdo é o esperado.'
+
+  - id: equipe.processo_de_root_em_home
+    titulo: 'Processo de root rodando a partir de pasta de usuário'
+    severidade: media
+    tecnica: T1059.004
+    categoria: execucao
+    so: linux
+    onde: 'processos/processos_proc.csv'
+    formato: csv
+    quando:
+      todas:
+        - { campo: uid, igual: '0' }
+        - { campo: exe, regex: '^/home/' }
+    explicacao: 'Programa executado como root a partir de uma pasta pessoal: fora do padrão de instalação.'
+    recomendacao: 'Identifique o programa e quem o iniciou.'
