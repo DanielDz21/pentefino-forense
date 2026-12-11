@@ -252,11 +252,12 @@ if os.path.exists(corpo) and mm:
                 if sem_tam and no_disco == int(c[6]):
                     desempate.append(f"{c[1]}: {c[6]} bytes no disco e no nosso, {candidatos[0]['FileSize']} no MFTECmd")
                     ok = True
-                elif sem_tam and no_disco not in (-1, int(candidatos[0]["FileSize"] or 0)):
-                    # Três tamanhos diferentes: o nosso, o do MFTECmd e o do disco agora. É arquivo
-                    # que continuou sendo gravado depois da cópia da $MFT (log aberto), e o sistema
-                    # de arquivos já não serve de desempate. Fica registrado, sem reprovar.
-                    indefinidos.append(f"{c[1]}: {c[6]} bytes no nosso, {candidatos[0]['FileSize']} no MFTECmd, {no_disco} no disco agora")
+                elif sem_tam and no_disco != int(candidatos[0]["FileSize"] or 0):
+                    # Sem desempate: o disco não confirma nenhum dos dois. Acontece com log aberto
+                    # pelo sistema (ETW em LogFiles\WMI\RtBackup), que a conta do teste não
+                    # consegue ler (-1) ou que continuou crescendo depois da cópia da $MFT. Fica
+                    # registrado com os três valores, sem reprovar, até o limite de 10 arquivos.
+                    indefinidos.append(f"{c[1]}: {c[6]} bytes no nosso, {candidatos[0]['FileSize']} no MFTECmd, {no_disco} no disco (-1 = sem acesso)")
                     ok = True
             if not ok:
                 r = candidatos[0]
@@ -267,7 +268,7 @@ if os.path.exists(corpo) and mm:
     confere("Bodyfile da $MFT x MFTECmd", not dif and not faltam and len(indefinidos) <= 10,
             f"{len(vistos)} registros nossos, {len(deles)} do MFTECmd" + (f"; {len(faltam)} só no MFTECmd, ex.: {faltam[:3]}" if faltam else "")
             + (f"; {len(desempate)} tamanho(s) em que o MFTECmd difere de nós e do sistema de arquivos, ex.: {desempate[0]}" if desempate else "")
-            + (f"; {len(indefinidos)} tamanho(s) sem desempate, em que nós, o MFTECmd e o disco dão três valores (arquivo gravado depois da cópia da $MFT; tolerados até 10): " + "; ".join(indefinidos[:3]) if indefinidos else "")
+            + (f"; {len(indefinidos)} tamanho(s) sem desempate, sem desempate pelo disco (arquivo aberto pelo sistema; tolerados até 10): " + "; ".join(indefinidos[:3]) if indefinidos else "")
             + ("; " + "; ".join(dif[:6]) + f" (total {len(dif)})" if dif else ""))
 else:
     print("AVISO Bodyfile: $MFT não coletada ou MFTECmd sem saída")
