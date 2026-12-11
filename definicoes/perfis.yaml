@@ -32,7 +32,7 @@ perfis:
     excluir: ['rede.firewall_regras', 'logs.web', 'logs.iis']
     cenarios:
       windows: [W1, W2, W3, W4, W5, W6, W7, W8, W9, W11, W12]
-      linux: [L1, L2, L3, L4, L5, L6, L7, L8, L9, L11]
+      linux: [L1, L2, L3, L4, L5, L6, L7, L8, L9, L11, L14]
 
   - id: vazamento
     descricao: 'Suspeita de cópia ou envio indevido de dados: o que foi aberto, por quem, e para onde pode ter saído'
@@ -66,7 +66,7 @@ perfis:
               'registro.usuarios_amcache', 'registro.system', 'registro.sam', 'registro.security', 'arquivos.recentes']
     cenarios:
       windows: [W2, W3, W4, W9, W11]
-      linux: [L1, L2, L3, L6, L9]
+      linux: [L1, L2, L3, L6, L9, L14]
 
   - id: servidor-web
     descricao: 'Site ou aplicação web invadida: webshell, comando lançado pelo servidor web, escalada de privilégio e persistência'
@@ -82,4 +82,4 @@ perfis:
     excluir: ['rede.firewall_regras']
     cenarios:
       windows: [W1, W4, W7, W15]
-      linux: [L1, L4, L5, L7, L8, L13]
+      linux: [L1, L4, L5, L7, L8, L13, L14]

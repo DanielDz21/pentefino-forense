@@ -59,6 +59,14 @@ jobs:
               max_arquivo_mb: 4096
               ntfs: ['\$Extend\$UsnJrnl:$J']
               omitir_esparso_inicial: true
+            - id: ntfs.mft
+              descricao: '$MFT do volume do sistema, trazida do perfil completo para conferir o bodyfile exportado'
+              categoria: ntfs
+              fase: arquivos
+              admin: true
+              tempo_limite: 30m
+              nativo: mft
+              saida: ntfs/MFT
           EOF
           ./triagem.exe coletar -caso EZ-${{ github.run_number }} -responsavel "GitHub Actions" -saida saida -analisar=false -definicoes conf-def
       - name: Interpretar com o triagem e com as ferramentas de referência
@@ -95,6 +103,11 @@ jobs:
             ./triagem.exe interpretar -tipo usn -saida nosso\usn.jsonl 'usn\$J'
             & (exe MFTECmd) -f 'usn\$J' --csv ezout\usn
           }
+          # bodyfile exportado da $MFT x MFTECmd sobre a mesma $MFT
+          if (Test-Path -LiteralPath (Join-Path $d 'ntfs\MFT')) {
+            ./triagem.exe exportar -formato bodyfile -sem-sigma -saida nosso $d
+            & (exe MFTECmd) -f (Join-Path $d 'ntfs\MFT') --csv ezout\mft
+          }
           # atalhos do menu Iniciar: existem em toda instalação do Windows
           New-Item -ItemType Directory lnks | Out-Null
           Get-ChildItem "$env:ProgramData\Microsoft\Windows\Start Menu\Programs" -Recurse -Filter *.lnk |
@@ -114,6 +127,24 @@ jobs:
           $global:LASTEXITCODE = 0
       - name: Comparar
         run: python lab/conferir_ez.py ezout nosso
+      - name: Dado bruto da $MFT nos tamanhos sem desempate
+        if: always()
+        run: |
+          # O log de ETW aberto pelo sistema é o caso conhecido em que o disco não desempata.
+          $mft = Get-ChildItem -Recurse -File -Filter MFT | Where-Object { $_.Directory.Name -eq 'ntfs' } | Select-Object -First 1
+          if ($mft) {
+            python lab/despejar_mft.py $mft.FullName EtwRTDefenderApiLogger.etl
+            "--- MFTECmd"
+            Get-ChildItem ezout\mft -Filter *.csv | ForEach-Object {
+              Get-Content -LiteralPath $_.FullName -TotalCount 1
+              Select-String -LiteralPath $_.FullName -SimpleMatch 'EtwRTDefenderApiLogger.etl' | ForEach-Object Line
+            }
+            "--- nosso bodyfile"
+            Get-ChildItem nosso -Recurse -File | Select-String -SimpleMatch 'EtwRTDefenderApiLogger.etl' | ForEach-Object Line
+            "--- sistema de arquivos"
+            cmd /c dir /a 'C:\Windows\System32\LogFiles\WMI\RtBackup'
+          }
+          $global:LASTEXITCODE = 0
       - uses: actions/upload-artifact@v4
         if: always()
         with:

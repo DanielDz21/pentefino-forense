@@ -61,6 +61,8 @@ func main() {
 		err = cmdRemoto(os.Args[2:])
 	case "consolidar":
 		err = cmdConsolidar(os.Args[2:])
+	case "exportar":
+		err = cmdExportar(os.Args[2:])
 	case "enviar":
 		err = cmdEnviar(os.Args[2:])
 	case "decifrar":
@@ -96,6 +98,7 @@ Comandos:
   analisar    gera relatório de triagem, linha do tempo e rascunho ANPD de uma coleta
   remoto      coleta em várias máquinas por SSH ou WinRM, em paralelo, sem deixar o binário nelas
   consolidar  cruza as coletas de várias máquinas: ordem de risco, itens raros e indicadores por máquina
+  exportar    grava a linha do tempo para Timesketch, Elastic/OpenSearch/Wazuh (ECS), l2tcsv e bodyfile
   enviar      manda um pacote para uma URL pré-assinada (S3, MinIO, Azure, GCS) ou pasta de rede
   decifrar    abre um pacote cifrado (.zip.age) com a chave privada da equipe
   chaves      gera o par de chaves para assinar pacotes de evidência
@@ -648,6 +651,11 @@ func runAnalysis(alvo, saida string, op analysis.Opcoes) error {
 		}
 	}
 	fmt.Println("relatório:", arqs[0])
+	for _, f := range arqs {
+		if strings.HasSuffix(f, ".pdf") {
+			fmt.Println("relatório técnico (PDF, para anexar a laudo ou registro do incidente):", f)
+		}
+	}
 	return nil
 }
 
@@ -716,6 +724,17 @@ func cmdVerify(args []string) error {
 		} else if rv != nil && rv.ErroCarimbo != "" {
 			fmt.Println("carimbo do tempo: INVÁLIDO:", rv.ErroCarimbo)
 			sigFalhou = true
+		}
+	}
+	// Arquivo avulso assinado com "triagem assinar" (por exemplo, o SHA256SUMS de
+	// uma release): não há manifesto para conferir, só a assinatura.
+	if info, err := os.Stat(target); err == nil && !info.IsDir() && !strings.HasSuffix(strings.ToLower(target), ".zip") {
+		if _, err := os.Stat(target + ".sig"); err == nil {
+			if sigFalhou {
+				return fmt.Errorf("a verificação da assinatura falhou")
+			}
+			fmt.Println("RESULTADO: assinatura confere (arquivo avulso, sem manifesto de coleta)")
+			return nil
 		}
 	}
 	res, err := evidence.Verify(target)

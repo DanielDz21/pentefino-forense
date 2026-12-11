@@ -253,6 +253,9 @@ func (r *Resultado) Gravar(dir string, coleta string) ([]string, error) {
 	if err := grava("relatorio.html", func(f *os.File) error { return r.HTML(f) }); err != nil {
 		return gerados, err
 	}
+	if err := grava("relatorio_tecnico.pdf", func(f *os.File) error { return r.PDF(f, coleta) }); err != nil {
+		return gerados, err
+	}
 	if err := grava("achados.json", func(f *os.File) error {
 		e := json.NewEncoder(f)
 		e.SetIndent("", "  ")

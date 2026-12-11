@@ -1,10 +1,15 @@
 package analysis
 
 import (
+	"encoding/json"
 	"fmt"
 	"regexp"
+	"slices"
 	"sort"
 	"strings"
+	"time"
+
+	"github.com/DanielDz21/triagem-forense/internal/artefatos/cron"
 )
 
 var (
@@ -127,6 +132,7 @@ func regrasLinux(c *Coleta) []Achado {
 	for _, g := range []string{"arquivos/etc/crontab", "arquivos/etc/cron.*/*", "arquivos/var/spool/cron/*", "arquivos/var/spool/cron/crontabs/*", "arquivos/etc/anacrontab"} {
 		conteudo(g, "lnx.persistencia.cron", "T1053.003", "Agendamento cron suspeito", "O cron executa comandos periodicamente.")
 	}
+	as = append(as, regrasCronAlvos(c)...)
 	for _, g := range []string{"arquivos/etc/systemd/system/*", "arquivos/home/*/.config/systemd/user/*", "arquivos/root/.config/systemd/user/*"} {
 		conteudo(g, "lnx.persistencia.systemd", "T1543.002", "Serviço systemd suspeito", "Unidades systemd são iniciadas automaticamente.")
 		for _, f := range c.Arquivos(g) {
@@ -238,6 +244,99 @@ func regrasLinux(c *Coleta) []Achado {
 			}
 		}
 		as = append(as, a)
+	}
+	return as
+}
+
+// regrasCronAlvos olha o que os agendamentos do cron executam, e não só o
+// texto da linha: um cron que chama um arquivo de pasta temporária, e um
+// script chamado pelo cron que contém comando malicioso.
+func regrasCronAlvos(c *Coleta) []Achado {
+	var as []Achado
+	for _, g := range []string{"arquivos/etc/crontab", "arquivos/etc/cron.d/*", "arquivos/var/spool/cron/*", "arquivos/var/spool/cron/crontabs/*", "arquivos/etc/anacrontab"} {
+		for _, f := range c.Arquivos(g) {
+			formato, ok := cron.FormatoDe(f)
+			if !ok {
+				continue
+			}
+			e, _ := c.Entrada(f)
+			for _, l := range c.Linhas(f) {
+				ag, ok := cron.Interpretar(l, formato)
+				if !ok {
+					continue
+				}
+				for _, alvo := range cron.Alvos(ag.Comando) {
+					if !cron.EmPastaTemporaria(alvo) {
+						continue
+					}
+					as = append(as, novo("lnx.persistencia.cron_caminho", Alta, "persistencia", "T1053.003",
+						"Cron executa arquivo de diretório temporário: "+f[strings.LastIndex(f, "/")+1:],
+						"O agendamento executa "+alvo+", que fica numa pasta em que qualquer usuário grava. Programa legítimo não costuma ser instalado ali; é um lugar comum para o atacante deixar o que quer manter rodando.",
+						"Preserve o arquivo executado, analise-o e remova o agendamento depois de investigar quem o criou.").
+						com(f, strings.TrimSpace(l)).em(e.SourceMTime).chave("cron_caminho|"+f+"|"+alvo))
+				}
+			}
+		}
+	}
+
+	const arq = "persistencia/cron_alvos.jsonl"
+	for _, l := range c.Linhas(arq) {
+		var a struct {
+			Caminho  string   `json:"caminho"`
+			CitadoEm []string `json:"citado_em"`
+			MtimeUTC string   `json:"mtime_utc"`
+			SHA256   string   `json:"sha256"`
+			Conteudo string   `json:"conteudo"`
+		}
+		if json.Unmarshal([]byte(l), &a) != nil || a.Conteudo == "" {
+			continue
+		}
+		// Script instalado em pasta do sistema costuma vir de pacote e é um
+		// programa inteiro: ali só valem os padrões críticos. Nos demais
+		// (/usr/local, /opt, /home, /tmp), valem os de severidade alta.
+		minimo := Alta
+		for _, d := range []string{"/usr/bin/", "/usr/sbin/", "/usr/lib/", "/usr/lib64/", "/usr/libexec/", "/usr/share/", "/bin/", "/sbin/", "/lib/", "/etc/cron."} {
+			if strings.HasPrefix(a.Caminho, d) {
+				minimo = Critica
+				break
+			}
+		}
+		var linhas, motivos []string
+		sev := Info
+		for _, s := range strings.Split(a.Conteudo, "\n") {
+			st := strings.TrimSpace(s)
+			if st == "" || strings.HasPrefix(st, "#") {
+				continue
+			}
+			pp, ok := casar(padroesCmdLinux, st)
+			if !ok || pp.sev < minimo {
+				continue
+			}
+			sev = max(sev, pp.sev)
+			linhas = append(linhas, st)
+			if !slices.Contains(motivos, pp.motivo) {
+				motivos = append(motivos, pp.motivo)
+			}
+		}
+		if len(linhas) == 0 {
+			continue
+		}
+		ach := novo("lnx.persistencia.cron_script", sev, "persistencia", "T1053.003",
+			"Script chamado pelo cron contém comando suspeito: "+a.Caminho,
+			"O cron executa este script periodicamente (agendado em "+strings.Join(a.CitadoEm, ", ")+"). O conteúdo indica "+strings.Join(motivos, "; ")+". A linha do agendamento, sozinha, não mostra isso.",
+			"Preserve o script (SHA-256 "+a.SHA256+"), remova o agendamento e investigue quem criou ou alterou o arquivo.").
+			chave("cron_script|" + a.Caminho)
+		for i, s := range linhas {
+			if i == 5 {
+				ach = ach.com(arq, fmt.Sprintf("%s: ... e mais %d linha(s)", a.Caminho, len(linhas)-5))
+				break
+			}
+			ach = ach.com(arq, a.Caminho+": "+s)
+		}
+		if t, err := time.Parse(time.RFC3339, a.MtimeUTC); err == nil {
+			ach = ach.em(t)
+		}
+		as = append(as, ach)
 	}
 	return as
 }

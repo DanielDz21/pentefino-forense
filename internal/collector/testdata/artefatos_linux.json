@@ -380,6 +380,17 @@
   {
     "admin": false,
     "categoria": "persistencia",
+    "descricao": "Arquivos executados pelos agendamentos do cron: data, hash e, nos scripts, o conteúdo",
+    "id": "persistencia.cron_alvos",
+    "nativo": "alvos_cron",
+    "ordem": 40,
+    "perfil": "rapido",
+    "saida": "persistencia/cron_alvos.jsonl",
+    "tempo_limite": "0s"
+  },
+  {
+    "admin": false,
+    "categoria": "persistencia",
     "comando": "systemctl list-units --all --no-pager --plain",
     "descricao": "Unidades systemd ativas",
     "id": "persistencia.systemd_units",

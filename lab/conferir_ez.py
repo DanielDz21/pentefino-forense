@@ -13,8 +13,12 @@ import os
 import sys
 from datetime import datetime, timezone
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from despejar_mft import Bruto  # noqa: E402
+
 ez, nosso = sys.argv[1], sys.argv[2]
 falhas = []
+
 
 
 def jsonl(nome):
@@ -137,7 +141,7 @@ for arq in sorted(glob.glob(os.path.join(nosso, "evtx_*.jsonl"))):
 
 # ---- Diário USN: MFTECmd ----
 nu = jsonl("usn.jsonl")
-mu = csv_com("UpdateSequenceNumber")
+mu = csv_com("UpdateReasons")  # a coluna UpdateSequenceNumber também existe no CSV da $MFT
 if nu or mu:
     deles = {int(r["UpdateSequenceNumber"]): r for r in mu}
     dif = []
@@ -198,6 +202,87 @@ if nj or mj:
             f"{len(nossos)} itens nossos, {len(deles)} do JLECmd" + ("; " + "; ".join(dif[:5]) if dif else ""))
 else:
     print("AVISO Jump Lists: o usuário da CI não tem Jump Lists automáticas")
+
+# ---- Bodyfile exportado da $MFT: MFTECmd ----
+corpo = os.path.join(nosso, "bodyfile.txt")
+mm = [r for r in csv_com("LastRecordChange0x10") if r.get("IsAds", "False") != "True"]
+if os.path.exists(corpo) and mm:
+    deles = {}
+    for r in mm:
+        deles.setdefault((int(r["EntryNumber"]), int(r["SequenceNumber"])), []).append(r)
+
+    def seg(s):
+        t = ts(s)
+        return int(t.timestamp()) if t else 0
+
+    dif, vistos, desempate, desempate_bruto, bruto = [], set(), [], [], None
+    with open(corpo, encoding="utf-8") as f:
+        for linha in f:
+            c = linha.rstrip("\n").split("|")
+            ent, seq = (int(v) for v in c[2].split("-"))
+            vistos.add((ent, seq))
+            candidatos = deles.get((ent, seq))
+            if not candidatos:
+                dif.append(f"registro {ent}-{seq} ({c[1]}) ausente no MFTECmd")
+                continue
+            nosso_reg = (int(c[7]), int(c[8]), int(c[9]), int(c[10]))
+            caminho = c[1].replace(" (deleted)", "")[2:].replace("/", "\\").lower()
+            ok = False
+            for r in candidatos:
+                dele = (seg(r["LastAccess0x10"]), seg(r["LastModified0x10"]), seg(r["LastRecordChange0x10"]), seg(r["Created0x10"]))
+                pai = r["ParentPath"].lstrip(".").lower()
+                caminho_dele = (pai.rstrip("\\") + "\\" + r["FileName"]).lower()
+                desconhecido = "pathunknown" in pai or caminho.startswith("\\?")
+                if dele == nosso_reg and (desconhecido or caminho_dele == caminho or ent == 5) \
+                        and (c[3].startswith("d") == (r["IsDirectory"] == "True")) \
+                        and (c[3].startswith("d") or int(r["FileSize"] or 0) == int(c[6])) \
+                        and (("(deleted)" in c[1]) == (r["InUse"] != "True")):
+                    ok = True
+                    break
+            if not ok and not c[3].startswith("d") and "(deleted)" not in c[1]:
+                # Só o tamanho difere? Em arquivo com vários fluxos espalhados por registros de
+                # extensão (compactação WOF), o MFTECmd às vezes informa o tamanho do fluxo com
+                # nome. O desempate é o próprio sistema de arquivos: vale quem bate com ele.
+                sem_tam = False
+                for r in candidatos:
+                    dele = (seg(r["LastAccess0x10"]), seg(r["LastModified0x10"]), seg(r["LastRecordChange0x10"]), seg(r["Created0x10"]))
+                    if dele == nosso_reg and r["FileName"].lower() == caminho.rsplit("\\", 1)[-1] and r["InUse"] == "True":
+                        sem_tam = True
+                try:
+                    no_disco = os.path.getsize(c[1])
+                except OSError:
+                    no_disco = -1
+                if sem_tam and no_disco == int(c[6]):
+                    desempate.append(f"{c[1]}: {c[6]} bytes no disco e no nosso, {candidatos[0]['FileSize']} no MFTECmd")
+                    ok = True
+                elif sem_tam and no_disco != int(candidatos[0]["FileSize"] or 0):
+                    # O disco não desempata: arquivo aberto pelo sistema (log de ETW em
+                    # LogFiles\\WMI\\RtBackup), que a conta do teste não lê (-1) ou que continuou
+                    # crescendo. O desempate passa a ser o dado bruto da $MFT, lido por um
+                    # terceiro código: o tamanho real do fluxo $DATA sem nome, no trecho de VCN 0,
+                    # esteja ele no registro base ou num de extensão.
+                    origem = candidatos[0].get("SourceFile", "")
+                    if bruto is None and os.path.exists(origem):
+                        bruto = Bruto(origem)
+                    lido = bruto.tamanho(ent) if bruto else None
+                    if lido == int(c[6]):
+                        desempate_bruto.append(f"{c[1]}: {c[6]} bytes no nosso e no dado bruto da $MFT, {candidatos[0]['FileSize']} no MFTECmd")
+                        ok = True
+                    else:
+                        no_disco = f"{no_disco} (dado bruto da $MFT: {lido})"
+            if not ok:
+                r = candidatos[0]
+                dif.append(f"{ent}-{seq}: nós {linha.strip()} | MFTECmd {r['ParentPath']}\\{r['FileName']} tam {r['FileSize']} "
+                           f"A {r['LastAccess0x10']} M {r['LastModified0x10']} C {r['LastRecordChange0x10']} B {r['Created0x10']} dir {r['IsDirectory']} uso {r['InUse']}"
+                           + (f" | no disco agora: {no_disco} bytes" if not c[3].startswith("d") and "(deleted)" not in c[1] else ""))
+    faltam = [k for k in deles if k not in vistos]
+    confere("Bodyfile da $MFT x MFTECmd", not dif and not faltam,
+            f"{len(vistos)} registros nossos, {len(deles)} do MFTECmd" + (f"; {len(faltam)} só no MFTECmd, ex.: {faltam[:3]}" if faltam else "")
+            + (f"; {len(desempate)} tamanho(s) em que o MFTECmd difere de nós e do sistema de arquivos, ex.: {desempate[0]}" if desempate else "")
+            + (f"; {len(desempate_bruto)} tamanho(s) em que o disco não desempata e o dado bruto da $MFT confirma o nosso: " + "; ".join(desempate_bruto[:3]) if desempate_bruto else "")
+            + ("; " + "; ".join(dif[:6]) + f" (total {len(dif)})" if dif else ""))
+else:
+    print("AVISO Bodyfile: $MFT não coletada ou MFTECmd sem saída")
 
 if falhas:
     print("\nDivergências em: " + ", ".join(falhas))

@@ -229,3 +229,68 @@ jobs:
         with:
           name: manifesto-${{ matrix.os }}
           path: saida/*/manifesto.json
+
+  # Build reproduzível: o mesmo commit compilado em duas pastas e em dois
+  # sistemas tem de dar os mesmos binários, byte a byte, e o mesmo SBOM.
+  build-reproduzivel:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: Dois builds do mesmo commit, em pastas diferentes
+        shell: bash
+        run: |
+          ./build.sh v0.0.0-ci
+          copia="../outra pasta/copia"
+          mkdir -p "$copia" && git archive HEAD | tar -x -C "$copia"
+          (cd "$copia" && ./build.sh v0.0.0-ci >/dev/null)
+          diff dist/SHA256SUMS "$copia/dist/SHA256SUMS"
+          echo "os dois builds são idênticos"
+          cp dist/SHA256SUMS somas.txt
+          # o binário não leva caminho local nem dados do git
+          ! grep -a -q -F -e "$GITHUB_WORKSPACE" -e "$(pwd)" -e "outra pasta" dist/triagem_linux_amd64 "$copia/dist/triagem_linux_amd64"
+          ! go version -m dist/triagem_linux_amd64 | grep -q vcs
+          # versão diferente tem de mudar o hash (a comparação não é vazia)
+          SAIDA=outra ./build.sh v0.0.1-ci >/dev/null && ! diff -q dist/SHA256SUMS outra/SHA256SUMS >/dev/null
+      - name: SBOM válido (CycloneDX 1.5) e completo (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          docker run --rm -v "$PWD/dist:/d:ro" cyclonedx/cyclonedx-cli:0.27.2 validate --input-file /d/triagem-forense.cdx.json --input-format json --input-version v1_5 --fail-on-errors
+          # todo módulo do go.mod que entra no binário está no SBOM, com a versão do go.sum
+          go version -m dist/triagem_linux_amd64 dist/triagem_windows_amd64.exe | awk '$1=="dep"{print $2"@"$3}' | sort -u > deps.txt
+          test -s deps.txt
+          while read -r d; do grep -q "\"pkg:golang/$d\"" dist/triagem-forense.cdx.json || { echo "fora do SBOM: $d"; exit 1; }; done < deps.txt
+          grep -q '"SigmaHQ rules' dist/triagem-forense.cdx.json
+          echo "SBOM: $(wc -l < deps.txt) módulos, biblioteca padrão e regras Sigma"
+      - name: SHA256SUMS assinado, e a adulteração é recusada (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          go build -o triagem ./cmd/triagem
+          ./triagem chaves -saida chaves && ./triagem chaves -saida outra-chave
+          ./triagem assinar -chave chaves/triagem_chave_privada.pem -responsavel "release de teste" dist/SHA256SUMS
+          ./triagem verificar -chave-publica chaves/triagem_chave_publica.pem dist/SHA256SUMS
+          (cd dist && sha256sum -c SHA256SUMS)
+          if ./triagem verificar -chave-publica outra-chave/triagem_chave_publica.pem dist/SHA256SUMS; then echo "aceitou a chave errada"; exit 1; fi
+          echo "0000  triagem_linux_amd64" >> dist/SHA256SUMS
+          if ./triagem verificar -chave-publica chaves/triagem_chave_publica.pem dist/SHA256SUMS; then echo "aceitou o arquivo adulterado"; exit 1; fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: somas-${{ matrix.os }}
+          path: somas.txt
+
+  build-entre-sistemas:
+    needs: build-reproduzivel
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+      - name: O build no Linux e no Windows dá os mesmos hashes
+        run: |
+          cat somas-ubuntu-latest/somas.txt
+          diff somas-ubuntu-latest/somas.txt somas-windows-latest/somas.txt
+          echo "idênticos nos dois sistemas"

@@ -88,7 +88,7 @@ Máquina cifrada ou com nota de resgate: reconstrói a entrada, a execução, a 
 | Sistema | Artefatos | Cenários do laboratório |
 |---|---|---|
 | windows | 56 | W1, W2, W3, W4, W5, W6, W7, W8, W9, W11, W12 |
-| linux | 47 | L1, L2, L3, L4, L5, L6, L7, L8, L9, L11 |
+| linux | 48 | L1, L2, L3, L4, L5, L6, L7, L8, L9, L11, L14 |
 
 <details><summary>Artefatos no windows</summary>
 
@@ -98,7 +98,7 @@ Máquina cifrada ou com nota de resgate: reconstrói a entrada, a execução, a 
 
 <details><summary>Artefatos no linux</summary>
 
-`sistema.host`, `processos.proc`, `processos.ps`, `rede.conexoes_proc`, `rede.conexoes`, `processos.arquivos_abertos`, `sessoes.ativas`, `sistema.modulos`, `rede.interfaces`, `rede.rotas`, `rede.vizinhos`, `rede.firewall_nft`, `rede.firewall_iptables`, `rede.config`, `sistema.uname`, `sistema.release`, `sistema.uptime`, `sistema.montagens`, `sistema.disco`, `contas.arquivos`, `contas.ultimos_logins`, `contas.logins_falhos`, `contas.wtmp`, `contas.btmp`, `contas.lastlog`, `sistema.pacotes`, `docker.conteineres`, `docker.inspecao`, `docker.imagens`, `docker.redes`, `docker.volumes`, `persistencia.cron`, `persistencia.systemd_units`, `persistencia.systemd_arquivos`, `persistencia.systemd_timers`, `persistencia.systemd_locais`, `persistencia.preload`, `persistencia.ssh`, `persistencia.shell_rc`, `logs.historico_shell`, `logs.autenticacao`, `logs.sistema`, `logs.journal_recente`, `logs.dmesg`, `arquivos.temporarios`, `arquivos.suid`, `arquivos.bodyfile`
+`sistema.host`, `processos.proc`, `processos.ps`, `rede.conexoes_proc`, `rede.conexoes`, `processos.arquivos_abertos`, `sessoes.ativas`, `sistema.modulos`, `rede.interfaces`, `rede.rotas`, `rede.vizinhos`, `rede.firewall_nft`, `rede.firewall_iptables`, `rede.config`, `sistema.uname`, `sistema.release`, `sistema.uptime`, `sistema.montagens`, `sistema.disco`, `contas.arquivos`, `contas.ultimos_logins`, `contas.logins_falhos`, `contas.wtmp`, `contas.btmp`, `contas.lastlog`, `sistema.pacotes`, `docker.conteineres`, `docker.inspecao`, `docker.imagens`, `docker.redes`, `docker.volumes`, `persistencia.cron`, `persistencia.cron_alvos`, `persistencia.systemd_units`, `persistencia.systemd_arquivos`, `persistencia.systemd_timers`, `persistencia.systemd_locais`, `persistencia.preload`, `persistencia.ssh`, `persistencia.shell_rc`, `logs.historico_shell`, `logs.autenticacao`, `logs.sistema`, `logs.journal_recente`, `logs.dmesg`, `arquivos.temporarios`, `arquivos.suid`, `arquivos.bodyfile`
 
 </details>
 
@@ -146,7 +146,7 @@ Senha vazada, login de origem estranha ou conta criada sem autorização: quem e
 | Sistema | Artefatos | Cenários do laboratório |
 |---|---|---|
 | windows | 30 | W2, W3, W4, W9, W11 |
-| linux | 25 | L1, L2, L3, L6, L9 |
+| linux | 26 | L1, L2, L3, L6, L9, L14 |
 
 <details><summary>Artefatos no windows</summary>
 
@@ -156,7 +156,7 @@ Senha vazada, login de origem estranha ou conta criada sem autorização: quem e
 
 <details><summary>Artefatos no linux</summary>
 
-`sistema.host`, `processos.proc`, `processos.ps`, `rede.conexoes_proc`, `rede.conexoes`, `processos.arquivos_abertos`, `sessoes.ativas`, `contas.arquivos`, `contas.ultimos_logins`, `contas.logins_falhos`, `contas.wtmp`, `contas.btmp`, `contas.lastlog`, `persistencia.cron`, `persistencia.systemd_units`, `persistencia.systemd_arquivos`, `persistencia.systemd_timers`, `persistencia.systemd_locais`, `persistencia.preload`, `persistencia.ssh`, `persistencia.shell_rc`, `logs.historico_shell`, `logs.autenticacao`, `logs.sistema`, `logs.journal_recente`
+`sistema.host`, `processos.proc`, `processos.ps`, `rede.conexoes_proc`, `rede.conexoes`, `processos.arquivos_abertos`, `sessoes.ativas`, `contas.arquivos`, `contas.ultimos_logins`, `contas.logins_falhos`, `contas.wtmp`, `contas.btmp`, `contas.lastlog`, `persistencia.cron`, `persistencia.cron_alvos`, `persistencia.systemd_units`, `persistencia.systemd_arquivos`, `persistencia.systemd_timers`, `persistencia.systemd_locais`, `persistencia.preload`, `persistencia.ssh`, `persistencia.shell_rc`, `logs.historico_shell`, `logs.autenticacao`, `logs.sistema`, `logs.journal_recente`
 
 </details>
 
@@ -175,7 +175,7 @@ Site ou aplicação web invadida: webshell, comando lançado pelo servidor web, 
 | Sistema | Artefatos | Cenários do laboratório |
 |---|---|---|
 | windows | 53 | W1, W4, W7, W15 |
-| linux | 51 | L1, L4, L5, L7, L8, L13 |
+| linux | 52 | L1, L4, L5, L7, L8, L13, L14 |
 
 <details><summary>Artefatos no windows</summary>
 
@@ -185,7 +185,7 @@ Site ou aplicação web invadida: webshell, comando lançado pelo servidor web, 
 
 <details><summary>Artefatos no linux</summary>
 
-`sistema.host`, `processos.proc`, `processos.ps`, `rede.conexoes_proc`, `rede.conexoes`, `processos.arquivos_abertos`, `sessoes.ativas`, `sistema.modulos`, `rede.interfaces`, `rede.rotas`, `rede.vizinhos`, `rede.firewall_nft`, `rede.firewall_iptables`, `rede.config`, `sistema.uname`, `sistema.release`, `sistema.uptime`, `sistema.montagens`, `sistema.disco`, `contas.arquivos`, `contas.ultimos_logins`, `contas.logins_falhos`, `contas.wtmp`, `contas.btmp`, `contas.lastlog`, `sistema.pacotes`, `docker.conteineres`, `docker.inspecao`, `docker.imagens`, `docker.redes`, `docker.volumes`, `persistencia.cron`, `persistencia.systemd_units`, `persistencia.systemd_arquivos`, `persistencia.systemd_timers`, `persistencia.systemd_locais`, `persistencia.preload`, `persistencia.ssh`, `persistencia.shell_rc`, `logs.historico_shell`, `logs.autenticacao`, `logs.sistema`, `logs.web`, `logs.journal_recente`, `logs.dmesg`, `arquivos.temporarios`, `arquivos.web`, `arquivos.suid`, `arquivos.modificados_7d`, `arquivos.bodyfile`, `arquivos.bodyfile_usuarios`
+`sistema.host`, `processos.proc`, `processos.ps`, `rede.conexoes_proc`, `rede.conexoes`, `processos.arquivos_abertos`, `sessoes.ativas`, `sistema.modulos`, `rede.interfaces`, `rede.rotas`, `rede.vizinhos`, `rede.firewall_nft`, `rede.firewall_iptables`, `rede.config`, `sistema.uname`, `sistema.release`, `sistema.uptime`, `sistema.montagens`, `sistema.disco`, `contas.arquivos`, `contas.ultimos_logins`, `contas.logins_falhos`, `contas.wtmp`, `contas.btmp`, `contas.lastlog`, `sistema.pacotes`, `docker.conteineres`, `docker.inspecao`, `docker.imagens`, `docker.redes`, `docker.volumes`, `persistencia.cron`, `persistencia.cron_alvos`, `persistencia.systemd_units`, `persistencia.systemd_arquivos`, `persistencia.systemd_timers`, `persistencia.systemd_locais`, `persistencia.preload`, `persistencia.ssh`, `persistencia.shell_rc`, `logs.historico_shell`, `logs.autenticacao`, `logs.sistema`, `logs.web`, `logs.journal_recente`, `logs.dmesg`, `arquivos.temporarios`, `arquivos.web`, `arquivos.suid`, `arquivos.modificados_7d`, `arquivos.bodyfile`, `arquivos.bodyfile_usuarios`
 
 </details>
 

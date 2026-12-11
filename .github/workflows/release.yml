@@ -1,6 +1,7 @@
 name: Release
 
-# Ao publicar uma release no GitHub, compila os binários e anexa à release.
+# Ao publicar uma release no GitHub, compila os binários (build reproduzível),
+# gera o SBOM, assina o SHA256SUMS e anexa tudo à release.
 on:
   release:
     types: [published]
@@ -18,7 +19,24 @@ jobs:
           go-version-file: go.mod
       - run: go test ./...
       - run: ./build.sh "${{ github.event.release.tag_name }}"
-      - name: Anexar binários à release
+      - name: Assinar o SHA256SUMS com a chave de release
+        env:
+          CHAVE_RELEASE: ${{ secrets.CHAVE_RELEASE }}
+        run: |
+          # A chave privada (gerada com "triagem chaves") fica no segredo CHAVE_RELEASE
+          # do repositório; a pública está em docs/chave_release_publica.pem.
+          if [ -z "$CHAVE_RELEASE" ]; then
+            echo "::warning::segredo CHAVE_RELEASE ausente: a release sai sem SHA256SUMS.sig (ver docs/RELEASE.md)"
+            exit 0
+          fi
+          umask 077 && printf '%s\n' "$CHAVE_RELEASE" > "$RUNNER_TEMP/chave.pem"
+          go build -o "$RUNNER_TEMP/triagem" ./cmd/triagem
+          "$RUNNER_TEMP/triagem" assinar -chave "$RUNNER_TEMP/chave.pem" -responsavel "release ${{ github.event.release.tag_name }}" -tsa padrao dist/SHA256SUMS
+          rm -f "$RUNNER_TEMP/chave.pem"
+          if [ -f docs/chave_release_publica.pem ]; then
+            "$RUNNER_TEMP/triagem" verificar -chave-publica docs/chave_release_publica.pem dist/SHA256SUMS
+          fi
+      - name: Anexar binários, SBOM e somas à release
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh release upload "${{ github.event.release.tag_name }}" dist/* --clobber

@@ -4,6 +4,29 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não publicado]
 
+Fase 4 do plano: interoperabilidade e lançamento.
+
+### Adicionado
+
+- Exportação: `triagem exportar` grava a linha do tempo e os achados de uma coleta em `timesketch.jsonl` (Timesketch), `ecs.ndjson` e `ecs_bulk.ndjson` (Elastic Common Schema 8.11, para Elasticsearch, OpenSearch e Wazuh), `linha_do_tempo_l2t.csv` (formato `l2tcsv` do log2timeline) e `bodyfile.txt` (para o `mactime`; no Windows, gerado da `$MFT`). O workflow novo `interoperabilidade.yml` importa a exportação num Timesketch, num Elasticsearch com o modelo do ECS em modo estrito e num OpenSearch (docs/EXPORTACAO.md).
+- Relatório técnico em PDF: a análise grava `relatorio_tecnico.pdf`, organizado pelas fases do NIST SP 800-86 (coleta, exame, análise e relato), com integridade, assinatura e carimbo do pacote, achados com evidência e técnica do ATT&CK, cronologia dos eventos em destaque, alcance e limites, e o SHA-256 de cada artefato em anexo. O gerador de PDF é próprio (`internal/pdf`), sem dependência nova, e o mesmo resultado gera o mesmo arquivo.
+- Build reproduzível: o mesmo commit gera binários idênticos, byte a byte, em qualquer máquina e pasta. A CI compila duas vezes em pastas diferentes, no Linux e no Windows, e compara.
+- SBOM CycloneDX 1.5 (`triagem-forense.cdx.json`) em cada release, lido dos próprios binários, com as regras Sigma embutidas.
+- `SHA256SUMS` assinado na release (Ed25519 com a chave de release, publicada em `docs/chave_release_publica.pem`, e carimbo do tempo), conferido com `triagem verificar -chave-publica ... SHA256SUMS`. O `verificar` passa a aceitar arquivo avulso assinado (docs/RELEASE.md).
+- Documentação de produto: início rápido em 5 minutos (docs/INICIO_RAPIDO.md), playbooks por cenário (docs/PLAYBOOKS.md) e README em inglês (README.en.md).
+
+### Alterado
+
+- Cron no Linux: a análise deixa de olhar só o texto da linha do agendamento. A coleta passa a registrar cada arquivo que os crontabs executam (`persistencia/cron_alvos.jsonl`: data, SHA-256 e, nos scripts, o conteúdo), e há dois achados novos: cron que executa arquivo de `/tmp`, `/var/tmp` ou `/dev/shm`, e script chamado pelo cron que contém comando malicioso (shell reverso, minerador, download executado no shell). Antes, um cron que chamava um script de nome inocente passava em branco. Cenário L14 no laboratório.
+
+- Identidade visual própria no relatório HTML, no consolidado e no rascunho da ANPD: papel e tinta, títulos em serifa, rótulos e dados em fonte de largura fixa, a régua de escala das fotos periciais e a marca de três barras (a ordem de volatilidade). Continua leve: um arquivo só, fontes do sistema, sem imagem, biblioteca, sombra ou animação; as seções com tabelas longas só são desenhadas quando chegam à tela.
+
+### Corrigido
+
+- Leitor de `$MFT`: arquivo apagado junto com a pasta saía sem caminho (`?/nome`). Quando o registro da pasta apagada ainda existe, o caminho é reconstruído (o NTFS soma 1 à sequência ao liberar o registro; os filhos apontam para a anterior). Achado na conferência com o MFTECmd, em 83 arquivos temporários apagados durante a coleta.
+
+- Leitor de `$MFT`: arquivos com `$ATTRIBUTE_LIST` tinham o nome longo e o conteúdo em registros de extensão e apareciam com o nome curto (8.3) na árvore de diretórios. O leitor passa a ler também datas e tamanho, conferidos com o MFTECmd.
+
 ## [0.5.0] - 2026-12-10
 
 ### Adicionado
@@ -42,8 +65,6 @@ Fase 2 do plano: análise profunda.
 - Laboratório: cenários W12 a W14 e L10 a L12; `conferencia.yml` compara também com MFTECmd, LECmd e JLECmd; `laboratorio.yml` abre o bodyfile no `mactime` e compara o auditd com o `ausearch`.
 - Workflow `conferencia.yml`: compara Prefetch, Shimcache, Amcache e EVTX com PECmd, AppCompatCacheParser, AmcacheParser e EvtxECmd na mesma máquina.
 - Perfil completo do Windows exporta também os logs de BITS, CodeIntegrity, Firewall e AppLocker.
-
-### Alterado
 
 - NTUSER.DAT, UsrClass.dat e Amcache.hve (com os logs) são lidos do NTFS em modo bruto já no perfil padrão, sem cópia de sombra. O hive SYSTEM também passou ao perfil padrão.
 

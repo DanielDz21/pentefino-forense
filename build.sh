@@ -1,14 +1,31 @@
 #!/bin/sh
-# Gera os binários de Windows e Linux em dist/ com os respectivos SHA-256.
+# Gera os binários de Windows e Linux em dist/, o SBOM e os SHA-256.
+#
+# O build é reproduzível: o mesmo commit, com a versão do Go fixada no go.mod
+# (linha "toolchain"), gera binários idênticos byte a byte em qualquer máquina
+# e em qualquer pasta. Para isso: sem cgo, sem caminhos locais (-trimpath), sem
+# identificador de build (-buildid=) e sem os dados do git (-buildvcs=false),
+# que mudariam com o estado da pasta de trabalho.
+#
+#   ./build.sh v1.0.0            # compila
+#   ./build.sh v1.0.0 conferir   # compila e compara com dist/SHA256SUMS de outro build
 set -eu
 VERSION="${1:-$(git describe --tags --always 2>/dev/null || echo dev)}"
-mkdir -p dist
+SAIDA="${SAIDA:-dist}"
+export CGO_ENABLED=0 GOFLAGS=-mod=readonly GOTOOLCHAIN="${GOTOOLCHAIN:-$(sed -n 's/^toolchain //p' go.mod | tr -d '\r')}"
+mkdir -p "$SAIDA"
+bins=""
 for target in windows/amd64 windows/arm64 linux/amd64 linux/arm64; do
   os="${target%/*}"; arch="${target#*/}"
   ext=""; [ "$os" = windows ] && ext=".exe"
-  out="dist/triagem_${os}_${arch}${ext}"
-  CGO_ENABLED=0 GOOS="$os" GOARCH="$arch" go build -trimpath -ldflags "-s -w -X main.version=${VERSION}" -o "$out" ./cmd/triagem
+  out="$SAIDA/triagem_${os}_${arch}${ext}"
+  GOOS="$os" GOARCH="$arch" go build -trimpath -buildvcs=false -ldflags "-s -w -buildid= -X main.version=${VERSION}" -o "$out" ./cmd/triagem
   echo "gerado $out"
+  bins="$bins $out"
 done
-(cd dist && sha256sum triagem_* > SHA256SUMS)
-cat dist/SHA256SUMS
+# SBOM (CycloneDX) com as dependências que de fato entraram em cada binário
+GOOS= GOARCH= go run ./cmd/sbom -versao "$VERSION" $bins > "$SAIDA/triagem-forense.cdx.json"
+echo "gerado $SAIDA/triagem-forense.cdx.json"
+# No Windows (Git Bash) o sha256sum marca o modo binário com "*": o arquivo sai igual nos dois sistemas.
+(cd "$SAIDA" && sha256sum triagem_* triagem-forense.cdx.json | sed 's/ \*/  /' > SHA256SUMS)
+cat "$SAIDA/SHA256SUMS"

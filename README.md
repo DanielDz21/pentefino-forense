@@ -13,8 +13,10 @@ e entrega um <b>relatório de triagem em português</b> que diz o que é suspeit
 ![Dependências](https://img.shields.io/badge/depend%C3%AAncias-2%20(yaml.v3%2C%20age)-success)
 ![Licença](https://img.shields.io/badge/licen%C3%A7a-Apache%202.0-blue)
 [![CI](https://github.com/DanielDz21/triagem-forense/actions/workflows/ci.yml/badge.svg)](https://github.com/DanielDz21/triagem-forense/actions/workflows/ci.yml)
-![Versão](https://img.shields.io/badge/vers%C3%A3o-0.2.0-blue)
+![Versão](https://img.shields.io/badge/vers%C3%A3o-1.0.0-blue)
 ![Status](https://img.shields.io/badge/status-prova%20de%20conceito-orange)
+
+**Português** • [English](README.en.md) • [Início rápido em 5 minutos](docs/INICIO_RAPIDO.md) • [Playbooks por cenário](docs/PLAYBOOKS.md)
 
 [O problema](#-o-problema) •
 [Diferenciais](#-o-que-o-torna-diferente) •
@@ -60,7 +62,7 @@ Ferramentas consagradas como KAPE, Velociraptor, CyLR e UAC são excelentes para
 | 🇧🇷 **Feito em português, para quem não é especialista** | Interface, relatório, registros e um [guia passo a passo](docs/GUIA_EQUIPES.md) para equipes sem analista forense, alinhado à NIST SP 800-61, NIST SP 800-86 e ISO/IEC 27037. |
 
 <p align="center"><img src="docs/img/relatorio.png" alt="Relatório de triagem gerado após um ataque simulado em laboratório" width="820"></p>
-<p align="center"><sub>Relatório gerado pelo laboratório de validação: força bruta com login bem-sucedido, implante com binário apagado e persistências novas desde a linha de base.</sub></p>
+<p align="center"><sub>Relatório de um servidor Linux comprometido (dados de exemplo): biblioteca em <code>ld.so.preload</code>, conta com UID 0, indicador de comprometimento e implante com o binário apagado.</sub></p>
 
 ## ✨ Recursos
 
@@ -74,6 +76,9 @@ Ferramentas consagradas como KAPE, Velociraptor, CyLR e UAC são excelentes para
 | 🖧 **Coleta remota** | `triagem remoto` coleta em várias máquinas em paralelo, por SSH (Linux) e WinRM (Windows): leva o binário, coleta, traz o pacote conferindo o hash e apaga o que levou. Quem disparou fica na cadeia de custódia. Ver [docs/REMOTO.md](docs/REMOTO.md); para disparar por Ansible, PsExec, GPO ou Intune, [docs/DISPARO.md](docs/DISPARO.md). |
 | 🧮 **Consolidação entre máquinas** | `triagem consolidar` cruza as coletas de um incidente: máquinas por ordem de risco, o que é raro (existe em uma só entre as parecidas) e em quais máquinas cada indicador apareceu. |
 | 📤 **Envio do pacote** | Com `-enviar`, o pacote vai para uma URL pré-assinada (S3, MinIO, Azure Blob, GCS) ou para uma pasta de rede. Repete a tentativa quando a rede cai e confere o que chegou ao destino; a assinatura da URL nunca aparece em tela, log ou recibo. |
+| 🔄 **Exportação** | `triagem exportar` leva a linha do tempo e os achados para o Timesketch, o Elastic/OpenSearch/Wazuh (ECS 8.11), o formato `l2tcsv` do log2timeline e o bodyfile do `mactime`. A CI importa de verdade em cada um. Ver [docs/EXPORTACAO.md](docs/EXPORTACAO.md). |
+| 📄 **Relatório técnico em PDF** | Além do relatório HTML, a análise grava `relatorio_tecnico.pdf`, organizado pelas fases do NIST SP 800-86 (coleta, exame, análise e relato), com o SHA-256 de cada artefato em anexo: é o documento para anexar a laudo, chamado ou registro do incidente. |
+| 🧾 **Release verificável** | Build reproduzível (o mesmo commit gera os mesmos binários, byte a byte), SBOM CycloneDX e `SHA256SUMS` assinado em cada release com a [chave de release](docs/chave_release_publica.pem) (impressão digital `76cd:1928:36db:7c0a:71aa:463c:9043:9cf2`). Ver [docs/RELEASE.md](docs/RELEASE.md). |
 | ✅ **Verificação posterior** | O comando `verificar` recalcula os hashes e aponta qualquer arquivo alterado, removido ou acrescentado depois da coleta. |
 | 🛡️ **Resistente a adulteração local** | Só executa programas de diretórios do sistema, com `PATH` controlado. No Linux, processos e conexões são lidos direto do `/proc`, sem depender de `ps` ou `ss`, que um atacante pode ter trocado. |
 | 👻 **Detecta binários apagados** | No Linux, calcula o hash do executável de cada processo via `/proc/<pid>/exe`, o que funciona mesmo depois que o malware apagou o próprio arquivo do disco. |
@@ -83,9 +88,11 @@ Ferramentas consagradas como KAPE, Velociraptor, CyLR e UAC são excelentes para
 
 ## 🚀 Início rápido
 
+> Primeira vez? O [início rápido em 5 minutos](docs/INICIO_RAPIDO.md) leva da suspeita ao relatório sem pressupor experiência. Já sabe o tipo de incidente? Vá aos [playbooks por cenário](docs/PLAYBOOKS.md).
+
 ### 1. Obtenha o executável
 
-Baixe o binário do seu sistema na página de [Releases](../../releases) e confira o hash com o arquivo `SHA256SUMS` publicado junto:
+Baixe o binário do seu sistema na página de [Releases](../../releases) e confira o hash com o arquivo `SHA256SUMS` publicado junto (a assinatura dele e a reprodução do build estão em [docs/RELEASE.md](docs/RELEASE.md)):
 
 | Sistema | Arquivo |
 |---|---|
@@ -165,6 +172,7 @@ erro: RESULTADO: 2 divergência(s) encontrada(s)
 | `triagem coletar [opções]` | Executa a coleta no equipamento atual |
 | `triagem verificar [-chave-publica chave.pem] <pasta ou .zip>` | Confere a integridade de uma coleta e, se houver, a assinatura e o carimbo do tempo |
 | `triagem analisar [-base BASE.zip] [-ioc iocs.txt] [-yara regras.yar] [-sigma pasta] [-sem-sigma] <coleta>` | Gera relatório, linha do tempo, nota de risco e rascunho ANPD de uma coleta (o `coletar` já faz isso ao final) |
+| `triagem exportar [-formato timesketch,ecs,ecs-bulk,l2tcsv,bodyfile] [-saida pasta] <coleta>` | Exporta a linha do tempo e os achados para Timesketch, Elastic (ECS), log2timeline e `mactime` ([docs/EXPORTACAO.md](docs/EXPORTACAO.md)) |
 | `triagem interpretar [-tipo ...] [-sigma] <arquivo>...` | Lê artefatos avulsos (`.evtx`, `.pf`, hives do registro, `$UsnJrnl:$J`, `.lnk`, Jump Lists, bancos SQLite, wtmp/btmp, `audit.log`) e escreve JSON, um objeto por linha |
 | `triagem chaves -saida pasta` | Gera o par de chaves da equipe para assinar pacotes |
 | `triagem assinar -chave chave.pem [-tsa padrao] <pacote.zip>` | Assina um pacote e obtém carimbo do tempo RFC 3161 |
@@ -343,6 +351,7 @@ flowchart LR
 | 3. Sistema e contas | `docker.redes` | Redes do Docker | rapido | sim |
 | 3. Sistema e contas | `docker.volumes` | Volumes do Docker | rapido | sim |
 | 4. Persistência | `persistencia.cron` | Crontabs do sistema e de usuários | rapido |  |
+| 4. Persistência | `persistencia.cron_alvos` | Arquivos executados pelos agendamentos do cron: data, hash e, nos scripts, o conteúdo | rapido |  |
 | 4. Persistência | `persistencia.systemd_units` | Unidades systemd ativas | rapido |  |
 | 4. Persistência | `persistencia.systemd_arquivos` | Unidades systemd habilitadas | rapido |  |
 | 4. Persistência | `persistencia.systemd_timers` | Timers systemd | rapido |  |
@@ -376,7 +385,7 @@ Alguns artefatos foram escolhidos por revelarem técnicas comuns de ataque (refe
 - **Chaves Run/RunOnce, Winlogon, serviços, tarefas agendadas e assinaturas WMI**: os mecanismos de persistência mais usados no Windows (T1547, T1543, T1053, T1546.003).
 - **Exclusões do Microsoft Defender**: atacantes costumam adicionar exclusões antes de soltar o malware (T1562.001).
 - **Cache DNS e conexões com PID**: mostram comunicação com servidores de comando e controle.
-- **`ld.so.preload`, `authorized_keys`, crontabs e unidades systemd locais**: persistência e rootkits de userland no Linux (T1574.006, T1098.004, T1053.003, T1543.002).
+- **`ld.so.preload`, `authorized_keys`, crontabs (com os arquivos que eles executam e o conteúdo dos scripts) e unidades systemd locais**: persistência e rootkits de userland no Linux (T1574.006, T1098.004, T1053.003, T1543.002).
 - **Diário USN, atalhos recentes e Jump Lists**: mostram programas criados, executados e apagados e os arquivos que cada usuário abriu, inclusive em pendrives e pastas de rede (T1070.004, T1005).
 - **Histórico de navegadores** (perfil completo): cada download com URL, arquivo gravado, horário e, no Chrome e no Edge, o SHA-256 (T1105, T1204.002).
 - **wtmp, btmp, auditd, bodyfile e Docker** no Linux: logins e falhas com origem, comandos executados mesmo que o histórico do shell tenha sido apagado, datas dos arquivos de sistema para o `mactime` e contêineres privilegiados ou com a raiz da máquina montada (T1611).
@@ -412,6 +421,7 @@ SRV-WEB01_INC-2027-001_20270115T120000Z.zip.sig        ← assinatura (com -chav
 SRV-WEB01_INC-2027-001_20270115T120000Z.zip.tsr        ← carimbo do tempo (com -tsa)
 SRV-WEB01_INC-2027-001_20270115T120000Z_analise/       ← fora do pacote de evidência
 ├── relatorio.html                ← relatório de triagem
+├── relatorio_tecnico.pdf         ← relatório técnico pelas fases do NIST SP 800-86, com anexo de hashes
 ├── achados.json
 ├── linha_do_tempo.csv
 ├── execucoes.csv, arquivos_recentes.csv, usn.csv   ← Windows
@@ -577,13 +587,16 @@ git clone https://github.com/DanielDz21/triagem-forense.git
 cd triagem-forense
 
 go test ./...          # roda os testes automatizados
-./build.sh v0.1.0      # gera dist/ para Windows e Linux (amd64 e arm64) com SHA256SUMS
+./build.sh v1.0.0      # gera dist/ para Windows e Linux (amd64 e arm64), o SBOM e o SHA256SUMS
 ```
+
+O build é reproduzível: o mesmo commit gera os mesmos binários, byte a byte, em qualquer máquina. Veja [docs/RELEASE.md](docs/RELEASE.md).
 
 ### Integração contínua e releases
 
 - **CI** ([ci.yml](.github/workflows/ci.yml)): a cada push, roda os testes e executa uma coleta completa de verdade em Windows e Linux, seguida do `verificar`. O manifesto de cada coleta fica disponível como artefato da execução.
-- **Release** ([release.yml](.github/workflows/release.yml)): ao publicar uma release no GitHub (ex.: tag `v0.2.0`), os binários de todas as plataformas são compilados e anexados automaticamente, com o `SHA256SUMS`.
+- **Release** ([release.yml](.github/workflows/release.yml)): ao publicar uma release no GitHub (ex.: tag `v0.2.0`), os binários de todas as plataformas são compilados e anexados automaticamente, com o SBOM (CycloneDX) e o `SHA256SUMS` assinado com a chave de release.
+- **Interoperabilidade** ([interoperabilidade.yml](.github/workflows/interoperabilidade.yml)): importa a exportação num Timesketch, num Elasticsearch com o ECS em modo estrito e num OpenSearch, e abre o bodyfile no `mactime`.
 
 Para compilar só para o seu sistema: `go build -o triagem ./cmd/triagem`.
 
@@ -591,7 +604,7 @@ Para compilar só para o seu sistema: `go build -o triagem ./cmd/triagem`.
 
 A pasta [`lab/`](lab/) traz um laboratório completo para provar que a coleta revela técnicas reais de ataque:
 
-- **28 cenários inofensivos** que imitam técnicas do MITRE ATT&CK, 15 no Windows e 13 no Linux: chave Run, tarefa agendada, serviço, PowerShell codificado, exclusão no Defender, assinatura WMI, conta administradora nova, cron, systemd, chave SSH, processo com binário apagado, SUID, força bruta, programa executado e apagado, documento aberto, download pelo navegador, contêiner privilegiado e outros.
+- **29 cenários inofensivos** que imitam técnicas do MITRE ATT&CK, 15 no Windows e 14 no Linux: chave Run, tarefa agendada, serviço, PowerShell codificado, exclusão no Defender, assinatura WMI, conta administradora nova, cron, systemd, chave SSH, processo com binário apagado, SUID, força bruta, programa executado e apagado, documento aberto, download pelo navegador, contêiner privilegiado e outros.
 - Scripts para **simular** e para **desfazer** cada cenário (`simular.ps1`/`limpar.ps1` e `simular.sh`/`limpar.sh`).
 - O [`conferir.py`](lab/conferir.py), que lê uma coleta e mostra quais cenários aparecem e em qual arquivo está a evidência.
 - O [roteiro passo a passo](lab/ROTEIRO.md), com o ambiente, os critérios de aceitação e a planilha de métricas.
@@ -634,6 +647,9 @@ O plano completo até a v1.0.0, com o estado de cada entrega, está em [docs/PLA
 - [x] Histórico e downloads de Chrome, Edge, Brave e Firefox (leitor próprio de SQLite)
 - [x] Linux: wtmp/btmp, auditd, bodyfile para o `mactime` e inventário do Docker
 - [x] Definições de artefatos em YAML, personalizáveis pela equipe sem recompilar
+- [x] Exportação para Timesketch, Elastic (ECS), log2timeline e `mactime`
+- [x] Relatório técnico em PDF pelas fases do NIST SP 800-86
+- [x] Build reproduzível, SBOM e `SHA256SUMS` assinado nas releases
 - [ ] Assinatura de código do executável (Authenticode)
 
 ## 🎓 Contexto acadêmico

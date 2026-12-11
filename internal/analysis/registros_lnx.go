@@ -156,7 +156,8 @@ func artefatosLinux(c *Coleta) (*ArtefatosLinux, []Achado, []Evento, []string) {
 		if s.Tipo == "login com falha" {
 			fonte = "btmp"
 		}
-		linha = append(linha, Evento{Horario: s.Horario, Fonte: fonte, Tipo: s.Tipo, Descricao: resumir(desc, 300), Arquivo: s.Arquivo})
+		linha = append(linha, Evento{Horario: s.Horario, Fonte: fonte, Tipo: s.Tipo, Descricao: resumir(desc, 300), Arquivo: s.Arquivo,
+			Campos: campos("usuario", s.Usuario, "terminal", s.Terminal, "ip", s.Endereco, "origem", s.Origem, "pid", fmt.Sprint(s.PID))})
 	}
 
 	// auditd: execuções e autenticações.
@@ -181,7 +182,8 @@ func artefatosLinux(c *Coleta) (*ArtefatosLinux, []Achado, []Evento, []string) {
 				if cmd := e.Campo("", "cmd"); cmd != "" {
 					desc += ", comando " + cmd
 				}
-				linha = append(linha, Evento{Horario: e.Horario, Fonte: "auditd", Tipo: "autenticação ou conta", Descricao: resumir(desc, 400), Arquivo: arq})
+				linha = append(linha, Evento{Horario: e.Horario, Fonte: "auditd", Tipo: "autenticação ou conta", Descricao: resumir(desc, 400), Arquivo: arq,
+					Campos: campos("usuario", e.Campo("", "acct"), "ip", e.Campo("", "addr"), "caminho", e.Campo("", "exe"), "resultado", e.Campo("", "res"), "acao", tipo)})
 				return nil
 			}
 			if e.Campo("SYSCALL", "syscall") != "59" && e.Campo("SYSCALL", "syscall") != "322" && e.Campo("EXECVE", "argc") == "" {
@@ -199,7 +201,8 @@ func artefatosLinux(c *Coleta) (*ArtefatosLinux, []Achado, []Evento, []string) {
 			if pp, ok := casar(padroesCmdLinux, x.Comando); ok {
 				suspeitos++
 				linha = append(linha, Evento{Horario: x.Horario, Fonte: "auditd", Tipo: "comando suspeito", Descricao: resumir(x.Comando, 400), Arquivo: arq,
-					Destaque: true, Nivel: min(pp.sev, Alta).String()})
+					Destaque: true, Nivel: min(pp.sev, Alta).String(),
+					Campos: campos("comando", x.Comando, "caminho", x.Programa, "pid", x.PID, "ppid", x.PPID, "uid", x.UID, "auid", x.AUID, "terminal", x.Terminal, "tecnica", pp.tecnica)})
 				if suspeitos <= 40 {
 					as = append(as, novo("lnx.auditd.comando", min(pp.sev, Alta), pp.categoria, pp.tecnica, "Comando suspeito registrado pelo auditd: "+resumir(x.Comando, 70),
 						"O log de auditoria do kernel registrou a execução de um comando que indica "+pp.motivo+". Diferente do histórico do shell, este registro não pode ser apagado pelo usuário comum e traz a conta do login original (auid).",

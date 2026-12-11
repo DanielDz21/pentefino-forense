@@ -86,7 +86,8 @@ func regrasSigma(c *Coleta, conj *sigma.Conjunto) ([]Achado, []Evento, ResumoSig
 				}
 				if len(linha) < 5000 && nivelSigma[r.Nivel] >= Media {
 					linha = append(linha, Evento{Horario: e.Horario, Fonte: "Sigma", Tipo: "detecção " + nivelSigma[r.Nivel].String(),
-						Descricao: r.Titulo + " | " + resumir(resumoEvento(&e), 300), Arquivo: arq, Destaque: true, Nivel: nivelSigma[r.Nivel].String()})
+						Descricao: r.Titulo + " | " + resumir(resumoEvento(&e), 300), Arquivo: arq, Destaque: true, Nivel: nivelSigma[r.Nivel].String(),
+						Campos: campos("regra", r.Titulo, "regra_id", r.ID, "maquina", e.Computador)})
 				}
 			})
 			return nil
