@@ -1,4 +1,4 @@
-$ triagem listar -so linux -perfil rapido
+$ bemtevi listar -so linux -perfil rapido
 10  sistema.host                   rapido       Identificação do host, relógio e interfaces
 10  processos.proc                 rapido       Processos lidos de /proc, com hash do executável
 10  processos.ps                   rapido       Árvore de processos (ps)

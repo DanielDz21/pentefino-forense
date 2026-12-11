@@ -1,6 +1,6 @@
 #!/bin/sh
 # Sobe N máquinas de laboratório (contêineres com SSH) para testar o
-# "triagem remoto" e grava a lista de alvos e a chave em lab/remoto/tmp/.
+# "bemtevi remoto" e grava a lista de alvos e a chave em lab/remoto/tmp/.
 #
 #   lab/remoto/subir.sh 5        sobe triagem-alvo-1..5 nas portas 2201..2205
 #   lab/remoto/subir.sh parar    remove as máquinas

@@ -14,7 +14,7 @@ import (
 	"time"
 	"unicode/utf16"
 
-	"github.com/DanielDz21/triagem-forense/internal/artefatos/lnk"
+	"github.com/DanielDz21/bemtevi-forense/internal/artefatos/lnk"
 )
 
 // Item é uma entrada do DestList de uma Jump List automática.

@@ -106,7 +106,7 @@ func LinhaDoTempo(c *Coleta, achados []Achado) []Evento {
 		}
 	}
 	// coleta em si, para referência
-	add(c.Manifest.Started, "triagem-forense", "início da coleta", "caso "+c.Manifest.CaseID+" por "+c.Manifest.Examiner, "manifesto.json")
+	add(c.Manifest.Started, "bemtevi-forense", "início da coleta", "caso "+c.Manifest.CaseID+" por "+c.Manifest.Examiner, "manifesto.json")
 	sort.SliceStable(ev, func(i, j int) bool { return ev[i].Horario.Before(ev[j].Horario) })
 	return ev
 }

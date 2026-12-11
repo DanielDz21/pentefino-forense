@@ -36,8 +36,8 @@ var ErrLimite = errors.New("limite de consultas do serviço atingido")
 // Variáveis de ambiente com a chave de cada serviço. A chave não vai em
 // argumento de linha de comando, que fica no histórico e na lista de processos.
 const (
-	VarVirusTotal    = "TRIAGEM_VT_CHAVE"
-	VarMalwareBazaar = "TRIAGEM_MB_CHAVE"
+	VarVirusTotal    = "BEMTEVI_VT_CHAVE"
+	VarMalwareBazaar = "BEMTEVI_MB_CHAVE"
 )
 
 // Nova devolve a fonte pedida, com a chave lida do ambiente.

@@ -1,7 +1,7 @@
 <#
 .SYNOPSIS
   Simula, de forma INOFENSIVA, técnicas de ataque comuns em Windows para validar
-  se a coleta do triagem-forense as revela.
+  se a coleta do bemtevi-forense as revela.
 
 .DESCRIPTION
   Todos os rastros levam o marcador TriagemLab / TRIAGEM-LAB. Nenhum cenário baixa

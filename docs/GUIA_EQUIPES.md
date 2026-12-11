@@ -1,16 +1,16 @@
 # Guia de triagem para equipes sem analista forense
 
-Este guia é para equipes de TI pequenas e médias, que não têm especialista em forense mas precisam responder bem a um incidente. Ele diz **o que fazer, em que ordem e por quê**, usando o triagem-forense e seguindo as boas práticas da NIST SP 800-86, da NIST SP 800-61 e da ISO/IEC 27037.
+Este guia é para equipes de TI pequenas e médias, que não têm especialista em forense mas precisam responder bem a um incidente. Ele diz **o que fazer, em que ordem e por quê**, usando o Bem-te-vi Forense e seguindo as boas práticas da NIST SP 800-86, da NIST SP 800-61 e da ISO/IEC 27037.
 
 > Regra de ouro: **colete antes de limpar.** Reiniciar, passar o antivírus ou formatar destrói justamente o que mostra como o ataque aconteceu e se dados foram acessados.
 
 ## Antes do incidente (30 minutos, uma vez)
 
-1. **Prepare o kit de resposta**: um pendrive de 64 GB ou mais com o executável do triagem-forense para Windows e Linux (da página de [Releases](../../../releases)), este guia impresso e um formulário de cadeia de custódia em branco.
-2. **Gere a chave da equipe**: `triagem chaves -saida chaves/`. Guarde a chave privada em local seguro e anote a impressão digital. Veja [ASSINATURA.md](ASSINATURA.md).
+1. **Prepare o kit de resposta**: um pendrive de 64 GB ou mais com o executável do Bem-te-vi Forense para Windows e Linux (da página de [Releases](../../../releases)), este guia impresso e um formulário de cadeia de custódia em branco.
+2. **Gere a chave da equipe**: `bemtevi chaves -saida chaves/`. Guarde a chave privada em local seguro e anote a impressão digital. Veja [ASSINATURA.md](ASSINATURA.md).
 3. **Faça linhas de base** das máquinas críticas (servidores, controladores de domínio, estações da diretoria e do financeiro), com a máquina saudável:
    ```
-   triagem coletar -caso BASE-<nome> -responsavel "<seu nome>" -perfil completo -saida <pasta segura>
+   bemtevi coletar -caso BASE-<nome> -responsavel "<seu nome>" -perfil completo -saida <pasta segura>
    ```
    Repita a cada grande mudança (atualização de sistema, instalação de software). Na hora do incidente, o relatório vai mostrar **só o que mudou**.
 4. **Combine quem decide**: quem pode mandar isolar uma máquina, quem fala com a diretoria e quem é o encarregado de dados (DPO) para a LGPD.
@@ -30,7 +30,7 @@ Coloque o [WinPmem](https://github.com/Velocidex/WinPmem) (Windows) ou o [AVML](
 Abra o PowerShell **como administrador** (Windows) ou use `sudo` (Linux) e grave **no pendrive**:
 
 ```powershell
-E:\triagem_windows_amd64.exe coletar -caso INC-2027-001 -responsavel "Seu Nome" -perfil rapido -saida E:\coletas -base E:\bases\BASE-SRV01.zip
+E:\bemtevi_windows_amd64.exe coletar -caso INC-2027-001 -responsavel "Seu Nome" -perfil rapido -saida E:\coletas -base E:\bases\BASE-SRV01.zip
 ```
 
 - Use `-perfil rapido` para decidir rápido (minutos) e `-perfil completo` quando o incidente estiver confirmado.
@@ -47,7 +47,7 @@ Abra `..._analise/relatorio.html` em qualquer navegador (funciona sem internet).
 | **Nenhum indício relevante** | Não garante que está limpo. Se o alerta original for forte, faça a coleta completa e peça apoio especializado. |
 
 ### 6. Preserve e comunique
-- Assine o pacote (`triagem assinar`) e guarde `.zip`, `.sha256`, `.sig` e `.tsr` em dois lugares.
+- Assine o pacote (`bemtevi assinar`) e guarde `.zip`, `.sha256`, `.sig` e `.tsr` em dois lugares.
 - Se houver chance de **dados pessoais** envolvidos, entregue ao encarregado o arquivo `comunicado_anpd_rascunho.html`. O prazo para comunicar a ANPD é de **3 dias úteis** a partir do conhecimento de que dados pessoais foram afetados (Resolução CD/ANPD nº 15/2024).
 
 ## Depois do incidente

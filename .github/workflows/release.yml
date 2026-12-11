@@ -23,18 +23,18 @@ jobs:
         env:
           CHAVE_RELEASE: ${{ secrets.CHAVE_RELEASE }}
         run: |
-          # A chave privada (gerada com "triagem chaves") fica no segredo CHAVE_RELEASE
+          # A chave privada (gerada com "bemtevi chaves") fica no segredo CHAVE_RELEASE
           # do repositório; a pública está em docs/chave_release_publica.pem.
           if [ -z "$CHAVE_RELEASE" ]; then
             echo "::warning::segredo CHAVE_RELEASE ausente: a release sai sem SHA256SUMS.sig (ver docs/RELEASE.md)"
             exit 0
           fi
           umask 077 && printf '%s\n' "$CHAVE_RELEASE" > "$RUNNER_TEMP/chave.pem"
-          go build -o "$RUNNER_TEMP/triagem" ./cmd/triagem
-          "$RUNNER_TEMP/triagem" assinar -chave "$RUNNER_TEMP/chave.pem" -responsavel "release ${{ github.event.release.tag_name }}" -tsa padrao dist/SHA256SUMS
+          go build -o "$RUNNER_TEMP/bemtevi" ./cmd/bemtevi
+          "$RUNNER_TEMP/bemtevi" assinar -chave "$RUNNER_TEMP/chave.pem" -responsavel "release ${{ github.event.release.tag_name }}" -tsa padrao dist/SHA256SUMS
           rm -f "$RUNNER_TEMP/chave.pem"
           if [ -f docs/chave_release_publica.pem ]; then
-            "$RUNNER_TEMP/triagem" verificar -chave-publica docs/chave_release_publica.pem dist/SHA256SUMS
+            "$RUNNER_TEMP/bemtevi" verificar -chave-publica docs/chave_release_publica.pem dist/SHA256SUMS
           fi
       - name: Anexar binários, SBOM e somas à release
         env:

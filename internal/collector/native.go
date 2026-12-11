@@ -17,7 +17,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/DanielDz21/triagem-forense/internal/evidence"
+	"github.com/DanielDz21/bemtevi-forense/internal/evidence"
 )
 
 // hostInfo registra a identificação básica do equipamento e o relógio local,

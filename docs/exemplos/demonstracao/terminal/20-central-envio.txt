@@ -1,0 +1,7 @@
+$ bemtevi enviar -http 'http://127.0.0.1:8443/receber/{arquivo}?token=<token>' coletas/srv-web01_INC-2027-001_20261211T221019Z.zip | sed 's/token=[A-Za-z0-9_-]*/token=<token>/g'
+enviando 3 arquivo(s) para http://127.0.0.1:8443/receber/%7Barquivo%7D
+enviado: srv-web01_INC-2027-001_20261211T221019Z.zip -> http://127.0.0.1:8443/receber/srv-web01_INC-2027-001_20261211T221019Z.zip (87630 bytes, 1 tentativa(s)); o destino devolveu o mesmo MD5 do arquivo (ETag)
+enviado: srv-web01_INC-2027-001_20261211T221019Z.zip.sha256 -> http://127.0.0.1:8443/receber/srv-web01_INC-2027-001_20261211T221019Z.zip.sha256 (110 bytes, 1 tentativa(s)); o destino devolveu o mesmo MD5 do arquivo (ETag)
+enviado: srv-web01_INC-2027-001_20261211T221019Z.zip.sig -> http://127.0.0.1:8443/receber/srv-web01_INC-2027-001_20261211T221019Z.zip.sig (635 bytes, 1 tentativa(s)); o destino devolveu o mesmo MD5 do arquivo (ETag)
+recibo do envio: coletas/srv-web01_INC-2027-001_20261211T221019Z.zip.envio.json
+[código de saída: 0]

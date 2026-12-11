@@ -1,6 +1,6 @@
-$ triagem verificar -chave-publica chaves/assinatura/triagem_chave_publica.pem coletas/srv-web01_INC-2027-001_20261211T185001Z.zip
-pacote: hash confere com srv-web01_INC-2027-001_20261211T185001Z.zip.sha256
-assinatura: válida, feita pela chave informada (3a83:eb89:4f75:fc72:eba9:6f64:b37b:1899) em 2026-12-11T18:50:01Z
-caso INC-2027-001 | host srv-web01 | coleta 2026-12-11T18:50:01Z | 60 arquivos conferidos
+$ bemtevi verificar -chave-publica chaves/assinatura/bemtevi_chave_publica.pem coletas/srv-web01_INC-2027-001_20261211T221019Z.zip
+pacote: hash confere com srv-web01_INC-2027-001_20261211T221019Z.zip.sha256
+assinatura: válida, feita pela chave informada (d604:e059:db05:b473:8b50:32fb:7434:7071) em 2026-12-11T22:10:19Z
+caso INC-2027-001 | host srv-web01 | coleta 2026-12-11T22:10:19Z | 60 arquivos conferidos
 RESULTADO: íntegro, todos os hashes conferem
 [código de saída: 0]

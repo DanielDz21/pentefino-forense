@@ -13,7 +13,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/DanielDz21/triagem-forense/internal/artefatos/evtx"
+	"github.com/DanielDz21/bemtevi-forense/internal/artefatos/evtx"
 )
 
 // Pacote embutido: seleção de regras do SigmaHQ (Detection Rule License 1.1),

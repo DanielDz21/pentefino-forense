@@ -1,16 +1,16 @@
 # Envio do pacote
 
 Tirar o pacote do equipamento investigado é parte da coleta: quanto menos
-tempo a evidência fica na máquina suspeita, melhor. O `triagem` envia o pacote
+tempo a evidência fica na máquina suspeita, melhor. O `bemtevi` envia o pacote
 de duas formas, ao final da coleta (`coletar -enviar`) ou depois
-(`triagem enviar`).
+(`bemtevi enviar`).
 
 ```bash
 # ao final da coleta
-triagem coletar -caso INC-2027-001 -responsavel "Ana" -cifrar chave_publica.txt -enviar "<destino>"
+bemtevi coletar -caso INC-2027-001 -responsavel "Ana" -cifrar chave_publica.txt -enviar "<destino>"
 
 # um pacote já coletado
-triagem enviar "<destino>" coletas/PACOTE.zip.age
+bemtevi enviar "<destino>" coletas/PACOTE.zip.age
 ```
 
 Se o envio falhar, o pacote continua onde foi gravado e o comando termina
@@ -27,11 +27,11 @@ armazenamento, só essa URL.
 python3 lab/s3_lab.py url casos/INC-2027-001/PACOTE.zip.age
 
 # Azure Blob: SAS do contêiner com permissão de criar/gravar; {arquivo} vira o nome de cada arquivo
-triagem enviar "https://conta.blob.core.windows.net/coletas/{arquivo}?sv=...&sig=..." PACOTE.zip.age
+bemtevi enviar "https://conta.blob.core.windows.net/coletas/{arquivo}?sv=...&sig=..." PACOTE.zip.age
 ```
 
-- A URL de S3 e de GCS vale para **um objeto**: o `triagem` manda o pacote e avisa que o `.sha256`, a assinatura e o carimbo ficaram ao lado dele. Quando o destino aceita vários nomes com a mesma autorização (SAS de contêiner do Azure, servidor da equipe), ponha `{arquivo}` no caminho e todos os arquivos do pacote são enviados.
-- O envio é um `PUT` com `Content-MD5`: o próprio armazenamento recusa um corpo que chegou diferente. Quando ele devolve o MD5 como `ETag` (S3, MinIO, SeaweedFS), o `triagem` compara com o do arquivo.
+- A URL de S3 e de GCS vale para **um objeto**: o `bemtevi` manda o pacote e avisa que o `.sha256`, a assinatura e o carimbo ficaram ao lado dele. Quando o destino aceita vários nomes com a mesma autorização (SAS de contêiner do Azure, servidor da equipe), ponha `{arquivo}` no caminho e todos os arquivos do pacote são enviados.
+- O envio é um `PUT` com `Content-MD5`: o próprio armazenamento recusa um corpo que chegou diferente. Quando ele devolve o MD5 como `ETag` (S3, MinIO, SeaweedFS), o `bemtevi` compara com o do arquivo.
 - Falha de rede, resposta 5xx, 408 ou 429: nova tentativa, com espera que dobra (2 s, 4 s, ... até 1 minuto), 8 vezes por padrão (`-tentativas`). Resposta 4xx (URL vencida, assinatura errada): erro imediato, sem repetir.
 - Só `https://`. Um destino `http://` é recusado, a menos que se peça `-http` (`-enviar-http` no `coletar`), o que só faz sentido em laboratório.
 - A parte da URL depois do `?` (a assinatura) não aparece na tela, no log nem no recibo.
@@ -40,8 +40,8 @@ triagem enviar "https://conta.blob.core.windows.net/coletas/{arquivo}?sv=...&sig
 ## Pasta de rede
 
 ```bash
-triagem enviar \\servidor\coletas\INC-2027-001 PACOTE.zip.age      # Windows
-triagem enviar /mnt/coletas/INC-2027-001 PACOTE.zip.age            # Linux
+bemtevi enviar \\servidor\coletas\INC-2027-001 PACOTE.zip.age      # Windows
+bemtevi enviar /mnt/coletas/INC-2027-001 PACOTE.zip.age            # Linux
 ```
 
 Copia o pacote e os arquivos que o acompanham com um nome provisório, relê

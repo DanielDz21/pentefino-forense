@@ -9,7 +9,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/DanielDz21/triagem-forense/internal/evidence"
+	"github.com/DanielDz21/bemtevi-forense/internal/evidence"
 )
 
 const vssCriarPS = `$r = Invoke-CimMethod -ClassName Win32_ShadowCopy -MethodName Create -Arguments @{Volume=($env:SystemDrive + '\'); Context='ClientAccessible'}

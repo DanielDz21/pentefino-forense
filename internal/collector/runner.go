@@ -12,7 +12,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/DanielDz21/triagem-forense/internal/evidence"
+	"github.com/DanielDz21/bemtevi-forense/internal/evidence"
 )
 
 // Logger recebe mensagens de progresso (console e coleta.log).

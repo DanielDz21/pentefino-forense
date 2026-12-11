@@ -6,7 +6,7 @@ import (
 	"os"
 	"strings"
 
-	"github.com/DanielDz21/triagem-forense/internal/analysis"
+	"github.com/DanielDz21/bemtevi-forense/internal/analysis"
 )
 
 // Opções que controlam falso positivo: exceções da equipe, hashes conhecidos
@@ -19,10 +19,10 @@ type flagsFalsoPositivo struct {
 func registrarFalsoPositivo(fs *flag.FlagSet, comRede bool) *flagsFalsoPositivo {
 	f := &flagsFalsoPositivo{
 		excecoes: fs.String("excecoes", "", "arquivo de exceções da equipe (.yaml): achados já investigados e aceitos, que saem da nota de risco e ficam listados à parte; formato em docs/REPUTACAO.md"),
-		bons:     fs.String("hashes-bons", "", "arquivo ou pasta (*.txt) com SHA-256 de arquivos conhecidos da equipe; achado só com arquivos conhecidos desce um nível (gere com \"triagem hashes -de\")"),
+		bons:     fs.String("hashes-bons", "", "arquivo ou pasta (*.txt) com SHA-256 de arquivos conhecidos da equipe; achado só com arquivos conhecidos desce um nível (gere com \"bemtevi hashes -de\")"),
 	}
 	if comRede {
-		f.reputacao = fs.String("reputacao", "", "consulta os hashes dos achados num serviço: virustotal ou malwarebazaar. Envia só o hash, nunca o arquivo; a chave vem da variável TRIAGEM_VT_CHAVE ou TRIAGEM_MB_CHAVE")
+		f.reputacao = fs.String("reputacao", "", "consulta os hashes dos achados num serviço: virustotal ou malwarebazaar. Envia só o hash, nunca o arquivo; a chave vem da variável BEMTEVI_VT_CHAVE ou BEMTEVI_MB_CHAVE")
 		f.cache = fs.String("reputacao-cache", "", "arquivo de cache das consultas (padrão: pasta de cache do usuário)")
 		f.max = fs.Int("reputacao-max", 50, "máximo de consultas ao serviço por análise")
 	}
@@ -101,7 +101,7 @@ func cmdHashes(args []string) error {
 		return err
 	}
 	var b strings.Builder
-	fmt.Fprintf(&b, "# Hashes conhecidos (SHA-256), gerados por \"triagem hashes\" a partir de %s\n", *de)
+	fmt.Fprintf(&b, "# Hashes conhecidos (SHA-256), gerados por \"bemtevi hashes\" a partir de %s\n", *de)
 	b.WriteString("# Só use coleta de máquina sabidamente limpa: o que entra aqui tem a prioridade reduzida nas análises.\n")
 	for _, h := range hs {
 		b.WriteString(h + "\n")

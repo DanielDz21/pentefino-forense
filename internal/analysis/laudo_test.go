@@ -39,11 +39,11 @@ func TestRelatorioTecnicoPDF(t *testing.T) {
 	if !bytes.Equal(pdf, b2.Bytes()) {
 		t.Error("duas gerações do mesmo relatório diferem")
 	}
-	if p := os.Getenv("TRIAGEM_PDF_TESTE"); p != "" {
+	if p := os.Getenv("BEMTEVI_PDF_TESTE"); p != "" {
 		os.WriteFile(p, pdf, 0o644)
 	}
 	out := t.TempDir()
-	if p := os.Getenv("TRIAGEM_SAIDA_TESTE"); p != "" { // para olhar os arquivos gerados
+	if p := os.Getenv("BEMTEVI_SAIDA_TESTE"); p != "" { // para olhar os arquivos gerados
 		out = p
 	}
 	gerados, err := r.Gravar(out, dir)

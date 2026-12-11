@@ -31,7 +31,7 @@ blockquote{border-left:4px solid var(--media);margin:12px 0;padding:6px 14px;bac
 li.chk{list-style:none;margin-left:-20px}
 .selo{max-width:860px;margin:0 auto;padding:16px 24px 12px;color:var(--marca)}
 @media print{.escala{display:none}}
-</style></head><body><div class="selo marca">` + marcaSVG + `triagem-forense</div><div class="escala"></div><div class="doc">`)
+</style></head><body><div class="selo marca">` + marcaSVG + `bemtevi-forense</div><div class="escala"></div><div class="doc">`)
 	linhas := strings.Split(md, "\n")
 	emLista, emTabela := false, false
 	fecha := func() {

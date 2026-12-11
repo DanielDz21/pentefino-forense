@@ -1,5 +1,5 @@
 horario_utc,tipo,navegador,usuario,perfil,url,titulo,destino,bytes,estado,origem,sha256,sinalizado,fim_utc,arquivo
-2026-12-11T18:40:01Z,visita,Firefox,labtriagem,triagem-lab.default,https://www.example.org/,Exemplo,,0,,,,,,arquivos/home/labtriagem/.mozilla/firefox/triagem-lab.default/places.sqlite
-2026-12-11T18:49:31Z,visita,Firefox,labtriagem,triagem-lab.default,https://triagem-lab.example.com/baixar,TRIAGEM-LAB baixar ferramenta,,0,,,,,,arquivos/home/labtriagem/.mozilla/firefox/triagem-lab.default/places.sqlite
-2026-12-11T18:50:01Z,visita,Firefox,labtriagem,triagem-lab.default,https://triagem-lab.example.com/ferramenta-lab.exe,ferramenta-lab.exe,,0,,,,,,arquivos/home/labtriagem/.mozilla/firefox/triagem-lab.default/places.sqlite
-2026-12-11T18:50:01Z,download,Firefox,labtriagem,triagem-lab.default,https://triagem-lab.example.com/ferramenta-lab.exe,ferramenta-lab.exe,/home/labtriagem/Downloads/ferramenta-lab.sh,4096,concluído,,,,2026-12-11T18:50:03Z,arquivos/home/labtriagem/.mozilla/firefox/triagem-lab.default/places.sqlite
+2026-12-11T22:00:18Z,visita,Firefox,labtriagem,triagem-lab.default,https://www.example.org/,Exemplo,,0,,,,,,arquivos/home/labtriagem/.mozilla/firefox/triagem-lab.default/places.sqlite
+2026-12-11T22:09:48Z,visita,Firefox,labtriagem,triagem-lab.default,https://triagem-lab.example.com/baixar,TRIAGEM-LAB baixar ferramenta,,0,,,,,,arquivos/home/labtriagem/.mozilla/firefox/triagem-lab.default/places.sqlite
+2026-12-11T22:10:18Z,visita,Firefox,labtriagem,triagem-lab.default,https://triagem-lab.example.com/ferramenta-lab.exe,ferramenta-lab.exe,,0,,,,,,arquivos/home/labtriagem/.mozilla/firefox/triagem-lab.default/places.sqlite
+2026-12-11T22:10:18Z,download,Firefox,labtriagem,triagem-lab.default,https://triagem-lab.example.com/ferramenta-lab.exe,ferramenta-lab.exe,/home/labtriagem/Downloads/ferramenta-lab.sh,4096,concluído,,,,2026-12-11T22:10:20Z,arquivos/home/labtriagem/.mozilla/firefox/triagem-lab.default/places.sqlite

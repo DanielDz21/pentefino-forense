@@ -1,14 +1,14 @@
 {
-  "ferramenta": "triagem-forense v1.0.0-dev",
-  "gerado_em_utc": "2026-12-11T18:50:02.15109218Z",
+  "ferramenta": "bemtevi-forense v1.0.0-dev",
+  "gerado_em_utc": "2026-12-11T22:10:19.729218039Z",
   "maquinas": [
     {
       "posicao": 1,
       "host": "srv-arquivos01",
       "sistema": "linux",
       "caso": "INC-2027-002",
-      "coleta_utc": "2026-12-11T18:50:02.050221167Z",
-      "pacote": "coletas/srv-arquivos01_INC-2027-002_20261211T185002Z.zip",
+      "coleta_utc": "2026-12-11T22:10:19.647262189Z",
+      "pacote": "coletas/srv-arquivos01_INC-2027-002_20261211T221019Z.zip",
       "integridade_ok": true,
       "risco": {
         "pontuacao": 70,
@@ -44,8 +44,8 @@
       "host": "srv-web01",
       "sistema": "linux",
       "caso": "INC-2027-001",
-      "coleta_utc": "2026-12-11T18:50:01.417668595Z",
-      "pacote": "coletas/srv-web01_INC-2027-001_20261211T185001Z.zip",
+      "coleta_utc": "2026-12-11T22:10:19.127389731Z",
+      "pacote": "coletas/srv-web01_INC-2027-001_20261211T221019Z.zip",
       "integridade_ok": true,
       "risco": {
         "pontuacao": 70,

@@ -3,7 +3,7 @@
   [pulou] L2 systemd não está em uso nesta máquina
   [ok]    L3 chave adicionada a /root/.ssh/authorized_keys
   [pulou] L4 não foi possível manter o processo em execução
-  [ok]    L5 serviço escutando em 127.0.0.1:4444 (PID 2631)
+  [ok]    L5 serviço escutando em 127.0.0.1:4444 (PID 2632)
   [ok]    L6 conta labtriagem criada (bloqueada para login) e adicionada a sudo/wheel
   [ok]    L7 arquivo /tmp/.triagem-lab/payload.sh
   [ok]    L8 binário SUID /var/tmp/triagem-lab-suid

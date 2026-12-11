@@ -34,39 +34,39 @@ jobs:
       - name: Coleta de fumaça (perfil completo)
         shell: bash
         run: |
-          go build -o triagem${{ runner.os == 'Windows' && '.exe' || '' }} ./cmd/triagem
+          go build -o bemtevi${{ runner.os == 'Windows' && '.exe' || '' }} ./cmd/bemtevi
           mkdir -p saida
-          ./triagem chaves -saida chaves
+          ./bemtevi chaves -saida chaves
           SUDO=""; [ "$RUNNER_OS" = "Linux" ] && SUDO="sudo"
-          $SUDO ./triagem coletar -caso CI-${{ github.run_number }} -responsavel "GitHub Actions" -perfil completo -saida saida \
-            -chave chaves/triagem_chave_privada.pem -tsa padrao
+          $SUDO ./bemtevi coletar -caso CI-${{ github.run_number }} -responsavel "GitHub Actions" -perfil completo -saida saida \
+            -chave chaves/bemtevi_chave_privada.pem -tsa padrao
           [ -n "$SUDO" ] && sudo chown -R "$(id -u):$(id -g)" saida
-          ./triagem verificar -chave-publica chaves/triagem_chave_publica.pem saida/*.zip
+          ./bemtevi verificar -chave-publica chaves/bemtevi_chave_publica.pem saida/*.zip
           test -f saida/*.zip.sig && test -f saida/*.zip.tsr
           test -f saida/*_analise/relatorio.html && test -f saida/*_analise/comunicado_anpd_rascunho.html
       - name: Assistente de coleta responde às perguntas e entrega o relatório
         shell: bash
         run: |
           # Sem terminal e sem argumentos, vale a ajuda (código 2), e não o assistente.
-          ./triagem < /dev/null > /dev/null 2>&1 && { echo "sem terminal deveria mostrar a ajuda e sair com erro"; exit 1; }
+          ./bemtevi < /dev/null > /dev/null 2>&1 && { echo "sem terminal deveria mostrar a ajuda e sair com erro"; exit 1; }
           # Respostas: 6 = "não sei" (perfil rápido), nome, caso (padrão), pasta (padrão da opção).
-          printf '6\nGitHub Actions\n\n' | ./triagem assistente -saida assistente -sem-elevar -sem-abrir | tee assistente.txt
+          printf '6\nGitHub Actions\n\n' | ./bemtevi assistente -saida assistente -sem-elevar -sem-abrir | tee assistente.txt
           grep -q "O que aconteceu?" assistente.txt
           grep -q "Coleta concluída" assistente.txt
           grep -q "Resultado da triagem automática" assistente.txt
           ls assistente/*.zip assistente/*_analise/relatorio.html
-          ./triagem verificar assistente/*.zip
+          ./bemtevi verificar assistente/*.zip
 
       - name: Central recebe por HTTP, analisa e põe pacote adulterado em quarentena (Linux)
         if: runner.os == 'Linux'
         run: |
-          TOKEN=$(./triagem central -novo-token)
+          TOKEN=$(./bemtevi central -novo-token)
           echo "$TOKEN ci" > tokens-central.txt
-          ./triagem central -pasta central -escutar 127.0.0.1:8446 -token-arquivo tokens-central.txt -painel -espera 2s -intervalo 2s > central.log 2>&1 &
+          ./bemtevi central -pasta central -escutar 127.0.0.1:8446 -token-arquivo tokens-central.txt -painel -espera 2s -intervalo 2s > central.log 2>&1 &
           CENTRAL=$!
           for i in $(seq 30); do curl -sf http://127.0.0.1:8446/saude > /dev/null && break; sleep 1; done
           DEST="http://127.0.0.1:8446/receber/{arquivo}?token=$TOKEN"
-          ./triagem coletar -caso CENTRAL -responsavel "GitHub Actions" -saida para-central -analisar=false -silencioso -enviar "$DEST" -enviar-http
+          ./bemtevi coletar -caso CENTRAL -responsavel "GitHub Actions" -saida para-central -analisar=false -silencioso -enviar "$DEST" -enviar-http
           for i in $(seq 60); do grep -q '"resultado":"analisado"' central/estado.jsonl 2>/dev/null && break; sleep 2; done
           grep -q '"resultado":"analisado"' central/estado.jsonl
           ls central/saida/*_analise/relatorio.html central/saida/index.html
@@ -77,7 +77,7 @@ jobs:
           cp para-central/*.zip adulterado_CASO_20270101T000000Z.zip
           printf 'X' | dd of=adulterado_CASO_20270101T000000Z.zip bs=1 seek=2000 conv=notrunc 2> /dev/null
           sed "s/  .*/  adulterado_CASO_20270101T000000Z.zip/" para-central/*.zip.sha256 > adulterado_CASO_20270101T000000Z.zip.sha256
-          ./triagem enviar -http "$DEST" adulterado_CASO_20270101T000000Z.zip
+          ./bemtevi enviar -http "$DEST" adulterado_CASO_20270101T000000Z.zip
           for i in $(seq 60); do grep -q '"resultado":"quarentena"' central/estado.jsonl && break; sleep 2; done
           grep -q '"resultado":"quarentena"' central/estado.jsonl
           ls central/quarentena/*/MOTIVO.txt
@@ -87,16 +87,16 @@ jobs:
       - name: Pacote cifrado só abre com a chave privada
         shell: bash
         run: |
-          ./triagem chaves -cifragem -saida chaves
-          ./triagem chaves -cifragem -saida outra
-          ./triagem coletar -caso CIFRA-${{ github.run_number }} -responsavel "GitHub Actions" -perfil volateis -saida cifrada \
-            -chave chaves/triagem_chave_privada.pem -cifrar chaves/triagem_cifra_chave_publica.txt
+          ./bemtevi chaves -cifragem -saida chaves
+          ./bemtevi chaves -cifragem -saida outra
+          ./bemtevi coletar -caso CIFRA-${{ github.run_number }} -responsavel "GitHub Actions" -perfil volateis -saida cifrada \
+            -chave chaves/bemtevi_chave_privada.pem -cifrar chaves/bemtevi_cifra_chave_publica.txt
           # nada em claro sobra: nem a pasta da coleta, nem o .zip, nem o relatório
           test "$(ls cifrada | grep -cv -e '\.zip\.age$' -e '\.zip\.age\.sha256$' -e '\.zip\.sha256$' -e '\.zip\.sig$')" = 0
-          if ./triagem verificar cifrada/*.zip.age; then echo "verificar deveria recusar o pacote cifrado"; exit 1; fi
-          if ./triagem decifrar -chave outra/triagem_cifra_chave_privada.txt -saida errada cifrada/*.zip.age; then echo "abriu com a chave errada"; exit 1; fi
-          ./triagem decifrar -chave chaves/triagem_cifra_chave_privada.txt -saida aberta cifrada/*.zip.age
-          ./triagem verificar -chave-publica chaves/triagem_chave_publica.pem aberta/*.zip
+          if ./bemtevi verificar cifrada/*.zip.age; then echo "verificar deveria recusar o pacote cifrado"; exit 1; fi
+          if ./bemtevi decifrar -chave outra/bemtevi_cifra_chave_privada.txt -saida errada cifrada/*.zip.age; then echo "abriu com a chave errada"; exit 1; fi
+          ./bemtevi decifrar -chave chaves/bemtevi_cifra_chave_privada.txt -saida aberta cifrada/*.zip.age
+          ./bemtevi verificar -chave-publica chaves/bemtevi_chave_publica.pem aberta/*.zip
       - name: Envio para armazenamento S3 com URL pré-assinada, com queda do servidor (Linux)
         if: runner.os == 'Linux'
         env:
@@ -104,7 +104,7 @@ jobs:
           AWS_SECRET_ACCESS_KEY: triagem-lab-segredo
         run: |
           pip install -q boto3
-          echo '{"identities":[{"name":"triagem","credentials":[{"accessKey":"triagem-lab","secretKey":"triagem-lab-segredo"}],"actions":["Admin","Read","Write","List","Tagging"]}]}' > s3.json
+          echo '{"identities":[{"name":"bemtevi","credentials":[{"accessKey":"triagem-lab","secretKey":"triagem-lab-segredo"}],"actions":["Admin","Read","Write","List","Tagging"]}]}' > s3.json
           docker run -d --name s3 -p 127.0.0.1:8333:8333 -v "$PWD/s3.json:/etc/s3.json:ro" chrislusf/seaweedfs:latest server -s3 -s3.config=/etc/s3.json
           for i in $(seq 1 60); do curl -s -o /dev/null --max-time 2 http://127.0.0.1:8333/ && break; sleep 2; done
           python lab/s3_lab.py criar
@@ -113,27 +113,27 @@ jobs:
           url=$(python lab/s3_lab.py url casos/pacote.zip.age)
           docker stop s3
           (sleep 9; docker start s3) &
-          ./triagem enviar -http "$url" "$pacote"
+          ./bemtevi enviar -http "$url" "$pacote"
           wait
           test "$(python lab/s3_lab.py sha256 casos/pacote.zip.age)" = "$(sha256sum "$pacote" | cut -c1-64)"
           test -f "$pacote.envio.json"
           # 2) URL com a assinatura alterada é recusada pelo servidor, sem repetir
-          if ./triagem enviar -http "${url}0" "$pacote"; then echo "URL adulterada foi aceita"; exit 1; fi
+          if ./bemtevi enviar -http "${url}0" "$pacote"; then echo "URL adulterada foi aceita"; exit 1; fi
           # 3) sem -http, um destino sem TLS é recusado antes de enviar qualquer coisa
-          if ./triagem enviar "$url" "$pacote"; then echo "http sem TLS foi aceito"; exit 1; fi
+          if ./bemtevi enviar "$url" "$pacote"; then echo "http sem TLS foi aceito"; exit 1; fi
           # 4) pasta de rede: o pacote e os arquivos que o acompanham, relidos e conferidos
-          ./triagem enviar "$PWD/rede/caso" "$pacote"
+          ./bemtevi enviar "$PWD/rede/caso" "$pacote"
           (cd cifrada && for f in *; do case "$f" in *.envio.json) ;; *) cmp "$f" "../rede/caso/$f" ;; esac; done)
       - name: Coleta remota por SSH em 5 máquinas, sem sobrar nada nelas (Linux)
         if: runner.os == 'Linux'
         run: |
           lab/remoto/subir.sh 5
-          ./triagem remoto -caso REMOTO-${{ github.run_number }} -responsavel "GitHub Actions" -perfil volateis -sudo \
+          ./bemtevi remoto -caso REMOTO-${{ github.run_number }} -responsavel "GitHub Actions" -perfil volateis -sudo \
             -alvos lab/remoto/tmp/alvos.txt -chave-ssh lab/remoto/tmp/chave -hosts-conhecidos lab/remoto/tmp/known_hosts -aceitar-chave-nova \
-            -chave chaves/triagem_chave_privada.pem -saida remota
+            -chave chaves/bemtevi_chave_privada.pem -saida remota
           test "$(ls remota/*/*.zip | wc -l)" = 5
           for z in remota/*/*.zip; do
-            ./triagem verificar -chave-publica chaves/triagem_chave_publica.pem "$z" | tail -1
+            ./bemtevi verificar -chave-publica chaves/bemtevi_chave_publica.pem "$z" | tail -1
             unzip -p "$z" '*cadeia_de_custodia.txt' | grep -q "Disparo remoto:.*GitHub Actions.*por ssh, como analista"
           done
           # nenhuma máquina ficou com o binário, a pasta temporária ou processo do coletor
@@ -146,9 +146,9 @@ jobs:
           docker exec triagem-alvo-3 sha256sum /tmp/.triagem-lab/payload.sh | cut -c1-64 > iocs.txt
           docker exec triagem-alvo-3 rm /tmp/simular.sh
           inicio=$(date +%s)
-          ./triagem remoto -caso FROTA-${{ github.run_number }} -responsavel "GitHub Actions" -perfil completo -sudo \
+          ./bemtevi remoto -caso FROTA-${{ github.run_number }} -responsavel "GitHub Actions" -perfil completo -sudo \
             -alvos lab/remoto/tmp/alvos.txt -chave-ssh lab/remoto/tmp/chave -hosts-conhecidos lab/remoto/tmp/known_hosts -saida frota
-          ./triagem consolidar -ioc iocs.txt frota
+          ./bemtevi consolidar -ioc iocs.txt frota
           echo "coleta em 5 máquinas e consolidação em $(( $(date +%s) - inicio )) s"
           python3 - <<'PY'
           import json
@@ -169,19 +169,19 @@ jobs:
           # o mesmo disparo pelo playbook Ansible do guia (docs/DISPARO.md)
           for i in 1 2 3 4 5; do echo "alvo-$i ansible_host=127.0.0.1 ansible_port=$((2200 + i)) ansible_user=analista"; done > inventario.ini
           ANSIBLE_SSH_ARGS="-o UserKnownHostsFile=lab/remoto/tmp/known_hosts" ansible-playbook -i inventario.ini --private-key lab/remoto/tmp/chave \
-            lab/disparo/triagem.yml -e caso=ANSIBLE-${{ github.run_number }} -e responsavel="GitHub Actions" -e perfil=volateis \
-            -e binario="$PWD/triagem" -e destino="$PWD/por-ansible"
+            lab/disparo/bemtevi.yml -e caso=ANSIBLE-${{ github.run_number }} -e responsavel="GitHub Actions" -e perfil=volateis \
+            -e binario="$PWD/bemtevi" -e destino="$PWD/por-ansible"
           test "$(ls por-ansible/*/*.zip | wc -l)" = 5
           for z in por-ansible/*/*.zip; do
-            ./triagem verificar "$z" | tail -1
+            ./bemtevi verificar "$z" | tail -1
             unzip -p "$z" '*cadeia_de_custodia.txt' | grep -q "Disparo remoto:.*por Ansible"
           done
           for i in 1 2 3 4 5; do
-            test -z "$(docker exec triagem-alvo-$i sh -c 'find /var/tmp /tmp -maxdepth 1 -name ".triagem-*" ! -name ".triagem-lab" 2>/dev/null; pgrep -x triagem')"
+            test -z "$(docker exec triagem-alvo-$i sh -c 'find /var/tmp /tmp -maxdepth 1 -name ".bemtevi-*" ! -name ".triagem-lab" 2>/dev/null; pgrep -x triagem')"
           done
           # chave de máquina que mudou é recusada; a coleta segue nas outras e o comando sai com erro
           docker exec triagem-alvo-5 sh -c 'rm /etc/ssh/ssh_host_* && ssh-keygen -A >/dev/null' && docker restart triagem-alvo-5 && sleep 3
-          if ./triagem remoto -caso REMOTO-B -responsavel "GitHub Actions" -perfil volateis -alvos lab/remoto/tmp/alvos.txt \
+          if ./bemtevi remoto -caso REMOTO-B -responsavel "GitHub Actions" -perfil volateis -alvos lab/remoto/tmp/alvos.txt \
             -chave-ssh lab/remoto/tmp/chave -hosts-conhecidos lab/remoto/tmp/known_hosts -saida remota2 > remoto2.log; then echo "chave trocada foi aceita"; exit 1; fi
           grep -q "CHAVE DA MÁQUINA MUDOU" remoto2.log
           test "$(ls remota2/*/*.zip | wc -l)" = 4
@@ -199,31 +199,31 @@ jobs:
           Get-ChildItem WSMan:\localhost\Listener | Where-Object { $_.Keys -contains "Transport=HTTPS" } | Remove-Item -Recurse -Force
           New-Item -Path WSMan:\localhost\Listener -Transport HTTPS -Address * -CertificateThumbPrint $cert.Thumbprint -Force | Out-Null
           $impressao = ([BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash($cert.RawData)) -replace '-', '').ToLower()
-          $env:TRIAGEM_SENHA = $senha
+          $env:BEMTEVI_SENHA = $senha
           # sem a impressão, o certificado autoassinado é recusado
-          ./triagem remoto -caso WINRM-A -responsavel "GitHub Actions" -perfil volateis -saida remota0 winrm://triagemlab@localhost
+          ./bemtevi remoto -caso WINRM-A -responsavel "GitHub Actions" -perfil volateis -saida remota0 winrm://triagemlab@localhost
           if ($LASTEXITCODE -eq 0) { throw "certificado não validado foi aceito" }
-          ./triagem remoto -caso WINRM-${{ github.run_number }} -responsavel "GitHub Actions" -perfil volateis -winrm-impressao $impressao -saida remota winrm://triagemlab@localhost
+          ./bemtevi remoto -caso WINRM-${{ github.run_number }} -responsavel "GitHub Actions" -perfil volateis -winrm-impressao $impressao -saida remota winrm://triagemlab@localhost
           if ($LASTEXITCODE -ne 0) { throw "a coleta remota por WinRM falhou" }
           $zip = Get-ChildItem remota\localhost\*.zip
-          ./triagem verificar $zip.FullName
+          ./bemtevi verificar $zip.FullName
           if ($LASTEXITCODE -ne 0) { throw "pacote não íntegro" }
           Expand-Archive $zip.FullName -DestinationPath aberto-winrm
           $custodia = Get-ChildItem aberto-winrm -Recurse -Filter cadeia_de_custodia.txt | Get-Content -Raw
           if ($custodia -notmatch "Disparo remoto:.*por winrm, como triagemlab") { throw "custódia sem o disparo remoto" }
           if ($custodia -notmatch "Privilégio administrativo:\s+sim") { throw "a coleta remota não rodou como administrador" }
-          if (Get-ChildItem "$env:SystemRoot\Temp" -Filter "triagem-*" -ErrorAction SilentlyContinue) { throw "sobrou pasta temporária" }
-          if (Get-Process triagem -ErrorAction SilentlyContinue | Where-Object { $_.Id -ne $PID -and $_.SessionId -eq 0 }) { throw "sobrou processo do coletor" }
+          if (Get-ChildItem "$env:SystemRoot\Temp" -Filter "bemtevi-*" -ErrorAction SilentlyContinue) { throw "sobrou pasta temporária" }
+          if (Get-Process bemtevi -ErrorAction SilentlyContinue | Where-Object { $_.Id -ne $PID -and $_.SessionId -eq 0 }) { throw "sobrou processo do coletor" }
           # senha errada é recusada
-          $env:TRIAGEM_SENHA = "errada"
-          ./triagem remoto -caso WINRM-B -responsavel "GitHub Actions" -perfil volateis -winrm-impressao $impressao -saida remota3 winrm://triagemlab@localhost
+          $env:BEMTEVI_SENHA = "errada"
+          ./bemtevi remoto -caso WINRM-B -responsavel "GitHub Actions" -perfil volateis -winrm-impressao $impressao -saida remota3 winrm://triagemlab@localhost
           if ($LASTEXITCODE -eq 0) { throw "senha errada foi aceita" }
           exit 0
       - name: O pacote cifrado abre com a ferramenta age (Linux)
         if: runner.os == 'Linux'
         run: |
           sudo apt-get install -y -qq age
-          age --decrypt -i chaves/triagem_cifra_chave_privada.txt -o pelo-age.zip cifrada/*.zip.age
+          age --decrypt -i chaves/bemtevi_cifra_chave_privada.txt -o pelo-age.zip cifrada/*.zip.age
           cmp pelo-age.zip aberta/*.zip
       - name: Conferir $MFT e arquivos bloqueados (Windows)
         if: runner.os == 'Windows'
@@ -294,31 +294,31 @@ jobs:
           echo "os dois builds são idênticos"
           cp dist/SHA256SUMS somas.txt
           # o binário não leva caminho local nem dados do git
-          ! grep -a -q -F -e "$GITHUB_WORKSPACE" -e "$(pwd)" -e "outra pasta" dist/triagem_linux_amd64 "$copia/dist/triagem_linux_amd64"
-          ! go version -m dist/triagem_linux_amd64 | grep -q vcs
+          ! grep -a -q -F -e "$GITHUB_WORKSPACE" -e "$(pwd)" -e "outra pasta" dist/bemtevi_linux_amd64 "$copia/dist/bemtevi_linux_amd64"
+          ! go version -m dist/bemtevi_linux_amd64 | grep -q vcs
           # versão diferente tem de mudar o hash (a comparação não é vazia)
           SAIDA=outra ./build.sh v0.0.1-ci >/dev/null && ! diff -q dist/SHA256SUMS outra/SHA256SUMS >/dev/null
       - name: SBOM válido (CycloneDX 1.5) e completo (Linux)
         if: runner.os == 'Linux'
         run: |
-          docker run --rm -v "$PWD/dist:/d:ro" cyclonedx/cyclonedx-cli:0.27.2 validate --input-file /d/triagem-forense.cdx.json --input-format json --input-version v1_5 --fail-on-errors
+          docker run --rm -v "$PWD/dist:/d:ro" cyclonedx/cyclonedx-cli:0.27.2 validate --input-file /d/bemtevi-forense.cdx.json --input-format json --input-version v1_5 --fail-on-errors
           # todo módulo do go.mod que entra no binário está no SBOM, com a versão do go.sum
-          go version -m dist/triagem_linux_amd64 dist/triagem_windows_amd64.exe | awk '$1=="dep"{print $2"@"$3}' | sort -u > deps.txt
+          go version -m dist/bemtevi_linux_amd64 dist/bemtevi_windows_amd64.exe | awk '$1=="dep"{print $2"@"$3}' | sort -u > deps.txt
           test -s deps.txt
-          while read -r d; do grep -q "\"pkg:golang/$d\"" dist/triagem-forense.cdx.json || { echo "fora do SBOM: $d"; exit 1; }; done < deps.txt
-          grep -q '"SigmaHQ rules' dist/triagem-forense.cdx.json
+          while read -r d; do grep -q "\"pkg:golang/$d\"" dist/bemtevi-forense.cdx.json || { echo "fora do SBOM: $d"; exit 1; }; done < deps.txt
+          grep -q '"SigmaHQ rules' dist/bemtevi-forense.cdx.json
           echo "SBOM: $(wc -l < deps.txt) módulos, biblioteca padrão e regras Sigma"
       - name: SHA256SUMS assinado, e a adulteração é recusada (Linux)
         if: runner.os == 'Linux'
         run: |
-          go build -o triagem ./cmd/triagem
-          ./triagem chaves -saida chaves && ./triagem chaves -saida outra-chave
-          ./triagem assinar -chave chaves/triagem_chave_privada.pem -responsavel "release de teste" dist/SHA256SUMS
-          ./triagem verificar -chave-publica chaves/triagem_chave_publica.pem dist/SHA256SUMS
+          go build -o bemtevi ./cmd/bemtevi
+          ./bemtevi chaves -saida chaves && ./bemtevi chaves -saida outra-chave
+          ./bemtevi assinar -chave chaves/bemtevi_chave_privada.pem -responsavel "release de teste" dist/SHA256SUMS
+          ./bemtevi verificar -chave-publica chaves/bemtevi_chave_publica.pem dist/SHA256SUMS
           (cd dist && sha256sum -c SHA256SUMS)
-          if ./triagem verificar -chave-publica outra-chave/triagem_chave_publica.pem dist/SHA256SUMS; then echo "aceitou a chave errada"; exit 1; fi
-          echo "0000  triagem_linux_amd64" >> dist/SHA256SUMS
-          if ./triagem verificar -chave-publica chaves/triagem_chave_publica.pem dist/SHA256SUMS; then echo "aceitou o arquivo adulterado"; exit 1; fi
+          if ./bemtevi verificar -chave-publica outra-chave/bemtevi_chave_publica.pem dist/SHA256SUMS; then echo "aceitou a chave errada"; exit 1; fi
+          echo "0000  bemtevi_linux_amd64" >> dist/SHA256SUMS
+          if ./bemtevi verificar -chave-publica chaves/bemtevi_chave_publica.pem dist/SHA256SUMS; then echo "aceitou o arquivo adulterado"; exit 1; fi
       - uses: actions/upload-artifact@v4
         with:
           name: somas-${{ matrix.os }}

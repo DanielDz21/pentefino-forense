@@ -1,6 +1,6 @@
 #!/bin/sh
 # Simula, de forma INOFENSIVA, técnicas de ataque comuns em Linux para validar
-# se a coleta do triagem-forense as revela. Todos os rastros levam o marcador
+# se a coleta do bemtevi-forense as revela. Todos os rastros levam o marcador
 # TRIAGEM-LAB / triagem-lab. Desfaça tudo com limpar.sh (ou reverta o snapshot).
 #
 # Uso (somente em VM de laboratório, como root):

@@ -5,7 +5,7 @@ import (
 	"context"
 	"testing"
 
-	"github.com/DanielDz21/triagem-forense/internal/artefatos/mft"
+	"github.com/DanielDz21/bemtevi-forense/internal/artefatos/mft"
 )
 
 // A árvore de diretórios montada a partir da $MFT extraída precisa dar, para

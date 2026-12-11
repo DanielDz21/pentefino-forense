@@ -23,11 +23,11 @@ def main():
         if faltam:
             sys.exit(f"{faltam} linha(s) sem o campo obrigatório {campo}")
     api = client.TimesketchApi(servidor, usuario, senha)
-    sketch = api.create_sketch("triagem-forense", "Importação de teste da exportação do triagem-forense")
+    sketch = api.create_sketch("bemtevi-forense", "Importação de teste da exportação do bemtevi-forense")
     with importer.ImportStreamer() as fluxo:
         fluxo.set_sketch(sketch)
-        fluxo.set_timeline_name("triagem")
-        fluxo.set_provider("triagem-forense")
+        fluxo.set_timeline_name("bemtevi")
+        fluxo.set_provider("bemtevi-forense")
         fluxo.add_file(arquivo)
         linha_do_tempo = fluxo.timeline
     estado = "?"

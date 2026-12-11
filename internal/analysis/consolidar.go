@@ -93,7 +93,7 @@ func Consolidar(caminhos []string, op Opcoes, versao, saida string, progresso fu
 	if progresso == nil {
 		progresso = func(string, ...any) {}
 	}
-	cons := &Consolidado{Ferramenta: "triagem-forense " + versao, GeradoEm: time.Now().UTC()}
+	cons := &Consolidado{Ferramenta: "bemtevi-forense " + versao, GeradoEm: time.Now().UTC()}
 	type maquina struct {
 		rotulo string
 		so     string
@@ -357,7 +357,7 @@ td a{color:inherit}
 @media print{header{background:none;color:#000}.marca{color:#000}}
 </style></head><body>
 <header><div class="topo">
-  <div class="marca">` + marcaSVG + `triagem-forense</div>
+  <div class="marca">` + marcaSVG + `bemtevi-forense</div>
   <h1>Consolidado da triagem</h1>
   <dl class="ficha"><div><dt>Máquinas</dt><dd>{{.Total}}</dd></div><div><dt>Gerado em</dt><dd>{{data .C.GeradoEm}}</dd></div><div><dt>Ferramenta</dt><dd>{{.C.Ferramenta}}</dd></div></dl>
 </div></header><div class="escala"></div>

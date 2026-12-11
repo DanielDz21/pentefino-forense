@@ -6,10 +6,10 @@ aprovada, um programa proibido, uma conta que não deveria existir), escreve uma
 regra em YAML, sem mexer no código.
 
 ```sh
-triagem regras -validar minhas-regras/                    # confere as regras
-triagem regras -validar minhas-regras/ -testar coleta.zip # mostra o que achariam
-triagem analisar -regras minhas-regras/ coleta.zip        # entram no relatório
-triagem coletar  -regras minhas-regras/ -caso ... -responsavel ...
+bemtevi regras -validar minhas-regras/                    # confere as regras
+bemtevi regras -validar minhas-regras/ -testar coleta.zip # mostra o que achariam
+bemtevi analisar -regras minhas-regras/ coleta.zip        # entram no relatório
+bemtevi coletar  -regras minhas-regras/ -caso ... -responsavel ...
 ```
 
 As regras rodam sobre o **pacote da coleta**, nunca sobre a máquina. Os

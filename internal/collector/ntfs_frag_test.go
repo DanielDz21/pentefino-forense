@@ -13,7 +13,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/DanielDz21/triagem-forense/internal/evidence"
+	"github.com/DanielDz21/bemtevi-forense/internal/evidence"
 )
 
 // imagemFragmentada abre o volume de teste gerado por testdata/ntfs/gerar.sh:

@@ -6,7 +6,7 @@ de cada entrega.
 
 ## O que é
 
-`triagem-forense` é um coletor e analisador de triagem forense para endpoints
+`bemtevi-forense` é um coletor e analisador de triagem forense para endpoints
 Windows e Linux: binário único em Go, sem instalação, que coleta por ordem de
 volatilidade, sela o pacote (SHA-256, manifesto, cadeia de custódia, assinatura
 Ed25519, carimbo do tempo RFC 3161) e analisa o pacote (EVTX, Prefetch,
@@ -40,7 +40,7 @@ fim deste arquivo).
 ## Comandos
 
 ```sh
-go build -o triagem ./cmd/triagem   # binário local
+go build -o bemtevi ./cmd/bemtevi   # binário local
 ./build.sh v1.0.0                   # binários de release em dist/ + SBOM + SHA256SUMS (build reproduzível)
 gofmt -l .                          # precisa sair vazio (a CI confere)
 go vet ./...
@@ -49,7 +49,7 @@ go test ./internal/collector -run Referencia -atualizar   # depois de mudar defi
 go test ./internal/artefatos/evtx -fuzz FuzzChunk -fuzztime 60s   # fuzzing dos leitores
 ```
 
-Subcomandos: `assistente` (o que abre com duplo clique, sem argumentos; `cmd/triagem/assistente*.go`), `coletar`, `verificar`, `listar` (`-so windows -markdown` gera a
+Subcomandos: `assistente` (o que abre com duplo clique, sem argumentos; `cmd/bemtevi/assistente*.go`), `coletar`, `verificar`, `listar` (`-so windows -markdown` gera a
 tabela de docs/DESENHO.md), `analisar`, `interpretar` (artefato solto para
 JSON lines), `exportar`, `chaves`, `assinar`, `decifrar`, `enviar`, `remoto`, `consolidar`, `central`, `regras`, `excecoes`, `hashes`, `definicoes`, `perfis`, `versao`.
 
@@ -57,13 +57,13 @@ JSON lines), `exportar`, `chaves`, `assinar`, `decifrar`, `enviar`, `remoto`, `c
 
 | Caminho | Papel |
 |---|---|
-| `cmd/triagem/` | CLI (`main.go`, `interpretar.go`) |
-| `definicoes/perfis.yaml` | Perfis de coleta por cenário (ransomware, vazamento, conta-comprometida, servidor-web, volateis), com perguntas e cenários do lab; `internal/collector/perfis.go`; docs/PERFIS.md é gerado por `triagem perfis -markdown` |
+| `cmd/bemtevi/` | CLI (`main.go`, `interpretar.go`) |
+| `definicoes/perfis.yaml` | Perfis de coleta por cenário (ransomware, vazamento, conta-comprometida, servidor-web, volateis), com perguntas e cenários do lab; `internal/collector/perfis.go`; docs/PERFIS.md é gerado por `bemtevi perfis -markdown` |
 | `definicoes/{windows,linux}/N-fase.yaml` | Artefatos coletados, um arquivo por fase de volatilidade; embutidos no binário (`embed.go`), sobrescrevíveis com `-definicoes`. Formato em docs/DEFINICOES.md |
 | `internal/collector/` | Execução da coleta, leitor NTFS bruto (`ntfs*.go`), VSS, limites |
 | `internal/evidence/` | Manifesto, hashes, cadeia de custódia, pacote .zip |
 | `internal/assinatura/` | Ed25519 e carimbo do tempo RFC 3161 |
-| `internal/remoto/` | `triagem remoto`: disparo por SSH (`ssh.go`) e WinRM (`winrm.go`, `ntlm.go`), comandos por sistema (`plataforma.go`), orquestração e relatório (`remoto.go`); máquinas de laboratório em `lab/remoto/` |
+| `internal/remoto/` | `bemtevi remoto`: disparo por SSH (`ssh.go`) e WinRM (`winrm.go`, `ntlm.go`), comandos por sistema (`plataforma.go`), orquestração e relatório (`remoto.go`); máquinas de laboratório em `lab/remoto/` |
 | `internal/envio/` | Envio do pacote por PUT em URL pré-assinada ou cópia para pasta de rede, com retentativa, conferência e recibo (`coletar -enviar`, `enviar`) |
 | `internal/cifra/` | Pacote cifrado no formato age (`coletar -cifrar`, `decifrar`, `chaves -cifragem`) |
 | `internal/artefatos/evtx/` | Leitor EVTX próprio (BinXML) |
@@ -76,17 +76,17 @@ JSON lines), `exportar`, `chaves`, `assinar`, `decifrar`, `enviar`, `remoto`, `c
 | `internal/artefatos/cron/` | Linhas de crontab e anacrontab: separa o agendamento do comando e aponta os arquivos executados. Usado pelo coletor nativo `alvos_cron` (`persistencia/cron_alvos.jsonl`) e pelas regras `lnx.persistencia.cron_caminho` e `cron_script` |
 | `internal/sigma/` | Motor Sigma; `regras/sigmahq.zip` embutido (2.080 regras, DRL 1.1; `gerar_pacote.go` regenera; o zip tem exceção no .gitignore) |
 | `internal/analysis/` | Análise do pacote: regras próprias Win/Linux, Sigma, IOC/YARA, linha de base, linha do tempo, risco, relatório HTML, rascunho ANPD |
-| `internal/analysis/exportar.go` | `triagem exportar`: Timesketch, ECS (8.11), l2tcsv e bodyfile (no Windows, da `$MFT`); docs/EXPORTACAO.md |
+| `internal/analysis/exportar.go` | `bemtevi exportar`: Timesketch, ECS (8.11), l2tcsv e bodyfile (no Windows, da `$MFT`); docs/EXPORTACAO.md |
 | `internal/analysis/laudo.go`, `internal/pdf/` | `relatorio_tecnico.pdf` pelas fases do NIST SP 800-86; gerador de PDF próprio (fontes padrão, WinAnsi) |
 | `cmd/sbom/` | SBOM CycloneDX lido dos binários; usado pelo `build.sh`. Módulo novo precisa de licença registrada nele e no NOTICE |
 | `internal/collector/raiz.go` | `coletar -raiz`: coleta de disco montado. Todo caminho passa por `resolverNaRaiz` (link absoluto ou `..` nunca sai do disco); `Env.Globs`/`Env.NoDisco` são o que os coletores nativos de arquivo usam. docs/DISCO_E_AMOSTRAS.md |
-| `cmd/triagem/amostras.go` | `coletar -amostras`: pacote cifrado com os arquivos de `Achado.Arquivos` (regra nova que conhece o arquivo suspeito deve chamar `.arq(caminho)`) |
-| `internal/central/` | `triagem central`: esteira por pacote (`central.go`: hash, decifrar, selo, assinatura, analisar, estado em `estado.jsonl`, quarentena), recebimento por HTTP e painel (`http.go`), webhook (`aviso.go`), índice (`indice.go`). Regras: nada recebido é executado, amostras nunca são decifradas, aviso sem evidência. docs/CENTRAL.md |
+| `cmd/bemtevi/amostras.go` | `coletar -amostras`: pacote cifrado com os arquivos de `Achado.Arquivos` (regra nova que conhece o arquivo suspeito deve chamar `.arq(caminho)`) |
+| `internal/central/` | `bemtevi central`: esteira por pacote (`central.go`: hash, decifrar, selo, assinatura, analisar, estado em `estado.jsonl`, quarentena), recebimento por HTTP e painel (`http.go`), webhook (`aviso.go`), índice (`indice.go`). Regras: nada recebido é executado, amostras nunca são decifradas, aviso sem evidência. docs/CENTRAL.md |
 | `internal/analysis/excecoes.go`, `hashes.go`, `internal/reputacao/` | Controle de falso positivo: exceções da equipe (`-excecoes`; o achado aceito nunca some, vai para `Resultado.Aceitos`), hashes conhecidos (`-hashes-bons`) e reputação online só com o hash (`-reputacao`, nunca na coleta). docs/REPUTACAO.md |
-| `internal/analysis/regras_equipe.go` | Regras de achado da equipe em YAML (`-regras`, `triagem regras -validar/-testar`); formato em docs/REGRAS.md, exemplo em docs/exemplos/regras (usado nos testes e no laboratório) |
+| `internal/analysis/regras_equipe.go` | Regras de achado da equipe em YAML (`-regras`, `bemtevi regras -validar/-testar`); formato em docs/REGRAS.md, exemplo em docs/exemplos/regras (usado nos testes e no laboratório) |
 | `internal/analysis/historia.go` | História do incidente: achados em ordem de data e por etapa do ataque (técnica ATT&CK → etapa), lacunas e providências. Não cria achado; só reorganiza. Regra: falar em indício, nunca em certeza |
 | `internal/analysis/estilo.go` | Identidade visual dos HTML (relatório, consolidado, rascunho ANPD): CSS e marca compartilhados. Regra: leve, só fontes do sistema, sem imagem, biblioteca, sombra ou animação |
-| `internal/analysis/consolidar.go` | `triagem consolidar`: ranking por risco, raridade entre máquinas e IOC por máquina |
+| `internal/analysis/consolidar.go` | `bemtevi consolidar`: ranking por risco, raridade entre máquinas e IOC por máquina |
 | `lab/` | Laboratório: `simular`/`limpar` com 15 cenários Windows e 14 Linux (W14 e L10 a L12 opcionais: pedem Python, Docker ou auditd), `conferir.py`, `conferir_ez.py` (desempata tamanho com o disco e, se ele não servir, com o dado bruto da `$MFT`), `despejar_mft.py` (atributos brutos de um arquivo na `$MFT`), `conferir_auditd.py`, `gerar_historico.py`, ROTEIRO.md |
 | `docs/` | MANUAL (documento completo, com capturas em `docs/img/manual` geradas por `docs/exemplos/demonstracao/rodar.sh`; refazer as capturas quando a saída de um comando ou o relatório mudar), DESENHO (arquitetura), ANALISE, DEFINICOES, ASSINATURA, GUIA_EQUIPES, INICIO_RAPIDO, PLAYBOOKS, EXPORTACAO, RELEASE, PLANO; `README.en.md` na raiz (manter em dia com o README) |
 
@@ -134,7 +134,7 @@ O `ci.yml` também prova o build reproduzível (dois builds em pastas diferentes
   máquina de desenvolvimento.
 - Pendências do mantenedor: rodar o roteiro `lab/ROTEIRO.md` numa VM Windows
   10/11 (inclui WinPmem e conferência do NTFS com FTK Imager); repetir a Fase 3
-  fora da CI: `triagem remoto` em 4 a 5 VMs (SSH e WinRM, inclusive conta de
+  fora da CI: `bemtevi remoto` em 4 a 5 VMs (SSH e WinRM, inclusive conta de
   domínio), envio a um armazenamento S3 real e as receitas de PsExec, GPO e
   Intune de docs/DISPARO.md (o MinIO comunitário deixou de distribuir binários;
   a CI usa o SeaweedFS).

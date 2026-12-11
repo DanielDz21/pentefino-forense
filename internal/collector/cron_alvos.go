@@ -13,8 +13,8 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/DanielDz21/triagem-forense/internal/artefatos/cron"
-	"github.com/DanielDz21/triagem-forense/internal/evidence"
+	"github.com/DanielDz21/bemtevi-forense/internal/artefatos/cron"
+	"github.com/DanielDz21/bemtevi-forense/internal/evidence"
 )
 
 // limiteConteudoCron é o maior script cujo texto entra na coleta. Acima

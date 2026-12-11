@@ -1,6 +1,6 @@
 # Roteiro do laboratório de validação
 
-Este roteiro valida, em ambiente controlado, se o **triagem-forense** revela as técnicas de ataque mais comuns em endpoints Windows e Linux. Ele corresponde à ação 3 do plano de ação (5W2H) do Processo 1 do Projeto de Aplicação, "validar o coletor em laboratório", e produz as métricas e evidências usadas no relatório.
+Este roteiro valida, em ambiente controlado, se o **Bem-te-vi Forense** revela as técnicas de ataque mais comuns em endpoints Windows e Linux. Ele corresponde à ação 3 do plano de ação (5W2H) do Processo 1 do Projeto de Aplicação, "validar o coletor em laboratório", e produz as métricas e evidências usadas no relatório.
 
 > [!CAUTION]
 > Os scripts **alteram o sistema** (criam contas, serviços, tarefas e chaves de registro). Use somente em **máquinas virtuais de laboratório**, isoladas da rede corporativa e com snapshot. Nenhum cenário executa código malicioso: os scripts só deixam os vestígios que um atacante deixaria.
@@ -78,7 +78,7 @@ Repita para cada VM. Anote os tempos e resultados na planilha da seção 6.
 **Preparação**
 1. Instale o sistema, aplique as atualizações e desligue a VM.
 2. Tire o snapshot **"limpo"**.
-3. Ligue a VM e copie para o disco de coleta: o executável do triagem-forense (da [release](https://github.com/DanielDz21/triagem-forense/releases)) e a pasta `lab/`.
+3. Ligue a VM e copie para o disco de coleta: o executável do Bem-te-vi Forense (da [release](https://github.com/DanielDz21/bemtevi-forense/releases)) e a pasta `lab/`.
 4. Confira o hash do executável com o `SHA256SUMS` da release.
 
 **Linha de base**
@@ -86,11 +86,11 @@ Repita para cada VM. Anote os tempos e resultados na planilha da seção 6.
 5. Rode a coleta antes de simular qualquer coisa:
    ```powershell
    # Windows (PowerShell como administrador)
-   E:\triagem_windows_amd64.exe coletar -caso LAB-BASE -responsavel "Daniel" -perfil completo -saida E:\coletas
+   E:\bemtevi_windows_amd64.exe coletar -caso LAB-BASE -responsavel "Daniel" -perfil completo -saida E:\coletas
    ```
    ```bash
    # Linux
-   sudo /mnt/coleta/triagem_linux_amd64 coletar -caso LAB-BASE -responsavel "Daniel" -perfil completo -saida /mnt/coleta/coletas
+   sudo /mnt/coleta/bemtevi_linux_amd64 coletar -caso LAB-BASE -responsavel "Daniel" -perfil completo -saida /mnt/coleta/coletas
    ```
 
 **Simulação e coleta**
@@ -109,7 +109,7 @@ Repita para cada VM. Anote os tempos e resultados na planilha da seção 6.
 
 9. Verifique a integridade das três coletas:
    ```bash
-   triagem verificar coletas/<pacote>.zip
+   bemtevi verificar coletas/<pacote>.zip
    ```
 10. Confira os cenários:
     ```bash
@@ -117,7 +117,7 @@ Repita para cada VM. Anote os tempos e resultados na planilha da seção 6.
     python3 lab/conferir.py coletas/<LAB-RAPIDO>.zip
     python3 lab/conferir.py coletas/<LAB-COMPLETO>.zip --markdown > resultado.md
     ```
-11. **Teste de adulteração:** extraia a coleta completa, altere uma linha de qualquer arquivo e rode `triagem verificar` na pasta. O resultado deve acusar `hash divergente`.
+11. **Teste de adulteração:** extraia a coleta completa, altere uma linha de qualquer arquivo e rode `bemtevi verificar` na pasta. O resultado deve acusar `hash divergente`.
 
 ## 5. Critérios de aceitação
 

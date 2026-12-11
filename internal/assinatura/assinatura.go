@@ -17,12 +17,12 @@ import (
 	"path/filepath"
 	"time"
 
-	"github.com/DanielDz21/triagem-forense/internal/evidence"
+	"github.com/DanielDz21/bemtevi-forense/internal/evidence"
 )
 
 const (
-	ArquivoPrivada = "triagem_chave_privada.pem"
-	ArquivoPublica = "triagem_chave_publica.pem"
+	ArquivoPrivada = "bemtevi_chave_privada.pem"
+	ArquivoPublica = "bemtevi_chave_publica.pem"
 )
 
 // Assinatura é o conteúdo do arquivo <pacote>.sig.
@@ -133,7 +133,7 @@ func LerPublica(p string) (ed25519.PublicKey, error) {
 
 // mensagem é o que efetivamente se assina: vincula nome, tamanho e hash do pacote.
 func mensagem(a *Assinatura) []byte {
-	return []byte(fmt.Sprintf("triagem-forense/assinatura/v1\narquivo=%s\ntamanho=%d\nsha256=%s\n", a.Arquivo, a.Tamanho, a.SHA256))
+	return []byte(fmt.Sprintf("bemtevi-forense/assinatura/v1\narquivo=%s\ntamanho=%d\nsha256=%s\n", a.Arquivo, a.Tamanho, a.SHA256))
 }
 
 // Assinar assina o pacote e grava <pacote>.sig. Se tsa não for vazio, também
@@ -144,7 +144,7 @@ func Assinar(pacote string, priv ed25519.PrivateKey, responsavel, tsa string) (*
 		return nil, err
 	}
 	pub := priv.Public().(ed25519.PublicKey)
-	a := &Assinatura{Formato: "triagem-forense/assinatura/v1", Arquivo: filepath.Base(pacote), SHA256: sum, Tamanho: n,
+	a := &Assinatura{Formato: "bemtevi-forense/assinatura/v1", Arquivo: filepath.Base(pacote), SHA256: sum, Tamanho: n,
 		Algoritmo: "Ed25519", ChavePublica: base64.StdEncoding.EncodeToString(pub), ImpressaoChave: ImpressaoDigital(pub),
 		Responsavel: responsavel, AssinadoEm: time.Now().UTC()}
 	a.Assinatura = base64.StdEncoding.EncodeToString(ed25519.Sign(priv, mensagem(a)))

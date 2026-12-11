@@ -1,4 +1,4 @@
-// Package analysis lê uma coleta do triagem-forense e produz achados,
+// Package analysis lê uma coleta do bemtevi-forense e produz achados,
 // comparação com a linha de base, linha do tempo e relatórios.
 package analysis
 
@@ -14,7 +14,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/DanielDz21/triagem-forense/internal/evidence"
+	"github.com/DanielDz21/bemtevi-forense/internal/evidence"
 )
 
 // Coleta dá acesso de leitura a uma coleta (pasta ou .zip).
@@ -176,7 +176,7 @@ func (c *Coleta) AbrirAleatorio(nome string) (io.ReaderAt, int64, func(), error)
 		return ra, st.Size(), func() { f.Close() }, nil
 	}
 	defer f.Close()
-	tmp, err := os.CreateTemp("", "triagem-*.tmp")
+	tmp, err := os.CreateTemp("", "bemtevi-*.tmp")
 	if err != nil {
 		return nil, 0, nil, err
 	}

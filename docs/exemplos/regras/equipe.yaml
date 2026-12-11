@@ -1,5 +1,5 @@
 # Exemplo de regras de achado da equipe. Formato em docs/REGRAS.md.
-# Valide com: triagem regras -validar docs/exemplos/regras
+# Valide com: bemtevi regras -validar docs/exemplos/regras
 regras:
   - id: equipe.cron_fora_do_expediente
     titulo: 'Agendamento do cron sem dono conhecido'
@@ -48,6 +48,6 @@ regras:
         - { campo: exe, regex: '^/home/' }
     exceto:
       # O próprio coletor, quando é rodado com sudo a partir da pasta do analista.
-      - { campo: cmdline, regex: '(^|/)triagem(\.exe)? (coletar|assistente)\b' }
+      - { campo: cmdline, regex: '(^|/)bemtevi(\.exe)? (coletar|assistente)\b' }
     explicacao: 'Programa executado como root a partir de uma pasta pessoal: fora do padrão de instalação.'
     recomendacao: 'Identifique o programa e quem o iniciou.'

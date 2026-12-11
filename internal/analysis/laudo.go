@@ -7,9 +7,9 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/DanielDz21/triagem-forense/internal/assinatura"
-	"github.com/DanielDz21/triagem-forense/internal/evidence"
-	"github.com/DanielDz21/triagem-forense/internal/pdf"
+	"github.com/DanielDz21/bemtevi-forense/internal/assinatura"
+	"github.com/DanielDz21/bemtevi-forense/internal/evidence"
+	"github.com/DanielDz21/bemtevi-forense/internal/pdf"
 )
 
 // Relatório técnico em PDF, organizado pelas quatro fases do NIST SP 800-86
@@ -117,7 +117,7 @@ func (r *Resultado) PDF(w io.Writer, pacote string) error {
 				estado = "INVÁLIDA"
 			}
 			d.Campo("Assinatura digital", fmt.Sprintf("%s (%s), %s, por %s em %s", a.Algoritmo, estado, "chave "+a.ImpressaoChave, a.Responsavel, utc(a.AssinadoEm.UTC())))
-			d.Nota("A assinatura foi conferida com a chave pública que acompanha o pacote. Para confirmar quem assinou, compare a impressão digital da chave com a divulgada pela equipe (triagem verificar -chave-publica).")
+			d.Nota("A assinatura foi conferida com a chave pública que acompanha o pacote. Para confirmar quem assinou, compare a impressão digital da chave com a divulgada pela equipe (bemtevi verificar -chave-publica).")
 			if v.Carimbo != nil {
 				d.Campo("Carimbo do tempo", fmt.Sprintf("RFC 3161, %s, emitido por %s", utc(a.CarimboHorario.UTC()), a.CarimboTSA))
 			}
@@ -324,7 +324,7 @@ func (r *Resultado) PDF(w io.Writer, pacote string) error {
 	if !m.Privileged {
 		d.Item("A coleta rodou sem privilégio administrativo, e por isso ficou parcial.")
 	}
-	d.Item("O pacote original deve ser preservado sem alteração. Qualquer pessoa pode repetir este exame com \"triagem verificar\" e \"triagem analisar\" sobre o mesmo pacote e obter o mesmo resultado.")
+	d.Item("O pacote original deve ser preservado sem alteração. Qualquer pessoa pode repetir este exame com \"bemtevi verificar\" e \"bemtevi analisar\" sobre o mesmo pacote e obter o mesmo resultado.")
 	d.Assinatura(m.Examiner, "Responsável pela coleta e por este relatório")
 
 	// ---- Anexo A ----

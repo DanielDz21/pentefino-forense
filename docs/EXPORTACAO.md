@@ -1,13 +1,13 @@
 # Exportação para outras ferramentas
 
-O `triagem exportar` leva a linha do tempo e os achados de uma coleta para as
+O `bemtevi exportar` leva a linha do tempo e os achados de uma coleta para as
 ferramentas que a equipe já usa. Ele lê o pacote selado (pasta ou `.zip`), como
 o `analisar`, e não altera a evidência.
 
 ```sh
-triagem exportar COLETA.zip                        # todos os formatos, em COLETA_exportacao/
-triagem exportar -formato timesketch,ecs-bulk -saida exp COLETA.zip
-triagem exportar -ioc iocs.txt COLETA.zip          # os achados de IOC entram na linha do tempo
+bemtevi exportar COLETA.zip                        # todos os formatos, em COLETA_exportacao/
+bemtevi exportar -formato timesketch,ecs-bulk -saida exp COLETA.zip
+bemtevi exportar -ioc iocs.txt COLETA.zip          # os achados de IOC entram na linha do tempo
 ```
 
 | Formato (`-formato`) | Arquivo | Para quê |
@@ -21,9 +21,9 @@ triagem exportar -ioc iocs.txt COLETA.zip          # os achados de IOC entram na
 ## Timesketch
 
 Cada evento leva os três campos que o Timesketch exige (`message`, `datetime`,
-`timestamp_desc`) e mais `data_type` (`triagem:alerta`, `triagem:processo`,
-`triagem:autenticacao`, `triagem:navegador`, `triagem:arquivo`, `triagem:log`,
-`triagem:conteiner`, `triagem:coleta`, `triagem:sistema`, `triagem:outro`), a máquina, o caso, a
+`timestamp_desc`) e mais `data_type` (`bemtevi:alerta`, `bemtevi:processo`,
+`bemtevi:autenticacao`, `bemtevi:navegador`, `bemtevi:arquivo`, `bemtevi:log`,
+`bemtevi:conteiner`, `bemtevi:coleta`, `bemtevi:sistema`, `bemtevi:outro`), a máquina, o caso, a
 fonte e os campos próprios de cada evento (usuário, IP de origem, linha de
 comando, regra, técnica do ATT&CK).
 
@@ -32,7 +32,7 @@ timesketch_importer -u ana --host https://timesketch.exemplo --sketch_id 3 \
   --timeline_name "SRV-WEB01 INC-2027-001" COLETA_exportacao/timesketch.jsonl
 ```
 
-Para ver só os alertas: `data_type:"triagem:alerta"`.
+Para ver só os alertas: `data_type:"bemtevi:alerta"`.
 
 ## Elastic, OpenSearch e Wazuh
 
@@ -48,7 +48,7 @@ curl -H 'Content-Type: application/x-ndjson' -XPOST 'https://elastic.exemplo:920
   --data-binary @COLETA_exportacao/ecs_bulk.ndjson
 ```
 
-O índice é `triagem-forense`. Para outro índice, use o `ecs.ndjson` com o
+O índice é `bemtevi-forense`. Para outro índice, use o `ecs.ndjson` com o
 Filebeat, o Logstash ou o `elasticdump`. Alertas: `event.kind: alert`.
 
 ## Bodyfile e mactime

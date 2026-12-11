@@ -1,0 +1,47 @@
+$ bemtevi coletar -caso INC-2027-002 -responsavel 'Ana Souza' -saida coletas -raiz / -host srv-arquivos01 2>&1 | grep -v 'ignorado: fora do perfil' | tail -45
+2026-12-11T22:10:19.672Z     ignorado: indisponível em disco montado (exige a máquina ligada)
+2026-12-11T22:10:19.672Z [35/53] persistencia.systemd_arquivos: Unidades systemd habilitadas
+2026-12-11T22:10:19.672Z     ignorado: indisponível em disco montado (exige a máquina ligada)
+2026-12-11T22:10:19.672Z [36/53] persistencia.systemd_timers: Timers systemd
+2026-12-11T22:10:19.672Z     ignorado: indisponível em disco montado (exige a máquina ligada)
+2026-12-11T22:10:19.672Z [37/53] persistencia.systemd_locais: Unidades criadas localmente (/etc e usuários)
+2026-12-11T22:10:19.672Z     2 de 2 arquivo(s) copiado(s)
+2026-12-11T22:10:19.672Z [38/53] persistencia.preload: ld.so.preload (indício de rootkit em userland)
+2026-12-11T22:10:19.672Z     nenhum arquivo encontrado
+2026-12-11T22:10:19.672Z [39/53] persistencia.ssh: authorized_keys e configuração do sshd
+2026-12-11T22:10:19.672Z     1 de 1 arquivo(s) copiado(s)
+2026-12-11T22:10:19.672Z [40/53] persistencia.shell_rc: Arquivos de inicialização de shell
+2026-12-11T22:10:19.673Z     9 de 9 arquivo(s) copiado(s)
+2026-12-11T22:10:19.673Z [41/53] logs.historico_shell: Histórico de comandos dos usuários
+2026-12-11T22:10:19.673Z     nenhum arquivo encontrado
+2026-12-11T22:10:19.673Z [42/53] logs.autenticacao: Logs de autenticação
+2026-12-11T22:10:19.673Z     nenhum arquivo encontrado
+2026-12-11T22:10:19.673Z [43/53] logs.sistema: Logs gerais do sistema
+2026-12-11T22:10:19.674Z     nenhum arquivo encontrado
+2026-12-11T22:10:19.674Z [44/53] logs.web: Logs de servidores web
+2026-12-11T22:10:19.674Z [45/53] logs.journal_recente: Journal dos últimos 7 dias
+2026-12-11T22:10:19.674Z     ignorado: indisponível em disco montado (exige a máquina ligada)
+2026-12-11T22:10:19.674Z [46/53] logs.dmesg: Mensagens do kernel
+2026-12-11T22:10:19.674Z     ignorado: indisponível em disco montado (exige a máquina ligada)
+2026-12-11T22:10:19.674Z [47/53] arquivos.temporarios: Arquivos em /tmp, /var/tmp e /dev/shm, com hash
+2026-12-11T22:10:19.674Z     ok (296 bytes) sha256=549d6221ff41b1bb24dbd74e68c144b5314e6eeee37f1afa89e50257ee75cc2a
+2026-12-11T22:10:19.674Z [48/53] arquivos.web: Arquivos das pastas de sites (Apache, Nginx), com data e hash, para achar webshell e página alterada
+2026-12-11T22:10:19.674Z [49/53] arquivos.suid: Binários SUID/SGID
+2026-12-11T22:10:19.674Z [50/53] arquivos.modificados_7d: Executáveis modificados nos últimos 7 dias em diretórios de sistema
+2026-12-11T22:10:19.674Z [51/53] arquivos.bodyfile: Datas (acesso, modificação, mudança e criação), dono e permissões dos arquivos de sistema, no formato bodyfile do Sleuth Kit (mactime)
+2026-12-11T22:10:19.693Z     ok (177166 bytes) sha256=fe0b7e892f92a5f239a4145046d971750acabda01f42bf17cb6d03eabbe42c28
+2026-12-11T22:10:19.693Z [52/53] arquivos.bodyfile_usuarios: Bodyfile das pastas dos usuários e de aplicações (/home, /opt, /srv, /var/www)
+2026-12-11T22:10:19.693Z [53/53] navegadores.historico: Histórico e downloads do Chrome, Chromium, Edge, Brave e Firefox de cada usuário
+2026-12-11T22:10:19.694Z concluído em 0s: 34 ok, 0 parciais, 0 falhas, 4 indisponíveis, 37 ignorados
+2026-12-11T22:10:19.694Z sha256 do manifesto: f1a2191e7578123712d1f31e9cd623f51779467891ad09dbf402a0b905b66dba
+pacote: coletas/srv-arquivos01_INC-2027-002_20261211T221019Z.zip
+sha256 do pacote: d4bc0026b1251f99f05922e0fda4d474648be170ea067c65e5456214325a7085
+Registre este hash no formulário de cadeia de custódia.
+
+ANÁLISE: Comprometimento provável: isole o equipamento da rede e acione o plano de resposta a incidentes.
+achados: 1 crítica, 1 alta, 1 média, 0 baixa, 0 info
+  [crítica] Script chamado pelo cron contém comando suspeito: /usr/local/bin/triagem-lab-atualiza.sh
+  [alta] Cron executa arquivo de diretório temporário: triagem-lab-script
+relatório: coletas/srv-arquivos01_INC-2027-002_20261211T221019Z_analise/relatorio.html
+relatório técnico (PDF, para anexar a laudo ou registro do incidente): coletas/srv-arquivos01_INC-2027-002_20261211T221019Z_analise/relatorio_tecnico.pdf
+[código de saída: 0]

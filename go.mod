@@ -1,4 +1,4 @@
-module github.com/DanielDz21/triagem-forense
+module github.com/DanielDz21/bemtevi-forense
 
 go 1.26.0
 

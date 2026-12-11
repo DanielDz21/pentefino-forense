@@ -1,8 +1,10 @@
 <div align="center">
 
-# triagem-forense
+# Bem-te-vi Forense
 
 **Coletor de triagem forense automatizada para endpoints Windows e Linux**
+
+O bem-te-vi é o pássaro que avisa quando o gavião chega, e o nome dele já diz o que a ferramenta faz: *bem te vi*.
 
 Um único executável que, em minutos, coleta as evidências de um incidente na ordem certa, com hash e cadeia de custódia,<br>
 e entrega um <b>relatório de triagem em português</b> que diz o que é suspeito, por quê e o que fazer.
@@ -12,7 +14,7 @@ e entrega um <b>relatório de triagem em português</b> que diz o que é suspeit
 ![Linux](https://img.shields.io/badge/Linux-Debian%20%7C%20Ubuntu%20%7C%20RHEL-FCC624?logo=linux&logoColor=black)
 ![Dependências](https://img.shields.io/badge/depend%C3%AAncias-2%20(yaml.v3%2C%20age)-success)
 ![Licença](https://img.shields.io/badge/licen%C3%A7a-Apache%202.0-blue)
-[![CI](https://github.com/DanielDz21/triagem-forense/actions/workflows/ci.yml/badge.svg)](https://github.com/DanielDz21/triagem-forense/actions/workflows/ci.yml)
+[![CI](https://github.com/DanielDz21/bemtevi-forense/actions/workflows/ci.yml/badge.svg)](https://github.com/DanielDz21/bemtevi-forense/actions/workflows/ci.yml)
 ![Versão](https://img.shields.io/badge/vers%C3%A3o-1.0.0-blue)
 ![Status](https://img.shields.io/badge/status-prova%20de%20conceito-orange)
 
@@ -39,14 +41,14 @@ Quando um alerta dispara em uma estação ou servidor, a primeira pergunta é: *
 
 Sem um procedimento padronizado, essa coleta costuma ser manual e incompleta: comandos digitados de memória, em ordem aleatória, com saída colada em um bloco de notas e sem nenhuma garantia de integridade. Informação volátil se perde, a evidência fica sem valor probatório e cada analista coleta de um jeito diferente.
 
-O **triagem-forense** automatiza essa primeira etapa da resposta a incidentes. Ele segue a metodologia da **NIST SP 800-86**, os princípios de preservação da **ISO/IEC 27037** e a ordem de volatilidade da **RFC 3227**.
+O **Bem-te-vi Forense** automatiza essa primeira etapa da resposta a incidentes. Ele segue a metodologia da **NIST SP 800-86**, os princípios de preservação da **ISO/IEC 27037** e a ordem de volatilidade da **RFC 3227**.
 
 > [!IMPORTANT]
 > Ferramenta **defensiva**, para uso por equipes de segurança e resposta a incidentes em equipamentos sob sua responsabilidade ou com **autorização formal**.
 
 ## O que o torna diferente
 
-KAPE, Velociraptor, CyLR e UAC resolvem bem a coleta. Transformar a coleta em decisão costuma exigir um especialista e outras ferramentas. O triagem-forense foi feito para equipes brasileiras pequenas e médias, que nem sempre têm esse especialista:
+KAPE, Velociraptor, CyLR e UAC resolvem bem a coleta. Transformar a coleta em decisão costuma exigir um especialista e outras ferramentas. O Bem-te-vi Forense foi feito para equipes brasileiras pequenas e médias, que nem sempre têm esse especialista:
 
 | Diferencial | O que entrega |
 |---|---|
@@ -62,7 +64,7 @@ KAPE, Velociraptor, CyLR e UAC resolvem bem a coleta. Transformar a coleta em de
 | **Em português, para quem não é especialista** | Interface, relatório, registros e um [guia passo a passo](docs/GUIA_EQUIPES.md) para equipes sem analista forense, alinhado à NIST SP 800-61, NIST SP 800-86 e ISO/IEC 27037. |
 
 <p align="center"><img src="docs/img/relatorio.png" alt="Relatório de triagem gerado após um ataque simulado em laboratório" width="820"></p>
-<p align="center"><sub>Relatório de um servidor Linux comprometido (dados de exemplo): biblioteca em <code>ld.so.preload</code>, conta com UID 0, indicador de comprometimento e implante com o binário apagado.</sub></p>
+<p align="center"><sub>Topo do relatório de um servidor Linux com ataque simulado em laboratório. As demais telas estão no <a href="docs/MANUAL.md">manual</a>.</sub></p>
 
 ## Recursos
 
@@ -72,14 +74,14 @@ KAPE, Velociraptor, CyLR e UAC resolvem bem a coleta. Transformar a coleta em de
 | ⏱ **Ordem de volatilidade** | Coleta primeiro o que se perde mais rápido (processos e conexões) e por último o que persiste (logs e arquivos). |
 | **SHA-256 de tudo** | Cada evidência tem seu hash calculado no momento em que é gravada. O manifesto, o pacote final e o próprio executável da ferramenta também têm hash. |
 | **Cadeia de custódia** | Gera o registro com caso, responsável, equipamento, horários em UTC, ferramenta e hashes, além de campos para assinar as transferências. |
-| **Pacote cifrado** | Com `-cifrar`, o pacote sai cifrado com a chave pública da equipe (formato [age](https://age-encryption.org)) e as cópias em claro são apagadas: pode ficar no equipamento, numa pasta de rede ou num armazenamento de terceiros. Só a chave privada abre (`triagem decifrar`). |
-| **Coleta remota** | `triagem remoto` coleta em várias máquinas em paralelo, por SSH (Linux) e WinRM (Windows): leva o binário, coleta, traz o pacote conferindo o hash e apaga o que levou. Quem disparou fica na cadeia de custódia. Ver [docs/REMOTO.md](docs/REMOTO.md); para disparar por Ansible, PsExec, GPO ou Intune, [docs/DISPARO.md](docs/DISPARO.md). |
-| **Consolidação entre máquinas** | `triagem consolidar` cruza as coletas de um incidente: máquinas por ordem de risco, o que é raro (existe em uma só entre as parecidas) e em quais máquinas cada indicador apareceu. |
+| **Pacote cifrado** | Com `-cifrar`, o pacote sai cifrado com a chave pública da equipe (formato [age](https://age-encryption.org)) e as cópias em claro são apagadas: pode ficar no equipamento, numa pasta de rede ou num armazenamento de terceiros. Só a chave privada abre (`bemtevi decifrar`). |
+| **Coleta remota** | `bemtevi remoto` coleta em várias máquinas em paralelo, por SSH (Linux) e WinRM (Windows): leva o binário, coleta, traz o pacote conferindo o hash e apaga o que levou. Quem disparou fica na cadeia de custódia. Ver [docs/REMOTO.md](docs/REMOTO.md); para disparar por Ansible, PsExec, GPO ou Intune, [docs/DISPARO.md](docs/DISPARO.md). |
+| **Consolidação entre máquinas** | `bemtevi consolidar` cruza as coletas de um incidente: máquinas por ordem de risco, o que é raro (existe em uma só entre as parecidas) e em quais máquinas cada indicador apareceu. |
 | **Envio do pacote** | Com `-enviar`, o pacote vai para uma URL pré-assinada (S3, MinIO, Azure Blob, GCS) ou para uma pasta de rede. Repete a tentativa quando a rede cai e confere o que chegou ao destino; a assinatura da URL nunca aparece em tela, log ou recibo. |
-| **Exportação** | `triagem exportar` leva a linha do tempo e os achados para o Timesketch, o Elastic/OpenSearch/Wazuh (ECS 8.11), o formato `l2tcsv` do log2timeline e o bodyfile do `mactime`. A CI importa de verdade em cada um. Ver [docs/EXPORTACAO.md](docs/EXPORTACAO.md). |
+| **Exportação** | `bemtevi exportar` leva a linha do tempo e os achados para o Timesketch, o Elastic/OpenSearch/Wazuh (ECS 8.11), o formato `l2tcsv` do log2timeline e o bodyfile do `mactime`. A CI importa de verdade em cada um. Ver [docs/EXPORTACAO.md](docs/EXPORTACAO.md). |
 | **História do incidente** | O relatório conta o que os indícios sugerem que aconteceu, em ordem e por etapa do ataque, diz o que a narrativa não consegue responder e lista o que fazer agora e o que não fazer. Quem não é da área entende; quem é chega aos achados de origem. |
 | **Disco montado e amostras** | `-raiz` coleta de um disco de máquina desligada ou de uma imagem montada, inclusive disco de Windows lido num Linux. `-amostras` leva os arquivos suspeitos num pacote à parte, sempre cifrado, para análise de malware. Ver [docs/DISCO_E_AMOSTRAS.md](docs/DISCO_E_AMOSTRAS.md). |
-| **Central automática** | `triagem central` fica rodando na máquina da equipe: recebe os pacotes dos coletores, confere o selo, decifra, analisa, atualiza o consolidado e avisa por webhook quando há comprometimento provável. Pacote adulterado vai para a quarentena. Ver [docs/CENTRAL.md](docs/CENTRAL.md). |
+| **Central automática** | `bemtevi central` fica rodando na máquina da equipe: recebe os pacotes dos coletores, confere o selo, decifra, analisa, atualiza o consolidado e avisa por webhook quando há comprometimento provável. Pacote adulterado vai para a quarentena. Ver [docs/CENTRAL.md](docs/CENTRAL.md). |
 | **Menos falso positivo** | Exceções da equipe com motivo, autor e validade (o achado aceito continua visível, fora da nota de risco), lista de hashes conhecidos da imagem padrão e consulta opcional de reputação no VirusTotal ou MalwareBazaar, só com o hash. Ver [docs/REPUTACAO.md](docs/REPUTACAO.md). |
 | **Regras da equipe** | Além das regras próprias, do Sigma, de IOC e de YARA, a equipe escreve detecções em YAML sobre qualquer arquivo de texto, CSV ou JSONL do pacote, valida e testa contra uma coleta antes de usar. Ver [docs/REGRAS.md](docs/REGRAS.md). |
 | **Relatório técnico em PDF** | Além do relatório HTML, a análise grava `relatorio_tecnico.pdf`, organizado pelas fases do NIST SP 800-86 (coleta, exame, análise e relato), com o SHA-256 de cada artefato em anexo: é o documento para anexar a laudo, chamado ou registro do incidente. |
@@ -101,10 +103,10 @@ Baixe o binário do seu sistema na página de [Releases](../../releases) e confi
 
 | Sistema | Arquivo |
 |---|---|
-| Windows 64 bits | `triagem_windows_amd64.exe` |
-| Windows ARM | `triagem_windows_arm64.exe` |
-| Linux 64 bits | `triagem_linux_amd64` |
-| Linux ARM (ex.: Graviton, Raspberry Pi 64 bits) | `triagem_linux_arm64` |
+| Windows 64 bits | `bemtevi_windows_amd64.exe` |
+| Windows ARM | `bemtevi_windows_arm64.exe` |
+| Linux 64 bits | `bemtevi_linux_amd64` |
+| Linux ARM (ex.: Graviton, Raspberry Pi 64 bits) | `bemtevi_linux_arm64` |
 
 Ou compile a partir do código, como explicado em [Compilar a partir do código](#compilar-a-partir-do-código).
 
@@ -119,19 +121,19 @@ Leve o executável num pendrive ou compartilhamento de rede e grave a coleta **n
 **Windows**, num PowerShell aberto como administrador:
 
 ```powershell
-E:\triagem_windows_amd64.exe coletar -caso INC-2027-001 -responsavel "Daniel" -saida E:\coletas
+E:\bemtevi_windows_amd64.exe coletar -caso INC-2027-001 -responsavel "Daniel" -saida E:\coletas
 ```
 
 **Linux**:
 
 ```bash
-sudo /media/usb/triagem_linux_amd64 coletar -caso INC-2027-001 -responsavel "Daniel" -saida /media/usb/coletas
+sudo /media/usb/bemtevi_linux_amd64 coletar -caso INC-2027-001 -responsavel "Daniel" -saida /media/usb/coletas
 ```
 
 A coleta mostra o progresso na tela e termina com a conclusão da análise (exemplo ilustrativo):
 
 ```text
-2027-01-15T12:00:00.000Z triagem-forense v0.1.0 | caso INC-2027-001 | responsável Daniel
+2027-01-15T12:00:00.000Z bemtevi-forense v0.1.0 | caso INC-2027-001 | responsável Daniel
 2027-01-15T12:00:00.000Z host SRV-WEB01 (linux/amd64) | perfil rapido | privilegiado: true
 2027-01-15T12:00:00.001Z sha256 da ferramenta: 7fdbe07b...
 2027-01-15T12:00:00.001Z [1/37] sistema.host: Identificação do host, relógio e interfaces
@@ -155,7 +157,7 @@ relatório: /media/usb/coletas/SRV-WEB01_INC-2027-001_20270115T120000Z_analise/r
 Anote o SHA-256 do pacote no formulário de custódia. Quem receber a evidência confere a integridade com:
 
 ```bash
-triagem verificar SRV-WEB01_INC-2027-001_20270115T120000Z.zip
+bemtevi verificar SRV-WEB01_INC-2027-001_20270115T120000Z.zip
 ```
 
 ```text
@@ -176,22 +178,22 @@ erro: RESULTADO: 2 divergência(s) encontrada(s)
 
 | Comando | O que faz |
 |---|---|
-| `triagem coletar [opções]` | Executa a coleta no equipamento atual |
-| `triagem verificar [-chave-publica chave.pem] <pasta ou .zip>` | Confere a integridade de uma coleta e, se houver, a assinatura e o carimbo do tempo |
-| `triagem analisar [-base BASE.zip] [-ioc iocs.txt] [-yara regras.yar] [-sigma pasta] [-sem-sigma] <coleta>` | Gera relatório, linha do tempo, nota de risco e rascunho ANPD de uma coleta (o `coletar` já faz isso ao final) |
-| `triagem exportar [-formato timesketch,ecs,ecs-bulk,l2tcsv,bodyfile] [-saida pasta] <coleta>` | Exporta a linha do tempo e os achados para Timesketch, Elastic (ECS), log2timeline e `mactime` ([docs/EXPORTACAO.md](docs/EXPORTACAO.md)) |
-| `triagem interpretar [-tipo ...] [-sigma] <arquivo>...` | Lê artefatos avulsos (`.evtx`, `.pf`, hives do registro, `$UsnJrnl:$J`, `.lnk`, Jump Lists, bancos SQLite, wtmp/btmp, `audit.log`) e escreve JSON, um objeto por linha |
-| `triagem chaves -saida pasta` | Gera o par de chaves da equipe para assinar pacotes |
-| `triagem assinar -chave chave.pem [-tsa padrao] <pacote.zip>` | Assina um pacote e obtém carimbo do tempo RFC 3161 |
-| `triagem listar [-so windows\|linux] [-perfil rapido\|completo\|<cenário>] [-definicoes pasta] [-markdown]` | Lista os artefatos que serão coletados |
-| `triagem chaves -cifragem [-saida pasta]` | Gera o par de chaves de cifragem do pacote |
-| `triagem decifrar -chave <privada> [-saida pasta] <pacote.zip.age>` | Abre um pacote cifrado e confere o hash registrado na coleta |
-| `triagem remoto -caso <id> -responsavel <nome> [-alvos arquivo] [usuario@maquina ...]` | Coleta em várias máquinas por SSH ou WinRM e traz os pacotes |
-| `triagem consolidar [-ioc arquivo] [-saida pasta] <pasta ou pacotes...>` | Cruza várias coletas: ordem de risco, itens raros e indicadores por máquina |
-| `triagem enviar [-tentativas N] <URL ou pasta> <pacote>` | Envia um pacote já coletado e grava o recibo (`.envio.json`) |
-| `triagem perfis [-markdown] [-definicoes pasta]` | Mostra os perfis por cenário e as perguntas que cada um responde |
-| `triagem definicoes -exportar pasta` / `-validar pasta` | Exporta as definições embutidas como ponto de partida, ou valida as definições da equipe |
-| `triagem versao` | Mostra a versão, o sistema e a arquitetura |
+| `bemtevi coletar [opções]` | Executa a coleta no equipamento atual |
+| `bemtevi verificar [-chave-publica chave.pem] <pasta ou .zip>` | Confere a integridade de uma coleta e, se houver, a assinatura e o carimbo do tempo |
+| `bemtevi analisar [-base BASE.zip] [-ioc iocs.txt] [-yara regras.yar] [-sigma pasta] [-sem-sigma] <coleta>` | Gera relatório, linha do tempo, nota de risco e rascunho ANPD de uma coleta (o `coletar` já faz isso ao final) |
+| `bemtevi exportar [-formato timesketch,ecs,ecs-bulk,l2tcsv,bodyfile] [-saida pasta] <coleta>` | Exporta a linha do tempo e os achados para Timesketch, Elastic (ECS), log2timeline e `mactime` ([docs/EXPORTACAO.md](docs/EXPORTACAO.md)) |
+| `bemtevi interpretar [-tipo ...] [-sigma] <arquivo>...` | Lê artefatos avulsos (`.evtx`, `.pf`, hives do registro, `$UsnJrnl:$J`, `.lnk`, Jump Lists, bancos SQLite, wtmp/btmp, `audit.log`) e escreve JSON, um objeto por linha |
+| `bemtevi chaves -saida pasta` | Gera o par de chaves da equipe para assinar pacotes |
+| `bemtevi assinar -chave chave.pem [-tsa padrao] <pacote.zip>` | Assina um pacote e obtém carimbo do tempo RFC 3161 |
+| `bemtevi listar [-so windows\|linux] [-perfil rapido\|completo\|<cenário>] [-definicoes pasta] [-markdown]` | Lista os artefatos que serão coletados |
+| `bemtevi chaves -cifragem [-saida pasta]` | Gera o par de chaves de cifragem do pacote |
+| `bemtevi decifrar -chave <privada> [-saida pasta] <pacote.zip.age>` | Abre um pacote cifrado e confere o hash registrado na coleta |
+| `bemtevi remoto -caso <id> -responsavel <nome> [-alvos arquivo] [usuario@maquina ...]` | Coleta em várias máquinas por SSH ou WinRM e traz os pacotes |
+| `bemtevi consolidar [-ioc arquivo] [-saida pasta] <pasta ou pacotes...>` | Cruza várias coletas: ordem de risco, itens raros e indicadores por máquina |
+| `bemtevi enviar [-tentativas N] <URL ou pasta> <pacote>` | Envia um pacote já coletado e grava o recibo (`.envio.json`) |
+| `bemtevi perfis [-markdown] [-definicoes pasta]` | Mostra os perfis por cenário e as perguntas que cada um responde |
+| `bemtevi definicoes -exportar pasta` / `-validar pasta` | Exporta as definições embutidas como ponto de partida, ou valida as definições da equipe |
+| `bemtevi versao` | Mostra a versão, o sistema e a arquitetura |
 
 **Opções de `coletar`:**
 
@@ -225,7 +227,7 @@ erro: RESULTADO: 2 divergência(s) encontrada(s)
 | **`rapido`** | Primeira resposta, quando é preciso decidir sobre isolamento em minutos | Processos, conexões, sessões, rede, contas, persistência, logs principais e arquivos em pastas temporárias |
 | **`completo`** | Incidente confirmado ou equipamento crítico | Tudo do rápido, mais hives do registro, `$MFT`, `$UsnJrnl:$J` e `$LogFile` lidos do disco em modo bruto, arquivos bloqueados via cópia de sombra (NTUSER.DAT, UsrClass.dat, Amcache, SRUM), logs de eventos adicionais, regras de firewall, `lsof`, logs web, binários SUID e executáveis alterados recentemente |
 
-Além desses dois, há **perfis por cenário**, que escolhem os artefatos pelo tipo de incidente e registram no relatório as perguntas a responder. A lista vem de `triagem perfis`, e a equipe pode criar os seus ([docs/PERFIS.md](docs/PERFIS.md)):
+Além desses dois, há **perfis por cenário**, que escolhem os artefatos pelo tipo de incidente e registram no relatório as perguntas a responder. A lista vem de `bemtevi perfis`, e a equipe pode criar os seus ([docs/PERFIS.md](docs/PERFIS.md)):
 
 | Perfil | Quando usar |
 |---|---|
@@ -497,7 +499,7 @@ Privilégio administrativo:       sim
 Fuso horário do equipamento:     -03
 
 3. AQUISIÇÃO
-Ferramenta:                      triagem-forense v0.1.0
+Ferramenta:                      bemtevi-forense v0.1.0
 SHA-256 da ferramenta:           7fdbe07bf488f02ece2c8f13c7c10cea35b23d06347e1102ff28ac865f73680d
 Perfil de coleta:                rapido
 Início (UTC):                    2027-01-15T12:00:00Z
@@ -509,7 +511,7 @@ Artefatos:                       52 ok, 0 parciais, 0 falhas, 6 indisponíveis, 
 SHA-256 de manifesto.json:       cb974c2ccdc863035381f2f972c8e17702bc571214cbb94c3f4ab8e4f0c16f37
 Os hashes individuais de cada arquivo estão em SHA256SUMS e em manifesto.json.
 O hash do pacote .zip é gravado ao lado dele, em <pacote>.zip.sha256.
-Verificação: triagem verificar <pasta ou .zip>   (ou: sha256sum -c SHA256SUMS)
+Verificação: bemtevi verificar <pasta ou .zip>   (ou: sha256sum -c SHA256SUMS)
 
 5. TRANSFERÊNCIAS DE CUSTÓDIA (preencher à mão)
 Data/hora | Entregue por | Recebido por | Finalidade | Assinaturas
@@ -521,7 +523,7 @@ ________________________________________________________________________
 ## Arquitetura
 
 ```text
-cmd/triagem/              interface de linha de comando
+cmd/bemtevi/              interface de linha de comando
 internal/collector/       definição dos artefatos e execução da coleta
   ├── collector.go        tipos: Artifact, Profile, fases de volatilidade
   ├── runner.go           executa comandos, exportações e cópias e registra tudo no manifesto
@@ -592,8 +594,8 @@ O desenho completo, com as decisões de projeto e o plano de validação em labo
 Requer [Go](https://go.dev/dl/) 1.26 ou superior. As dependências externas são [`filippo.io/age`](https://github.com/FiloSottile/age) (BSD) e [`gopkg.in/yaml.v3`](https://github.com/go-yaml/yaml) (licenças MIT e Apache 2.0): a primeira cifra o pacote, a segunda lê as definições de artefatos.
 
 ```bash
-git clone https://github.com/DanielDz21/triagem-forense.git
-cd triagem-forense
+git clone https://github.com/DanielDz21/bemtevi-forense.git
+cd bemtevi-forense
 
 go test ./...          # roda os testes automatizados
 ./build.sh v1.0.0      # gera dist/ para Windows e Linux (amd64 e arm64), o SBOM e o SHA256SUMS
@@ -607,7 +609,7 @@ O build é reproduzível: o mesmo commit gera os mesmos binários, byte a byte, 
 - **Release** ([release.yml](.github/workflows/release.yml)): ao publicar uma release no GitHub (ex.: tag `v0.2.0`), os binários de todas as plataformas são compilados e anexados automaticamente, com o SBOM (CycloneDX) e o `SHA256SUMS` assinado com a chave de release.
 - **Interoperabilidade** ([interoperabilidade.yml](.github/workflows/interoperabilidade.yml)): importa a exportação num Timesketch, num Elasticsearch com o ECS em modo estrito e num OpenSearch, e abre o bodyfile no `mactime`.
 
-Para compilar só para o seu sistema: `go build -o triagem ./cmd/triagem`.
+Para compilar só para o seu sistema: `go build -o bemtevi ./cmd/bemtevi`.
 
 ## Laboratório de validação
 

@@ -14,10 +14,10 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/DanielDz21/triagem-forense/internal/analysis"
-	"github.com/DanielDz21/triagem-forense/internal/assinatura"
-	"github.com/DanielDz21/triagem-forense/internal/central"
-	"github.com/DanielDz21/triagem-forense/internal/cifra"
+	"github.com/DanielDz21/bemtevi-forense/internal/analysis"
+	"github.com/DanielDz21/bemtevi-forense/internal/assinatura"
+	"github.com/DanielDz21/bemtevi-forense/internal/central"
+	"github.com/DanielDz21/bemtevi-forense/internal/cifra"
 )
 
 // cmdCentral sobe a central: recebe pacotes (pasta vigiada e, se pedido,
@@ -42,8 +42,8 @@ func cmdCentral(args []string) error {
 	falsoPos := registrarFalsoPositivo(fs, true)
 	avisar := fs.String("avisar", "", "URL de webhook que recebe um POST JSON ({\"text\": ...}) quando um pacote merece atenção")
 	avisarDe := fs.String("avisar-a-partir", "alta", "nível mínimo do pacote analisado para avisar: media, alta ou critica (quarentena e erro sempre avisam)")
-	avisarCampos := fs.Bool("avisar-campos", false, "inclui no aviso o objeto \"triagem\" com os dados estruturados")
-	linkBase := fs.String("endereco-publico", "", "endereço pelo qual a equipe abre o painel (ex.: https://triagem.exemplo:8443), para o link do relatório no aviso")
+	avisarCampos := fs.Bool("avisar-campos", false, "inclui no aviso o objeto \"bemtevi\" com os dados estruturados")
+	linkBase := fs.String("endereco-publico", "", "endereço pelo qual a equipe abre o painel (ex.: https://bemtevi.exemplo:8443), para o link do relatório no aviso")
 	intervalo := fs.Duration("intervalo", 15*time.Second, "intervalo entre varreduras da pasta de entrada")
 	espera := fs.Duration("espera", 20*time.Second, "tempo que os arquivos de um pacote precisam ficar parados antes de serem tratados")
 	semConsolidar := fs.Bool("sem-consolidar", false, "não refazer o consolidado entre máquinas a cada pacote")
@@ -114,7 +114,7 @@ func cmdCentral(args []string) error {
 	erroHTTP := make(chan error, 1)
 	if *escutar != "" {
 		if *tokens == "" {
-			return errors.New("-escutar exige -token-arquivo (gere tokens com \"triagem central -novo-token\")")
+			return errors.New("-escutar exige -token-arquivo (gere tokens com \"bemtevi central -novo-token\")")
 		}
 		tks, err := central.LerTokens(*tokens)
 		if err != nil {

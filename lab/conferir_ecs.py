@@ -15,7 +15,7 @@ import sys
 import urllib.error
 import urllib.request
 
-INDICE = "triagem-forense"
+INDICE = "bemtevi-forense"
 
 
 def chamar(metodo, url, corpo=None, tipo="application/json"):

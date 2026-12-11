@@ -8,7 +8,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/DanielDz21/triagem-forense/definicoes"
+	"github.com/DanielDz21/bemtevi-forense/definicoes"
 )
 
 // PerfilCenario é um perfil de coleta voltado a um tipo de incidente: escolhe

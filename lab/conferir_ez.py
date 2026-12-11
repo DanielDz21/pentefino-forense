@@ -1,9 +1,9 @@
-"""Confere a saída de `triagem interpretar` com a das ferramentas de Eric
+"""Confere a saída de `bemtevi interpretar` com a das ferramentas de Eric
 Zimmerman (PECmd, AppCompatCacheParser, AmcacheParser, EvtxECmd, MFTECmd,
 LECmd e JLECmd) sobre os
 mesmos arquivos. Usado pela CI do Windows (conferencia.yml).
 
-uso: python conferir_ez.py <pasta com CSVs do EZ> <pasta com JSONL do triagem>
+uso: python conferir_ez.py <pasta com CSVs do EZ> <pasta com JSONL do bemtevi>
 Termina com código 1 se alguma conferência divergir.
 """
 import csv

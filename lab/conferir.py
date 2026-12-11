@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Confere quais cenários simulados do laboratório aparecem numa coleta do triagem-forense.
+"""Confere quais cenários simulados do laboratório aparecem numa coleta do bemtevi-forense.
 
 Uso:
     python3 lab/conferir.py <coleta.zip ou pasta> [--markdown] [--json]
@@ -158,7 +158,7 @@ def main():
 
     coleta = Coleta(args.coleta)
     if "manifesto.json" not in coleta.nomes:
-        sys.exit("manifesto.json não encontrado: isto não parece uma coleta do triagem-forense")
+        sys.exit("manifesto.json não encontrado: isto não parece uma coleta do bemtevi-forense")
     man = json.loads(coleta.ler("manifesto.json"))
     so = man.get("sistema_operacional")
     if so not in CENARIOS:

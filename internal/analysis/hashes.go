@@ -7,7 +7,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/DanielDz21/triagem-forense/internal/reputacao"
+	"github.com/DanielDz21/bemtevi-forense/internal/reputacao"
 )
 
 // Hashes conhecidos: lista local de arquivos bons (imagem padrão da equipe) e
@@ -120,7 +120,7 @@ func aplicarReputacao(ctx context.Context, as []Achado, f reputacao.Fonte, cache
 
 // HashesDaColeta lista os SHA-256 de uma coleta: os arquivos copiados e os
 // hashes que as listagens trazem (processos, temporários, alvos do cron). É a
-// base de "triagem hashes -de", para gerar a lista de conhecidos a partir da
+// base de "bemtevi hashes -de", para gerar a lista de conhecidos a partir da
 // coleta de uma máquina limpa.
 func HashesDaColeta(caminho string) ([]string, error) {
 	c, err := Abrir(caminho)

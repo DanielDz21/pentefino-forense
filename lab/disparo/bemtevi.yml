@@ -1,10 +1,10 @@
 # Coleta de triagem forense por Ansible (Linux). Leva o binário para uma pasta
 # temporária, coleta, traz o pacote e apaga a pasta, mesmo se a coleta falhar.
 #
-#   ansible-playbook -i inventario.ini lab/disparo/triagem.yml \
+#   ansible-playbook -i inventario.ini lab/disparo/bemtevi.yml \
 #     -e caso=INC-2027-001 -e responsavel="Ana" -e perfil=ransomware
 #
-# Variáveis opcionais: binario (padrão dist/triagem_linux_amd64), destino
+# Variáveis opcionais: binario (padrão dist/bemtevi_linux_amd64), destino
 # (padrão ./coletas), cifrar (chave pública age1...).
 - name: Coleta de triagem forense
   hosts: all
@@ -12,7 +12,7 @@
   become: true
   vars:
     perfil: rapido
-    binario: dist/triagem_linux_amd64
+    binario: dist/bemtevi_linux_amd64
     destino: coletas
     cifrar: ""
   tasks:
@@ -28,7 +28,7 @@
       ansible.builtin.tempfile:
         state: directory
         path: /var/tmp
-        prefix: .triagem-
+        prefix: .bemtevi-
       register: pasta
 
     - name: Coletar e trazer o pacote
@@ -36,13 +36,13 @@
         - name: Levar o coletor
           ansible.builtin.copy:
             src: "{{ binario }}"
-            dest: "{{ pasta.path }}/triagem"
+            dest: "{{ pasta.path }}/bemtevi"
             mode: "0700"
 
         - name: Coletar
           ansible.builtin.command:
             argv: >-
-              {{ [pasta.path ~ '/triagem', 'coletar', '-caso', caso, '-responsavel', responsavel,
+              {{ [pasta.path ~ '/bemtevi', 'coletar', '-caso', caso, '-responsavel', responsavel,
                   '-perfil', perfil, '-saida', pasta.path ~ '/saida', '-analisar=false', '-silencioso',
                   '-disparado-por', responsavel ~ ', por Ansible, de ' ~ lookup('pipe', 'hostname')]
                  + (['-cifrar', cifrar] if cifrar else []) }}

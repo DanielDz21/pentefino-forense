@@ -12,9 +12,9 @@ import (
 
 	"filippo.io/age"
 
-	"github.com/DanielDz21/triagem-forense/internal/analysis"
-	"github.com/DanielDz21/triagem-forense/internal/collector"
-	"github.com/DanielDz21/triagem-forense/internal/evidence"
+	"github.com/DanielDz21/bemtevi-forense/internal/analysis"
+	"github.com/DanielDz21/bemtevi-forense/internal/collector"
+	"github.com/DanielDz21/bemtevi-forense/internal/evidence"
 )
 
 // Pacote de amostras (coletar -amostras): cópia dos arquivos que os achados
@@ -156,7 +156,7 @@ func coletarAmostras(r *analysis.Resultado, env collector.Env, pastaColeta, paco
 	if err := os.RemoveAll(dir); err != nil {
 		return cifrado, err
 	}
-	fmt.Fprintf(console, "amostras: %d de %d arquivo(s) copiado(s), cifrados em %s\nsha256 do pacote de amostras: %s\nPara abrir, em ambiente isolado: triagem decifrar -chave <chave privada> %s\n",
+	fmt.Fprintf(console, "amostras: %d de %d arquivo(s) copiado(s), cifrados em %s\nsha256 do pacote de amostras: %s\nPara abrir, em ambiente isolado: bemtevi decifrar -chave <chave privada> %s\n",
 		ok, len(caminhos), cifrado, soma, filepath.Base(cifrado))
 	return cifrado, nil
 }

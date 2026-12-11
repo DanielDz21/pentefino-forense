@@ -1,10 +1,10 @@
 # Política de segurança
 
-O triagem-forense roda com privilégio administrativo em máquinas possivelmente comprometidas e produz evidência que pode ir parar num processo. Uma falha nele afeta a investigação, por isso relatos de segurança são tratados com prioridade.
+O Bem-te-vi Forense roda com privilégio administrativo em máquinas possivelmente comprometidas e produz evidência que pode ir parar num processo. Uma falha nele afeta a investigação, por isso relatos de segurança são tratados com prioridade.
 
 ## Versões cobertas
 
-Só a versão mais recente publicada em [Releases](https://github.com/DanielDz21/triagem-forense/releases) recebe correções de segurança.
+Só a versão mais recente publicada em [Releases](https://github.com/DanielDz21/bemtevi-forense/releases) recebe correções de segurança.
 
 ## Como relatar
 
@@ -12,7 +12,7 @@ Só a versão mais recente publicada em [Releases](https://github.com/DanielDz21
 
 Inclua, se possível:
 
-- versão (`triagem versao`) e sistema operacional;
+- versão (`bemtevi versao`) e sistema operacional;
 - passos para reproduzir;
 - impacto esperado (execução de código, adulteração de evidência sem detecção, vazamento de dados da coleta etc.).
 
@@ -20,7 +20,7 @@ A resposta inicial vem em até 7 dias. Depois da correção, o relato é credita
 
 ## O que interessa especialmente
 
-- Qualquer forma de alterar um pacote de evidência sem que `triagem verificar` acuse.
+- Qualquer forma de alterar um pacote de evidência sem que `bemtevi verificar` acuse.
 - Execução de binário fora dos diretórios confiáveis, ou influência do `PATH` e de variáveis de ambiente da máquina investigada.
 - Escrita fora da pasta da coleta (travessia de caminho em saídas, nomes de arquivo copiados ou definições externas).
 - Falhas nos leitores de formatos binários (NTFS, e futuramente EVTX, registro e Prefetch) que causem travamento ou leitura errada com arquivos malformados.

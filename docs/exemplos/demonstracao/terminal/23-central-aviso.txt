@@ -1,0 +1,57 @@
+$ python3 -c "
+import json
+for l in open('avisos.jsonl'):
+    print(json.dumps(json.loads(l), ensure_ascii=False, indent=2)); print()
+"
+{
+  "bemtevi": {
+    "tipo": "quarentena",
+    "host": "srv-arquivos01",
+    "caso": "INC-2027-002",
+    "arquivo": "srv-arquivos01_INC-2027-002_20261211T221019Z.zip",
+    "sha256": "d4bc0026b1251f99f05922e0fda4d474648be170ea067c65e5456214325a7085",
+    "motivo": "pacote sem assinatura, e a central exige a da equipe (-chave-publica)"
+  },
+  "text": "[bemtevi] Pacote em QUARENTENA: srv-arquivos01_INC-2027-002_20261211T221019Z.zip. Motivo: pacote sem assinatura, e a central exige a da equipe (-chave-publica). Pode ser transferência incompleta ou pacote adulterado; confira antes de pedir nova coleta."
+}
+
+{
+  "bemtevi": {
+    "tipo": "analise",
+    "host": "srv-banco01",
+    "caso": "INC-2027-003",
+    "arquivo": "srv-banco01_INC-2027-003_20261211T221020Z.zip",
+    "sha256": "0acbaaef146750f1628fc3c862f6e6f3eb48fcfff7f4be6a841ab2a297a89d49",
+    "nivel": "crítica",
+    "risco": 70,
+    "veredito": "Comprometimento provável: isole o equipamento da rede e acione o plano de resposta a incidentes.",
+    "achados_mais_graves": [
+      "[crítica] Script chamado pelo cron contém comando suspeito: /usr/local/bin/triagem-lab-atualiza.sh",
+      "[alta] Cron executa arquivo de diretório temporário: triagem-lab-script"
+    ],
+    "relatorio": "https://central.exemplo:8443/painel/srv-banco01_INC-2027-003_20261211T221020Z_analise/relatorio.html"
+  },
+  "text": "[bemtevi] srv-banco01 (caso INC-2027-003): nível CRÍTICA, risco 70. Comprometimento provável: isole o equipamento da rede e acione o plano de resposta a incidentes.\nPrincipais achados:\n- [crítica] Script chamado pelo cron contém comando suspeito: /usr/local/bin/triagem-lab-atualiza.sh\n- [alta] Cron executa arquivo de diretório temporário: triagem-lab-script\nRelatório: https://central.exemplo:8443/painel/srv-banco01_INC-2027-003_20261211T221020Z_analise/relatorio.html"
+}
+
+{
+  "bemtevi": {
+    "tipo": "analise",
+    "host": "srv-web01",
+    "caso": "INC-2027-001",
+    "arquivo": "srv-web01_INC-2027-001_20261211T221019Z.zip",
+    "sha256": "cc93e997811a96ef5604753797335c21a54ddb79bf7088a1c35a9e41a3b636c0",
+    "nivel": "crítica",
+    "risco": 74,
+    "veredito": "Comprometimento provável: isole o equipamento da rede e acione o plano de resposta a incidentes.",
+    "achados_mais_graves": [
+      "[crítica] Script chamado pelo cron contém comando suspeito: /usr/local/bin/triagem-lab-atualiza.sh",
+      "[alta] Binário SUID/SGID fora dos diretórios do sistema",
+      "[alta] Cron executa arquivo de diretório temporário: triagem-lab-script"
+    ],
+    "relatorio": "https://central.exemplo:8443/painel/srv-web01_INC-2027-001_20261211T221019Z_analise/relatorio.html"
+  },
+  "text": "[bemtevi] srv-web01 (caso INC-2027-001): nível CRÍTICA, risco 74. Comprometimento provável: isole o equipamento da rede e acione o plano de resposta a incidentes.\nPrincipais achados:\n- [crítica] Script chamado pelo cron contém comando suspeito: /usr/local/bin/triagem-lab-atualiza.sh\n- [alta] Binário SUID/SGID fora dos diretórios do sistema\n- [alta] Cron executa arquivo de diretório temporário: triagem-lab-script\nRelatório: https://central.exemplo:8443/painel/srv-web01_INC-2027-001_20261211T221019Z_analise/relatorio.html"
+}
+
+[código de saída: 0]

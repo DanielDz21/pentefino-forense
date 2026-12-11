@@ -1,4 +1,4 @@
-// Pacote central é o "triagem central": um processo que fica na máquina da
+// Pacote central é o "bemtevi central": um processo que fica na máquina da
 // equipe e trata sozinho cada pacote que chega, por pasta vigiada ou por
 // HTTP: confere o selo, decifra, analisa, atualiza o consolidado e o índice,
 // e avisa a equipe. Não cria lógica de análise: encadeia o que já existe.
@@ -24,10 +24,10 @@ import (
 
 	"filippo.io/age"
 
-	"github.com/DanielDz21/triagem-forense/internal/analysis"
-	"github.com/DanielDz21/triagem-forense/internal/assinatura"
-	"github.com/DanielDz21/triagem-forense/internal/cifra"
-	"github.com/DanielDz21/triagem-forense/internal/evidence"
+	"github.com/DanielDz21/bemtevi-forense/internal/analysis"
+	"github.com/DanielDz21/bemtevi-forense/internal/assinatura"
+	"github.com/DanielDz21/bemtevi-forense/internal/cifra"
+	"github.com/DanielDz21/bemtevi-forense/internal/evidence"
 )
 
 // Config da central.
