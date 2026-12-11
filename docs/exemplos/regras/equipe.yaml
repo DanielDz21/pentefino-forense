@@ -46,5 +46,8 @@ regras:
       todas:
         - { campo: uid, igual: '0' }
         - { campo: exe, regex: '^/home/' }
+    exceto:
+      # O próprio coletor, quando é rodado com sudo a partir da pasta do analista.
+      - { campo: cmdline, regex: '(^|/)triagem(\.exe)? (coletar|assistente)\b' }
     explicacao: 'Programa executado como root a partir de uma pasta pessoal: fora do padrão de instalação.'
     recomendacao: 'Identifique o programa e quem o iniciou.'
