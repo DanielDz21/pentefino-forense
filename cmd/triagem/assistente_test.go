@@ -34,7 +34,9 @@ func TestAssistentePerguntas(t *testing.T) {
 	pasta := t.TempDir()
 	agora := time.Date(2027, 1, 15, 12, 0, 0, 0, time.UTC)
 	// resposta inválida, depois a 1ª opção; nome vazio, depois o nome; caso e pasta no padrão
-	entrada := "abc\n99\n1\n\nAna Souza\n\n\n"
+	// A última linha responde "usar essa pasta mesmo assim?", que só aparece no Windows,
+	// quando a pasta temporária fica no disco do sistema.
+	entrada := "abc\n99\n1\n\nAna Souza\n\n\ns\n"
 	var saida bytes.Buffer
 	c := &conversa{in: bufio.NewReader(strings.NewReader(entrada)), out: &saida}
 	r, err := perguntar(c, respostasAssistente{}, perfis, "SRV WEB/01", pasta, agora)
