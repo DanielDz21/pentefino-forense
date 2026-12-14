@@ -123,3 +123,27 @@ jobs:
           $global:LASTEXITCODE = 0
           $vol = if (Select-String -Path pslist.txt -Pattern 'pentefino.exe' -Quiet) { 'Volatility 3 listou os processos, incluindo o pentefino.exe' } else { 'Volatility 3 não montou a camada do kernel nesta VM (ver log)' }
           "## WinPmem $env:WINPMEM_VERSAO`: imagem de $([math]::Round($e.tamanho_bytes/1GB,1)) GB com o identificador do caso na memória. $vol" >> $env:GITHUB_STEP_SUMMARY
+      - name: Ler a imagem com o leitor próprio e comparar com a lista de processos da coleta
+        shell: pwsh
+        run: |
+          # Registrado sem reprovar, como o Volatility acima: em VM Hyper-V com VBS a
+          # tabela de páginas do kernel pode não ser encontrada.
+          $ErrorActionPreference = 'Continue'
+          $d = Get-ChildItem "$env:RUNNER_TEMP\saida" -Directory | Select-Object -First 1
+          ./pentefino.exe simbolos -saida "$env:RUNNER_TEMP\simbolos" $d.FullName
+          ./pentefino.exe analisar -sem-sigma -simbolos "$env:RUNNER_TEMP\simbolos" -saida "$env:RUNNER_TEMP\analise" $d.FullName | Select-Object -Last 5
+          $global:LASTEXITCODE = 0
+          $rel = Get-Content "$env:RUNNER_TEMP\analise\relatorio.json" -Raw -Encoding utf8 | ConvertFrom-Json
+          if (-not $rel.memoria) {
+            $motivo = ($rel.avisos | Where-Object { $_ -like '*Memória*' }) -join ' '
+            "## Leitor próprio (Windows): memória NÃO analisada. $motivo" >> $env:GITHUB_STEP_SUMMARY
+          } else {
+            $mem = Import-Csv "$env:RUNNER_TEMP\analise\memoria_processos.csv" | Where-Object na_lista_do_kernel -eq 'true'
+            $proc = Import-Csv (Join-Path $d.FullName 'processos\processos.csv')
+            $pids = @{}; $mem | ForEach-Object { $pids[$_.pid] = $_ }
+            $comuns = @($proc | Where-Object { $pids.ContainsKey($_.PID) })
+            $nomes = @($comuns | Where-Object { $_.Nome.StartsWith($pids[$_.PID].nome, 'OrdinalIgnoreCase') })
+            $altos = @($rel.achados | Where-Object { $_.regra -like 'win.memoria.processo_*' })
+            "## Leitor próprio (Windows): $($mem.Count) processos na memória, $($proc.Count) na coleta, $($comuns.Count) em comum, nome igual em $($nomes.Count); achados de processo escondido: $($altos.Count); $($rel.memoria.kernel)" >> $env:GITHUB_STEP_SUMMARY
+            if ($comuns.Count -lt 0.9 * $proc.Count -or $nomes.Count -lt 0.98 * $comuns.Count -or $altos.Count -gt 0) { throw 'o leitor próprio leu a memória, mas não bate com a lista de processos da coleta' }
+          }

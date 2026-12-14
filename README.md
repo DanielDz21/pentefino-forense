@@ -180,7 +180,8 @@ erro: RESULTADO: 2 divergência(s) encontrada(s)
 |---|---|
 | `pentefino coletar [opções]` | Executa a coleta no equipamento atual |
 | `pentefino verificar [-chave-publica chave.pem] [-raizes pasta] <pasta, .zip ou PDF assinado>` | Confere a integridade de uma coleta e, se houver, a assinatura, o carimbo do tempo e a assinatura com certificado digital (`.p7s` ou dentro do PDF) |
-| `pentefino analisar [-base BASE.zip] [-ioc iocs.txt] [-yara regras.yar] [-sigma pasta] [-sem-sigma] <coleta>` | Gera relatório, linha do tempo, nota de risco e rascunho ANPD de uma coleta (o `coletar` já faz isso ao final) |
+| `pentefino analisar [-base BASE.zip] [-ioc iocs.txt] [-yara regras.yar] [-sigma pasta] [-sem-sigma] [-simbolos pasta] <coleta>` | Gera relatório, linha do tempo, nota de risco e rascunho ANPD de uma coleta (o `coletar` já faz isso ao final) |
+| `pentefino simbolos [-saida pasta] [-listar] [-pdb ntkrnlmp.pdb] <coleta ou imagem>` | Prepara os símbolos do kernel do Windows para a análise da imagem de memória (`analisar -simbolos pasta`). Roda na máquina de análise; baixa o PDB público do kernel e só envia a identificação dele |
 | `pentefino exportar [-formato timesketch,ecs,ecs-bulk,l2tcsv,bodyfile] [-saida pasta] <coleta>` | Exporta a linha do tempo e os achados para Timesketch, Elastic (ECS), log2timeline e `mactime` ([docs/EXPORTACAO.md](docs/EXPORTACAO.md)) |
 | `pentefino interpretar [-tipo ...] [-sigma] <arquivo>...` | Lê artefatos avulsos (`.evtx`, `.pf`, hives do registro, `$UsnJrnl:$J`, `$MFT`, `SRUDB.dat` e outros bancos ESE, `.lnk`, Jump Lists, bancos SQLite, wtmp/btmp, `audit.log`) e escreve JSON, um objeto por linha |
 | `pentefino chaves -saida pasta` | Gera o par de chaves da equipe para assinar pacotes |
@@ -209,7 +210,7 @@ erro: RESULTADO: 2 divergência(s) encontrada(s)
 | `-sem-zip` | desligado | Não empacota a coleta em `.zip` |
 | `-analisar` | ligado | Gera o relatório de triagem ao final, numa pasta `_analise` ao lado do pacote (use `-analisar=false` para desligar) |
 | `-base` | | Coleta de linha de base para o relatório mostrar o que mudou |
-| `-memoria` | | Captura a RAM antes de tudo: caminho do AVML/WinPmem, ou `auto` para procurar ao lado do executável. No Linux, guarda junto os tipos e os símbolos do kernel, e a análise lê a imagem (experimental): processos, regiões de memória e processo escondido |
+| `-memoria` | | Captura a RAM antes de tudo: caminho do AVML/WinPmem, ou `auto` para procurar ao lado do executável. A análise lê a imagem (experimental): processos, regiões de memória e processo escondido. No Linux, a coleta guarda junto os tipos e os símbolos do kernel; no Windows, os símbolos vêm do `pentefino simbolos` |
 | `-chave` | | Chave privada da equipe para assinar o pacote ao final |
 | `-tsa` | | URL de carimbo do tempo RFC 3161 (`padrao` = DigiCert). Requer internet |
 | `-definicoes` | | Pasta com definições de artefatos da equipe (`*.yaml`), somadas às embutidas. Veja [docs/DEFINICOES.md](docs/DEFINICOES.md) |

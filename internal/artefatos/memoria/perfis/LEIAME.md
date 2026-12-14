@@ -1,0 +1,25 @@
+# Perfis de símbolos do kernel do Windows
+
+Cada arquivo `<identificação>.json` guarda o que a leitura da memória precisa
+saber de uma compilação do kernel do Windows: o endereço de dois símbolos e a
+posição de 26 campos de estruturas. A identificação é a do PDB (GUID e idade),
+a mesma que está gravada dentro do kernel na imagem de memória.
+
+Os números saem do PDB público do `ntoskrnl.exe` daquela compilação, baixado do
+servidor de símbolos da Microsoft (`https://msdl.microsoft.com/download/symbols`)
+pelo `pentefino simbolos`. O PDB não fica no repositório: são dezenas de
+megabytes e ele pertence à Microsoft; o perfil tem só os números.
+
+Regra: um perfil só entra aqui depois de a leitura com ele bater com a lista de
+processos que o próprio Windows informou, numa imagem de memória de verdade.
+
+| Arquivo | Windows | Kernel | Conferido com |
+|---|---|---|---|
+| `D801A9AFC0FB7761380800F708633DEA1.json` | Server 2022 (21H2) | 10.0.20348.587 | máquina de laboratório `lab/memoria/windows`, 14/12/2026 |
+
+Para outra compilação, a equipe gera o perfil na máquina de análise:
+
+```sh
+pentefino simbolos -saida simbolos <pacote ou imagem>
+pentefino analisar -simbolos simbolos <pacote>
+```

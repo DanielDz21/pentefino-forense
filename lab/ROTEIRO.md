@@ -201,3 +201,18 @@ Critério: todos os processos da referência aparecem na leitura com o mesmo nom
 | 7.0.0-48 (Ubuntu 26.04) | 68 / 67 | 34 | 0 |
 
 O processo a mais na memória, em dois casos, nasceu depois que a máquina listou os processos. Numa máquina real, o caminho é `pentefino coletar -memoria auto` como root e a análise normal; o workflow `memoria.yml` faz isso com o AVML e compara com a lista de processos da coleta.
+
+### Windows
+
+A máquina Windows de laboratório é montada por `lab/memoria/windows/gerar.sh` (Docker e `/dev/kvm`): instala sozinha o Windows Server 2022 de avaliação (ISO do centro de avaliação da Microsoft, 4,7 GB), sem rede, e no logon roda o `preparar.ps1`, que cria dois processos `ping` (um recebe de outro processo uma região privada de escrita e execução, o outro fica limpo), manda pela serial a lista de processos e os módulos vistos pelo próprio Windows e avisa que a memória pode ser copiada.
+
+```sh
+lab/memoria/windows/gerar.sh SERVER_EVAL_x64FRE_en-us.iso /tmp/win-trabalho /tmp/win
+pentefino simbolos -listar /tmp/win/ram.bruta        # mostra a identificação do kernel
+# o ntkrnlmp.pdb daquela identificação vai para /tmp/win (o "pentefino simbolos" baixa; ou curl no servidor de símbolos)
+PENTEFINO_MEMORIA_LAB_WIN=/tmp/win go test ./internal/artefatos/memoria -run ConferirComAMaquinaWindows -v
+```
+
+Critério: todo processo informado pelo Windows está na lista lida da memória com o mesmo nome e pai; executável e linha de comando iguais onde o Windows os informou; os módulos do processo de teste estão entre as regiões, no mesmo endereço; a região injetada aparece no endereço que o `VirtualAllocEx` devolveu; e a varredura não acha processo ativo fora da lista. Resultado em 14/12/2026, Windows Server 2022 (kernel 10.0.20348.587), 2 GB: 45 processos, 0 diferentes; executável igual em 34 de 34 informados; linha de comando igual em 34; 11 de 11 módulos; região injetada no endereço certo; 4 processos já terminados na varredura, nenhum ativo.
+
+O processo tirado da lista do kernel não tem cenário na máquina (pediria um driver): é provado nos testes, trocando na imagem os dois ponteiros que um rootkit trocaria (`TestProcessoTiradoDaLista`).

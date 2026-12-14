@@ -47,13 +47,19 @@ type ProcessoNaMemoria struct {
 
 // ResumoMemoria é o resultado da leitura da imagem de memória.
 type ResumoMemoria struct {
+	Sistema       string              `json:"sistema"` // "linux" ou "windows"
 	Kernel        string              `json:"kernel"`
-	Processos     []ProcessoNaMemoria `json:"-"` // memoria_processos.csv
+	Processos     []ProcessoNaMemoria `json:"-"` // memoria_processos.csv (Linux)
 	Total         int                 `json:"processos"`
 	DoKernel      int                 `json:"threads_do_kernel"`
-	ForaDaLista   int                 `json:"fora_da_lista_da_coleta"`
+	ForaDaLista   int                 `json:"fora_da_lista_da_coleta"` // no Windows: ativos fora da lista do kernel
 	ComRWX        int                 `json:"com_regiao_rwx_anonima"`
 	BytesNaImagem uint64              `json:"bytes_na_imagem"`
+
+	// Só no Windows.
+	ProcessosWin []ProcessoWindowsNaMemoria `json:"-"` // memoria_processos.csv
+	Encerrados   int                        `json:"encerrados_ainda_na_memoria,omitempty"`
+	ForaDaColeta int                        `json:"na_memoria_e_fora_da_listagem,omitempty"`
 }
 
 // analisarMemoriaLinux devolve nil e um aviso quando há imagem e ela não pôde
@@ -97,7 +103,7 @@ func analisarMemoriaLinux(c *Coleta) (*ResumoMemoria, []Achado, []string) {
 	if err != nil {
 		avisos = append(avisos, fmt.Sprintf("Memória RAM: a lista de processos foi lida só em parte (%d processos): %v.", len(ps), err))
 	}
-	res := &ResumoMemoria{Kernel: k.Versao, Total: len(ps), BytesNaImagem: img.Total()}
+	res := &ResumoMemoria{Sistema: "linux", Kernel: k.Versao, Total: len(ps), BytesNaImagem: img.Total()}
 
 	// O que a coleta viu por /proc, para comparar.
 	type visto struct{ nome, apagado string }

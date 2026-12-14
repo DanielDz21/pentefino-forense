@@ -130,9 +130,10 @@ pentefino verificar SRV-WEB01_INC-2027-001_20270115T120000Z.zip
 
 | Command | What it does |
 |---|---|
-| `coletar` | Collect on the current machine. Main options: `-caso`, `-responsavel`, `-saida` (output folder), `-perfil` (profile), `-memoria auto` (RAM capture with AVML/WinPmem; on Linux the kernel types and symbols are saved alongside and the analysis reads the image itself, experimental: processes, memory regions, hidden process), `-base` (baseline package), `-chave` (sign), `-tsa padrao` (timestamp), `-cifrar` (encrypt), `-enviar` (upload) |
+| `coletar` | Collect on the current machine. Main options: `-caso`, `-responsavel`, `-saida` (output folder), `-perfil` (profile), `-memoria auto` (RAM capture with AVML/WinPmem; the analysis reads the image itself, experimental: processes, memory regions, hidden process. On Linux the kernel types and symbols are saved alongside; on Windows they come from `pentefino simbolos`, run on the analysis machine), `-base` (baseline package), `-chave` (sign), `-tsa padrao` (timestamp), `-cifrar` (encrypt), `-enviar` (upload) |
 | `verificar` | Verify a package: hashes, signature and timestamp |
-| `analisar` | Analyse a package again (`-ioc`, `-yara`, `-sigma`, `-base`) |
+| `analisar` | Analyse a package again (`-ioc`, `-yara`, `-sigma`, `-base`, `-simbolos`) |
+| `simbolos` | Prepare the Windows kernel symbols for reading the memory image (run on the analysis machine; downloads the public kernel PDB) |
 | `exportar` | Export to Timesketch, ECS, l2tcsv and bodyfile (`-formato`) |
 | `interpretar` | Parse loose artifacts (`.evtx`, `.pf`, registry hives, `$UsnJrnl:$J`, `$MFT`, `SRUDB.dat` and other ESE databases, `.lnk`, Jump Lists, SQLite, wtmp/btmp, `audit.log`) to JSON lines |
 | `remoto` | Collect from many machines over SSH and WinRM |

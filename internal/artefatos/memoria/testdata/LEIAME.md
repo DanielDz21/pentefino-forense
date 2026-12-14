@@ -43,3 +43,34 @@ PENTEFINO_MEMORIA_LAB=/tmp/mem PENTEFINO_MEMORIA_GRAVAR=ubuntu_6.8 go test ./int
 ```
 
 O Ubuntu 22.04 pede `DISCO=ide`; a variante de 5 níveis, `SEM_KVM=1`.
+
+## Windows
+
+`windows_2022_20348` vem da máquina de laboratório `lab/memoria/windows` (QEMU,
+2 GB): Windows Server 2022 Standard de avaliação, sem área de trabalho, kernel
+10.0.20348.587, instalado do ISO do centro de avaliação da Microsoft
+(`SERVER_EVAL_x64FRE_en-us.iso`, SHA-256
+`3e4fa6d8507b554856fc9ca6079cc402df11a8b79344871669f0251535255325`). O recorte é
+feito por `TestGerarDadosDeTesteWindows` (`gerar_win_test.go`):
+
+- `ram.lime.gz`: as 1.892 páginas de memória física que a leitura toca (de 524
+  mil), em formato LiME. O conteúdo das páginas é o da máquina.
+- `ntkrnlmp_recorte.pdb.gz`: recorte do PDB público daquele kernel (identificação
+  `D801A9AFC0FB7761380800F708633DEA1`, servidor de símbolos da Microsoft): os
+  397 tipos que o perfil consulta, de 10.506, e os dois símbolos usados. Os
+  registros de tipo são os originais, com os índices renumerados; o gerador
+  confere que o perfil extraído do recorte é idêntico ao do PDB inteiro.
+- `referencia.txt`: o que o próprio Windows informou no mesmo instante
+  (`lab/memoria/windows/preparar.ps1`): processos, módulos do processo de teste
+  e o endereço da região injetada.
+- `tirar_da_lista.json`: as duas trocas de 8 bytes que tiram um processo da
+  lista do kernel, para os testes de processo escondido.
+
+A máquina nunca teve rede nem dado pessoal. As páginas contêm trechos de
+memória do Windows em execução (código e dados da Microsoft), usados aqui só
+como dado de teste, na menor quantidade que faz os testes passarem.
+
+```sh
+lab/memoria/windows/gerar.sh <ISO> /tmp/win-trabalho /tmp/win     # e o ntkrnlmp.pdb do kernel em /tmp/win
+PENTEFINO_MEMORIA_LAB_WIN=/tmp/win PENTEFINO_MEMORIA_GRAVAR=windows_2022_20348 go test ./internal/artefatos/memoria -run 'GerarDadosDeTesteWindows|TiradoDaLista' -v
+```
