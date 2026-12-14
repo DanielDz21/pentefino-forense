@@ -1,6 +1,6 @@
-$ bemtevi verificar -chave-publica chaves/assinatura/bemtevi_chave_publica.pem coletas/srv-web01_INC-2027-001_20261211T222525Z.zip
-pacote: hash confere com srv-web01_INC-2027-001_20261211T222525Z.zip.sha256
-assinatura: válida, feita pela chave informada (d3f9:9a2e:75df:18fa:90cd:e998:6d35:48ad) em 2026-12-11T22:25:26Z
-caso INC-2027-001 | host srv-web01 | coleta 2026-12-11T22:25:25Z | 60 arquivos conferidos
+$ pentefino verificar -chave-publica chaves/assinatura/pentefino_chave_publica.pem coletas/srv-web01_INC-2027-001_20261214T141413Z.zip
+pacote: hash confere com srv-web01_INC-2027-001_20261214T141413Z.zip.sha256
+assinatura: válida, feita pela chave informada (bd1f:bb86:3c18:95d3:d5f7:256c:c380:6381) em 2026-12-14T14:14:13Z
+caso INC-2027-001 | host srv-web01 | coleta 2026-12-14T14:14:13Z | 60 arquivos conferidos
 RESULTADO: íntegro, todos os hashes conferem
 [código de saída: 0]

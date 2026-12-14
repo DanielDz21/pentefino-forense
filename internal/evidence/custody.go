@@ -65,7 +65,7 @@ func WriteCustody(dir string, m *Manifest, manifestSHA string) error {
 	line("SHA-256 de "+ManifestFile, manifestSHA)
 	b.WriteString("Os hashes individuais de cada arquivo estão em " + SumsFile + " e em " + ManifestFile + ".\n")
 	b.WriteString("O hash do pacote .zip é gravado ao lado dele, em <pacote>.zip.sha256.\n")
-	b.WriteString("Verificação: bemtevi verificar <pasta ou .zip>   (ou: sha256sum -c " + SumsFile + ")\n")
+	b.WriteString("Verificação: pentefino verificar <pasta ou .zip>   (ou: sha256sum -c " + SumsFile + ")\n")
 
 	b.WriteString("\n5. TRANSFERÊNCIAS DE CUSTÓDIA (preencher à mão)\n")
 	b.WriteString("Data/hora | Entregue por | Recebido por | Finalidade | Assinaturas\n")

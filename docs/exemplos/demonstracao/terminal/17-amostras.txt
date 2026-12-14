@@ -1,54 +1,54 @@
-$ bemtevi decifrar -chave chaves/cifragem/bemtevi_cifra_chave_privada.txt -saida amostras-abertas coletas/srv-web01_INC-2027-001_20261211T222525Z_amostras.zip.age && unzip -l amostras-abertas/*.zip && unzip -p amostras-abertas/*.zip '*/amostras.json' | head -40
-pacote cifrado: hash confere com srv-web01_INC-2027-001_20261211T222525Z_amostras.zip.age.sha256
-pacote decifrado: amostras-abertas/srv-web01_INC-2027-001_20261211T222525Z_amostras.zip
-sha256: c898c79e82507af02678a1fe437495f6d25f3528b78fa2d0e876f2575017e3cb
-Agora confira o conteúdo: bemtevi verificar amostras-abertas/srv-web01_INC-2027-001_20261211T222525Z_amostras.zip
-Archive:  amostras-abertas/srv-web01_INC-2027-001_20261211T222525Z_amostras.zip
+$ pentefino decifrar -chave chaves/cifragem/pentefino_cifra_chave_privada.txt -saida amostras-abertas coletas/srv-web01_INC-2027-001_20261214T141413Z_amostras.zip.age && unzip -l amostras-abertas/*.zip && unzip -p amostras-abertas/*.zip '*/amostras.json' | head -40
+pacote cifrado: hash confere com srv-web01_INC-2027-001_20261214T141413Z_amostras.zip.age.sha256
+pacote decifrado: amostras-abertas/srv-web01_INC-2027-001_20261214T141413Z_amostras.zip
+sha256: 722055fba8eca542ad472cc55d0d1c052eb832838b5667e0cac08eb7c3af4ac9
+Agora confira o conteúdo: pentefino verificar amostras-abertas/srv-web01_INC-2027-001_20261214T141413Z_amostras.zip
+Archive:  amostras-abertas/srv-web01_INC-2027-001_20261214T141413Z_amostras.zip
   Length      Date    Time    Name
 ---------  ---------- -----   ----
-       51  2026-12-11 22:25   srv-web01_INC-2027-001_20261211T222525Z_amostras/amostras/001.bin
-      153  2026-12-11 22:25   srv-web01_INC-2027-001_20261211T222525Z_amostras/amostras/002.bin
-    39432  2026-12-11 22:25   srv-web01_INC-2027-001_20261211T222525Z_amostras/amostras/003.bin
-     1455  2026-12-11 22:25   srv-web01_INC-2027-001_20261211T222525Z_amostras/amostras.json
+       53  2026-12-14 14:14   srv-web01_INC-2027-001_20261214T141413Z_amostras/amostras/001.bin
+      155  2026-12-14 14:14   srv-web01_INC-2027-001_20261214T141413Z_amostras/amostras/002.bin
+    39432  2026-12-14 14:14   srv-web01_INC-2027-001_20261214T141413Z_amostras/amostras/003.bin
+     1463  2026-12-14 14:14   srv-web01_INC-2027-001_20261214T141413Z_amostras/amostras.json
 ---------                     -------
-    41091                     4 files
+    41103                     4 files
 {
-  "ferramenta": "bemtevi-forense v1.0.0-dev",
+  "ferramenta": "pentefino-forense v1.0.0-dev",
   "caso": "INC-2027-001",
   "hostname": "srv-web01",
-  "pacote_da_coleta": "srv-web01_INC-2027-001_20261211T222525Z.zip",
-  "sha256_do_pacote_da_coleta": "f129831aa3ecd5181f5a5e0f5213855e36fe508b858090b2f1eda30914acf69c",
-  "gerado_em_utc": "2026-12-11T22:25:26.090784935Z",
+  "pacote_da_coleta": "srv-web01_INC-2027-001_20261214T141413Z.zip",
+  "sha256_do_pacote_da_coleta": "868bc09cdb7c4502fddde30d11daf8db98a566aec65ed65c7badaeb9d1052c3a",
+  "gerado_em_utc": "2026-12-14T14:14:13.576567739Z",
   "aviso": "Arquivos possivelmente maliciosos. Não execute; abra só em ambiente isolado de análise.",
   "amostras": [
     {
-      "caminho": "/tmp/.bemtevi-lab/payload.sh",
+      "caminho": "/tmp/.pentefino-lab/payload.sh",
       "arquivo": "amostras/001.bin",
-      "sha256": "b23596d4175b99edcaaf7f5033525df6eaf6a66b46690a86701b9d914b68756c",
-      "tamanho": 51,
-      "mtime_utc": "2026-12-11T22:25:25Z",
+      "sha256": "2750c4b7f09f3110e0d4d6e42ff0ec466c8cbecc8fe402b55bded4b622129a69",
+      "tamanho": 53,
+      "mtime_utc": "2026-12-14T14:14:13Z",
       "achados": [
         "lnx.persistencia.cron_caminho"
       ],
       "status": "ok"
     },
     {
-      "caminho": "/usr/local/bin/bemtevi-lab-atualiza.sh",
+      "caminho": "/usr/local/bin/pentefino-lab-atualiza.sh",
       "arquivo": "amostras/002.bin",
-      "sha256": "65a8069d25952557e50c3a146c689df0f03a51c7872c922dbaa18ad1c0a03375",
-      "tamanho": 153,
-      "mtime_utc": "2026-12-11T22:25:25Z",
+      "sha256": "aeaebd9f3456cf6edc4df4d78732022e610912ae067f66c34732231922f517cd",
+      "tamanho": 155,
+      "mtime_utc": "2026-12-14T14:14:13Z",
       "achados": [
         "lnx.persistencia.cron_script"
       ],
       "status": "ok"
     },
     {
-      "caminho": "/var/tmp/bemtevi-lab-suid",
+      "caminho": "/var/tmp/pentefino-lab-suid",
       "arquivo": "amostras/003.bin",
       "sha256": "0e967a87e22a60b330c6dbdc7affe1dda41f342f14d20877725f0486d8777df2",
       "tamanho": 39432,
-      "mtime_utc": "2026-12-11T22:25:25Z",
+      "mtime_utc": "2026-12-14T14:14:13Z",
       "achados": [
         "lnx.arquivos.suid"
       ],

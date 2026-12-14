@@ -1,4 +1,4 @@
-# Máquina de laboratório para o "bemtevi remoto": Ubuntu com servidor SSH e um
+# Máquina de laboratório para o "pentefino remoto": Ubuntu com servidor SSH e um
 # usuário comum com sudo sem senha (o python3 é para o teste do playbook Ansible). Não use fora do laboratório.
 FROM ubuntu:24.04
 RUN apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends openssh-server sudo iproute2 procps python3 >/dev/null \

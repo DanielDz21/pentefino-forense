@@ -46,7 +46,7 @@ type sessaoWinRM struct {
 
 func conectarWinRM(ctx context.Context, a Alvo, cr Credenciais) (sessao, error) {
 	if cr.Senha == "" {
-		return nil, errors.New("WinRM pede senha: defina a variável de ambiente BEMTEVI_SENHA")
+		return nil, errors.New("WinRM pede senha: defina a variável de ambiente PENTEFINO_SENHA")
 	}
 	s := &sessaoWinRM{url: "https://" + a.Endereco() + "/wsman", usuario: a.Usuario, senha: cr.Senha}
 	pino := strings.ToLower(strings.ReplaceAll(strings.TrimPrefix(strings.ToLower(cr.ImpressaoTLS), "sha256:"), ":", ""))

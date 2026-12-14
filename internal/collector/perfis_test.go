@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/DanielDz21/bemtevi-forense/internal/evidence"
+	"github.com/DanielDz21/pentefino-forense/internal/evidence"
 )
 
 // Todo perfil embutido precisa escolher artefatos nos dois sistemas, e cada

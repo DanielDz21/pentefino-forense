@@ -25,7 +25,7 @@ func TestRegrasEquipeExemploDisparaNosTresFormatos(t *testing.T) {
 		t.Fatalf("%d regras no exemplo", len(regras))
 	}
 	dir := coletaFalsa(t, "equipe", map[string]string{
-		"arquivos/etc/cron.d/lab":       "# bemtevi-lab em comentário não conta\n*/5 * * * * root /bin/true bemtevi-lab\n0 1 * * * root /bin/true bemtevi-lab backup-oficial\n0 2 * * * root /bin/true\n",
+		"arquivos/etc/cron.d/lab":       "# pentefino-lab em comentário não conta\n*/5 * * * * root /bin/true pentefino-lab\n0 1 * * * root /bin/true pentefino-lab backup-oficial\n0 2 * * * root /bin/true\n",
 		"persistencia/cron_alvos.jsonl": `{"caminho":"/opt/a.sh","estado":"arquivo","modo":"-rwxrwxrwx"}` + "\n" + `{"caminho":"/opt/b.sh","estado":"arquivo","modo":"-rwxr-xr-x"}` + "\n" + `{"caminho":"/opt/c","estado":"ausente"}` + "\nlinha que não é JSON\n",
 		"processos/processos_proc.csv":  procHdr + "10,1,x,0,2027-01-01T00:00:00Z,/home/ana/x,false,aa,/home/ana/x,/\n11,1,y,1000,2027-01-01T00:00:00Z,/home/ana/y,false,aa,/home/ana/y,/\n12,1,z,0,2027-01-01T00:00:00Z,/home/ana/z,false,aa,/home/ana/z,/\n",
 	})

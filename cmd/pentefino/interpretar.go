@@ -11,16 +11,16 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/DanielDz21/bemtevi-forense/internal/artefatos/auditd"
-	"github.com/DanielDz21/bemtevi-forense/internal/artefatos/evtx"
-	"github.com/DanielDz21/bemtevi-forense/internal/artefatos/jumplist"
-	"github.com/DanielDz21/bemtevi-forense/internal/artefatos/lnk"
-	"github.com/DanielDz21/bemtevi-forense/internal/artefatos/prefetch"
-	"github.com/DanielDz21/bemtevi-forense/internal/artefatos/registro"
-	"github.com/DanielDz21/bemtevi-forense/internal/artefatos/sqlite"
-	"github.com/DanielDz21/bemtevi-forense/internal/artefatos/usn"
-	"github.com/DanielDz21/bemtevi-forense/internal/artefatos/utmp"
-	"github.com/DanielDz21/bemtevi-forense/internal/sigma"
+	"github.com/DanielDz21/pentefino-forense/internal/artefatos/auditd"
+	"github.com/DanielDz21/pentefino-forense/internal/artefatos/evtx"
+	"github.com/DanielDz21/pentefino-forense/internal/artefatos/jumplist"
+	"github.com/DanielDz21/pentefino-forense/internal/artefatos/lnk"
+	"github.com/DanielDz21/pentefino-forense/internal/artefatos/prefetch"
+	"github.com/DanielDz21/pentefino-forense/internal/artefatos/registro"
+	"github.com/DanielDz21/pentefino-forense/internal/artefatos/sqlite"
+	"github.com/DanielDz21/pentefino-forense/internal/artefatos/usn"
+	"github.com/DanielDz21/pentefino-forense/internal/artefatos/utmp"
+	"github.com/DanielDz21/pentefino-forense/internal/sigma"
 )
 
 // cmdInterpretar lê artefatos avulsos (EVTX, Prefetch, hives) e escreve um
@@ -31,7 +31,7 @@ func cmdInterpretar(args []string) error {
 	aplicarSigma := fs.Bool("sigma", false, "para EVTX: escreve só os eventos que disparam regras Sigma, com a regra")
 	saida := fs.String("saida", "", "arquivo de saída (padrão: tela)")
 	fs.Usage = func() {
-		fmt.Fprintln(os.Stderr, "uso: bemtevi interpretar [opções] <arquivo>...\n\nLê .evtx, .pf, hives do registro (SYSTEM, SOFTWARE, NTUSER.DAT, Amcache.hve; os .LOG1/.LOG2 ao lado são aplicados), o diário USN ($UsnJrnl:$J), atalhos .lnk, Jump Lists, bancos SQLite (histórico de navegadores; o -wal ao lado é aplicado), wtmp/btmp/utmp e o log do auditd, e escreve JSON, um objeto por linha.")
+		fmt.Fprintln(os.Stderr, "uso: pentefino interpretar [opções] <arquivo>...\n\nLê .evtx, .pf, hives do registro (SYSTEM, SOFTWARE, NTUSER.DAT, Amcache.hve; os .LOG1/.LOG2 ao lado são aplicados), o diário USN ($UsnJrnl:$J), atalhos .lnk, Jump Lists, bancos SQLite (histórico de navegadores; o -wal ao lado é aplicado), wtmp/btmp/utmp e o log do auditd, e escreve JSON, um objeto por linha.")
 		fs.PrintDefaults()
 	}
 	_ = fs.Parse(args)

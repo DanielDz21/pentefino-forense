@@ -1,14 +1,14 @@
 {
-  "ferramenta": "bemtevi-forense v1.0.0-dev",
-  "gerado_em_utc": "2026-12-11T22:25:26.274669491Z",
+  "ferramenta": "pentefino-forense v1.0.0-dev",
+  "gerado_em_utc": "2026-12-14T14:14:13.727982288Z",
   "maquinas": [
     {
       "posicao": 1,
       "host": "srv-arquivos01",
       "sistema": "linux",
       "caso": "INC-2027-002",
-      "coleta_utc": "2026-12-11T22:25:26.218512445Z",
-      "pacote": "coletas/srv-arquivos01_INC-2027-002_20261211T222526Z.zip",
+      "coleta_utc": "2026-12-14T14:14:13.678137855Z",
+      "pacote": "coletas/srv-arquivos01_INC-2027-002_20261214T141413Z.zip",
       "integridade_ok": true,
       "risco": {
         "pontuacao": 70,
@@ -31,8 +31,8 @@
         "média": 1
       },
       "principais_achados": [
-        "Script chamado pelo cron contém comando suspeito: /usr/local/bin/bemtevi-lab-atualiza.sh",
-        "Cron executa arquivo de diretório temporário: bemtevi-lab-script"
+        "Script chamado pelo cron contém comando suspeito: /usr/local/bin/pentefino-lab-atualiza.sh",
+        "Cron executa arquivo de diretório temporário: pentefino-lab-script"
       ],
       "itens_raros": 0,
       "itens_raros_de_peso_alto": 0,
@@ -44,8 +44,8 @@
       "host": "srv-web01",
       "sistema": "linux",
       "caso": "INC-2027-001",
-      "coleta_utc": "2026-12-11T22:25:25.852502938Z",
-      "pacote": "coletas/srv-web01_INC-2027-001_20261211T222525Z.zip",
+      "coleta_utc": "2026-12-14T14:14:13.330043067Z",
+      "pacote": "coletas/srv-web01_INC-2027-001_20261214T141413Z.zip",
       "integridade_ok": true,
       "risco": {
         "pontuacao": 70,
@@ -69,9 +69,9 @@
         "média": 1
       },
       "principais_achados": [
-        "Script chamado pelo cron contém comando suspeito: /usr/local/bin/bemtevi-lab-atualiza.sh",
+        "Script chamado pelo cron contém comando suspeito: /usr/local/bin/pentefino-lab-atualiza.sh",
         "Binário SUID/SGID fora dos diretórios do sistema",
-        "Cron executa arquivo de diretório temporário: bemtevi-lab-script"
+        "Cron executa arquivo de diretório temporário: pentefino-lab-script"
       ],
       "itens_raros": 0,
       "itens_raros_de_peso_alto": 0,
@@ -84,7 +84,7 @@
     {
       "regra": "lnx.persistencia.cron_script",
       "severidade": "crítica",
-      "titulo": "Script chamado pelo cron contém comando suspeito: /usr/local/bin/bemtevi-lab-atualiza.sh",
+      "titulo": "Script chamado pelo cron contém comando suspeito: /usr/local/bin/pentefino-lab-atualiza.sh",
       "tecnica": "T1053.003",
       "maquinas": [
         "srv-arquivos01",
@@ -105,7 +105,7 @@
     {
       "regra": "lnx.persistencia.cron_caminho",
       "severidade": "alta",
-      "titulo": "Cron executa arquivo de diretório temporário: bemtevi-lab-script",
+      "titulo": "Cron executa arquivo de diretório temporário: pentefino-lab-script",
       "tecnica": "T1053.003",
       "maquinas": [
         "srv-arquivos01",

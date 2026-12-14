@@ -13,12 +13,12 @@ import (
 	"strings"
 	"time"
 
-	"github.com/DanielDz21/bemtevi-forense/internal/analysis"
+	"github.com/DanielDz21/pentefino-forense/internal/analysis"
 )
 
 // Aviso manda um POST JSON a um webhook quando um pacote merece atenção. O
 // corpo padrão é {"text": "..."}, que os webhooks de entrada de bate-papo
-// aceitam; com Campos, leva também os dados estruturados em "bemtevi".
+// aceitam; com Campos, leva também os dados estruturados em "pentefino".
 //
 // O aviso nunca leva conteúdo de evidência: só máquina, caso, veredito, nota
 // e os títulos dos achados mais graves.
@@ -89,7 +89,7 @@ func (c *Central) avisar(reg Registro, res *analysis.Resultado) {
 		if a.LinkBase != "" {
 			d.Relatorio = strings.TrimRight(a.LinkBase, "/") + "/painel/" + reg.Relatorio
 		}
-		texto = fmt.Sprintf("[bemtevi] %s (caso %s): nível %s, risco %d. %s", reg.Host, reg.Caso, strings.ToUpper(reg.Nivel), reg.Risco, reg.Veredito)
+		texto = fmt.Sprintf("[pentefino] %s (caso %s): nível %s, risco %d. %s", reg.Host, reg.Caso, strings.ToUpper(reg.Nivel), reg.Risco, reg.Veredito)
 		if len(d.Achados) > 0 {
 			texto += "\nPrincipais achados:\n- " + strings.Join(d.Achados, "\n- ")
 		}
@@ -98,16 +98,16 @@ func (c *Central) avisar(reg Registro, res *analysis.Resultado) {
 		}
 	case ResQuarentena:
 		d.Tipo = "quarentena"
-		texto = fmt.Sprintf("[bemtevi] Pacote em QUARENTENA: %s. Motivo: %s. Pode ser transferência incompleta ou pacote adulterado; confira antes de pedir nova coleta.", reg.Arquivo, reg.Motivo)
+		texto = fmt.Sprintf("[pentefino] Pacote em QUARENTENA: %s. Motivo: %s. Pode ser transferência incompleta ou pacote adulterado; confira antes de pedir nova coleta.", reg.Arquivo, reg.Motivo)
 	case ResErro:
 		d.Tipo = "erro"
-		texto = fmt.Sprintf("[bemtevi] Pacote recebido mas não analisado: %s (%s). %s", reg.Arquivo, reg.Host, reg.Motivo)
+		texto = fmt.Sprintf("[pentefino] Pacote recebido mas não analisado: %s (%s). %s", reg.Arquivo, reg.Host, reg.Motivo)
 	default:
 		return
 	}
 	corpo := map[string]any{"text": texto}
 	if a.Campos {
-		corpo["bemtevi"] = d
+		corpo["pentefino"] = d
 	}
 	b, _ := json.Marshal(corpo)
 	if err := a.enviar(b); err != nil {

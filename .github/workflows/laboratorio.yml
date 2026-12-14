@@ -29,7 +29,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Compilar
-        run: go build -o bemtevi${{ runner.os == 'Windows' && '.exe' || '' }} ./cmd/bemtevi
+        run: go build -o pentefino${{ runner.os == 'Windows' && '.exe' || '' }} ./cmd/pentefino
       - name: Instalar auditd e Sleuth Kit (Linux)
         if: runner.os == 'Linux'
         run: |
@@ -39,7 +39,7 @@ jobs:
       - name: Coleta de linha de base (antes da simulação)
         run: |
           SUDO=""; [ "$RUNNER_OS" = "Linux" ] && SUDO="sudo"
-          $SUDO ./bemtevi coletar -caso BASE -responsavel "GitHub Actions" -perfil completo -saida base -analisar=false > /dev/null
+          $SUDO ./pentefino coletar -caso BASE -responsavel "GitHub Actions" -perfil completo -saida base -analisar=false > /dev/null
           [ -n "$SUDO" ] && sudo chown -R "$(id -u):$(id -g)" base
           true
       - name: Simular cenários (Linux)
@@ -52,9 +52,9 @@ jobs:
       - name: Coleta após a simulação
         run: |
           SUDO=""; [ "$RUNNER_OS" = "Linux" ] && SUDO="sudo"
-          $SUDO ./bemtevi coletar -caso SIMULADO -responsavel "GitHub Actions" -perfil completo -saida sim -base base/*.zip | sed -n "/ANÁLISE/,\$p"
+          $SUDO ./pentefino coletar -caso SIMULADO -responsavel "GitHub Actions" -perfil completo -saida sim -base base/*.zip | sed -n "/ANÁLISE/,\$p"
           [ -n "$SUDO" ] && sudo chown -R "$(id -u):$(id -g)" sim
-          ./bemtevi verificar sim/*.zip
+          ./pentefino verificar sim/*.zip
       - name: Resumo da análise automática
         run: |
           echo "### Análise automática com linha de base (${{ runner.os }})" >> "$GITHUB_STEP_SUMMARY"
@@ -82,18 +82,18 @@ jobs:
       - name: Regras da equipe (exemplo de docs/) disparam na simulação e não na linha de base
         if: runner.os == 'Linux'
         run: |
-          ./bemtevi regras -validar docs/exemplos/regras -testar sim/*.zip | tee regras-sim.txt
+          ./pentefino regras -validar docs/exemplos/regras -testar sim/*.zip | tee regras-sim.txt
           grep -q "equipe.cron_fora_do_expediente" regras-sim.txt
-          ./bemtevi regras -validar docs/exemplos/regras -testar base/*.zip | tee regras-base.txt
+          ./pentefino regras -validar docs/exemplos/regras -testar base/*.zip | tee regras-base.txt
           grep -q "^0 regra(s) dispararam" regras-base.txt
       - name: Exceções e hashes conhecidos (o achado aceito sai da contagem e continua no relatório)
         if: runner.os == 'Linux'
         run: |
-          ./bemtevi excecoes -validar docs/exemplos/excecoes.yaml -testar sim/*.zip | tee excecoes.txt
+          ./pentefino excecoes -validar docs/exemplos/excecoes.yaml -testar sim/*.zip | tee excecoes.txt
           grep -q "^1 achado(s) aceito(s)" excecoes.txt
-          ./bemtevi analisar -saida analise-excecoes -excecoes docs/exemplos/excecoes.yaml sim/*.zip > /dev/null
-          ./bemtevi hashes -de base/*.zip -saida conhecidos.txt
-          ./bemtevi analisar -saida analise-conhecidos -hashes-bons conhecidos.txt sim/*.zip > /dev/null
+          ./pentefino analisar -saida analise-excecoes -excecoes docs/exemplos/excecoes.yaml sim/*.zip > /dev/null
+          ./pentefino hashes -de base/*.zip -saida conhecidos.txt
+          ./pentefino analisar -saida analise-conhecidos -hashes-bons conhecidos.txt sim/*.zip > /dev/null
           python3 - <<'PY'
           import json, glob
           com = json.load(open("analise-excecoes/achados.json", encoding="utf-8"))
@@ -110,21 +110,21 @@ jobs:
       - name: Disco montado e amostras (a raiz do runner lida como disco; amostras decifradas e conferidas)
         if: runner.os == 'Linux'
         run: |
-          ./bemtevi chaves -cifragem -saida chaves-amostras > /dev/null
-          sudo ./bemtevi coletar -caso DISCO -responsavel "GitHub Actions" -saida disco -raiz / -host runner-disco \
-            -amostras chaves-amostras/bemtevi_cifra_chave_publica.txt | tee disco.txt
+          ./pentefino chaves -cifragem -saida chaves-amostras > /dev/null
+          sudo ./pentefino coletar -caso DISCO -responsavel "GitHub Actions" -saida disco -raiz / -host runner-disco \
+            -amostras chaves-amostras/pentefino_cifra_chave_publica.txt | tee disco.txt
           sudo chown -R "$USER" disco
           grep -q "Script chamado pelo cron contém comando suspeito" disco.txt
           grep -q '"disco_montado": "/"' disco/*/manifesto.json
           test -z "$(ls disco/*_amostras disco/*_amostras.zip 2>/dev/null)"
-          ./bemtevi decifrar -chave chaves-amostras/bemtevi_cifra_chave_privada.txt -saida amostras-claro disco/*_amostras.zip.age
+          ./pentefino decifrar -chave chaves-amostras/pentefino_cifra_chave_privada.txt -saida amostras-claro disco/*_amostras.zip.age
           mkdir amostras-x && (cd amostras-x && unzip -q ../amostras-claro/*.zip)
           python3 - <<'PY'
           import json, glob, hashlib
           d = glob.glob("amostras-x/*/")[0]
           m = json.load(open(d + "amostras.json"))
           ok = [a for a in m["amostras"] if a["status"] == "ok"]
-          assert any(a["caminho"].endswith("bemtevi-lab-atualiza.sh") for a in ok), m
+          assert any(a["caminho"].endswith("pentefino-lab-atualiza.sh") for a in ok), m
           for a in ok:
               assert hashlib.sha256(open(d + a["arquivo"], "rb").read()).hexdigest() == a["sha256"], a
           print(len(ok), "amostra(s) conferida(s)")
@@ -149,8 +149,8 @@ jobs:
           echo "### Perfis por cenário ($RUNNER_OS)" >> "$GITHUB_STEP_SUMMARY"
           falhou=0
           for perfil in volateis ransomware vazamento conta-comprometida servidor-web; do
-            esperados=$(./bemtevi perfis -cenarios "$perfil" -so "$SO")
-            $SUDO ./bemtevi coletar -caso "PERFIL-$perfil" -responsavel "GitHub Actions" -perfil "$perfil" -saida "perfis/$perfil" -analisar=false -silencioso
+            esperados=$(./pentefino perfis -cenarios "$perfil" -so "$SO")
+            $SUDO ./pentefino coletar -caso "PERFIL-$perfil" -responsavel "GitHub Actions" -perfil "$perfil" -saida "perfis/$perfil" -analisar=false -silencioso
             [ -n "$SUDO" ] && sudo chown -R "$(id -u):$(id -g)" perfis
             python lab/conferir.py "perfis/$perfil"/*.zip --esperados "$esperados" | tee -a "$GITHUB_STEP_SUMMARY" || falhou=1
             echo "" >> "$GITHUB_STEP_SUMMARY"
@@ -168,7 +168,7 @@ jobs:
           test "$linhas" -gt 1000 && test "$(wc -l < mactime.csv)" -gt "$linhas"
           grep -q '/etc/passwd' mactime.csv
           if [ -n "$audit" ] && command -v ausearch >/dev/null; then
-            ./bemtevi interpretar -tipo auditd "$audit" > auditd.jsonl
+            ./pentefino interpretar -tipo auditd "$audit" > auditd.jsonl
             python lab/conferir_auditd.py "$audit" auditd.jsonl
           else
             echo "auditd não gerou log nesta máquina: conferência com o ausearch pulada"

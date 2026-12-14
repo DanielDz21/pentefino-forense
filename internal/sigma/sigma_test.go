@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/DanielDz21/bemtevi-forense/internal/artefatos/evtx"
+	"github.com/DanielDz21/pentefino-forense/internal/artefatos/evtx"
 )
 
 func reg(canal string, id int, campos map[string]string) *Registro {

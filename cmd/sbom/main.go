@@ -2,7 +2,7 @@
 // CycloneDX 1.5, lendo de cada binário as dependências que o compilador
 // realmente embutiu (debug/buildinfo). Uso interno do build.sh:
 //
-//	go run ./cmd/sbom -versao v1.0.0 dist/bemtevi_linux_amd64 ... > bemtevi-forense.cdx.json
+//	go run ./cmd/sbom -versao v1.0.0 dist/pentefino_linux_amd64 ... > pentefino-forense.cdx.json
 //
 // A saída depende só dos binários e da versão: não leva data nem identificador
 // aleatório, para que o SBOM também seja reproduzível.
@@ -119,9 +119,9 @@ func main() {
 	}
 	var b bom
 	b.BOMFormat, b.SpecVersion, b.Version = "CycloneDX", "1.5", 1
-	raiz := componente{Type: "application", BOMRef: "bemtevi-forense", Name: "bemtevi-forense", Version: *versao,
+	raiz := componente{Type: "application", BOMRef: "pentefino-forense", Name: "pentefino-forense", Version: *versao,
 		Description: "Coletor e analisador de triagem forense para Windows e Linux", Licenses: lic("Apache-2.0"),
-		PURL: "pkg:golang/github.com/DanielDz21/bemtevi-forense@" + *versao}
+		PURL: "pkg:golang/github.com/DanielDz21/pentefino-forense@" + *versao}
 	mods := map[string]componente{}
 	semente := sha256.New()
 	fmt.Fprintln(semente, *versao)
@@ -146,7 +146,7 @@ func main() {
 		}
 		raiz.Components = append(raiz.Components, componente{Type: "file", BOMRef: "arquivo:" + filepath.Base(p), Name: filepath.Base(p), Version: *versao,
 			Hashes:     []hash{{"SHA-256", soma}},
-			Properties: []propriedade{{"bemtevi:goos", so}, {"bemtevi:goarch", arq}, {"bemtevi:go", info.GoVersion}}})
+			Properties: []propriedade{{"pentefino:goos", so}, {"pentefino:goarch", arq}, {"pentefino:go", info.GoVersion}}})
 		go_ := strings.TrimPrefix(info.GoVersion, "go")
 		mods["stdlib"] = componente{Type: "library", BOMRef: "pkg:golang/stdlib@" + go_, Name: "stdlib", Version: go_,
 			Description: "Biblioteca padrão do Go", Licenses: lic(licencas["stdlib"]), PURL: "pkg:golang/stdlib@v" + go_}
@@ -162,7 +162,7 @@ func main() {
 				Licenses: lic(l), PURL: "pkg:golang/" + d.Path + "@" + d.Version}
 			// "h1:" do go.sum: SHA-256 da árvore do módulo, em base64
 			if raw, err := base64.StdEncoding.DecodeString(strings.TrimPrefix(d.Sum, "h1:")); err == nil && len(raw) == 32 {
-				c.Properties = []propriedade{{"bemtevi:go.sum", d.Sum}}
+				c.Properties = []propriedade{{"pentefino:go.sum", d.Sum}}
 			}
 			mods[d.Path] = c
 		}

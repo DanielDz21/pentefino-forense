@@ -61,10 +61,10 @@ func TestIdentificar(t *testing.T) {
 		}
 	}
 	// o comando do PowerShell vai codificado: nenhuma aspa chega ao cmd.exe
-	if c := (windows{}).executar(`C:\Windows\Temp\x\bemtevi.exe`, []string{"-caso", `a"b'c & del`}, false); strings.ContainsAny(c, `"'&`) {
+	if c := (windows{}).executar(`C:\Windows\Temp\x\pentefino.exe`, []string{"-caso", `a"b'c & del`}, false); strings.ContainsAny(c, `"'&`) {
 		t.Errorf("comando do Windows com caractere especial: %s", c)
 	}
-	if c := (posix{}).executar("/var/tmp/x/bemtevi", []string{"-obs", "it's; rm -rf /"}, true); c != `sudo -n '/var/tmp/x/bemtevi' '-obs' 'it'\''s; rm -rf /'` {
+	if c := (posix{}).executar("/var/tmp/x/pentefino", []string{"-obs", "it's; rm -rf /"}, true); c != `sudo -n '/var/tmp/x/pentefino' '-obs' 'it'\''s; rm -rf /'` {
 		t.Errorf("aspas do shell: %s", c)
 	}
 }
@@ -127,7 +127,7 @@ func TestDispararColetaERetiraSemDeixarRastro(t *testing.T) {
 		t.Skip("usa o shell local como máquina remota")
 	}
 	// "coletor" de mentira: grava um pacote na pasta dada em -saida
-	falso := filepath.Join(t.TempDir(), "bemtevi")
+	falso := filepath.Join(t.TempDir(), "pentefino")
 	os.WriteFile(falso, []byte(`#!/bin/sh
 while [ $# -gt 0 ]; do [ "$1" = "-saida" ] && d="$2"; [ "$1" = "-caso" ] && caso="$2"; [ "$1" = "-disparado-por" ] && quem="$2"; shift; done
 [ "$caso" = FALHA ] && { echo "erro: sem espaço" ; exit 1; }
@@ -144,7 +144,7 @@ mkdir -p "$d/pasta" && echo "$quem" > "$d/maquina_$caso.zip" && echo hash > "$d/
 			sessoes = append(sessoes, s)
 			return s, nil
 		}}
-	antes, _ := filepath.Glob("/var/tmp/.bemtevi-*")
+	antes, _ := filepath.Glob("/var/tmp/.pentefino-*")
 	alvos, _ := LerAlvos("", []string{"m1", "m2:2222", "fora"}, "ana")
 	o.Paralelo = 1
 	rel := Disparar(context.Background(), alvos, o)
@@ -173,7 +173,7 @@ mkdir -p "$d/pasta" && echo "$quem" > "$d/maquina_$caso.zip" && echo hash > "$d/
 	if !strings.Contains(r.Erro, "sem espaço") || r.Limpeza != limpezaOK {
 		t.Errorf("falha: %+v", r)
 	}
-	if depois, _ := filepath.Glob("/var/tmp/.bemtevi-*"); len(depois) != len(antes) {
+	if depois, _ := filepath.Glob("/var/tmp/.pentefino-*"); len(depois) != len(antes) {
 		t.Errorf("sobrou pasta temporária: %v", depois)
 	}
 	if nome, err := rel.Gravar(o.Saida); err != nil || !strings.Contains(filepath.Base(nome), "remoto_") {

@@ -22,7 +22,7 @@ ou pasta de rede (`-saida`).
 ## Primeira resposta
 
 ```sh
-bemtevi coletar -caso INC-2027-001 -responsavel "Ana Souza" -saida E:\coletas
+pentefino coletar -caso INC-2027-001 -responsavel "Ana Souza" -saida E:\coletas
 ```
 
 1. Leia a conclusão na tela e a caixa no alto do `relatorio.html`.
@@ -39,7 +39,7 @@ bemtevi coletar -caso INC-2027-001 -responsavel "Ana Souza" -saida E:\coletas
 Quando a decisão de isolar ou desligar já foi tomada e sobra um minuto.
 
 ```sh
-bemtevi coletar -perfil volateis -caso INC-2027-001 -responsavel "Ana Souza" -saida E:\coletas
+pentefino coletar -perfil volateis -caso INC-2027-001 -responsavel "Ana Souza" -saida E:\coletas
 ```
 
 - Com suspeita de malware só em memória, capture a RAM **antes**: deixe o
@@ -52,7 +52,7 @@ bemtevi coletar -perfil volateis -caso INC-2027-001 -responsavel "Ana Souza" -sa
 ## Ransomware
 
 ```sh
-bemtevi coletar -perfil ransomware -caso INC-2027-001 -responsavel "Ana Souza" -saida E:\coletas
+pentefino coletar -perfil ransomware -caso INC-2027-001 -responsavel "Ana Souza" -saida E:\coletas
 ```
 
 **Antes:** isole a máquina da rede (o cifrador se espalha por compartilhamentos),
@@ -83,7 +83,7 @@ sem desligar. Não apague a nota de resgate nem os arquivos cifrados.
 ## Vazamento de dados
 
 ```sh
-bemtevi coletar -perfil vazamento -caso INC-2027-001 -responsavel "Ana Souza" -saida E:\coletas
+pentefino coletar -perfil vazamento -caso INC-2027-001 -responsavel "Ana Souza" -saida E:\coletas
 ```
 
 **Antes:** este perfil lê o histórico de navegação e os arquivos abertos por
@@ -106,13 +106,13 @@ pacote não ficar em claro.
 - O que pode ter saído, por qual caminho e em que período: é a base do
   comunicado à ANPD e aos titulares (prazo de 3 dias úteis a partir do
   conhecimento).
-- Preservar o pacote assinado (`bemtevi assinar`), porque o caso pode virar
+- Preservar o pacote assinado (`pentefino assinar`), porque o caso pode virar
   processo trabalhista, cível ou criminal.
 
 ## Conta comprometida
 
 ```sh
-bemtevi coletar -perfil conta-comprometida -caso INC-2027-001 -responsavel "Ana Souza" -saida E:\coletas
+pentefino coletar -perfil conta-comprometida -caso INC-2027-001 -responsavel "Ana Souza" -saida E:\coletas
 ```
 
 **Antes:** não troque a senha nem apague a conta antes de coletar; anote o
@@ -138,7 +138,7 @@ nome da conta e o horário do login estranho.
 ## Servidor web invadido
 
 ```sh
-sudo bemtevi coletar -perfil servidor-web -caso INC-2027-001 -responsavel "Ana Souza" -saida /media/usb/coletas
+sudo pentefino coletar -perfil servidor-web -caso INC-2027-001 -responsavel "Ana Souza" -saida /media/usb/coletas
 ```
 
 **Antes:** não restaure o site nem apague os arquivos estranhos. Se o site
@@ -163,8 +163,8 @@ precisa sair do ar, bloqueie o acesso no firewall em vez de desligar o servidor.
 ## Várias máquinas
 
 ```sh
-bemtevi remoto -caso INC-2027-001 -responsavel "Ana Souza" -perfil rapido -alvos maquinas.txt
-bemtevi consolidar -ioc iocs.txt -saida consolidado coletas/
+pentefino remoto -caso INC-2027-001 -responsavel "Ana Souza" -perfil rapido -alvos maquinas.txt
+pentefino consolidar -ioc iocs.txt -saida consolidado coletas/
 ```
 
 1. O `remoto` leva o binário, coleta, traz os pacotes conferindo o hash e
@@ -177,7 +177,7 @@ bemtevi consolidar -ioc iocs.txt -saida consolidado coletas/
 ## Em todos os casos, ao final
 
 - Anote o SHA-256 do pacote no formulário de custódia (`cadeia_de_custodia.txt`).
-- Assine o pacote (`bemtevi assinar -chave ... -tsa padrao`) e guarde `.zip`,
+- Assine o pacote (`pentefino assinar -chave ... -tsa padrao`) e guarde `.zip`,
   `.sha256`, `.sig` e `.tsr` em dois lugares.
 - Anexe o `relatorio_tecnico.pdf` ao chamado ou ao laudo.
 - Quer cruzar com outras fontes? [EXPORTACAO.md](EXPORTACAO.md) leva os eventos

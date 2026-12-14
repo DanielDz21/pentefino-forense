@@ -67,7 +67,7 @@ func LerTokens(arq string) (map[string]string, error) {
 		}
 		campos := strings.Fields(l)
 		if len(campos[0]) < TamanhoMinToken {
-			return nil, fmt.Errorf("%s, linha %d: token curto demais (mínimo de %d caracteres; gere com \"bemtevi central -novo-token\")", arq, n, TamanhoMinToken)
+			return nil, fmt.Errorf("%s, linha %d: token curto demais (mínimo de %d caracteres; gere com \"pentefino central -novo-token\")", arq, n, TamanhoMinToken)
 		}
 		out[campos[0]] = strings.Join(campos[1:], " ")
 	}

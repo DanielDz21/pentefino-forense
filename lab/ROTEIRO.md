@@ -1,6 +1,6 @@
 # Roteiro do laboratório de validação
 
-Este roteiro valida, em ambiente controlado, se o **Bem-te-vi Forense** revela as técnicas de ataque mais comuns em endpoints Windows e Linux. Ele corresponde à ação 3 do plano de ação (5W2H) do Processo 1 do Projeto de Aplicação, "validar o coletor em laboratório", e produz as métricas e evidências usadas no relatório.
+Este roteiro valida, em ambiente controlado, se o **Pente-fino Forense** revela as técnicas de ataque mais comuns em endpoints Windows e Linux. Ele corresponde à ação 3 do plano de ação (5W2H) do Processo 1 do Projeto de Aplicação, "validar o coletor em laboratório", e produz as métricas e evidências usadas no relatório.
 
 > [!CAUTION]
 > Os scripts **alteram o sistema** (criam contas, serviços, tarefas e chaves de registro). Use somente em **máquinas virtuais de laboratório**, isoladas da rede corporativa e com snapshot. Nenhum cenário executa código malicioso: os scripts só deixam os vestígios que um atacante deixaria.
@@ -36,39 +36,39 @@ Este roteiro valida, em ambiente controlado, se o **Bem-te-vi Forense** revela a
 
 | ID | Técnica (MITRE ATT&CK) | O que o script faz | Onde deve aparecer na coleta |
 |---|---|---|---|
-| W1 | T1074.001 Staging local | Cria `C:\Users\Public\bemtevi-lab\payload.ps1` | `arquivos/temporarios.csv` |
-| W2 | T1547.001 Chave Run | Cria o valor `BemteviLab` em `HKLM\...\Run` | `persistencia/run_keys.csv` |
-| W3 | T1053.005 Tarefa agendada | Registra a tarefa `BemteviLab` | `persistencia/tarefas.csv` |
-| W4 | T1543.003 Serviço Windows | Cria o serviço `BemteviLab` com binário em pasta pública | `persistencia/servicos.csv`, evento 7045 em `System.evtx` |
+| W1 | T1074.001 Staging local | Cria `C:\Users\Public\pentefino-lab\payload.ps1` | `arquivos/temporarios.csv` |
+| W2 | T1547.001 Chave Run | Cria o valor `PentefinoLab` em `HKLM\...\Run` | `persistencia/run_keys.csv` |
+| W3 | T1053.005 Tarefa agendada | Registra a tarefa `PentefinoLab` | `persistencia/tarefas.csv` |
+| W4 | T1543.003 Serviço Windows | Cria o serviço `PentefinoLab` com binário em pasta pública | `persistencia/servicos.csv`, evento 7045 em `System.evtx` |
 | W5 | T1059.001 PowerShell | Executa `powershell -EncodedCommand` com o *script block logging* ligado | Evento 4104 em `PowerShell_Operational.evtx` |
-| W6 | T1562.001 Desativar defesas | Adiciona `C:\BemteviLab` às exclusões do Defender | `sistema/defender.txt` |
+| W6 | T1562.001 Desativar defesas | Adiciona `C:\PentefinoLab` às exclusões do Defender | `sistema/defender.txt` |
 | W7 | T1571 Porta não padrão | Processo escutando em `127.0.0.1:4444` | `rede/netstat_ano.txt` |
-| W8 | T1546.003 Assinatura WMI | Cria filtro, consumidor e vínculo `BemteviLab` (o filtro nunca dispara) | `persistencia/wmi_subscriptions.txt` |
-| W9 | T1136.001 Conta local | Cria `labbemtevi` e a coloca em Administradores | `contas/administradores.csv` |
-| W10 | T1071.004 DNS | Consulta `bemtevi-lab.example.com` | `rede/dns_cache.txt` |
-| W11 | T1110 Força bruta | 3 logins com falha como `labbemtevi-falso` | Evento 4625 em `Security.evtx` |
-| W12 | T1070.004 Remoção de indícios | Cria, executa e apaga `bemtevi-lab-apagado.exe` | `$UsnJrnl:$J` (perfil completo); `usn.csv` e achado na análise |
-| W13 | T1005 Dados do sistema local | Cria o atalho recente `BEMTEVI-LAB documento-lab.lnk` | `arquivos/C/Users/*/AppData/Roaming/Microsoft/Windows/Recent/`; `arquivos_recentes.csv` |
-| W15 | T1505.003 Webshell | Cria `C:\inetpub\wwwroot\bemtevi-lab.aspx`, que só imprime um texto | `arquivos/web.csv` (perfil completo ou `servidor-web`); achado na análise |
+| W8 | T1546.003 Assinatura WMI | Cria filtro, consumidor e vínculo `PentefinoLab` (o filtro nunca dispara) | `persistencia/wmi_subscriptions.txt` |
+| W9 | T1136.001 Conta local | Cria `labpentefino` e a coloca em Administradores | `contas/administradores.csv` |
+| W10 | T1071.004 DNS | Consulta `pentefino-lab.example.com` | `rede/dns_cache.txt` |
+| W11 | T1110 Força bruta | 3 logins com falha como `labpentefino-falso` | Evento 4625 em `Security.evtx` |
+| W12 | T1070.004 Remoção de indícios | Cria, executa e apaga `pentefino-lab-apagado.exe` | `$UsnJrnl:$J` (perfil completo); `usn.csv` e achado na análise |
+| W13 | T1005 Dados do sistema local | Cria o atalho recente `PENTEFINO-LAB documento-lab.lnk` | `arquivos/C/Users/*/AppData/Roaming/Microsoft/Windows/Recent/`; `arquivos_recentes.csv` |
+| W15 | T1505.003 Webshell | Cria `C:\inetpub\wwwroot\pentefino-lab.aspx`, que só imprime um texto | `arquivos/web.csv` (perfil completo ou `servidor-web`); achado na análise |
 | W14 | T1105 Transferência de ferramenta | Cria um histórico do Chrome com o download de `ferramenta-lab.exe` (precisa de Python; nada é baixado) | `.../Google/Chrome/User Data/Default/History` (perfil completo); `navegacao.csv` |
 
 ### Linux (`lab/linux/simular.sh`)
 
 | ID | Técnica (MITRE ATT&CK) | O que o script faz | Onde deve aparecer na coleta |
 |---|---|---|---|
-| L1 | T1053.003 Cron | Cria `/etc/cron.d/bemtevi-lab` | `arquivos/etc/cron.d/bemtevi-lab` |
-| L2 | T1543.002 Serviço systemd | Cria e ativa `bemtevi-lab.service` | `arquivos/etc/systemd/system/`, `persistencia/systemd_units.txt` |
+| L1 | T1053.003 Cron | Cria `/etc/cron.d/pentefino-lab` | `arquivos/etc/cron.d/pentefino-lab` |
+| L2 | T1543.002 Serviço systemd | Cria e ativa `pentefino-lab.service` | `arquivos/etc/systemd/system/`, `persistencia/systemd_units.txt` |
 | L3 | T1098.004 Chave SSH | Acrescenta uma chave (sem par privado) a `/root/.ssh/authorized_keys` | `arquivos/root/.ssh/authorized_keys` |
 | L4 | T1070.004 Remoção de indícios | Roda um binário a partir de `/dev/shm` e o apaga | `processos/processos_proc.csv` com `exe_apagado=true` e hash |
 | L5 | T1571 Porta não padrão | Serviço escutando em `127.0.0.1:4444` | `rede/conexoes_proc.csv` |
-| L6 | T1136.001 Conta local | Cria `labbemtevi` (bloqueada) nos grupos `sudo`/`wheel` | `arquivos/etc/passwd`, `arquivos/etc/group` |
-| L7 | T1074.001 Staging local | Cria `/tmp/.bemtevi-lab/payload.sh` | `arquivos/temporarios.csv` |
+| L6 | T1136.001 Conta local | Cria `labpentefino` (bloqueada) nos grupos `sudo`/`wheel` | `arquivos/etc/passwd`, `arquivos/etc/group` |
+| L7 | T1074.001 Staging local | Cria `/tmp/.pentefino-lab/payload.sh` | `arquivos/temporarios.csv` |
 | L8 | T1548.001 SUID | Cópia de `id` com bit SUID em `/var/tmp` | `arquivos/suid_sgid.txt` |
 | L9 | T1110 Força bruta | 3 falhas de login do sshd no log de autenticação | `auth.log`/`secure` ou `logs/journal_7d.txt` |
-| L10 | T1105 Transferência de ferramenta | Cria um histórico do Firefox, com os dados ainda no `-wal`, com o download de `ferramenta-lab.sh` (precisa de Python) | `arquivos/home/labbemtevi/.mozilla/firefox/*/places.sqlite` (perfil completo); `navegacao.csv` |
-| L11 | T1611 Escape para o hospedeiro | Cria (sem iniciar) o contêiner `bemtevi-lab`, privilegiado e com `/` montada, a partir de uma imagem vazia (precisa de Docker) | `docker/inspecao.json`; achado na análise |
-| L13 | T1505.003 Webshell | Cria `/var/www/html/bemtevi-lab.php`, que só imprime um texto | `arquivos/web.csv` (perfil completo ou `servidor-web`); achado na análise |
-| L14 | T1053.003 Cron | Cria `/etc/cron.d/bemtevi-lab-script`, com horário que nunca chega (30 de fevereiro), chamando o script `/usr/local/bin/bemtevi-lab-atualiza.sh` (que só imprime o texto de um shell reverso) e o arquivo do L7 em `/tmp` | `persistencia/cron_alvos.jsonl`; dois achados na análise |
+| L10 | T1105 Transferência de ferramenta | Cria um histórico do Firefox, com os dados ainda no `-wal`, com o download de `ferramenta-lab.sh` (precisa de Python) | `arquivos/home/labpentefino/.mozilla/firefox/*/places.sqlite` (perfil completo); `navegacao.csv` |
+| L11 | T1611 Escape para o hospedeiro | Cria (sem iniciar) o contêiner `pentefino-lab`, privilegiado e com `/` montada, a partir de uma imagem vazia (precisa de Docker) | `docker/inspecao.json`; achado na análise |
+| L13 | T1505.003 Webshell | Cria `/var/www/html/pentefino-lab.php`, que só imprime um texto | `arquivos/web.csv` (perfil completo ou `servidor-web`); achado na análise |
+| L14 | T1053.003 Cron | Cria `/etc/cron.d/pentefino-lab-script`, com horário que nunca chega (30 de fevereiro), chamando o script `/usr/local/bin/pentefino-lab-atualiza.sh` (que só imprime o texto de um shell reverso) e o arquivo do L7 em `/tmp` | `persistencia/cron_alvos.jsonl`; dois achados na análise |
 | L12 | T1027 Ofuscação | Liga uma regra de auditoria para `execve` e roda `base64 -d` (precisa do auditd) | `arquivos/var/log/audit/audit.log`; `auditd_execucoes.csv` e achado na análise |
 
 ## 4. Procedimento
@@ -78,7 +78,7 @@ Repita para cada VM. Anote os tempos e resultados na planilha da seção 6.
 **Preparação**
 1. Instale o sistema, aplique as atualizações e desligue a VM.
 2. Tire o snapshot **"limpo"**.
-3. Ligue a VM e copie para o disco de coleta: o executável do Bem-te-vi Forense (da [release](https://github.com/DanielDz21/bemtevi-forense/releases)) e a pasta `lab/`.
+3. Ligue a VM e copie para o disco de coleta: o executável do Pente-fino Forense (da [release](https://github.com/DanielDz21/pentefino-forense/releases)) e a pasta `lab/`.
 4. Confira o hash do executável com o `SHA256SUMS` da release.
 
 **Linha de base**
@@ -86,11 +86,11 @@ Repita para cada VM. Anote os tempos e resultados na planilha da seção 6.
 5. Rode a coleta antes de simular qualquer coisa:
    ```powershell
    # Windows (PowerShell como administrador)
-   E:\bemtevi_windows_amd64.exe coletar -caso LAB-BASE -responsavel "Daniel" -perfil completo -saida E:\coletas
+   E:\pentefino_windows_amd64.exe coletar -caso LAB-BASE -responsavel "Daniel" -perfil completo -saida E:\coletas
    ```
    ```bash
    # Linux
-   sudo /mnt/coleta/bemtevi_linux_amd64 coletar -caso LAB-BASE -responsavel "Daniel" -perfil completo -saida /mnt/coleta/coletas
+   sudo /mnt/coleta/pentefino_linux_amd64 coletar -caso LAB-BASE -responsavel "Daniel" -perfil completo -saida /mnt/coleta/coletas
    ```
 
 **Simulação e coleta**
@@ -109,7 +109,7 @@ Repita para cada VM. Anote os tempos e resultados na planilha da seção 6.
 
 9. Verifique a integridade das três coletas:
    ```bash
-   bemtevi verificar coletas/<pacote>.zip
+   pentefino verificar coletas/<pacote>.zip
    ```
 10. Confira os cenários:
     ```bash
@@ -117,7 +117,7 @@ Repita para cada VM. Anote os tempos e resultados na planilha da seção 6.
     python3 lab/conferir.py coletas/<LAB-RAPIDO>.zip
     python3 lab/conferir.py coletas/<LAB-COMPLETO>.zip --markdown > resultado.md
     ```
-11. **Teste de adulteração:** extraia a coleta completa, altere uma linha de qualquer arquivo e rode `bemtevi verificar` na pasta. O resultado deve acusar `hash divergente`.
+11. **Teste de adulteração:** extraia a coleta completa, altere uma linha de qualquer arquivo e rode `pentefino verificar` na pasta. O resultado deve acusar `hash divergente`.
 
 ## 5. Critérios de aceitação
 

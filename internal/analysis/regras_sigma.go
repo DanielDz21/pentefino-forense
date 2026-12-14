@@ -7,8 +7,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/DanielDz21/bemtevi-forense/internal/artefatos/evtx"
-	"github.com/DanielDz21/bemtevi-forense/internal/sigma"
+	"github.com/DanielDz21/pentefino-forense/internal/artefatos/evtx"
+	"github.com/DanielDz21/pentefino-forense/internal/sigma"
 )
 
 // ResumoSigma descreve a avaliação das regras Sigma sobre os logs.

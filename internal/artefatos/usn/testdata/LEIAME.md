@@ -10,5 +10,5 @@ exclusões e 85 renomeações no trecho, além dos campos de registros escolhido
 foram obtidos com um leitor independente de poucas linhas em Python
 (`struct.unpack_from('<QQqQIIIIHH', ...)` sobre a estrutura USN_RECORD_V2
 documentada pela Microsoft). No Windows, o workflow `conferencia.yml` compara
-ainda a saída de `bemtevi interpretar` com a do MFTECmd sobre o `$J` da
+ainda a saída de `pentefino interpretar` com a do MFTECmd sobre o `$J` da
 própria máquina.

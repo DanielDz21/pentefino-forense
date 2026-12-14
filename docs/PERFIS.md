@@ -1,6 +1,6 @@
 # Perfis de coleta
 
-O `bemtevi coletar` tem dois tipos de perfil, escolhidos com `-perfil`:
+O `pentefino coletar` tem dois tipos de perfil, escolhidos com `-perfil`:
 
 - **Por tempo:** `rapido` (padrão, poucos minutos) e `completo` (tudo).
 - **Por cenário:** escolhem os artefatos pelo tipo de incidente e pelas
@@ -9,9 +9,9 @@ O `bemtevi coletar` tem dois tipos de perfil, escolhidos com `-perfil`:
   de fora.
 
 ```sh
-bemtevi perfis                                  # lista os perfis e as perguntas
-bemtevi listar -perfil ransomware -so windows   # artefatos de um perfil
-bemtevi coletar -perfil ransomware -caso INC-2027-001 -responsavel "Ana"
+pentefino perfis                                  # lista os perfis e as perguntas
+pentefino listar -perfil ransomware -so windows   # artefatos de um perfil
+pentefino coletar -perfil ransomware -caso INC-2027-001 -responsavel "Ana"
 ```
 
 O manifesto, a cadeia de custódia e o relatório registram o perfil usado e as
@@ -41,10 +41,10 @@ perfis:
 ```
 
 Um artefato entra se a categoria dele está em `categorias` ou o id casa com
-`incluir`, e não casa com `excluir`. `bemtevi definicoes -validar <pasta>`
+`incluir`, e não casa com `excluir`. `pentefino definicoes -validar <pasta>`
 confere o arquivo.
 
-O restante desta página é gerado por `bemtevi perfis -markdown`.
+O restante desta página é gerado por `pentefino perfis -markdown`.
 
 ## `volateis`
 

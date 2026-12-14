@@ -13,8 +13,8 @@ suspeita e grave no pendrive:
 
 | Máquina suspeita | Arquivo |
 |---|---|
-| Windows | `bemtevi_windows_amd64.exe` |
-| Linux | `bemtevi_linux_amd64` |
+| Windows | `pentefino_windows_amd64.exe` |
+| Linux | `pentefino_linux_amd64` |
 
 Não precisa instalar nada. Para conferir o que baixou, veja
 [RELEASE.md](RELEASE.md).
@@ -24,7 +24,7 @@ Não precisa instalar nada. Para conferir o que baixou, veja
 **O caminho mais simples: duplo clique.** Abra o pendrive e dê dois cliques no
 programa. Ele faz quatro perguntas (o que aconteceu, seu nome, o número do
 chamado e onde salvar), pede a permissão de administrador, coleta e abre o
-relatório no navegador. No Linux, num terminal: `sudo /media/usb/bemtevi_linux_amd64`.
+relatório no navegador. No Linux, num terminal: `sudo /media/usb/pentefino_linux_amd64`.
 
 Quem prefere a linha de comando usa o `coletar`, abaixo. Troque `INC-2027-001` pelo número do chamado e `Ana Souza` pelo seu nome. Eles
 vão para o registro de custódia.
@@ -33,14 +33,14 @@ vão para o registro de custódia.
 *Executar como administrador*. Se o pendrive for a unidade `E:`:
 
 ```powershell
-E:\bemtevi_windows_amd64.exe coletar -caso INC-2027-001 -responsavel "Ana Souza" -saida E:\coletas
+E:\pentefino_windows_amd64.exe coletar -caso INC-2027-001 -responsavel "Ana Souza" -saida E:\coletas
 ```
 
 **Linux:**
 
 ```sh
-chmod +x /media/usb/bemtevi_linux_amd64
-sudo /media/usb/bemtevi_linux_amd64 coletar -caso INC-2027-001 -responsavel "Ana Souza" -saida /media/usb/coletas
+chmod +x /media/usb/pentefino_linux_amd64
+sudo /media/usb/pentefino_linux_amd64 coletar -caso INC-2027-001 -responsavel "Ana Souza" -saida /media/usb/coletas
 ```
 
 Grave sempre no pendrive (`-saida`), não no disco da máquina suspeita.
@@ -93,7 +93,7 @@ pacote e o trecho) e a recomendação.
 Para conferir que o pacote não mudou, em qualquer máquina:
 
 ```sh
-bemtevi verificar SRV-WEB01_INC-2027-001_20270115T120000Z.zip
+pentefino verificar SRV-WEB01_INC-2027-001_20270115T120000Z.zip
 ```
 
 ## Próximos passos

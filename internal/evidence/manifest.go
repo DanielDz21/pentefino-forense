@@ -67,7 +67,7 @@ type Manifest struct {
 	// para que a coleta foi feita e a quais perguntas ela deve responder.
 	ProfileDescription string   `json:"perfil_descricao,omitempty"`
 	ProfileQuestions   []string `json:"perfil_perguntas,omitempty"`
-	// DisparadoPor identifica quem iniciou a coleta à distância (bemtevi remoto).
+	// DisparadoPor identifica quem iniciou a coleta à distância (pentefino remoto).
 	DisparadoPor string `json:"disparado_por,omitempty"`
 	// DiscoMontado é a pasta onde o disco coletado estava montado (coletar
 	// -raiz): a coleta não é da máquina que rodou a ferramenta, registrada em

@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/DanielDz21/bemtevi-forense/internal/collector"
+	"github.com/DanielDz21/pentefino-forense/internal/collector"
 )
 
 func TestAssistentePerguntas(t *testing.T) {

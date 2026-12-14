@@ -15,7 +15,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/DanielDz21/bemtevi-forense/internal/collector"
+	"github.com/DanielDz21/pentefino-forense/internal/collector"
 )
 
 // O assistente é o caminho de quem não usa terminal: abrir o executável com
@@ -75,7 +75,7 @@ func (r respostasAssistente) completas() bool {
 	return r.Perfil != "" && r.Caso != "" && r.Responsavel != "" && r.Saida != ""
 }
 
-// argumentos devolve as opções do "bemtevi coletar" equivalentes às respostas.
+// argumentos devolve as opções do "pentefino coletar" equivalentes às respostas.
 func (r respostasAssistente) argumentos() []string {
 	return []string{"-perfil", r.Perfil, "-caso", r.Caso, "-responsavel", r.Responsavel, "-saida", r.Saida}
 }
@@ -342,7 +342,7 @@ func existe(p string) bool {
 func pastaDoExecutavel() string {
 	if exe, err := os.Executable(); err == nil {
 		dir := filepath.Dir(exe)
-		if f, err := os.CreateTemp(dir, ".bemtevi-teste-*"); err == nil {
+		if f, err := os.CreateTemp(dir, ".pentefino-teste-*"); err == nil {
 			f.Close()
 			os.Remove(f.Name())
 			return dir

@@ -8,8 +8,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/DanielDz21/bemtevi-forense/internal/artefatos/prefetch"
-	"github.com/DanielDz21/bemtevi-forense/internal/artefatos/registro"
+	"github.com/DanielDz21/pentefino-forense/internal/artefatos/prefetch"
+	"github.com/DanielDz21/pentefino-forense/internal/artefatos/registro"
 )
 
 // Execucao é um vestígio de que um programa existiu ou foi executado,

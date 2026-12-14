@@ -437,7 +437,7 @@ func (d *Documento) Gravar(w io.Writer) error {
 		criado = time.Now()
 	}
 	obj(fmt.Sprintf("<< /Title %s /Author %s /Subject %s /Creator %s /Producer %s /CreationDate (%s) >>",
-		textoInfo(d.Titulo), textoInfo(d.Autor), textoInfo(d.Assunto), textoInfo("bemtevi-forense"), textoInfo("bemtevi-forense"), dataPDF(criado)))
+		textoInfo(d.Titulo), textoInfo(d.Autor), textoInfo(d.Assunto), textoInfo("pentefino-forense"), textoInfo("pentefino-forense"), dataPDF(criado)))
 	for _, p := range d.paginas {
 		var z bytes.Buffer
 		zw := zlib.NewWriter(&z)

@@ -10,7 +10,7 @@ sistema de arquivos **só para leitura** na máquina de análise e aponte a past
 ```sh
 sudo mount -o ro,noload /dev/sdb2 /mnt/caso          # disco Linux (ext4)
 sudo mount -o ro -t ntfs3 /dev/sdb3 /mnt/caso        # disco Windows
-sudo bemtevi coletar -raiz /mnt/caso -caso INC-2027-001 -responsavel "Ana"
+sudo pentefino coletar -raiz /mnt/caso -caso INC-2027-001 -responsavel "Ana"
 ```
 
 | Opção | Papel |
@@ -55,8 +55,8 @@ lida (tratada como `C:`).
 Desligado por padrão, porque copia arquivo possivelmente malicioso.
 
 ```sh
-bemtevi chaves -cifragem -saida chaves/     # uma vez; a privada fica com a equipe
-bemtevi coletar -caso ... -responsavel ... -amostras chaves/bemtevi_cifra_chave_publica.txt
+pentefino chaves -cifragem -saida chaves/     # uma vez; a privada fica com a equipe
+pentefino coletar -caso ... -responsavel ... -amostras chaves/pentefino_cifra_chave_publica.txt
 ```
 
 Depois da análise, os arquivos apontados pelos achados de severidade **alta ou
@@ -72,7 +72,7 @@ parte, `<coleta>_amostras.zip.age`:
   fica no manifesto com o motivo.
 
 O pacote principal não muda: é selado antes da análise. Para abrir, em ambiente
-isolado: `bemtevi decifrar -chave <privada> <coleta>_amostras.zip.age`.
+isolado: `pentefino decifrar -chave <privada> <coleta>_amostras.zip.age`.
 
 Achados que hoje apontam arquivo: processo rodando de pasta temporária ou com
 executável apagado (copiado de `/proc/<pid>/exe`), executáveis em pasta

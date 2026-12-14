@@ -10,7 +10,7 @@ import (
 	"time"
 	"unicode/utf16"
 
-	"github.com/DanielDz21/bemtevi-forense/internal/artefatos/usn"
+	"github.com/DanielDz21/pentefino-forense/internal/artefatos/usn"
 )
 
 // registroUSN monta um USN_RECORD_V2 para os testes.

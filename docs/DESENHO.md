@@ -1,4 +1,4 @@
-# Desenho da ferramenta bemtevi-forense
+# Desenho da ferramenta pentefino-forense
 
 ## 1. Objetivo
 
@@ -29,7 +29,7 @@ Reduzir o tempo entre a detecção de um incidente em um endpoint e a decisão d
 ## 4. Arquitetura
 
 ```
-cmd/bemtevi/            interface de linha de comando (coletar, verificar, listar)
+cmd/pentefino/            interface de linha de comando (coletar, verificar, listar)
 internal/collector/     definição dos artefatos e execução
   collector.go          tipos: Artifact, Profile, ordem de volatilidade
   runner.go             executa comandos, exportações e cópias; registra no manifesto
@@ -78,7 +78,7 @@ Acrescentar um artefato é acrescentar uma definição; os testes garantem que I
 
 ## 7. Artefatos coletados
 
-Gerado por `bemtevi listar -markdown`. A coluna Fase segue a ordem de volatilidade, da mais volátil (1) para a menos volátil (6).
+Gerado por `pentefino listar -markdown`. A coluna Fase segue a ordem de volatilidade, da mais volátil (1) para a menos volátil (6).
 
 ### Linux
 

@@ -15,8 +15,8 @@ import (
 
 	"gopkg.in/yaml.v3"
 
-	"github.com/DanielDz21/bemtevi-forense/definicoes"
-	"github.com/DanielDz21/bemtevi-forense/internal/evidence"
+	"github.com/DanielDz21/pentefino-forense/definicoes"
+	"github.com/DanielDz21/pentefino-forense/internal/evidence"
 )
 
 // Definição de artefato como escrita nos arquivos YAML de definicoes/.

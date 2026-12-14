@@ -6,17 +6,17 @@ central é um processo que fica rodando na máquina da equipe e faz isso para
 cada pacote que chega.
 
 ```sh
-bemtevi central -pasta /srv/bemtevi \
+pentefino central -pasta /srv/pentefino \
   -escutar :8443 -tls-cert central.crt -tls-chave central.key \
   -token-arquivo tokens.txt -painel \
-  -chave-cifragem chaves/bemtevi_cifra_chave_privada.txt \
+  -chave-cifragem chaves/pentefino_cifra_chave_privada.txt \
   -avisar https://hooks.exemplo/servico/XXXX
 ```
 
 Nos coletores, nada muda além do destino do envio:
 
 ```sh
-bemtevi coletar -caso INC-1 -responsavel "Ana" -cifrar chave_publica.txt \
+pentefino coletar -caso INC-1 -responsavel "Ana" -cifrar chave_publica.txt \
   -enviar 'https://central.exemplo:8443/receber/{arquivo}?token=<token>'
 ```
 
@@ -64,7 +64,7 @@ mudou há `-espera` (padrão 20 s; aumente se a cópia for lenta). Pacote sem
 
 `-escutar` aceita o mesmo `PUT` que o `coletar -enviar <url>` já faz.
 
-- **Tokens.** `bemtevi central -novo-token` gera um; ponha um por linha em
+- **Tokens.** `pentefino central -novo-token` gera um; ponha um por linha em
   `-token-arquivo`, com um rótulo depois (filial, lote de máquinas), que
   aparece no registro. Token errado recebe a mesma resposta de endereço
   inexistente.
@@ -94,7 +94,7 @@ token. Não há edição, banco de dados nem contas.
 
 O texto traz máquina, caso, nível, nota de risco, veredito, os títulos dos três
 achados mais graves e, com `-endereco-publico`, o link do relatório no painel.
-Não leva conteúdo de evidência. `-avisar-campos` acrescenta o objeto `bemtevi`
+Não leva conteúdo de evidência. `-avisar-campos` acrescenta o objeto `pentefino`
 com os mesmos dados estruturados, para automação. A URL precisa ser `https://`
 (ou a própria máquina). Webhook fora do ar não para a fila: são três
 tentativas e o erro vai para o log.
@@ -107,15 +107,15 @@ Description=Central de triagem forense
 After=network-online.target
 
 [Service]
-User=bemtevi
-ExecStart=/usr/local/bin/bemtevi central -pasta /srv/bemtevi -escutar :8443 \
-  -tls-cert /etc/bemtevi/central.crt -tls-chave /etc/bemtevi/central.key \
-  -token-arquivo /etc/bemtevi/tokens.txt -painel \
-  -chave-cifragem /etc/bemtevi/cifra_privada.txt
+User=pentefino
+ExecStart=/usr/local/bin/pentefino central -pasta /srv/pentefino -escutar :8443 \
+  -tls-cert /etc/pentefino/central.crt -tls-chave /etc/pentefino/central.key \
+  -token-arquivo /etc/pentefino/tokens.txt -painel \
+  -chave-cifragem /etc/pentefino/cifra_privada.txt
 Restart=on-failure
 NoNewPrivileges=true
 ProtectSystem=strict
-ReadWritePaths=/srv/bemtevi
+ReadWritePaths=/srv/pentefino
 PrivateTmp=true
 
 [Install]
@@ -127,7 +127,7 @@ legível só para ele: quem a lê abre todos os pacotes.
 
 ## O que a central não é, e limites
 
-- **Não é SIEM nem EDR**, e não dispara coleta (isso é o `bemtevi remoto`).
+- **Não é SIEM nem EDR**, e não dispara coleta (isso é o `pentefino remoto`).
 - **Um token dá acesso a tudo**: quem tem token envia pacotes e lê todos os
   relatórios do painel. Não há papéis nem usuários. Para separar equipes, use
   centrais separadas.
@@ -138,7 +138,7 @@ legível só para ele: quem a lê abre todos os pacotes.
   ser pesado de analisar ocupa a fila. Monitore o disco de `<pasta>`.
 - **O consolidado reanalisa** o pacote mais recente de cada máquina a cada
   rodada (até 200 máquinas). Com muitas máquinas, use `-sem-consolidar` e rode
-  `bemtevi consolidar` quando precisar.
+  `pentefino consolidar` quando precisar.
 - **A linha de base não é automática**: a equipe põe o `.zip` em `bases/`.
 - **E-mail** não é enviado; use um webhook que repasse.
 - O formato `{"text": ...}` é o que os webhooks de entrada de bate-papo

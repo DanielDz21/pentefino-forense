@@ -14,7 +14,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/DanielDz21/bemtevi-forense/internal/artefatos/mft"
+	"github.com/DanielDz21/pentefino-forense/internal/artefatos/mft"
 )
 
 // Exportações da linha do tempo para outras ferramentas:
@@ -38,7 +38,7 @@ var FormatosExportacao = map[string]string{
 const versaoECS = "8.11.0"
 
 // IndiceECS é o índice usado nas linhas de ação do formato ecs-bulk.
-const IndiceECS = "bemtevi-forense"
+const IndiceECS = "pentefino-forense"
 
 // Exportar grava os formatos pedidos na pasta e devolve os arquivos criados.
 // O bodyfile sai da coleta (c); os demais, da linha do tempo do resultado.
@@ -112,7 +112,7 @@ func tipoDeDado(e Evento) string {
 		return "log"
 	case f == "docker":
 		return "conteiner"
-	case f == "bemtevi-forense":
+	case f == "pentefino-forense":
 		return "coleta"
 	case strings.Contains(t, "arquivo") || f == "arquivos" || strings.Contains(f, "usn") || strings.Contains(f, "atalho") || strings.Contains(f, "jump list"):
 		return "arquivo"
@@ -130,7 +130,7 @@ func (r *Resultado) exportarTimesketch(w io.Writer) error {
 			"message":        e.Descricao,
 			"datetime":       e.Horario.UTC().Format("2006-01-02T15:04:05.000000+00:00"),
 			"timestamp_desc": e.Tipo,
-			"data_type":      "bemtevi:" + tipoDeDado(e),
+			"data_type":      "pentefino:" + tipoDeDado(e),
 			"source_short":   e.Fonte,
 			"hostname":       r.Coleta.Hostname,
 			"caso":           r.Coleta.CaseID,
@@ -140,7 +140,7 @@ func (r *Resultado) exportarTimesketch(w io.Writer) error {
 			d["severidade"] = e.Nivel
 		}
 		if e.Destaque {
-			d["tag"] = []string{"bemtevi-destaque"}
+			d["tag"] = []string{"pentefino-destaque"}
 		}
 		for k, v := range e.Campos {
 			d[k] = v
@@ -158,7 +158,7 @@ var severidadeECS = map[string]int{"info": 1, "baixa": 2, "média": 3, "alta": 4
 // documentoECS monta o documento de um evento no Elastic Common Schema.
 func (r *Resultado) documentoECS(e Evento) map[string]any {
 	tipo := tipoDeDado(e)
-	ev := map[string]any{"kind": "event", "module": "bemtevi-forense", "dataset": "bemtevi." + tipo, "action": e.Tipo, "provider": e.Fonte}
+	ev := map[string]any{"kind": "event", "module": "pentefino-forense", "dataset": "pentefino." + tipo, "action": e.Tipo, "provider": e.Fonte}
 	switch tipo {
 	case "alerta":
 		ev["kind"] = "alert"
@@ -189,7 +189,7 @@ func (r *Resultado) documentoECS(e Evento) map[string]any {
 		"ecs":        map[string]any{"version": versaoECS},
 		"event":      ev,
 		"host":       map[string]any{"name": r.Coleta.Hostname, "hostname": r.Coleta.Hostname, "os": map[string]any{"type": osTipo}, "architecture": r.Coleta.Arch},
-		"observer":   map[string]any{"vendor": "bemtevi-forense", "product": "bemtevi-forense", "version": r.Coleta.Version, "type": "forensic-collector"},
+		"observer":   map[string]any{"vendor": "pentefino-forense", "product": "pentefino-forense", "version": r.Coleta.Version, "type": "forensic-collector"},
 		"labels":     map[string]any{"caso": r.Coleta.CaseID, "responsavel": r.Coleta.Examiner, "destaque": strconv.FormatBool(e.Destaque)},
 		"log":        map[string]any{"file": map[string]any{"path": e.Arquivo}},
 	}
@@ -316,7 +316,7 @@ func (r *Resultado) exportarL2T(w io.Writer) error {
 			ex = "-"
 		}
 		_ = cw.Write([]string{t.Format("01/02/2006"), t.Format("15:04:05"), "UTC", macb, strings.ToUpper(tipoDeDado(e)), e.Fonte, e.Tipo, usuario,
-			r.Coleta.Hostname, resumir(e.Descricao, 80), e.Descricao, "2", e.Arquivo, "-", notas, "bemtevi-forense", ex})
+			r.Coleta.Hostname, resumir(e.Descricao, 80), e.Descricao, "2", e.Arquivo, "-", notas, "pentefino-forense", ex})
 	}
 	cw.Flush()
 	return cw.Error()

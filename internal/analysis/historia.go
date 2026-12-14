@@ -189,7 +189,7 @@ func providencias(nivel Severidade, fases map[string]bool) (fazer, naoFazer []st
 		fazer = append(fazer, "Há sinal de que rastros foram apagados ou escondidos: procure cópias dos registros num servidor central de logs.")
 	}
 	if fases["movimento_lateral"] || fases["rede"] {
-		fazer = append(fazer, "Colete também as máquinas com que esta se comunicou (bemtevi remoto e bemtevi consolidar).")
+		fazer = append(fazer, "Colete também as máquinas com que esta se comunicou (pentefino remoto e pentefino consolidar).")
 	}
 	if fases["exfiltracao"] || fases["coleta"] {
 		fazer = append(fazer, "Avalie com o encarregado de dados se há dado pessoal envolvido. O prazo para comunicar a ANPD e os titulares é de 3 dias úteis; o rascunho está em comunicado_anpd_rascunho.")

@@ -1,9 +1,9 @@
-$ bemtevi analisar -saida analise-completa -base coletas/srv-web01_BASE-2027_20261211T222523Z.zip -ioc iocs.txt -regras repo/docs/exemplos/regras -excecoes repo/docs/exemplos/excecoes.yaml -hashes-bons conhecidos.txt coletas/srv-web01_INC-2027-001_20261211T222525Z.zip
+$ pentefino analisar -saida analise-completa -base coletas/srv-web01_BASE-2027_20261214T141410Z.zip -ioc iocs.txt -regras repo/docs/exemplos/regras -excecoes repo/docs/exemplos/excecoes.yaml -hashes-bons conhecidos.txt coletas/srv-web01_INC-2027-001_20261214T141413Z.zip
 
 ANÁLISE: Comprometimento provável: isole o equipamento da rede e acione o plano de resposta a incidentes.
 achados: 2 crítica, 6 alta, 5 média, 2 baixa, 0 info | 12 mudanças desde a linha de base
   [crítica] Indicador de comprometimento encontrado (ip): 203.0.113.9 (C2 informado pela inteligência de ameaças)
-  [crítica] Script chamado pelo cron contém comando suspeito: /usr/local/bin/bemtevi-lab-atualiza.sh
+  [crítica] Script chamado pelo cron contém comando suspeito: /usr/local/bin/pentefino-lab-atualiza.sh
   [alta] Arquivos de inicialização do shell: 2 itens novos desde a linha de base
   [alta] Binário SUID/SGID fora dos diretórios do sistema
   [alta] Binários SUID/SGID: 1 item novo desde a linha de base

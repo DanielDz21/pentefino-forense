@@ -45,9 +45,9 @@ td a{color:inherit}
 @media print{header{background:none;color:#000}.marca{color:#000}}
 </style></head><body>
 <header><div class="topo">
-  <div class="marca"><svg viewBox="0 0 26 20" width="26" height="20" aria-hidden="true"><path fill="currentColor" d="M0 0h26v4H0zM0 8h17v4H0zM0 16h8v4H0z"/></svg>bemtevi-forense</div>
+  <div class="marca"><svg viewBox="0 0 26 20" width="26" height="20" aria-hidden="true"><path fill="currentColor" d="M0 0h26v4H0zM0 8h17v4H0zM0 16h8v4H0z"/></svg>pentefino-forense</div>
   <h1>Consolidado da triagem</h1>
-  <dl class="ficha"><div><dt>Máquinas</dt><dd>2</dd></div><div><dt>Gerado em</dt><dd>11/12/2026 22:25 UTC</dd></div><div><dt>Ferramenta</dt><dd>bemtevi-forense v1.0.0-dev</dd></div></dl>
+  <dl class="ficha"><div><dt>Máquinas</dt><dd>2</dd></div><div><dt>Gerado em</dt><dd>14/12/2026 14:14 UTC</dd></div><div><dt>Ferramenta</dt><dd>pentefino-forense v1.0.0-dev</dd></div></dl>
 </div></header><div class="escala"></div>
 <main>
 <div class="card"><h2>Avisos</h2><ul><li>raridade não calculada para linux: há 2 máquina(s) e são precisas pelo menos 3 para comparar</li></ul></div>
@@ -55,16 +55,16 @@ td a{color:inherit}
 <p class="mut">A nota (0 a 100) é a mesma do relatório de cada máquina. No empate, vêm antes as que têm indicadores de comprometimento e mais itens raros de peso alto.</p>
 <table><tr><th>#</th><th>Máquina</th><th>Sistema</th><th>Risco</th><th>Achados</th><th>Raros</th><th>IOC</th><th>Principais achados</th></tr>
 <tr><td>1</td>
-<td><a href="srv-arquivos01/relatorio.html"><b>srv-arquivos01</b></a><br><span class="mut">11/12/2026 22:25 UTC</span></td>
+<td><a href="srv-arquivos01/relatorio.html"><b>srv-arquivos01</b></a><br><span class="mut">14/12/2026 14:14 UTC</span></td>
 <td>linux</td><td><span class="nota critica">70</span><br><span class="mut">crítico</span></td>
 <td style="white-space:nowrap">1 crít. · 1 alta · 1 média</td>
 <td>0</td><td>0</td>
-<td><ul><li>Script chamado pelo cron contém comando suspeito: /usr/local/bin/bemtevi-lab-atualiza.sh</li><li>Cron executa arquivo de diretório temporário: bemtevi-lab-script</li></ul></td></tr><tr><td>2</td>
-<td><a href="srv-web01/relatorio.html"><b>srv-web01</b></a><br><span class="mut">11/12/2026 22:25 UTC</span></td>
+<td><ul><li>Script chamado pelo cron contém comando suspeito: /usr/local/bin/pentefino-lab-atualiza.sh</li><li>Cron executa arquivo de diretório temporário: pentefino-lab-script</li></ul></td></tr><tr><td>2</td>
+<td><a href="srv-web01/relatorio.html"><b>srv-web01</b></a><br><span class="mut">14/12/2026 14:14 UTC</span></td>
 <td>linux</td><td><span class="nota critica">70</span><br><span class="mut">crítico</span></td>
 <td style="white-space:nowrap">1 crít. · 2 alta · 1 média</td>
 <td>0</td><td>0</td>
-<td><ul><li>Script chamado pelo cron contém comando suspeito: /usr/local/bin/bemtevi-lab-atualiza.sh</li><li>Binário SUID/SGID fora dos diretórios do sistema</li><li>Cron executa arquivo de diretório temporário: bemtevi-lab-script</li></ul></td></tr>
+<td><ul><li>Script chamado pelo cron contém comando suspeito: /usr/local/bin/pentefino-lab-atualiza.sh</li><li>Binário SUID/SGID fora dos diretórios do sistema</li><li>Cron executa arquivo de diretório temporário: pentefino-lab-script</li></ul></td></tr>
 </table></div>
 
 <div class="card"><h2>Indicadores de comprometimento por máquina</h2>
@@ -77,10 +77,10 @@ td a{color:inherit}
 <div class="card"><h2>Achados por máquina</h2>
 <p class="mut">Achados de severidade média ou maior. O que aparece em todas as máquinas costuma ser característica do ambiente; o que aparece em uma só merece atenção primeiro.</p>
 <table><tr><th>Sev.</th><th>Achado</th><th>Máquinas</th></tr>
-<tr><td><span class="sev critica">crítica</span></td><td>Script chamado pelo cron contém comando suspeito: /usr/local/bin/bemtevi-lab-atualiza.sh <span class="mut">(T1053.003)</span></td>
+<tr><td><span class="sev critica">crítica</span></td><td>Script chamado pelo cron contém comando suspeito: /usr/local/bin/pentefino-lab-atualiza.sh <span class="mut">(T1053.003)</span></td>
 <td>2 de 2: srv-arquivos01, srv-web01</td></tr><tr><td><span class="sev alta">alta</span></td><td>Binário SUID/SGID fora dos diretórios do sistema <span class="mut">(T1548.001)</span></td>
-<td>1 de 2: srv-web01</td></tr><tr><td><span class="sev alta">alta</span></td><td>Cron executa arquivo de diretório temporário: bemtevi-lab-script <span class="mut">(T1053.003)</span></td>
+<td>1 de 2: srv-web01</td></tr><tr><td><span class="sev alta">alta</span></td><td>Cron executa arquivo de diretório temporário: pentefino-lab-script <span class="mut">(T1053.003)</span></td>
 <td>2 de 2: srv-arquivos01, srv-web01</td></tr><tr><td><span class="sev media">média</span></td><td>1 arquivo(s) executável(is) em /tmp, /var/tmp ou /dev/shm <span class="mut">(T1074.001)</span></td>
 <td>2 de 2: srv-arquivos01, srv-web01</td></tr></table>
 </div>
-</main><div class="escala"></div><footer>Consolidado gerado por bemtevi-forense v1.0.0-dev · raro não é malicioso: é por onde começar a olhar.</footer></body></html>
+</main><div class="escala"></div><footer>Consolidado gerado por pentefino-forense v1.0.0-dev · raro não é malicioso: é por onde começar a olhar.</footer></body></html>

@@ -1,13 +1,13 @@
 categoria,tipo,item,arquivo,peso
-Arquivos de inicialização do shell,novo,/home/labbemtevi/.bashrc (sha256 342099da4dd2),arquivos/home/labbemtevi/.bashrc,alta
-Arquivos de inicialização do shell,novo,/home/labbemtevi/.profile (sha256 28b4a453b68d),arquivos/home/labbemtevi/.profile,alta
-Binários SUID/SGID,novo,/var/tmp/bemtevi-lab-suid,arquivos/suid_sgid.txt,alta
-Chaves SSH autorizadas,novo,/root/.ssh/authorized_keys: ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFRSSUFHRU0tTEFCLWNoYXZl… BEMTEVI-LAB-cenario-L3,arquivos/root/.ssh/authorized_keys,alta
-Entradas de cron,novo,/etc/cron.d/bemtevi-lab-script: 0 0 30 2 * root /usr/local/bin/bemtevi-lab-atualiza.sh >/dev/null 2>&1,arquivos/etc/cron.d/bemtevi-lab-script,alta
-Entradas de cron,novo,/etc/cron.d/bemtevi-lab-script: 0 0 30 2 * root sh /tmp/.bemtevi-lab/payload.sh,arquivos/etc/cron.d/bemtevi-lab-script,alta
-Entradas de cron,novo,/etc/cron.d/bemtevi-lab: */30 * * * * root /bin/true bemtevi-lab-cron,arquivos/etc/cron.d/bemtevi-lab,alta
-Grupos privilegiados,novo,sudo: labbemtevi,arquivos/etc/group,alta
-Contas com shell,novo,"labbemtevi (uid 1001, /bin/bash)",arquivos/etc/passwd,média
-Executáveis em pastas temporárias,novo,/tmp/.bemtevi-lab/payload.sh | b23596d4175b99edcaaf7f5033525df6eaf6a66b46690a86701b9d914b68756c,arquivos/temporarios.csv,média
+Arquivos de inicialização do shell,novo,/home/labpentefino/.bashrc (sha256 342099da4dd2),arquivos/home/labpentefino/.bashrc,alta
+Arquivos de inicialização do shell,novo,/home/labpentefino/.profile (sha256 28b4a453b68d),arquivos/home/labpentefino/.profile,alta
+Binários SUID/SGID,novo,/var/tmp/pentefino-lab-suid,arquivos/suid_sgid.txt,alta
+Chaves SSH autorizadas,novo,/root/.ssh/authorized_keys: ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFRSSUFHRU0tTEFCLWNoYXZl… PENTEFINO-LAB-cenario-L3,arquivos/root/.ssh/authorized_keys,alta
+Entradas de cron,novo,/etc/cron.d/pentefino-lab-script: 0 0 30 2 * root /usr/local/bin/pentefino-lab-atualiza.sh >/dev/null 2>&1,arquivos/etc/cron.d/pentefino-lab-script,alta
+Entradas de cron,novo,/etc/cron.d/pentefino-lab-script: 0 0 30 2 * root sh /tmp/.pentefino-lab/payload.sh,arquivos/etc/cron.d/pentefino-lab-script,alta
+Entradas de cron,novo,/etc/cron.d/pentefino-lab: */30 * * * * root /bin/true pentefino-lab-cron,arquivos/etc/cron.d/pentefino-lab,alta
+Grupos privilegiados,novo,sudo: labpentefino,arquivos/etc/group,alta
+Contas com shell,novo,"labpentefino (uid 1001, /bin/bash)",arquivos/etc/passwd,média
+Executáveis em pastas temporárias,novo,/tmp/.pentefino-lab/payload.sh | 2750c4b7f09f3110e0d4d6e42ff0ec466c8cbecc8fe402b55bded4b622129a69,arquivos/temporarios.csv,média
 Portas em escuta,novo,tcp 127.0.0.1:4444 | /usr/bin/python3.12,rede/conexoes_proc.csv,média
 Executáveis de processos,novo,/usr/bin/python3.12,processos/processos_proc.csv,baixa

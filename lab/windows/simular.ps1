@@ -1,10 +1,10 @@
 <#
 .SYNOPSIS
   Simula, de forma INOFENSIVA, técnicas de ataque comuns em Windows para validar
-  se a coleta do bemtevi-forense as revela.
+  se a coleta do pentefino-forense as revela.
 
 .DESCRIPTION
-  Todos os rastros levam o marcador BemteviLab / BEMTEVI-LAB. Nenhum cenário baixa
+  Todos os rastros levam o marcador PentefinoLab / PENTEFINO-LAB. Nenhum cenário baixa
   nada da internet nem executa código malicioso: são só os vestígios que um atacante
   deixaria. Desfaça tudo com limpar.ps1 (ou reverta o snapshot da VM).
 
@@ -22,9 +22,9 @@ if (-not $EstouNoLaboratorio) {
 $admin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
 if (-not $admin) { Write-Host 'Execute num PowerShell aberto como administrador.'; exit 1 }
 
-$estadoArq = "$env:ProgramData\bemtevi-lab-estado.json"
+$estadoArq = "$env:ProgramData\pentefino-lab-estado.json"
 $estado = @{}
-$pasta = "$env:PUBLIC\bemtevi-lab"
+$pasta = "$env:PUBLIC\pentefino-lab"
 New-Item -ItemType Directory -Force -Path $pasta | Out-Null
 
 function Cenario($id, $descricao, [scriptblock]$acao) {
@@ -32,30 +32,30 @@ function Cenario($id, $descricao, [scriptblock]$acao) {
     catch { Write-Host "  [falhou] $id $descricao : $($_.Exception.Message)" -ForegroundColor Yellow }
 }
 
-Write-Host '== Simulando cenários (marcador BemteviLab) =='
+Write-Host '== Simulando cenários (marcador PentefinoLab) =='
 
 # W1. Ferramenta deixada em pasta pública (T1074.001)
 Cenario 'W1' "arquivo em $pasta" {
-    Set-Content -Path "$pasta\payload.ps1" -Value "# BEMTEVI-LAB cenario W1`nWrite-Output 'inofensivo'" -Encoding UTF8
+    Set-Content -Path "$pasta\payload.ps1" -Value "# PENTEFINO-LAB cenario W1`nWrite-Output 'inofensivo'" -Encoding UTF8
 }
 
 # W2. Persistência por chave Run (T1547.001)
-Cenario 'W2' 'chave HKLM\...\Run\BemteviLab' {
-    New-ItemProperty -Path 'HKLM:\Software\Microsoft\Windows\CurrentVersion\Run' -Name 'BemteviLab' -Force `
+Cenario 'W2' 'chave HKLM\...\Run\PentefinoLab' {
+    New-ItemProperty -Path 'HKLM:\Software\Microsoft\Windows\CurrentVersion\Run' -Name 'PentefinoLab' -Force `
         -Value "powershell.exe -WindowStyle Hidden -File `"$pasta\payload.ps1`"" | Out-Null
 }
 
 # W3. Persistência por tarefa agendada (T1053.005)
-Cenario 'W3' 'tarefa agendada BemteviLab' {
-    $acao = New-ScheduledTaskAction -Execute 'cmd.exe' -Argument '/c echo BEMTEVI-LAB'
+Cenario 'W3' 'tarefa agendada PentefinoLab' {
+    $acao = New-ScheduledTaskAction -Execute 'cmd.exe' -Argument '/c echo PENTEFINO-LAB'
     $gatilho = New-ScheduledTaskTrigger -Daily -At '03:00'
-    Register-ScheduledTask -TaskName 'BemteviLab' -Action $acao -Trigger $gatilho -Description 'BEMTEVI-LAB cenario W3' -Force | Out-Null
+    Register-ScheduledTask -TaskName 'PentefinoLab' -Action $acao -Trigger $gatilho -Description 'PENTEFINO-LAB cenario W3' -Force | Out-Null
 }
 
 # W4. Serviço novo com binário fora do System32 (T1543.003). Não é iniciado.
-Cenario 'W4' 'serviço BemteviLab (gera evento 7045)' {
-    New-Service -Name 'BemteviLab' -DisplayName 'BemteviLab Update' -StartupType Manual `
-        -BinaryPathName "$pasta\atualizador.exe" -Description 'BEMTEVI-LAB cenario W4' | Out-Null
+Cenario 'W4' 'serviço PentefinoLab (gera evento 7045)' {
+    New-Service -Name 'PentefinoLab' -DisplayName 'PentefinoLab Update' -StartupType Manual `
+        -BinaryPathName "$pasta\atualizador.exe" -Description 'PENTEFINO-LAB cenario W4' | Out-Null
 }
 
 # W5. PowerShell com comando codificado (T1059.001 / T1027), visível no evento 4104
@@ -64,15 +64,15 @@ Cenario 'W5' 'PowerShell -EncodedCommand (evento 4104)' {
     $estado.ScriptBlockLoggingExistia = Test-Path $k
     New-Item -Path $k -Force | Out-Null
     Set-ItemProperty -Path $k -Name EnableScriptBlockLogging -Value 1 -Type DWord
-    $cmd = "Write-Output 'BEMTEVI-LAB-W5 comando codificado'"
+    $cmd = "Write-Output 'PENTEFINO-LAB-W5 comando codificado'"
     $enc = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($cmd))
     & powershell.exe -NoProfile -EncodedCommand $enc | Out-Null
 }
 
 # W6. Exclusão adicionada ao Microsoft Defender (T1562.001)
-Cenario 'W6' 'exclusão C:\BemteviLab no Defender' {
+Cenario 'W6' 'exclusão C:\PentefinoLab no Defender' {
     if (-not (Get-Command Add-MpPreference -ErrorAction SilentlyContinue)) { throw 'Defender não disponível' }
-    Add-MpPreference -ExclusionPath 'C:\BemteviLab'
+    Add-MpPreference -ExclusionPath 'C:\PentefinoLab'
 }
 
 # W7. Porta em escuta, como backdoor (T1571)
@@ -84,42 +84,42 @@ Cenario 'W7' 'processo escutando em 127.0.0.1:4444' {
 }
 
 # W8. Persistência por assinatura de evento WMI (T1546.003). O filtro nunca dispara (Hour = 99).
-Cenario 'W8' 'assinatura WMI BemteviLab' {
+Cenario 'W8' 'assinatura WMI PentefinoLab' {
     $ns = 'root\subscription'
     $filtro = Set-WmiInstance -Namespace $ns -Class __EventFilter -Arguments @{
-        Name = 'BemteviLab'; EventNamespace = 'root\cimv2'; QueryLanguage = 'WQL'
+        Name = 'PentefinoLab'; EventNamespace = 'root\cimv2'; QueryLanguage = 'WQL'
         Query = "SELECT * FROM __InstanceModificationEvent WITHIN 3600 WHERE TargetInstance ISA 'Win32_LocalTime' AND TargetInstance.Hour = 99" }
     $consumidor = Set-WmiInstance -Namespace $ns -Class CommandLineEventConsumer -Arguments @{
-        Name = 'BemteviLab'; CommandLineTemplate = 'cmd.exe /c echo BEMTEVI-LAB' }
+        Name = 'PentefinoLab'; CommandLineTemplate = 'cmd.exe /c echo PENTEFINO-LAB' }
     Set-WmiInstance -Namespace $ns -Class __FilterToConsumerBinding -Arguments @{ Filter = $filtro; Consumer = $consumidor } | Out-Null
 }
 
 # W9. Conta local nova no grupo Administradores (T1136.001)
-Cenario 'W9' 'conta labbemtevi no grupo Administradores' {
+Cenario 'W9' 'conta labpentefino no grupo Administradores' {
     $senha = ConvertTo-SecureString ([Guid]::NewGuid().ToString() + 'Aa1!') -AsPlainText -Force
-    New-LocalUser -Name 'labbemtevi' -Password $senha -Description 'BEMTEVI-LAB cenario W9' | Out-Null
-    Add-LocalGroupMember -SID 'S-1-5-32-544' -Member 'labbemtevi'
+    New-LocalUser -Name 'labpentefino' -Password $senha -Description 'PENTEFINO-LAB cenario W9' | Out-Null
+    Add-LocalGroupMember -SID 'S-1-5-32-544' -Member 'labpentefino'
 }
 
 # W10. Consulta DNS a domínio suspeito (T1071.004)
-Cenario 'W10' 'consulta DNS a bemtevi-lab.example.com' {
-    Resolve-DnsName 'bemtevi-lab.example.com' -ErrorAction SilentlyContinue | Out-Null
+Cenario 'W10' 'consulta DNS a pentefino-lab.example.com' {
+    Resolve-DnsName 'pentefino-lab.example.com' -ErrorAction SilentlyContinue | Out-Null
 }
 
 # W11. Tentativas de login com falha (T1110), visíveis no evento 4625
-Cenario 'W11' 'falhas de login de labbemtevi-falso (evento 4625)' {
+Cenario 'W11' 'falhas de login de labpentefino-falso (evento 4625)' {
     # Liga a auditoria de falhas de logon pelo GUID da subcategoria (independe do idioma do Windows).
     $antes = (& auditpol /get /subcategory:'{0CCE9215-69AE-11D9-BED3-505054503030}' /r | ConvertFrom-Csv).'Inclusion Setting'
     $estado.AuditoriaLogonAntes = $antes
     & auditpol /set /subcategory:'{0CCE9215-69AE-11D9-BED3-505054503030}' /failure:enable | Out-Null
     # O erro 1326 (usuário ou senha incorretos) é justamente o resultado esperado.
     $ErrorActionPreference = 'Continue'
-    1..3 | ForEach-Object { cmd.exe /c "net use \\127.0.0.1\IPC$ /user:labbemtevi-falso senha-errada >nul 2>&1" }
+    1..3 | ForEach-Object { cmd.exe /c "net use \\127.0.0.1\IPC$ /user:labpentefino-falso senha-errada >nul 2>&1" }
 }
 
 # W12. Ferramenta executada e apagada em seguida (T1070.004): o rastro fica no diário USN
 Cenario 'W12' "programa criado, executado e apagado em $pasta" {
-    $exe = "$pasta\bemtevi-lab-apagado.exe"
+    $exe = "$pasta\pentefino-lab-apagado.exe"
     Copy-Item "$env:SystemRoot\System32\whoami.exe" $exe
     & $exe | Out-Null
     Start-Sleep -Seconds 2
@@ -128,10 +128,10 @@ Cenario 'W12' "programa criado, executado e apagado em $pasta" {
 
 # W13. Documento aberto pelo usuário (atalho na pasta Recent), como num acesso a dados antes de um vazamento
 Cenario 'W13' 'atalho recente para documento-lab.txt' {
-    Set-Content -Path "$pasta\documento-lab.txt" -Value 'BEMTEVI-LAB cenario W13' -Encoding UTF8
+    Set-Content -Path "$pasta\documento-lab.txt" -Value 'PENTEFINO-LAB cenario W13' -Encoding UTF8
     $recent = "$env:APPDATA\Microsoft\Windows\Recent"
     New-Item -ItemType Directory -Force -Path $recent | Out-Null
-    $atalho = (New-Object -ComObject WScript.Shell).CreateShortcut("$recent\BEMTEVI-LAB documento-lab.lnk")
+    $atalho = (New-Object -ComObject WScript.Shell).CreateShortcut("$recent\PENTEFINO-LAB documento-lab.lnk")
     $atalho.TargetPath = "$pasta\documento-lab.txt"
     $atalho.Save()
 }
@@ -140,19 +140,19 @@ Cenario 'W13' 'atalho recente para documento-lab.txt' {
 Cenario 'W14' 'histórico do Chrome com download de ferramenta-lab.exe' {
     $py = (Get-Command python, python3, py -ErrorAction SilentlyContinue | Select-Object -First 1).Source
     if (-not $py) { throw 'python não encontrado (cenário opcional)' }
-    $hist = "$env:SystemDrive\Users\bemtevi-lab-perfil\AppData\Local\Google\Chrome\User Data\Default\History"
+    $hist = "$env:SystemDrive\Users\pentefino-lab-perfil\AppData\Local\Google\Chrome\User Data\Default\History"
     & $py "$PSScriptRoot\..\gerar_historico.py" --chrome $hist --destino "$pasta\ferramenta-lab.exe" | Out-Null
     if (-not (Test-Path $hist)) { throw 'o histórico não foi criado' }
 }
 
 # W15. Script deixado na pasta do site (T1505.003). O arquivo só imprime um texto.
-Cenario 'W15' 'script bemtevi-lab.aspx em C:\inetpub\wwwroot' {
+Cenario 'W15' 'script pentefino-lab.aspx em C:\inetpub\wwwroot' {
     $site = "$env:SystemDrive\inetpub\wwwroot"
     if (-not (Test-Path $site)) {
         New-Item -ItemType Directory -Force $site | Out-Null
-        Set-Content -Path "$site\.bemtevi-lab-criada" -Value ''
+        Set-Content -Path "$site\.pentefino-lab-criada" -Value ''
     }
-    Set-Content -Path "$site\bemtevi-lab.aspx" -Value '<%-- BEMTEVI-LAB cenario W15 --%><% Response.Write("inofensivo") %>'
+    Set-Content -Path "$site\pentefino-lab.aspx" -Value '<%-- PENTEFINO-LAB cenario W15 --%><% Response.Write("inofensivo") %>'
 }
 
 $estado | ConvertTo-Json | Set-Content -Path $estadoArq -Encoding UTF8

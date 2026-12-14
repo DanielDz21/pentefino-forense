@@ -1,6 +1,6 @@
 # Coleta remota
 
-O `bemtevi remoto` coleta em várias máquinas a partir da estação da equipe,
+O `pentefino remoto` coleta em várias máquinas a partir da estação da equipe,
 sem instalar nada nelas: leva o binário para uma pasta temporária, confere o
 SHA-256 dele na máquina, executa a coleta, traz o pacote conferindo o hash e
 apaga a pasta. Linux por SSH; Windows por WinRM (ou por SSH, se a máquina tiver
@@ -8,14 +8,14 @@ o OpenSSH).
 
 ```bash
 # três servidores Linux e duas estações Windows, cinco de cada vez
-export BEMTEVI_SENHA='senha do adm das estações'      # só o WinRM precisa
-bemtevi remoto -caso INC-2027-001 -responsavel "Ana" -perfil ransomware -sudo \
-  -cifrar chaves/bemtevi_cifra_chave_publica.txt -saida coletas/ \
+export PENTEFINO_SENHA='senha do adm das estações'      # só o WinRM precisa
+pentefino remoto -caso INC-2027-001 -responsavel "Ana" -perfil ransomware -sudo \
+  -cifrar chaves/pentefino_cifra_chave_publica.txt -saida coletas/ \
   ana@srv-web01 ana@srv-web02 ana@srv-bd01 \
   'winrm://EMPRESA\adm@ws-financeiro-07' 'winrm://EMPRESA\adm@ws-financeiro-09'
 
 # ou com a lista num arquivo (uma máquina por linha; # começa comentário)
-bemtevi remoto -caso INC-2027-001 -responsavel "Ana" -alvos maquinas.txt -usuario ana -sudo
+pentefino remoto -caso INC-2027-001 -responsavel "Ana" -alvos maquinas.txt -usuario ana -sudo
 ```
 
 Formato de cada máquina: `[ssh://|winrm://][usuario@]maquina[:porta]`. Sem
@@ -36,7 +36,7 @@ feita lá.
 
 ## Linux (SSH)
 
-- **Autenticação**: chave (`-chave-ssh`, o agente SSH ou `~/.ssh/id_*`). Senha, só pela variável `BEMTEVI_SENHA`, nunca pela linha de comando.
+- **Autenticação**: chave (`-chave-ssh`, o agente SSH ou `~/.ssh/id_*`). Senha, só pela variável `PENTEFINO_SENHA`, nunca pela linha de comando.
 - **Identidade da máquina**: conferida no `known_hosts` (`-hosts-conhecidos`). Máquina desconhecida é recusada, a menos que se use `-aceitar-chave-nova`, que registra a chave. **Chave que mudou é sempre recusada**: pode ser reinstalação, pode ser interceptação.
 - **Privilégio**: como root a coleta é completa. Com usuário comum, use `-sudo` (exige `sudo` sem senha para ele); sem isso a coleta roda sem privilégio e fica parcial, o que aparece no relatório.
 - A pasta temporária é criada em `/var/tmp` (ou `/tmp`), com permissão só para o usuário.
@@ -66,7 +66,7 @@ New-NetFirewallRule -DisplayName "WinRM HTTPS" -Direction Inbound -Protocol TCP 
 | `-alvos`, `-usuario` | | Arquivo com as máquinas e usuário padrão |
 | `-paralelo` | 5 | Máquinas ao mesmo tempo |
 | `-limite` | 2h | Tempo máximo por máquina |
-| `-binarios` | pasta do executável | Onde estão `bemtevi_linux_amd64`, `bemtevi_windows_amd64.exe` etc. (os da release ou do `./build.sh`) |
+| `-binarios` | pasta do executável | Onde estão `pentefino_linux_amd64`, `pentefino_windows_amd64.exe` etc. (os da release ou do `./build.sh`) |
 | `-sudo` | desligado | Linux: executa com `sudo -n` |
 
 ## Consolidar o resultado
@@ -74,12 +74,12 @@ New-NetFirewallRule -DisplayName "WinRM HTTPS" -Direction Inbound -Protocol TCP 
 Com os pacotes na estação, o `consolidar` responde "por onde começo?":
 
 ```bash
-bemtevi consolidar -ioc indicadores.txt coletas/
+pentefino consolidar -ioc indicadores.txt coletas/
 ```
 
 Aceita a pasta de saída do `remoto` (procura os `.zip` nas subpastas), pastas
 de coleta ou pacotes soltos. Pacote cifrado precisa ser aberto antes com
-`bemtevi decifrar`. Grava em `coletas/consolidado/`:
+`pentefino decifrar`. Grava em `coletas/consolidado/`:
 
 - `consolidado.html` e `consolidado.json`;
 - o relatório individual de cada máquina, numa subpasta com o nome dela.

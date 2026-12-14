@@ -1,6 +1,6 @@
-$ bemtevi hashes -de coletas/srv-web01_BASE-2027_20261211T222523Z.zip -saida conhecidos.txt && head -5 conhecidos.txt
+$ pentefino hashes -de coletas/srv-web01_BASE-2027_20261214T141410Z.zip -saida conhecidos.txt && head -5 conhecidos.txt
 25 hash(es) gravado(s) em conhecidos.txt
-# Hashes conhecidos (SHA-256), gerados por "bemtevi hashes" a partir de coletas/srv-web01_BASE-2027_20261211T222523Z.zip
+# Hashes conhecidos (SHA-256), gerados por "pentefino hashes" a partir de coletas/srv-web01_BASE-2027_20261214T141410Z.zip
 # Só use coleta de máquina sabidamente limpa: o que entra aqui tem a prioridade reduzida nas análises.
 1983c659b042b1ec26127e7874954d83cd97eb8dcfd03238a7d2031ea0182fbe
 28b4a453b68dde64f814e94bab14ee651f4f162e15dd9920490aa1d49f05d2a4

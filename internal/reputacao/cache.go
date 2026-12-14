@@ -46,7 +46,7 @@ func CaminhoPadraoDoCache() string {
 	if err != nil {
 		return ""
 	}
-	return filepath.Join(dir, "bemtevi-forense", "reputacao.json")
+	return filepath.Join(dir, "pentefino-forense", "reputacao.json")
 }
 
 func (c *Cache) Buscar(fonte, hash string) (Resposta, bool) {

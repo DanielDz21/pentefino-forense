@@ -2,7 +2,7 @@
 # Usado nos testes do laboratório: aceita um dos achados da simulação.
 excecoes:
   - regra: lnx.persistencia.cron_caminho
-    quando: { contem: '/tmp/.bemtevi-lab/payload.sh' }
+    quando: { contem: '/tmp/.pentefino-lab/payload.sh' }
     motivo: 'Script do laboratório, chamado LAB-1'
     autor: 'Laboratório'
     validade: 2099-12-31

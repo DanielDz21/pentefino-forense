@@ -1,9 +1,9 @@
-"""Confere a saída de `bemtevi interpretar` com a das ferramentas de Eric
+"""Confere a saída de `pentefino interpretar` com a das ferramentas de Eric
 Zimmerman (PECmd, AppCompatCacheParser, AmcacheParser, EvtxECmd, MFTECmd,
 LECmd e JLECmd) sobre os
 mesmos arquivos. Usado pela CI do Windows (conferencia.yml).
 
-uso: python conferir_ez.py <pasta com CSVs do EZ> <pasta com JSONL do bemtevi>
+uso: python conferir_ez.py <pasta com CSVs do EZ> <pasta com JSONL do pentefino>
 Termina com código 1 se alguma conferência divergir.
 """
 import csv

@@ -1,3 +1,3 @@
-$ bemtevi versao
-bemtevi-forense v1.0.0-dev linux/amd64
+$ pentefino versao
+pentefino-forense v1.0.0-dev linux/amd64
 [código de saída: 0]

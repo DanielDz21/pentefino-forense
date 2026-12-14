@@ -6,7 +6,7 @@ de cada entrega.
 
 ## O que é
 
-`bemtevi-forense` é um coletor e analisador de triagem forense para endpoints
+`pentefino-forense` é um coletor e analisador de triagem forense para endpoints
 Windows e Linux: binário único em Go, sem instalação, que coleta por ordem de
 volatilidade, sela o pacote (SHA-256, manifesto, cadeia de custódia, assinatura
 Ed25519, carimbo do tempo RFC 3161) e analisa o pacote (EVTX, Prefetch,
@@ -40,7 +40,7 @@ fim deste arquivo).
 ## Comandos
 
 ```sh
-go build -o bemtevi ./cmd/bemtevi   # binário local
+go build -o pentefino ./cmd/pentefino   # binário local
 ./build.sh v1.0.0                   # binários de release em dist/ + SBOM + SHA256SUMS (build reproduzível)
 gofmt -l .                          # precisa sair vazio (a CI confere)
 go vet ./...
@@ -49,7 +49,7 @@ go test ./internal/collector -run Referencia -atualizar   # depois de mudar defi
 go test ./internal/artefatos/evtx -fuzz FuzzChunk -fuzztime 60s   # fuzzing dos leitores
 ```
 
-Subcomandos: `assistente` (o que abre com duplo clique, sem argumentos; `cmd/bemtevi/assistente*.go`), `coletar`, `verificar`, `listar` (`-so windows -markdown` gera a
+Subcomandos: `assistente` (o que abre com duplo clique, sem argumentos; `cmd/pentefino/assistente*.go`), `coletar`, `verificar`, `listar` (`-so windows -markdown` gera a
 tabela de docs/DESENHO.md), `analisar`, `interpretar` (artefato solto para
 JSON lines), `exportar`, `chaves`, `assinar`, `decifrar`, `enviar`, `remoto`, `consolidar`, `central`, `regras`, `excecoes`, `hashes`, `definicoes`, `perfis`, `versao`.
 
@@ -57,13 +57,13 @@ JSON lines), `exportar`, `chaves`, `assinar`, `decifrar`, `enviar`, `remoto`, `c
 
 | Caminho | Papel |
 |---|---|
-| `cmd/bemtevi/` | CLI (`main.go`, `interpretar.go`) |
-| `definicoes/perfis.yaml` | Perfis de coleta por cenário (ransomware, vazamento, conta-comprometida, servidor-web, volateis), com perguntas e cenários do lab; `internal/collector/perfis.go`; docs/PERFIS.md é gerado por `bemtevi perfis -markdown` |
+| `cmd/pentefino/` | CLI (`main.go`, `interpretar.go`) |
+| `definicoes/perfis.yaml` | Perfis de coleta por cenário (ransomware, vazamento, conta-comprometida, servidor-web, volateis), com perguntas e cenários do lab; `internal/collector/perfis.go`; docs/PERFIS.md é gerado por `pentefino perfis -markdown` |
 | `definicoes/{windows,linux}/N-fase.yaml` | Artefatos coletados, um arquivo por fase de volatilidade; embutidos no binário (`embed.go`), sobrescrevíveis com `-definicoes`. Formato em docs/DEFINICOES.md |
 | `internal/collector/` | Execução da coleta, leitor NTFS bruto (`ntfs*.go`), VSS, limites |
 | `internal/evidence/` | Manifesto, hashes, cadeia de custódia, pacote .zip |
 | `internal/assinatura/` | Ed25519 e carimbo do tempo RFC 3161 |
-| `internal/remoto/` | `bemtevi remoto`: disparo por SSH (`ssh.go`) e WinRM (`winrm.go`, `ntlm.go`), comandos por sistema (`plataforma.go`), orquestração e relatório (`remoto.go`); máquinas de laboratório em `lab/remoto/` |
+| `internal/remoto/` | `pentefino remoto`: disparo por SSH (`ssh.go`) e WinRM (`winrm.go`, `ntlm.go`), comandos por sistema (`plataforma.go`), orquestração e relatório (`remoto.go`); máquinas de laboratório em `lab/remoto/` |
 | `internal/envio/` | Envio do pacote por PUT em URL pré-assinada ou cópia para pasta de rede, com retentativa, conferência e recibo (`coletar -enviar`, `enviar`) |
 | `internal/cifra/` | Pacote cifrado no formato age (`coletar -cifrar`, `decifrar`, `chaves -cifragem`) |
 | `internal/artefatos/evtx/` | Leitor EVTX próprio (BinXML) |
@@ -76,17 +76,17 @@ JSON lines), `exportar`, `chaves`, `assinar`, `decifrar`, `enviar`, `remoto`, `c
 | `internal/artefatos/cron/` | Linhas de crontab e anacrontab: separa o agendamento do comando e aponta os arquivos executados. Usado pelo coletor nativo `alvos_cron` (`persistencia/cron_alvos.jsonl`) e pelas regras `lnx.persistencia.cron_caminho` e `cron_script` |
 | `internal/sigma/` | Motor Sigma; `regras/sigmahq.zip` embutido (2.080 regras, DRL 1.1; `gerar_pacote.go` regenera; o zip tem exceção no .gitignore) |
 | `internal/analysis/` | Análise do pacote: regras próprias Win/Linux, Sigma, IOC/YARA, linha de base, linha do tempo, risco, relatório HTML, rascunho ANPD |
-| `internal/analysis/exportar.go` | `bemtevi exportar`: Timesketch, ECS (8.11), l2tcsv e bodyfile (no Windows, da `$MFT`); docs/EXPORTACAO.md |
+| `internal/analysis/exportar.go` | `pentefino exportar`: Timesketch, ECS (8.11), l2tcsv e bodyfile (no Windows, da `$MFT`); docs/EXPORTACAO.md |
 | `internal/analysis/laudo.go`, `internal/pdf/` | `relatorio_tecnico.pdf` pelas fases do NIST SP 800-86; gerador de PDF próprio (fontes padrão, WinAnsi) |
 | `cmd/sbom/` | SBOM CycloneDX lido dos binários; usado pelo `build.sh`. Módulo novo precisa de licença registrada nele e no NOTICE |
 | `internal/collector/raiz.go` | `coletar -raiz`: coleta de disco montado. Todo caminho passa por `resolverNaRaiz` (link absoluto ou `..` nunca sai do disco); `Env.Globs`/`Env.NoDisco` são o que os coletores nativos de arquivo usam. docs/DISCO_E_AMOSTRAS.md |
-| `cmd/bemtevi/amostras.go` | `coletar -amostras`: pacote cifrado com os arquivos de `Achado.Arquivos` (regra nova que conhece o arquivo suspeito deve chamar `.arq(caminho)`) |
-| `internal/central/` | `bemtevi central`: esteira por pacote (`central.go`: hash, decifrar, selo, assinatura, analisar, estado em `estado.jsonl`, quarentena), recebimento por HTTP e painel (`http.go`), webhook (`aviso.go`), índice (`indice.go`). Regras: nada recebido é executado, amostras nunca são decifradas, aviso sem evidência. docs/CENTRAL.md |
+| `cmd/pentefino/amostras.go` | `coletar -amostras`: pacote cifrado com os arquivos de `Achado.Arquivos` (regra nova que conhece o arquivo suspeito deve chamar `.arq(caminho)`) |
+| `internal/central/` | `pentefino central`: esteira por pacote (`central.go`: hash, decifrar, selo, assinatura, analisar, estado em `estado.jsonl`, quarentena), recebimento por HTTP e painel (`http.go`), webhook (`aviso.go`), índice (`indice.go`). Regras: nada recebido é executado, amostras nunca são decifradas, aviso sem evidência. docs/CENTRAL.md |
 | `internal/analysis/excecoes.go`, `hashes.go`, `internal/reputacao/` | Controle de falso positivo: exceções da equipe (`-excecoes`; o achado aceito nunca some, vai para `Resultado.Aceitos`), hashes conhecidos (`-hashes-bons`) e reputação online só com o hash (`-reputacao`, nunca na coleta). docs/REPUTACAO.md |
-| `internal/analysis/regras_equipe.go` | Regras de achado da equipe em YAML (`-regras`, `bemtevi regras -validar/-testar`); formato em docs/REGRAS.md, exemplo em docs/exemplos/regras (usado nos testes e no laboratório) |
+| `internal/analysis/regras_equipe.go` | Regras de achado da equipe em YAML (`-regras`, `pentefino regras -validar/-testar`); formato em docs/REGRAS.md, exemplo em docs/exemplos/regras (usado nos testes e no laboratório) |
 | `internal/analysis/historia.go` | História do incidente: achados em ordem de data e por etapa do ataque (técnica ATT&CK → etapa), lacunas e providências. Não cria achado; só reorganiza. Regra: falar em indício, nunca em certeza |
 | `internal/analysis/estilo.go` | Identidade visual dos HTML (relatório, consolidado, rascunho ANPD): CSS e marca compartilhados. Regra: leve, só fontes do sistema, sem imagem, biblioteca, sombra ou animação |
-| `internal/analysis/consolidar.go` | `bemtevi consolidar`: ranking por risco, raridade entre máquinas e IOC por máquina |
+| `internal/analysis/consolidar.go` | `pentefino consolidar`: ranking por risco, raridade entre máquinas e IOC por máquina |
 | `lab/` | Laboratório: `simular`/`limpar` com 15 cenários Windows e 14 Linux (W14 e L10 a L12 opcionais: pedem Python, Docker ou auditd), `conferir.py`, `conferir_ez.py` (desempata tamanho com o disco e, se ele não servir, com o dado bruto da `$MFT`), `despejar_mft.py` (atributos brutos de um arquivo na `$MFT`), `conferir_auditd.py`, `gerar_historico.py`, ROTEIRO.md |
 | `docs/` | MANUAL (documento completo, com capturas em `docs/img/manual` geradas por `docs/exemplos/demonstracao/rodar.sh`; refazer as capturas quando a saída de um comando ou o relatório mudar), DESENHO (arquitetura), ANALISE, DEFINICOES, ASSINATURA, GUIA_EQUIPES, INICIO_RAPIDO, PLAYBOOKS, EXPORTACAO, RELEASE, PLANO; `README.en.md` na raiz (manter em dia com o README) |
 
@@ -128,32 +128,33 @@ O `ci.yml` também prova o build reproduzível (dois builds em pastas diferentes
 - Seis PRs abertos, empilhados nesta ordem; o merge segue a mesma ordem:
   #9 regras da equipe em YAML (base `main`), #10 disco montado e pacote de
   amostras, #11 exceções, hashes conhecidos e reputação por hash, #12 central
-  automática, #13 manual com capturas de execução real, #14 troca de nome para
-  Bem-te-vi Forense (comando `bemtevi`).
+  automática, #13 manual com capturas de execução real, #14 troca de nome:
+  primeiro para Bem-te-vi Forense e, depois da consulta ao INPI, para Pente-fino Forense (comando `pentefino`). O nome Bem-te-vi nunca
+  chegou à `main` nem a uma release.
 - A CI não roda desde 11/12: o GitHub Actions recusa os jobs por pagamento ou
   limite de gastos da conta. Nenhum workflow dos PRs #9 a #14 rodou em runner,
   inclusive os nomes trocados no #14. Em 14/12, no topo da pilha (#14), `gofmt`,
   `go vet` e `go test ./...` passaram no Linux; Windows, laboratório, RAM e
   conferência com as ferramentas de referência dependem da CI.
-- O repositório já se chama `bemtevi-forense` no GitHub (o endereço antigo
-  `triagem-forense` redireciona), o mesmo caminho do módulo Go.
-- **Nome e INPI (consulta de 14/12 no pePI, sem advogado):** "Bem-te-vi" não
-  está livre nas classes 9 e 42. Em vigor: "BemTeVi SISTEMAS" (processo
-  909076189, classe 9, Vital Tech Indústria e Comércio, vigente até 29/08/2037),
-  que já apresentou oposição a outros pedidos "Bemtevi" na classe 9 (942214358,
-  942314182, 934265348, 934459720). Em exame: "Bemtevi" de Bemtevi Tecnologias
-  Inovadoras (942214358 e 942314182 na classe 9, com aplicativos baixáveis;
-  942306104 na classe 42), "Bemtevix" (classe 9) e "BEMTEVIZ" (classe 42).
-  Também em vigor na classe 42, de outros ramos: "Agência Bem-te-vi" e "Bemtevi
-  Consultoria Ambiental". O mantenedor decide se mantém o nome, se acrescenta
-  um elemento distintivo ou se troca, antes de pedir registro e antes da v1.0.0.
-  Ninguém conferiu ainda a especificação completa do registro da Vital Tech: o
-  pePI mostra só o começo ("Contadores [medidores]; Cronógrafos…").
+- O repositório se chama `pentefino-forense` no GitHub (os endereços antigos
+  `triagem-forense` e `bemtevi-forense` redirecionam), o mesmo caminho do
+  módulo Go.
+- **Nome e INPI (consultas de 14/12 no pePI, sem advogado):** o nome mudou de
+  Bem-te-vi para Pente-fino porque "Bem-te-vi" não está livre nas classes 9 e
+  42: "BemTeVi SISTEMAS" (909076189, classe 9, Vital Tech Indústria e
+  Comércio) está em vigor até 29/08/2037, e o titular já apresentou oposição
+  a outros pedidos "Bemtevi" na classe 9; há pedidos "Bemtevi" de terceiros em
+  exame nas classes 9 e 42. "Pente-fino" ainda não foi consultado no INPI (o
+  pePI recusou conexões depois das buscas do bem-te-vi); fazer a consulta,
+  com e sem filtro de classe, antes da v1.0.0. No GitHub há uns 30 projetos
+  pequenos com "pentefino" ou "pente-fino" no nome, três deles de segurança,
+  nenhum estabelecido. O mantenedor vai lançar como estudo acadêmico, sem fins
+  comerciais e sem pedido de registro da marca.
 - A vídeo-demonstração de 90 s com o nome novo foi refeita a partir das saídas
   de `docs/exemplos/demonstracao`; a fonte fica fora do repositório.
 - Para fechar a Fase 4, falta o mantenedor: revisar o `relatorio_tecnico.pdf`;
-  pedir a uma pessoa de fora que siga o docs/INICIO_RAPIDO.md; decidir o nome
-  (item acima), a publicação do repositório e a v1.0.0.
+  pedir a uma pessoa de fora que siga o docs/INICIO_RAPIDO.md; consultar o INPI
+  sobre o nome (item acima), decidir a publicação do repositório e a v1.0.0.
 - A chave de release já existe: a pública está em
   `docs/chave_release_publica.pem` e a privada no segredo `CHAVE_RELEASE`. A
   primeira release assinada ainda não saiu, então o caminho do `release.yml`
@@ -163,7 +164,7 @@ O `ci.yml` também prova o build reproduzível (dois builds em pastas diferentes
 - Pendências do mantenedor em VM: rodar o roteiro `lab/ROTEIRO.md` num Windows
   10/11 (WinPmem, conferência do NTFS com FTK Imager, Sigma ligado, linha do
   tempo com 100 mil eventos; hoje o HTML para em 20 mil); repetir a Fase 3 fora
-  da CI: `bemtevi remoto` em 4 a 5 VMs (SSH e WinRM, inclusive conta de
+  da CI: `pentefino remoto` em 4 a 5 VMs (SSH e WinRM, inclusive conta de
   domínio), envio a um armazenamento S3 real e as receitas de PsExec, GPO e
   Intune de docs/DISPARO.md (o MinIO comunitário deixou de distribuir binários;
   a CI usa o SeaweedFS). Das frentes novas: duplo clique com UAC (#7), central

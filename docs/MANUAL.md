@@ -1,4 +1,4 @@
-# Manual do Bem-te-vi Forense
+# Manual do Pente-fino Forense
 
 Este documento descreve a ferramenta inteira: o que ela faz, como se usa e o
 que sai de cada comando. As telas e saídas mostradas vêm de uma execução real,
@@ -36,7 +36,7 @@ Os guias por assunto continuam valendo e são citados em cada seção. Este manu
 
 ## 1. O que é
 
-O Bem-te-vi Forense é um executável único, para Windows e Linux, que faz a
+O Pente-fino Forense é um executável único, para Windows e Linux, que faz a
 primeira etapa da resposta a um incidente numa máquina:
 
 1. **Coleta** os vestígios que ajudam a decidir se houve comprometimento
@@ -90,8 +90,8 @@ Os comandos, na ajuda da própria ferramenta:
 ## 3. Obter e conferir o executável
 
 Os binários são publicados na página de releases do repositório, um por
-sistema: `bemtevi_windows_amd64.exe`, `bemtevi_windows_arm64.exe`,
-`bemtevi_linux_amd64` e `bemtevi_linux_arm64`. Junto vêm o `SHA256SUMS`, a
+sistema: `pentefino_windows_amd64.exe`, `pentefino_windows_arm64.exe`,
+`pentefino_linux_amd64` e `pentefino_linux_arm64`. Junto vêm o `SHA256SUMS`, a
 assinatura dele e o SBOM.
 
 Antes de usar, confira o hash do arquivo baixado com o `SHA256SUMS` e a
@@ -102,7 +102,7 @@ reproduzir o build a partir do código, está em [RELEASE.md](RELEASE.md).
 Para compilar:
 
 ```sh
-go build -o bemtevi ./cmd/bemtevi     # só para o sistema atual
+go build -o pentefino ./cmd/pentefino     # só para o sistema atual
 ./build.sh v1.0.0                     # todos os sistemas, SBOM e SHA256SUMS em dist/
 ```
 
@@ -114,14 +114,14 @@ São dois pares, com funções diferentes:
 
 | Par | Comando | Para que serve |
 |---|---|---|
-| Assinatura (Ed25519) | `bemtevi chaves -saida <pasta>` | Provar que o pacote foi gerado pela equipe e não mudou depois |
-| Cifragem (age) | `bemtevi chaves -cifragem -saida <pasta>` | Fazer o pacote sair cifrado, de modo que só a equipe abra |
+| Assinatura (Ed25519) | `pentefino chaves -saida <pasta>` | Provar que o pacote foi gerado pela equipe e não mudou depois |
+| Cifragem (age) | `pentefino chaves -cifragem -saida <pasta>` | Fazer o pacote sair cifrado, de modo que só a equipe abra |
 
 ![Geração das chaves](img/manual/terminal-chaves.png)
 
 A chave privada de cifragem nunca vai para a máquina investigada: o coletor usa
 só a pública. A chave privada de assinatura pode ir com o coletor (`-chave`) ou
-ficar com a equipe, que assina o pacote depois com `bemtevi assinar`. Detalhes
+ficar com a equipe, que assina o pacote depois com `pentefino assinar`. Detalhes
 em [ASSINATURA.md](ASSINATURA.md).
 
 ### 4.2 Linha de base
@@ -132,7 +132,7 @@ agendamentos, chaves SSH, portas em escuta, binários SUID e outras categorias.
 O que já existia perde prioridade.
 
 ```sh
-bemtevi coletar -caso BASE-2027 -responsavel "Ana Souza" -perfil completo -saida coletas -analisar=false
+pentefino coletar -caso BASE-2027 -responsavel "Ana Souza" -perfil completo -saida coletas -analisar=false
 ```
 
 Guarde o `.zip` gerado. Ele é passado depois em `-base`.
@@ -164,7 +164,7 @@ precisa responder:
 
 ![Perfis por cenário](img/manual/terminal-perfis.png)
 
-`bemtevi listar` mostra, por sistema e perfil, cada artefato que será coletado:
+`pentefino listar` mostra, por sistema e perfil, cada artefato que será coletado:
 
 ![Artefatos do perfil rápido no Linux](img/manual/terminal-listar.png)
 
@@ -184,7 +184,7 @@ relatório.
 
 A resposta à pergunta "O que aconteceu?" escolhe o perfil. No Windows, o
 assistente pede a elevação pelo UAC; no Linux, pede para ser executado com
-`sudo`. O mesmo assistente pode ser chamado com `bemtevi assistente`.
+`sudo`. O mesmo assistente pode ser chamado com `pentefino assistente`.
 
 ## 6. Coleta pela linha de comando
 
@@ -192,10 +192,10 @@ A forma mínima pede só o caso e o responsável:
 
 ```sh
 # Windows, PowerShell como administrador
-E:\bemtevi_windows_amd64.exe coletar -caso INC-2027-001 -responsavel "Ana Souza" -saida E:\coletas
+E:\pentefino_windows_amd64.exe coletar -caso INC-2027-001 -responsavel "Ana Souza" -saida E:\coletas
 
 # Linux
-sudo /media/usb/bemtevi_linux_amd64 coletar -caso INC-2027-001 -responsavel "Ana Souza" -saida /media/usb/coletas
+sudo /media/usb/pentefino_linux_amd64 coletar -caso INC-2027-001 -responsavel "Ana Souza" -saida /media/usb/coletas
 ```
 
 Grave a coleta em mídia externa ou em pasta de rede. Escrever no disco da
@@ -206,13 +206,13 @@ A execução abaixo usa quase tudo de uma vez: perfil completo, comparação com
 linha de base, assinatura, regras da equipe e pacote de amostras.
 
 ```sh
-bemtevi coletar -caso INC-2027-001 -responsavel 'Ana Souza' \
+pentefino coletar -caso INC-2027-001 -responsavel 'Ana Souza' \
   -obs 'Alerta do monitoramento: conexao de saida suspeita' \
   -perfil completo -saida coletas \
-  -base coletas/srv-web01_BASE-2027_20261211T184958Z.zip \
-  -chave chaves/assinatura/bemtevi_chave_privada.pem \
+  -base coletas/srv-web01_BASE-2027_20261214T141410Z.zip \
+  -chave chaves/assinatura/pentefino_chave_privada.pem \
   -regras docs/exemplos/regras \
-  -amostras chaves/cifragem/bemtevi_cifra_chave_publica.txt
+  -amostras chaves/cifragem/pentefino_cifra_chave_publica.txt
 ```
 
 ![Coleta completa](img/manual/terminal-coleta.png)
@@ -253,7 +253,7 @@ falha fica registrada com o motivo e não interrompe a coleta.
 | `-analisar=false` | Só coleta, sem relatório |
 | `-silencioso` | Sem saída no console, para disparo por GPO, Intune ou agendador |
 
-A lista completa sai de `bemtevi coletar -h`.
+A lista completa sai de `pentefino coletar -h`.
 
 ## 7. O pacote de evidência
 
@@ -288,7 +288,7 @@ Exemplos reais desses arquivos:
 
 ## 8. Integridade, assinatura e cadeia de custódia
 
-Quem recebe o pacote confere com `bemtevi verificar`. O comando recalcula todos
+Quem recebe o pacote confere com `pentefino verificar`. O comando recalcula todos
 os hashes, confere o hash do pacote e, se houver, a assinatura e o carimbo do
 tempo.
 
@@ -427,7 +427,7 @@ rascunho: a decisão de comunicar e o texto final são do encarregado.
 ## 11. Ajuste da análise
 
 A análise pode ser refeita quantas vezes for preciso sobre o mesmo pacote, com
-`bemtevi analisar`. Ela lê sempre o pacote selado, nunca a máquina.
+`pentefino analisar`. Ela lê sempre o pacote selado, nunca a máquina.
 
 ### 11.1 Indicadores e YARA
 
@@ -506,12 +506,12 @@ que o apontaram. Ver [DISCO_E_AMOSTRAS.md](DISCO_E_AMOSTRAS.md).
 
 ### 13.1 Coleta remota
 
-`bemtevi remoto` coleta em várias máquinas em paralelo, por SSH no Linux e por
+`pentefino remoto` coleta em várias máquinas em paralelo, por SSH no Linux e por
 WinRM no Windows. Ele leva o binário, coleta, traz o pacote conferindo o hash
 e apaga o que levou. Quem disparou fica registrado na cadeia de custódia.
 
 ```sh
-bemtevi remoto -caso INC-2027-001 -responsavel "Ana" -alvos maquinas.txt -usuario ana -sudo
+pentefino remoto -caso INC-2027-001 -responsavel "Ana" -alvos maquinas.txt -usuario ana -sudo
 ```
 
 Ver [REMOTO.md](REMOTO.md). Para disparar por Ansible, PsExec, GPO ou Intune,
@@ -521,7 +521,7 @@ laboratório.
 
 ### 13.2 Consolidado
 
-`bemtevi consolidar` cruza as coletas de um incidente: máquinas por ordem de
+`pentefino consolidar` cruza as coletas de um incidente: máquinas por ordem de
 risco, indicadores por máquina, itens raros (o que existe em uma só entre
 máquinas parecidas) e em quais máquinas cada achado apareceu.
 
@@ -541,18 +541,18 @@ URL não aparece em tela, log ou recibo. Ver [ENVIO.md](ENVIO.md).
 
 ## 14. A central
 
-`bemtevi central` é um processo que fica rodando na máquina da equipe e trata
+`pentefino central` é um processo que fica rodando na máquina da equipe e trata
 cada pacote que chega, sem ninguém digitar comando. Os pacotes chegam por uma
 pasta vigiada ou por HTTPS, com o mesmo envio que o coletor já faz.
 
 ```sh
-bemtevi central -pasta /srv/bemtevi -escutar :8443 -tls-cert c.crt -tls-chave c.key \
+pentefino central -pasta /srv/pentefino -escutar :8443 -tls-cert c.crt -tls-chave c.key \
   -token-arquivo tokens.txt -painel \
   -chave-publica assinatura.pem -chave-cifragem privada.txt \
   -avisar https://hooks.exemplo/...
 
 # nos coletores
-bemtevi coletar ... -cifrar publica.txt -enviar 'https://central:8443/receber/{arquivo}?token=<token>'
+pentefino coletar ... -cifrar publica.txt -enviar 'https://central:8443/receber/{arquivo}?token=<token>'
 ```
 
 Para cada pacote, a central confere o hash, decifra, confere o manifesto e a
@@ -595,7 +595,7 @@ Cuidados e limites, que estão detalhados em [CENTRAL.md](CENTRAL.md):
 
 ## 15. Exportação e artefatos avulsos
 
-`bemtevi exportar` leva a linha do tempo e os achados para outras ferramentas:
+`pentefino exportar` leva a linha do tempo e os achados para outras ferramentas:
 
 | Formato | Destino |
 |---|---|
@@ -609,7 +609,7 @@ Cuidados e limites, que estão detalhados em [CENTRAL.md](CENTRAL.md):
 A CI importa cada formato na ferramenta de destino. Ver
 [EXPORTACAO.md](EXPORTACAO.md).
 
-`bemtevi interpretar` lê um artefato solto e escreve JSON, um objeto por
+`pentefino interpretar` lê um artefato solto e escreve JSON, um objeto por
 linha: `.evtx`, Prefetch, hives do registro, `$UsnJrnl:$J`, atalhos, Jump
 Lists, bancos SQLite de navegadores, wtmp/btmp e `audit.log`. Os leitores são
 da própria ferramenta e são conferidos com ferramentas de referência (as de
@@ -666,7 +666,7 @@ Para repetir:
 
 ```sh
 mkdir -p /tmp/demo/src/repo/docs /tmp/demo/out
-CGO_ENABLED=0 go build -o /tmp/demo/src/bemtevi ./cmd/bemtevi
+CGO_ENABLED=0 go build -o /tmp/demo/src/pentefino ./cmd/pentefino
 cp -r lab /tmp/demo/src/repo/ && cp -r docs/exemplos /tmp/demo/src/repo/docs/
 cp docs/exemplos/demonstracao/rodar.sh /tmp/demo/src/
 docker run --rm --hostname srv-web01 -v /tmp/demo/src:/src:ro -v /tmp/demo/out:/out \
@@ -684,26 +684,26 @@ real a coleta traz mais. Os nomes, o caso e os endereços são fictícios
 
 | Comando | O que faz |
 |---|---|
-| `bemtevi assistente` | Conduz a coleta com perguntas simples. É o que abre com duplo clique |
-| `bemtevi coletar` | Coleta no equipamento atual ou num disco montado |
-| `bemtevi verificar [-chave-publica chave.pem] <pasta ou .zip>` | Confere hashes, assinatura e carimbo do tempo |
-| `bemtevi analisar [-base] [-ioc] [-yara] [-sigma] [-regras] [-excecoes] [-hashes-bons] [-reputacao] <coleta>` | Gera relatório, PDF, linha do tempo e rascunho da ANPD |
-| `bemtevi remoto -caso <id> -responsavel <nome> [-alvos arquivo] [usuario@maquina ...]` | Coleta em várias máquinas por SSH ou WinRM |
-| `bemtevi consolidar [-ioc] [-regras] [-saida pasta] <pasta ou pacotes...>` | Cruza várias coletas |
-| `bemtevi central -pasta <pasta> [-escutar ...]` | Recebe, confere, analisa, consolida e avisa |
-| `bemtevi exportar [-formato ...] [-saida pasta] <coleta>` | Timesketch, ECS, l2tcsv e bodyfile |
-| `bemtevi enviar [-tentativas N] <URL ou pasta> <pacote>` | Envia um pacote já coletado e grava o recibo |
-| `bemtevi decifrar -chave <privada> [-saida pasta] <pacote.zip.age>` | Abre um pacote cifrado e confere o hash |
-| `bemtevi chaves [-cifragem] -saida <pasta>` | Gera o par de assinatura ou o de cifragem |
-| `bemtevi assinar -chave chave.pem [-tsa padrao] <pacote.zip>` | Assina um pacote já coletado e pede carimbo do tempo |
-| `bemtevi regras -validar <pasta> [-testar <coleta>]` | Valida e testa regras da equipe |
-| `bemtevi excecoes -validar <arquivo> [-testar <coleta>]` | Valida e testa exceções |
-| `bemtevi hashes -de <coleta limpa> -saida <arquivo>` | Gera a lista de hashes conhecidos |
-| `bemtevi interpretar [-tipo ...] [-sigma] <arquivo>...` | Lê artefatos avulsos e escreve JSON |
-| `bemtevi listar [-so] [-perfil] [-markdown]` | Lista os artefatos por sistema e perfil |
-| `bemtevi perfis [-markdown]` | Mostra os perfis por cenário |
-| `bemtevi definicoes -exportar <pasta>` ou `-validar <pasta>` | Exporta ou valida definições de artefatos |
-| `bemtevi versao` | Versão, sistema e arquitetura |
+| `pentefino assistente` | Conduz a coleta com perguntas simples. É o que abre com duplo clique |
+| `pentefino coletar` | Coleta no equipamento atual ou num disco montado |
+| `pentefino verificar [-chave-publica chave.pem] <pasta ou .zip>` | Confere hashes, assinatura e carimbo do tempo |
+| `pentefino analisar [-base] [-ioc] [-yara] [-sigma] [-regras] [-excecoes] [-hashes-bons] [-reputacao] <coleta>` | Gera relatório, PDF, linha do tempo e rascunho da ANPD |
+| `pentefino remoto -caso <id> -responsavel <nome> [-alvos arquivo] [usuario@maquina ...]` | Coleta em várias máquinas por SSH ou WinRM |
+| `pentefino consolidar [-ioc] [-regras] [-saida pasta] <pasta ou pacotes...>` | Cruza várias coletas |
+| `pentefino central -pasta <pasta> [-escutar ...]` | Recebe, confere, analisa, consolida e avisa |
+| `pentefino exportar [-formato ...] [-saida pasta] <coleta>` | Timesketch, ECS, l2tcsv e bodyfile |
+| `pentefino enviar [-tentativas N] <URL ou pasta> <pacote>` | Envia um pacote já coletado e grava o recibo |
+| `pentefino decifrar -chave <privada> [-saida pasta] <pacote.zip.age>` | Abre um pacote cifrado e confere o hash |
+| `pentefino chaves [-cifragem] -saida <pasta>` | Gera o par de assinatura ou o de cifragem |
+| `pentefino assinar -chave chave.pem [-tsa padrao] <pacote.zip>` | Assina um pacote já coletado e pede carimbo do tempo |
+| `pentefino regras -validar <pasta> [-testar <coleta>]` | Valida e testa regras da equipe |
+| `pentefino excecoes -validar <arquivo> [-testar <coleta>]` | Valida e testa exceções |
+| `pentefino hashes -de <coleta limpa> -saida <arquivo>` | Gera a lista de hashes conhecidos |
+| `pentefino interpretar [-tipo ...] [-sigma] <arquivo>...` | Lê artefatos avulsos e escreve JSON |
+| `pentefino listar [-so] [-perfil] [-markdown]` | Lista os artefatos por sistema e perfil |
+| `pentefino perfis [-markdown]` | Mostra os perfis por cenário |
+| `pentefino definicoes -exportar <pasta>` ou `-validar <pasta>` | Exporta ou valida definições de artefatos |
+| `pentefino versao` | Versão, sistema e arquitetura |
 
 Cada comando aceita `-h` e mostra as próprias opções.
 

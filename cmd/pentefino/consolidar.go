@@ -9,9 +9,9 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/DanielDz21/bemtevi-forense/internal/analysis"
-	"github.com/DanielDz21/bemtevi-forense/internal/cifra"
-	"github.com/DanielDz21/bemtevi-forense/internal/evidence"
+	"github.com/DanielDz21/pentefino-forense/internal/analysis"
+	"github.com/DanielDz21/pentefino-forense/internal/cifra"
+	"github.com/DanielDz21/pentefino-forense/internal/evidence"
 )
 
 // cmdConsolidar cruza as coletas de várias máquinas do mesmo incidente.
@@ -34,7 +34,7 @@ func cmdConsolidar(args []string) error {
 		args = fl.Args()[1:]
 	}
 	if len(pos) == 0 {
-		return fmt.Errorf("uso: bemtevi consolidar [-ioc arquivo] [-saida pasta] <pasta com as coletas | pacote.zip ...>")
+		return fmt.Errorf("uso: pentefino consolidar [-ioc arquivo] [-saida pasta] <pasta com as coletas | pacote.zip ...>")
 	}
 	if *saida == "" {
 		*saida = "consolidado"
@@ -47,7 +47,7 @@ func cmdConsolidar(args []string) error {
 		return err
 	}
 	for _, c := range cifrados {
-		fmt.Fprintf(os.Stderr, "aviso: %s está cifrado e ficou de fora; abra com \"bemtevi decifrar\"\n", c)
+		fmt.Fprintf(os.Stderr, "aviso: %s está cifrado e ficou de fora; abra com \"pentefino decifrar\"\n", c)
 	}
 	if len(coletas) == 0 {
 		return fmt.Errorf("nenhuma coleta (.zip ou pasta com %s) encontrada", evidence.ManifestFile)
@@ -91,7 +91,7 @@ func cmdConsolidar(args []string) error {
 }
 
 // acharColetas resolve os argumentos em coletas: um .zip, uma pasta de coleta
-// ou uma pasta que as contém (como a saída do "bemtevi remoto"). Quando uma
+// ou uma pasta que as contém (como a saída do "pentefino remoto"). Quando uma
 // coleta aparece como pasta e como .zip, vale o .zip, que é o pacote selado.
 func acharColetas(args []string, saida string) (coletas, cifrados []string, err error) {
 	ehColeta := func(p string) bool {
