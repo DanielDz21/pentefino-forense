@@ -145,6 +145,8 @@ jobs:
           docker exec pentefino-alvo-3 sh /tmp/simular.sh --sim-estou-no-laboratorio
           docker exec pentefino-alvo-3 sha256sum /tmp/.pentefino-lab/payload.sh | cut -c1-64 > iocs.txt
           docker exec pentefino-alvo-3 rm /tmp/simular.sh
+          # movimento lateral: alvo-1 entra no alvo-2 e, de lá, no alvo-3 (mapa do incidente)
+          lab/remoto/saltar.sh
           inicio=$(date +%s)
           ./pentefino remoto -caso FROTA-${{ github.run_number }} -responsavel "GitHub Actions" -perfil completo -sudo \
             -alvos lab/remoto/tmp/alvos.txt -chave-ssh lab/remoto/tmp/chave -hosts-conhecidos lab/remoto/tmp/known_hosts -saida frota
@@ -163,7 +165,9 @@ jobs:
           assert all(r["maquinas"] == ["alvo-3"] and r["de"] == 5 for r in c["itens_raros"]), c["itens_raros"]
           ioc = c["indicadores_por_maquina"]
           assert len(ioc) == 1 and ioc[0]["maquinas"] == ["alvo-3"] and ioc[0]["de"] == 5, ioc
-          print("consolidado: a atacada em primeiro, persistências raras só nela, IOC em 1 de 5")
+          setas = [(a["de"], a["para"], a["contas"], a["sucessos"]) for a in c["mapa_do_incidente"]["arestas"] if a["de"].startswith("alvo-")]
+          assert setas == [("alvo-1", "alvo-2", ["analista"], 1), ("alvo-2", "alvo-3", ["analista"], 1)], c["mapa_do_incidente"]["arestas"]
+          print("consolidado: a atacada em primeiro, persistências raras só nela, IOC em 1 de 5, mapa com os dois saltos")
           PY
           test -f frota/consolidado/alvo-3/relatorio.html && test -f frota/consolidado/consolidado.html
           # o mesmo disparo pelo playbook Ansible do guia (docs/DISPARO.md)

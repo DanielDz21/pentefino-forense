@@ -89,6 +89,7 @@ JSON lines), `exportar`, `chaves`, `assinar`, `decifrar`, `enviar`, `remoto`, `c
 | `internal/analysis/estilo.go` | Identidade visual dos HTML (relatório, consolidado, rascunho ANPD): CSS e marca compartilhados. Regra: leve, só fontes do sistema, sem imagem, biblioteca, sombra ou animação |
 | `internal/analysis/alcance_win.go` | Alcance de cifragem em massa medido no diário USN (extensão nova, arquivos, pastas, início e fim, nota de resgate): achado `win.ransomware.cifragem_em_massa`, seção no relatório e no PDF, parágrafo no rascunho da ANPD. Os limites (`minArquivosCifrados` etc.) e as listas de extensões comuns ficam no topo do arquivo |
 | `internal/analysis/consolidar.go` | `pentefino consolidar`: ranking por risco, raridade entre máquinas e IOC por máquina |
+| `internal/analysis/acessos.go`, `mapa.go` | Mapa do incidente: `acessos.go` tira de cada coleta os logons vindos de outro endereço (`Resultado.Acessos`, `acessos.csv`); `mapa.go` cruza os de todas as coletas no `consolidar` (nós, setas, contas em várias máquinas, linha do tempo única) e desenha o SVG. Não cria achado: a seta prova o logon, não a invasão. Prova no laboratório: `lab/remoto/saltar.sh` |
 | `lab/` | Laboratório: `simular`/`limpar` com 18 cenários Windows e 14 Linux (W14, W18 e L10 a L12 opcionais: pedem Python, uma segunda máquina, Docker ou auditd), `conferir.py`, `conferir_ez.py` (desempata tamanho com o disco e, se ele não servir, com o dado bruto da `$MFT`), `despejar_mft.py` (atributos brutos de um arquivo na `$MFT`), `conferir_auditd.py`, `gerar_historico.py`, ROTEIRO.md |
 | `docs/` | MANUAL (documento completo, com capturas em `docs/img/manual` geradas por `docs/exemplos/demonstracao/rodar.sh`; refazer as capturas quando a saída de um comando ou o relatório mudar), DESENHO (arquitetura), ANALISE, DEFINICOES, ASSINATURA, GUIA_EQUIPES, INICIO_RAPIDO, PLAYBOOKS, EXPORTACAO, RELEASE, PLANO; `README.en.md` na raiz (manter em dia com o README) |
 
@@ -133,6 +134,10 @@ O `ci.yml` também prova o build reproduzível (dois builds em pastas diferentes
   automática, #13 manual com capturas de execução real, #14 troca de nome:
   primeiro para Bem-te-vi Forense e, depois da consulta ao INPI, para Pente-fino Forense (comando `pentefino`). O nome Bem-te-vi nunca
   chegou à `main` nem a uma release.
+- Sobre o #14 há mais quatro PRs empilhados, das frentes "tamanho do dano" e
+  "mapa do incidente": #15 datas adulteradas, #16 alcance da cifragem, #17
+  SRUM (leitor ESE) e o do mapa do incidente entre máquinas. Faltam as frentes
+  de assinatura ICP-Brasil e de leitura própria da memória RAM.
 - A CI não roda desde 11/12: o GitHub Actions recusa os jobs por pagamento ou
   limite de gastos da conta. Nenhum workflow dos PRs #9 a #14 rodou em runner,
   inclusive os nomes trocados no #14. Em 14/12, no topo da pilha (#14), `gofmt`,

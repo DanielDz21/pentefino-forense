@@ -61,7 +61,10 @@ act on.
   order and by attack stage, states what the narrative cannot answer, and lists
   what to do now and what not to do.
 - **Fleet use.** Remote collection over SSH and WinRM, upload to pre-signed
-  URLs, and cross-machine consolidation (risk ranking, rare items, IOC hits).
+  URLs, and cross-machine consolidation (risk ranking, rare items, IOC hits and
+  an incident map: which machine logged on to which, with which account and in
+  what order, a single timeline for all machines, and the internal machines
+  that still need to be collected).
 - **Interoperability.** Exports to Timesketch, Elastic Common Schema
   (Elasticsearch, OpenSearch, Wazuh), log2timeline CSV and Sleuth Kit bodyfile.
 
@@ -133,7 +136,7 @@ pentefino verificar SRV-WEB01_INC-2027-001_20270115T120000Z.zip
 | `exportar` | Export to Timesketch, ECS, l2tcsv and bodyfile (`-formato`) |
 | `interpretar` | Parse loose artifacts (`.evtx`, `.pf`, registry hives, `$UsnJrnl:$J`, `$MFT`, `SRUDB.dat` and other ESE databases, `.lnk`, Jump Lists, SQLite, wtmp/btmp, `audit.log`) to JSON lines |
 | `remoto` | Collect from many machines over SSH and WinRM |
-| `consolidar` | Cross several collections: risk ranking, rare items, IOC hits per machine |
+| `consolidar` | Cross several collections: risk ranking, rare items, IOC hits per machine, incident map of logons between machines |
 | `chaves`, `assinar`, `decifrar`, `enviar` | Generate keys, sign, decrypt and upload a package |
 | `perfis`, `listar`, `definicoes` | Show profiles, list artifacts, export or validate artifact definitions |
 | `versao` | Version |

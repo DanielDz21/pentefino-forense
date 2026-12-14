@@ -96,6 +96,7 @@ frente, empilhados sobre o da Fase 4:
 | Datas adulteradas: `$STANDARD_INFORMATION` x `$FILE_NAME` na `$MFT` | os dois | leitor conferido com o `ntfsinfo` do ntfs-3g; falta a CI rodar o cenário W16 e a conferência com o MFTECmd num Windows |
 | Alcance da cifragem (ransomware) medido no diário USN, no relatório e no rascunho da ANPD | os dois | provado com diários montados nos testes; falta a CI rodar o cenário W17 num Windows e confirmar zero alerta na máquina limpa |
 | Uso de rede por programa (leitor ESE e SRUM), achados de envio e volume no rascunho da ANPD | os dois | leitor conferido com a dissect.esedb num `SRUDB.dat` de Windows 10; falta conferir com o SrumECmd e um banco de Windows 11, exercitar o cenário W18 em VM e medir os falsos positivos das regras numa máquina de uso real |
+| Mapa do incidente no `consolidar`: acessos entre máquinas (`acessos.csv`), desenho, contas em várias máquinas e linha do tempo única | os dois | provado no Linux com 5 máquinas de laboratório e dois saltos por SSH (`lab/remoto/saltar.sh`); o lado Windows (4624, 4625, 4648, sessões de terminal) só tem teste com eventos montados, falta conferir a ordem dos campos numa coleta real |
 
 ## Depois da v1.0
 
