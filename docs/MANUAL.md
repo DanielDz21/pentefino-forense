@@ -272,6 +272,7 @@ pacote. A análise fica numa pasta separada, fora do pacote de evidência.
 | `arquivos/` | Cópias de arquivos, preservando o caminho original |
 | `<coleta>.zip.sha256` | Hash do pacote |
 | `<coleta>.zip.sig`, `.tsr` | Assinatura e carimbo do tempo, quando pedidos |
+| `<coleta>.zip.p7s` | Assinatura com certificado ICP-Brasil, quando pedida com `-certificado` |
 | `<coleta>_amostras.zip.age` | Arquivos suspeitos, cifrados |
 | `<coleta>_analise/` | Relatório, PDF, CSVs, JSON e rascunho da ANPD |
 
@@ -689,7 +690,7 @@ real a coleta traz mais. Os nomes, o caso e os endereços são fictícios
 |---|---|
 | `pentefino assistente` | Conduz a coleta com perguntas simples. É o que abre com duplo clique |
 | `pentefino coletar` | Coleta no equipamento atual ou num disco montado |
-| `pentefino verificar [-chave-publica chave.pem] <pasta ou .zip>` | Confere hashes, assinatura e carimbo do tempo |
+| `pentefino verificar [-chave-publica chave.pem] [-raizes pasta] <pasta, .zip ou PDF assinado>` | Confere hashes, assinatura, carimbo do tempo e assinatura com certificado digital |
 | `pentefino analisar [-base] [-ioc] [-yara] [-sigma] [-regras] [-excecoes] [-hashes-bons] [-reputacao] <coleta>` | Gera relatório, PDF, linha do tempo e rascunho da ANPD |
 | `pentefino remoto -caso <id> -responsavel <nome> [-alvos arquivo] [usuario@maquina ...]` | Coleta em várias máquinas por SSH ou WinRM |
 | `pentefino consolidar [-ioc] [-regras] [-saida pasta] <pasta ou pacotes...>` | Cruza várias coletas |
@@ -698,7 +699,7 @@ real a coleta traz mais. Os nomes, o caso e os endereços são fictícios
 | `pentefino enviar [-tentativas N] <URL ou pasta> <pacote>` | Envia um pacote já coletado e grava o recibo |
 | `pentefino decifrar -chave <privada> [-saida pasta] <pacote.zip.age>` | Abre um pacote cifrado e confere o hash |
 | `pentefino chaves [-cifragem] -saida <pasta>` | Gera o par de assinatura ou o de cifragem |
-| `pentefino assinar -chave chave.pem [-tsa padrao] <pacote.zip>` | Assina um pacote já coletado e pede carimbo do tempo |
+| `pentefino assinar -chave chave.pem [-certificado titular.pfx] [-tsa padrao] <pacote.zip ou relatorio.pdf>` | Assina um pacote já coletado e pede carimbo do tempo; com `-certificado`, assina com certificado ICP-Brasil A1 (docs/ASSINATURA.md) |
 | `pentefino regras -validar <pasta> [-testar <coleta>]` | Valida e testa regras da equipe |
 | `pentefino excecoes -validar <arquivo> [-testar <coleta>]` | Valida e testa exceções |
 | `pentefino hashes -de <coleta limpa> -saida <arquivo>` | Gera a lista de hashes conhecidos |

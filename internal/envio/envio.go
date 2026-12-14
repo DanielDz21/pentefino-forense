@@ -97,7 +97,7 @@ func ArquivosDoPacote(pacote string) []string {
 	if base != pacote {
 		candidatos = append(candidatos, base+".sha256")
 	}
-	candidatos = append(candidatos, base+".sig", base+".tsr")
+	candidatos = append(candidatos, base+".sig", base+".tsr", base+".p7s")
 	for _, c := range candidatos {
 		if info, err := os.Stat(c); err == nil && !info.IsDir() {
 			out = append(out, c)

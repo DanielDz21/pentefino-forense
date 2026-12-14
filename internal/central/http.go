@@ -147,7 +147,7 @@ func (s *Servidor) receber(w http.ResponseWriter, r *http.Request) {
 	nome := strings.TrimPrefix(r.URL.Path, "/receber/")
 	limite, ok := s.limiteDe(nome)
 	if !ok {
-		http.Error(w, "nome de arquivo não aceito: use o nome do pacote (.zip ou .zip.age) e dos arquivos que o acompanham (.sha256, .sig, .tsr)", http.StatusBadRequest)
+		http.Error(w, "nome de arquivo não aceito: use o nome do pacote (.zip ou .zip.age) e dos arquivos que o acompanham (.sha256, .sig, .tsr, .p7s)", http.StatusBadRequest)
 		return
 	}
 	if r.ContentLength > limite {
@@ -191,7 +191,7 @@ func (s *Servidor) limiteDe(nome string) (int64, bool) {
 			return s.MaxPacote, true
 		}
 		return maxPacotePadrao, true
-	case strings.HasSuffix(nome, ".sha256"), strings.HasSuffix(nome, ".sig"), strings.HasSuffix(nome, ".tsr"):
+	case strings.HasSuffix(nome, ".sha256"), strings.HasSuffix(nome, ".sig"), strings.HasSuffix(nome, ".tsr"), strings.HasSuffix(nome, ".p7s"):
 		return maxAcompanhante, true
 	}
 	return 0, false

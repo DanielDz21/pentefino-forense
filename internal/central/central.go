@@ -225,7 +225,7 @@ func acompanhantes(pacote string) []string {
 	if base != pacote {
 		out = append(out, base+".sha256")
 	}
-	return append(out, base+".sig", base+".tsr")
+	return append(out, base+".sig", base+".tsr", base+".p7s")
 }
 
 // Varrer trata os pacotes prontos da pasta de entrada. Devolve quantos tratou.

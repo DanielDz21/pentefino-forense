@@ -137,7 +137,7 @@ pentefino verificar SRV-WEB01_INC-2027-001_20270115T120000Z.zip
 | `interpretar` | Parse loose artifacts (`.evtx`, `.pf`, registry hives, `$UsnJrnl:$J`, `$MFT`, `SRUDB.dat` and other ESE databases, `.lnk`, Jump Lists, SQLite, wtmp/btmp, `audit.log`) to JSON lines |
 | `remoto` | Collect from many machines over SSH and WinRM |
 | `consolidar` | Cross several collections: risk ranking, rare items, IOC hits per machine, incident map of logons between machines |
-| `chaves`, `assinar`, `decifrar`, `enviar` | Generate keys, sign, decrypt and upload a package |
+| `chaves`, `assinar`, `decifrar`, `enviar` | Generate keys, sign, decrypt and upload a package. `assinar -certificado file.pfx` also signs with an ICP-Brasil A1 certificate (detached CAdES for the package, PAdES inside the PDF report); `verificar` checks both |
 | `perfis`, `listar`, `definicoes` | Show profiles, list artifacts, export or validate artifact definitions |
 | `versao` | Version |
 

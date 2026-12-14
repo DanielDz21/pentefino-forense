@@ -41,8 +41,10 @@ func TestAssinarVerificar(t *testing.T) {
 	}
 }
 
-// TestCarimboComOpenSSL sobe uma TSA local com o openssl, se disponível.
-func TestCarimboComOpenSSL(t *testing.T) {
+// tsaDeTeste sobe uma TSA local com o openssl e devolve a URL e a pasta com o
+// certificado dela (tsa.crt). Pula o teste se o openssl não estiver disponível.
+func tsaDeTeste(t *testing.T) (string, string) {
+	t.Helper()
 	if _, err := exec.LookPath("openssl"); err != nil || runtime.GOOS == "windows" {
 		t.Skip("openssl não disponível (ou Windows, onde o openssl do Git não lida com os caminhos da configuração)")
 	}
@@ -86,13 +88,18 @@ basicConstraints = CA:FALSE
 		}
 		w.Write(resp)
 	}))
-	defer srv.Close()
+	t.Cleanup(srv.Close)
+	return srv.URL, d
+}
 
+// TestCarimboComOpenSSL confere o carimbo do tempo com o próprio openssl.
+func TestCarimboComOpenSSL(t *testing.T) {
+	url, d := tsaDeTeste(t)
 	pPriv, _, _ := GerarChaves(filepath.Join(d, "k"))
 	priv, _ := LerPrivada(pPriv)
 	pacote := filepath.Join(d, "coleta.zip")
 	os.WriteFile(pacote, []byte("evidencia"), 0o644)
-	a, err := Assinar(pacote, priv, "", srv.URL)
+	a, err := Assinar(pacote, priv, "", url)
 	if err != nil {
 		t.Fatal(err)
 	}

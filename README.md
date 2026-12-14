@@ -179,12 +179,12 @@ erro: RESULTADO: 2 divergência(s) encontrada(s)
 | Comando | O que faz |
 |---|---|
 | `pentefino coletar [opções]` | Executa a coleta no equipamento atual |
-| `pentefino verificar [-chave-publica chave.pem] <pasta ou .zip>` | Confere a integridade de uma coleta e, se houver, a assinatura e o carimbo do tempo |
+| `pentefino verificar [-chave-publica chave.pem] [-raizes pasta] <pasta, .zip ou PDF assinado>` | Confere a integridade de uma coleta e, se houver, a assinatura, o carimbo do tempo e a assinatura com certificado digital (`.p7s` ou dentro do PDF) |
 | `pentefino analisar [-base BASE.zip] [-ioc iocs.txt] [-yara regras.yar] [-sigma pasta] [-sem-sigma] <coleta>` | Gera relatório, linha do tempo, nota de risco e rascunho ANPD de uma coleta (o `coletar` já faz isso ao final) |
 | `pentefino exportar [-formato timesketch,ecs,ecs-bulk,l2tcsv,bodyfile] [-saida pasta] <coleta>` | Exporta a linha do tempo e os achados para Timesketch, Elastic (ECS), log2timeline e `mactime` ([docs/EXPORTACAO.md](docs/EXPORTACAO.md)) |
 | `pentefino interpretar [-tipo ...] [-sigma] <arquivo>...` | Lê artefatos avulsos (`.evtx`, `.pf`, hives do registro, `$UsnJrnl:$J`, `$MFT`, `SRUDB.dat` e outros bancos ESE, `.lnk`, Jump Lists, bancos SQLite, wtmp/btmp, `audit.log`) e escreve JSON, um objeto por linha |
 | `pentefino chaves -saida pasta` | Gera o par de chaves da equipe para assinar pacotes |
-| `pentefino assinar -chave chave.pem [-tsa padrao] <pacote.zip>` | Assina um pacote e obtém carimbo do tempo RFC 3161 |
+| `pentefino assinar -chave chave.pem [-certificado titular.pfx] [-tsa padrao] <pacote.zip ou relatorio.pdf>` | Assina um pacote e obtém carimbo do tempo RFC 3161; com `-certificado`, assina também com certificado ICP-Brasil A1 (CAdES no pacote, PAdES no PDF) |
 | `pentefino listar [-so windows\|linux] [-perfil rapido\|completo\|<cenário>] [-definicoes pasta] [-markdown]` | Lista os artefatos que serão coletados |
 | `pentefino chaves -cifragem [-saida pasta]` | Gera o par de chaves de cifragem do pacote |
 | `pentefino decifrar -chave <privada> [-saida pasta] <pacote.zip.age>` | Abre um pacote cifrado e confere o hash registrado na coleta |
@@ -538,7 +538,7 @@ definicoes/               artefatos em YAML, embutidos no binário
   ├── linux/              um arquivo por fase (1-memoria.yaml ... 6-arquivos.yaml)
   └── windows/
 internal/evidence/        integridade e custódia: manifesto, custódia, .zip e verificação
-internal/assinatura/      assinatura Ed25519 e carimbo do tempo RFC 3161
+internal/assinatura/      assinatura Ed25519, carimbo do tempo RFC 3161 e assinatura com certificado ICP-Brasil (CAdES, PAdES)
 internal/analysis/        análise pós-coleta
   ├── regras_win.go       regras do Windows (processos, persistência, Defender, eventos)
   ├── regras_lnx.go       regras do Linux (/proc, cron, systemd, SUID, SSH, logs)
