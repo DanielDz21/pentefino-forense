@@ -2,7 +2,10 @@ package mft
 
 import (
 	"bytes"
+	"compress/gzip"
 	"encoding/binary"
+	"io"
+	"os"
 	"testing"
 	"time"
 	"unicode/utf16"
@@ -11,6 +14,12 @@ import (
 // registro monta um registro FILE de 1024 bytes com $STANDARD_INFORMATION,
 // $FILE_NAME e $DATA, com a marca de fixup aplicada como no disco.
 func registro(seq uint16, flags uint16, pai uint64, nome string, datas [4]uint64, residente bool, tam uint64) []byte {
+	return registroNome(seq, flags, pai, nome, datas, [2]uint64{}, residente, tam)
+}
+
+// registroNome é como registro, mas grava também a criação e a modificação do
+// $FILE_NAME.
+func registroNome(seq uint16, flags uint16, pai uint64, nome string, datas [4]uint64, datasNome [2]uint64, residente bool, tam uint64) []byte {
 	le := binary.LittleEndian
 	r := make([]byte, 1024)
 	copy(r, "FILE")
@@ -38,6 +47,8 @@ func registro(seq uint16, flags uint16, pai uint64, nome string, datas [4]uint64
 	u := utf16.Encode([]rune(nome))
 	fn := make([]byte, 66+2*len(u))
 	le.PutUint64(fn, pai|1<<48)
+	le.PutUint64(fn[8:], datasNome[0])
+	le.PutUint64(fn[16:], datasNome[1])
 	fn[64], fn[65] = byte(len(u)), 1
 	for i, c := range u {
 		le.PutUint16(fn[66+2*i:], c)
@@ -94,9 +105,14 @@ func FuzzPercorrer(f *testing.F) {
 	d := [4]uint64{ft(time.Now()), 0, 1 << 63, 5}
 	f.Add(registro(1, 1, 5, "a.txt", d, true, 10))
 	f.Add(registro(1, 3, 5, "pasta", d, false, 1<<40))
+	f.Add(registroNome(1, 1, 5, "b.exe", d, [2]uint64{1 << 63, ft(time.Now())}, true, 10))
+	if real := trechoReal(f); len(real) >= 68*1024 {
+		f.Add(real[5*1024 : 6*1024])
+		f.Add(real[64*1024 : 68*1024])
+	}
 	f.Fuzz(func(t *testing.T, b []byte) {
 		_ = Percorrer(bytes.NewReader(b), func(x Registro) error {
-			for _, h := range []time.Time{x.Criacao, x.Modificacao, x.MudancaMFT, x.Acesso} {
+			for _, h := range []time.Time{x.Criacao, x.Modificacao, x.MudancaMFT, x.Acesso, x.CriacaoNome, x.ModificacaoNome} {
 				if !h.IsZero() && (h.Year() < 1970 || h.Year() > 60000) {
 					t.Fatalf("data fora do intervalo: %v", h)
 				}
@@ -166,5 +182,89 @@ func TestCaminhoDePastaApagada(t *testing.T) {
 	// a pasta apagada não passa a valer como pasta em uso
 	if a.Tem(40, 8) || a.Tem(40, 7) {
 		t.Error("pasta apagada entrou como diretório em uso")
+	}
+}
+
+func TestDatasDoNome(t *testing.T) {
+	si := time.Date(2019, 3, 1, 10, 0, 0, 0, time.UTC)
+	fn := time.Date(2027, 1, 10, 12, 0, 0, 123456700, time.UTC)
+	var img bytes.Buffer
+	img.Write(registroNome(1, 1, 5, "svchost.exe", [4]uint64{ft(si), ft(si), ft(si), ft(si)}, [2]uint64{ft(fn), ft(fn.Add(time.Second))}, true, 10))
+	img.Write(registro(1, 1, 5, "sem-datas.txt", [4]uint64{ft(si)}, true, 10))
+	var rs []Registro
+	if err := Percorrer(&img, func(x Registro) error { rs = append(rs, x); return nil }); err != nil || len(rs) != 2 {
+		t.Fatalf("registros: %d, erro %v", len(rs), err)
+	}
+	if a := rs[0]; !a.Criacao.Equal(si) || !a.CriacaoNome.Equal(fn) || !a.ModificacaoNome.Equal(fn.Add(time.Second)) {
+		t.Errorf("datas do nome: %+v", a)
+	}
+	if a := rs[1]; !a.CriacaoNome.IsZero() || !a.ModificacaoNome.IsZero() {
+		t.Errorf("nome sem datas devia ficar zerado: %+v", a)
+	}
+}
+
+// trechoReal devolve os 72 primeiros registros de uma $MFT criada pelo
+// ntfs-3g (origem em testdata/LEIAME.md).
+func trechoReal(t testing.TB) []byte {
+	f, err := os.Open("testdata/mft_ntfs3g_trecho.gz")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer f.Close()
+	z, err := gzip.NewReader(f)
+	if err != nil {
+		t.Fatal(err)
+	}
+	b, err := io.ReadAll(z)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return b
+}
+
+// Datas conferidas com o ntfsinfo do ntfs-3g sobre a mesma imagem.
+func TestDatasDoNomeEmMFTReal(t *testing.T) {
+	rs := map[uint64]Registro{}
+	if err := Percorrer(bytes.NewReader(trechoReal(t)), func(x Registro) error {
+		if !x.Extensao {
+			rs[x.Entrada] = x
+		}
+		return nil
+	}); err != nil {
+		t.Fatal(err)
+	}
+	d := func(s string) time.Time {
+		v, err := time.Parse(time.RFC3339Nano, s)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return v
+	}
+	for _, c := range []struct {
+		entrada                            uint64
+		nome                               string
+		criacao, criacaoNome, modificaNome string
+	}{
+		{5, ".", "2026-12-10T00:19:59Z", "2026-12-10T00:19:59Z", "2026-12-10T00:19:59Z"},
+		{65, "pequenos", "2026-12-10T00:20:16.8884861Z", "2026-12-10T00:20:16.8884861Z", "2026-12-10T00:20:16.8884861Z"},
+		{66, "Ana Souza", "2026-12-10T00:20:22.6873651Z", "2026-12-10T00:20:22.6873651Z", "2026-12-10T00:20:22.6873651Z"},
+	} {
+		x, ok := rs[c.entrada]
+		if !ok || x.Nome != c.nome {
+			t.Errorf("registro %d: %+v", c.entrada, x)
+			continue
+		}
+		if !x.Criacao.Equal(d(c.criacao)) || !x.CriacaoNome.Equal(d(c.criacaoNome)) || !x.ModificacaoNome.Equal(d(c.modificaNome)) {
+			t.Errorf("registro %d (%s): criação %s, criação do nome %s, modificação do nome %s", c.entrada, c.nome,
+				x.Criacao.Format(time.RFC3339Nano), x.CriacaoNome.Format(time.RFC3339Nano), x.ModificacaoNome.Format(time.RFC3339Nano))
+		}
+	}
+	// A pasta "pequenos" foi alterada depois de criada: a modificação do
+	// $STANDARD_INFORMATION anda, a do $FILE_NAME fica na criação.
+	if x := rs[65]; !x.Modificacao.After(x.ModificacaoNome) {
+		t.Errorf("modificação do registro 65: %s x %s no nome", x.Modificacao, x.ModificacaoNome)
+	}
+	if len(rs) < 20 {
+		t.Errorf("poucos registros com nome no trecho: %d", len(rs))
 	}
 }

@@ -94,6 +94,15 @@ func relevanteUSN(m MudancaArquivo) bool {
 	return !reRuidoUSN.MatchString(c)
 }
 
+// unidadeDoDiario tira a letra da unidade do caminho do diário USN na coleta
+// (arquivos/C/$Extend/... -> C:). A $MFT coletada é a da mesma unidade.
+func unidadeDoDiario(arq string) string {
+	if p := strings.Split(arq, "/"); len(p) > 2 && len(p[1]) == 1 {
+		return p[1] + ":"
+	}
+	return ""
+}
+
 // lerUSN percorre o diário USN da coleta e devolve as criações, exclusões e
 // renomeações com o caminho completo, quando a $MFT (ou o próprio diário)
 // permite reconstruí-lo.
@@ -113,11 +122,7 @@ func lerUSN(c *Coleta, arq string) ([]MudancaArquivo, *ResumoUSN, error) {
 		return nil, nil, err
 	}
 	defer f.Close()
-	// arquivos/C/$Extend/... -> C:
-	unidade := ""
-	if p := strings.Split(arq, "/"); len(p) > 2 && len(p[1]) == 1 {
-		unidade = p[1] + ":"
-	}
+	unidade := unidadeDoDiario(arq)
 	type pendente struct {
 		m           MudancaArquivo
 		pai, antigo uint64
@@ -344,6 +349,8 @@ func artefatosArquivos(c *Coleta, res *ArtefatosWindows) ([]Achado, []Evento, []
 		ev(m.Horario, "diário USN", "arquivo "+m.Tipo, desc, arqUSN)
 	}
 	as = append(as, regrasUSN(res, arqUSN)...)
+	asDatas, avDatas := regrasDatasAdulteradas(c, unidadeDoDiario(arqUSN))
+	as, avisos = append(as, asDatas...), append(avisos, avDatas...)
 	return as, linha, avisos
 }
 

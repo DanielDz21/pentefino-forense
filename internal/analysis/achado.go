@@ -108,6 +108,7 @@ var tecnicas = map[string]string{
 	"T1070.001": "Limpeza de logs de eventos do Windows",
 	"T1070.003": "Limpeza do histórico de comandos",
 	"T1070.004": "Remoção de arquivos para apagar rastros",
+	"T1070.006": "Adulteração das datas de arquivos (timestomping)",
 	"T1071":     "Comunicação por protocolo de aplicação (C2)",
 	"T1074.001": "Preparação de ferramentas e dados no disco local",
 	"T1078":     "Uso de contas válidas",

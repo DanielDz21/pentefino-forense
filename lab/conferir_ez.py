@@ -284,6 +284,40 @@ if os.path.exists(corpo) and mm:
 else:
     print("AVISO Bodyfile: $MFT não coletada ou MFTECmd sem saída")
 
+# ---- Datas do $FILE_NAME: MFTECmd ----
+# O MFTECmd só preenche as colunas 0x30 quando elas diferem das 0x10.
+nm = jsonl("mft.jsonl")
+if nm and mm:
+    deles = {}
+    for r in mm:
+        deles.setdefault((int(r["EntryNumber"]), int(r["SequenceNumber"])), []).append(r)
+    dif, comparados, diferentes = [], 0, 0
+    for x in nm:
+        if x.get("nome_em_registro_de_extensao"):
+            continue
+        candidatos = deles.get((x["entrada"], x["sequencia"]))
+        if not candidatos:
+            continue  # ausência já é apontada na conferência do bodyfile
+        comparados += 1
+        nosso_reg = (ts(x["criacao_utc"]), ts(x["criacao_nome_utc"]), ts(x["modificacao_nome_utc"]))
+        if nosso_reg[0] != nosso_reg[1]:
+            diferentes += 1
+        ok = False
+        for r in candidatos:
+            dele = (ts(r["Created0x10"]), ts(r["Created0x30"] or r["Created0x10"]), ts(r["LastModified0x30"] or r["LastModified0x10"]))
+            if dele == nosso_reg:
+                ok = True
+                break
+        if not ok:
+            r = candidatos[0]
+            dif.append(f"{x['entrada']}-{x['sequencia']} {x['nome']}: nós {x['criacao_utc']} / {x['criacao_nome_utc']} / {x['modificacao_nome_utc']} | "
+                       f"MFTECmd {r['Created0x10']} / {r['Created0x30']} / {r['LastModified0x30']}")
+    confere("Datas do $FILE_NAME x MFTECmd", comparados > 0 and not dif,
+            f"{comparados} registros comparados, {diferentes} com criação diferente entre $STANDARD_INFORMATION e $FILE_NAME"
+            + ("; " + "; ".join(dif[:5]) + f" ({len(dif)} divergências)" if dif else ""))
+else:
+    print("AVISO Datas do $FILE_NAME: mft.jsonl ausente ou MFTECmd sem saída")
+
 if falhas:
     print("\nDivergências em: " + ", ".join(falhas))
     sys.exit(1)

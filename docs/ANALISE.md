@@ -58,7 +58,7 @@ Cada máquina recebe uma nota de 0 a 100 para priorizar a investigação: críti
 
 Cada achado tem severidade (crítica, alta, média, baixa ou info), técnica do MITRE ATT&CK, explicação em linguagem simples, recomendação e as evidências exatas (arquivo da coleta e trecho). As regras cobrem, entre outros:
 
-**Windows**: linhas de comando maliciosas (PowerShell codificado, download por script, LOLBins como mshta, regsvr32, rundll32 e certutil, Mimikatz, dump do LSASS, apagamento de cópias de sombra); processos em pastas de usuário ou temporárias; documento do Office abrindo interpretador; programas suspeitos com conexão externa ou porta de escuta; chaves Run, Winlogon e BootExecute; serviços e tarefas com binários fora do sistema; assinaturas WMI; exclusões e desativação do Defender; executáveis em pastas temporárias; eventos de log apagado (1102), contas criadas (4720), inclusão em grupos (4732), serviços instalados (7045), força bruta (4625) e scripts PowerShell suspeitos (4104); as regras Sigma; programa criado, executado e apagado (diário USN); ferramentas de ataque e programas executados de pastas suspeitas (Prefetch, BAM, UserAssist, Amcache, Shimcache); IFEO, SilentProcessExit, AppInit_DLLs, pacotes LSA não padrão e ServiceDll fora do sistema.
+**Windows**: linhas de comando maliciosas (PowerShell codificado, download por script, LOLBins como mshta, regsvr32, rundll32 e certutil, Mimikatz, dump do LSASS, apagamento de cópias de sombra); processos em pastas de usuário ou temporárias; documento do Office abrindo interpretador; programas suspeitos com conexão externa ou porta de escuta; chaves Run, Winlogon e BootExecute; serviços e tarefas com binários fora do sistema; assinaturas WMI; exclusões e desativação do Defender; executáveis em pastas temporárias; eventos de log apagado (1102), contas criadas (4720), inclusão em grupos (4732), serviços instalados (7045), força bruta (4625) e scripts PowerShell suspeitos (4104); as regras Sigma; programa criado, executado e apagado (diário USN); programa ou script com datas possivelmente adulteradas (`$MFT`); ferramentas de ataque e programas executados de pastas suspeitas (Prefetch, BAM, UserAssist, Amcache, Shimcache); IFEO, SilentProcessExit, AppInit_DLLs, pacotes LSA não padrão e ServiceDll fora do sistema.
 
 Regras da própria equipe, em YAML, entram com `-regras` ([REGRAS.md](REGRAS.md)).
 
@@ -92,3 +92,20 @@ hxxp://atualizacao-segura[.]example/x   # URL de download
 ## Limites
 
 A análise é heurística e serve à **triagem**: priorizar o que olhar primeiro. Ela pode ter falsos positivos (software legítimo com comportamento incomum) e falsos negativos (técnicas que não têm regra). As conclusões finais exigem a revisão de um analista.
+
+## Datas adulteradas (timestomping)
+
+Cada arquivo do NTFS tem dois jogos de datas na `$MFT`. O do atributo `$STANDARD_INFORMATION` é o que o Explorer e o `dir` mostram, e qualquer programa pode trocá-lo. O do atributo `$FILE_NAME` é gravado pelo próprio Windows ao criar, renomear ou mover o arquivo, e os programas comuns não o alcançam. Quem quer que um programa recém-chegado pareça antigo troca o primeiro; o segundo fica com a data verdadeira.
+
+A regra `win.evasao.datas_adulteradas` (ATT&CK T1070.006) olha só programas e scripts em uso e exige os dois sinais juntos:
+
+1. a criação mostrada é mais de um minuto anterior à criação gravada no nome;
+2. a criação mostrada cai num segundo exato, sem fração, e a do nome tem fração. O relógio do NTFS conta de 100 em 100 nanossegundos, então data redonda costuma ter sido escrita por uma ferramenta.
+
+Ficam de fora as pastas em que instaladores gravam arquivos com a data do pacote (`Program Files`, `WinSxS`, `Package Cache`, `AppData\Local\Programs` e semelhantes). O relatório mostra no máximo os 20 arquivos criados mais recentemente e avisa se havia mais.
+
+A severidade é média e o texto fala em "possivelmente": cópias que preservam datas (`robocopy /COPY:T`, extração de alguns compactadores) produzem o mesmo desenho. O achado entra na linha do tempo e na história do incidente pela data do `$FILE_NAME`, que é a que vale. Ele precisa da `$MFT`, que vem nos perfis `completo` e `ransomware`.
+
+Limite conhecido: uma ferramenta que move o arquivo depois de trocar as datas, ou que grava direto no disco, também troca o `$FILE_NAME`; esse caso a regra não vê.
+
+Para ver as datas de qualquer arquivo, `pentefino interpretar -tipo mft ntfs/MFT` escreve uma linha por registro, com `criacao_utc` (mostrada) e `criacao_nome_utc` (gravada pelo sistema).

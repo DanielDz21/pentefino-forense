@@ -56,6 +56,8 @@ CENARIOS = {
          [("arquivos/C/Users/*/AppData/Local/Google/Chrome/User Data/*/History", r"pentefino-lab\.example\.com/ferramenta-lab\.exe", "texto")]),
         ("W15", "Script deixado na pasta do site", "T1505.003",
          [("arquivos/web.csv", r"pentefino-lab\.aspx", "texto")]),
+        ("W16", "Programa com datas adulteradas ($MFT)", "T1070.006",
+         [("ntfs/MFT", r"pentefino-lab-datas\.exe", "utf16")]),
     ],
     "linux": [
         ("L1", "Persistência por cron", "T1053.003",

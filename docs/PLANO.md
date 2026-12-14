@@ -93,6 +93,7 @@ frente, empilhados sobre o da Fase 4:
 | Central automática (`pentefino central`) | os dois | PR #12; falta o mantenedor testar com webhook real (Teams/Slack), atrás do proxy da empresa e com coletor Windows enviando |
 | Exceções da equipe, hashes conhecidos e reputação por hash | os dois | PR #11; falta o mantenedor fazer uma consulta real ao VirusTotal/MalwareBazaar com a chave dele |
 | Disco montado (`-raiz`) e pacote de amostras (`-amostras`) | avançado | PR #10; falta o mantenedor repetir com um disco real de máquina desligada (Windows e Linux) |
+| Datas adulteradas: `$STANDARD_INFORMATION` x `$FILE_NAME` na `$MFT` | os dois | leitor conferido com o `ntfsinfo` do ntfs-3g; falta a CI rodar o cenário W16 e a conferência com o MFTECmd num Windows |
 
 ## Depois da v1.0
 
