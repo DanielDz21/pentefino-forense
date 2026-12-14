@@ -64,6 +64,7 @@ type Consolidado struct {
 	Achados    []AchadoFrota        `json:"achados_por_maquina"`
 	IOCs       []AchadoFrota        `json:"indicadores_por_maquina"`
 	TotalIOCs  int                  `json:"total_iocs,omitempty"`
+	Mapa       *Mapa                `json:"mapa_do_incidente,omitempty"`
 	Avisos     []string             `json:"avisos,omitempty"`
 }
 
@@ -155,6 +156,13 @@ func Consolidar(caminhos []string, op Opcoes, versao, saida string, progresso fu
 	if len(ms) == 0 {
 		return cons, fmt.Errorf("nenhuma coleta pôde ser analisada")
 	}
+
+	// Mapa do incidente: acessos entre as máquinas.
+	doMapa := make([]maquinaDoMapa, len(ms))
+	for i, m := range ms {
+		doMapa[i] = maquinaDoMapa{m.rotulo, m.res}
+	}
+	cons.Mapa = montarMapa(doMapa)
 
 	// Raridade: por sistema operacional.
 	porSO := map[string][]int{}
@@ -341,6 +349,7 @@ func (c *Consolidado) HTML(w io.Writer) error {
 var tplConsolidado = template.Must(template.New("consolidado").Funcs(template.FuncMap{
 	"junta": func(s []string) string { return strings.Join(s, ", ") },
 	"data":  func(t time.Time) string { return t.Format("02/01/2006 15:04") + " UTC" },
+	"hora":  func(t time.Time) string { return t.UTC().Format("2006-01-02 15:04:05") },
 	"classe": func(s Severidade) string {
 		return [...]string{"info", "baixa", "media", "alta", "critica"}[s]
 	},
@@ -352,6 +361,14 @@ var tplConsolidado = template.Must(template.New("consolidado").Funcs(template.Fu
 ` + iconeHTML + `<title>Consolidado da triagem</title>
 <style>` + cssIdentidade + `
 .card{overflow-x:auto}h3{margin:18px 0 6px}
+.mapa{display:block;max-width:none;margin:8px 0;font-family:var(--sans)}
+.mapa .seta{fill:none;stroke:var(--tinta);stroke-width:1.4}.mapa .seta.falha{stroke:var(--mut);stroke-dasharray:5 4}
+.mapa text{text-transform:none;letter-spacing:0}
+.mapa .rot{font:11px var(--mono);fill:var(--tinta);paint-order:stroke;stroke:var(--folha);stroke-width:4px}
+.mapa .no rect{fill:var(--folha);stroke:var(--c,var(--regua));stroke-width:2}.mapa .no.fora rect{stroke:var(--mut);stroke-dasharray:3 3}
+.mapa .no.colete rect{stroke:var(--alta);stroke-dasharray:6 3}
+.mapa .nome{font:600 13px var(--sans);fill:var(--tinta)}.mapa .sub{font:11px var(--mono);fill:var(--mut)}.mapa .no.colete .sub{fill:var(--alta)}
+#lf-filtro{margin:6px 0 10px;font:inherit;padding:3px 6px}
 .nota{display:inline-block;min-width:46px;text-align:center;font:700 16px var(--mono);color:var(--c);border:2px solid var(--c);padding:1px 6px}
 td a{color:inherit}
 @media print{header{background:none;color:#000}.marca{color:#000}}
@@ -373,6 +390,26 @@ td a{color:inherit}
 <td>{{.Raros}}{{if .RarosAltos}} <span class="mut">({{.RarosAltos}} de peso alto)</span>{{end}}</td><td>{{.IOCs}}</td>
 <td>{{if .Principais}}<ul>{{range .Principais}}<li>{{.}}</li>{{end}}</ul>{{else}}<span class="mut">nenhum de severidade alta</span>{{end}}</td></tr>{{end}}
 </table></div>
+
+{{with .C.Mapa}}<div class="card" id="mapa"><h2>Mapa do incidente</h2>
+<p class="mut">Cada seta é um logon que uma máquina registrou vindo de outro endereço (ou, no Windows, o uso de credenciais para chegar a outra máquina). Quem acessa fica à esquerda de quem é acessado, pela ordem do primeiro acesso. Seta tracejada: só tentativas com falha. É hipótese de trabalho: a seta prova o logon, não quem estava no teclado. Administração remota e monitoramento também aparecem aqui.</p>
+{{if .ParaColetar}}<p><b>Máquinas internas de onde vieram acessos e que não estão nesta consolidação: {{junta .ParaColetar}}.</b> Colete-as: o caminho do incidente pode continuar por elas.</p>{{end}}
+{{if .Desenho}}<div style="overflow-x:auto">{{.Desenho}}</div>{{else}}<p class="mut">São nós demais para um desenho legível; use a tabela abaixo.</p>{{end}}
+<table><tr><th>De</th><th>Para</th><th>Contas</th><th>Como</th><th>Sucessos</th><th>Falhas</th><th>Primeiro</th><th>Último</th></tr>
+{{range .Arestas}}<tr><td>{{$.C.Mapa.Rotulo .De}}</td><td>{{$.C.Mapa.Rotulo .Para}}</td><td>{{junta .Contas}}</td><td>{{junta .Protocolos}}</td><td>{{.Sucessos}}</td><td>{{.Falhas}}</td><td style="white-space:nowrap">{{data .Primeiro}}</td><td style="white-space:nowrap">{{data .Ultimo}}</td></tr>{{end}}
+</table>
+{{if .Contas}}<h3>Mesma conta em várias máquinas em até uma hora</h3>
+<p class="mut">É o desenho de quem percorre a rede com uma credencial roubada. Também é o de um administrador ou de uma ferramenta de gestão: confirme com a equipe.</p>
+<table><tr><th>Conta</th><th>Máquinas</th><th>Vindo de</th><th>Início</th><th>Fim</th></tr>
+{{range .Contas}}<tr><td><b>{{.Conta}}</b></td><td>{{len .Maquinas}}: {{junta .Maquinas}}</td><td>{{junta .Origens}}</td><td style="white-space:nowrap">{{data .Inicio}}</td><td style="white-space:nowrap">{{data .Fim}}</td></tr>{{end}}
+</table>{{end}}</div>
+{{if .Linha}}<div class="card" id="linha-unica"><h2>Linha do tempo de todas as máquinas</h2>
+<p class="mut">Os acessos bem-sucedidos vindos de outros endereços e os achados de severidade média ou maior que têm data, de todas as máquinas, numa ordem só. Os horários são os que cada máquina registrou: relógios desacertados entre elas mudam a ordem.{{if .LinhaOmitiu}} Os {{.LinhaOmitiu}} eventos mais antigos ficaram de fora; a lista completa está no consolidado.json.{{end}}</p>
+<label>Máquina: <select id="lf-filtro"><option value="">todas</option>{{range .Maquinas}}<option>{{.}}</option>{{end}}</select></label>
+<table id="lf"><tr><th style="width:150px">Horário (UTC)</th><th style="width:18%">Máquina</th><th style="width:90px">Tipo</th><th>O que aconteceu</th></tr>
+{{range .Linha}}<tr data-m="{{.Maquina}}"><td style="white-space:nowrap">{{hora .Horario}}</td><td>{{.Maquina}}</td><td>{{if eq .Tipo "achado"}}<span class="sev {{classe .Severidade}}">{{.Severidade}}</span>{{else}}acesso{{end}}</td><td>{{.Descricao}}</td></tr>{{end}}
+</table></div>
+<script>(function(){var s=document.getElementById('lf-filtro');if(!s)return;s.onchange=function(){document.querySelectorAll('#lf tr[data-m]').forEach(function(r){r.style.display=(!s.value||r.dataset.m===s.value)?'':'none'})}})();</script>{{end}}{{end}}
 
 <div class="card"><h2>Indicadores de comprometimento por máquina</h2>
 {{if .C.IOCs}}<table><tr><th>Indicador</th><th>Máquinas</th></tr>

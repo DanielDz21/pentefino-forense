@@ -162,3 +162,21 @@ Guarde, para cada VM:
 ## 8. Validação automática (GitHub Actions)
 
 O workflow [`laboratorio.yml`](../.github/workflows/laboratorio.yml) executa este mesmo roteiro (linha de base, simulação, coleta, conferência e limpeza) em máquinas descartáveis com Windows Server e Ubuntu, a cada mudança no coletor ou nos cenários. A tabela de resultados aparece no resumo de cada execução, na aba **Actions**. Isso não substitui o laboratório com Windows 10/11 de usuário, mas garante que nenhuma alteração no código quebre a detecção.
+
+## 9. Movimento entre máquinas (mapa do incidente)
+
+O mapa do `pentefino consolidar` é provado nas máquinas de `lab/remoto`, que são contêineres Linux com SSH:
+
+```sh
+lab/remoto/subir.sh 5          # sobe alvo-1 a alvo-5
+lab/remoto/saltar.sh           # alvo-1 entra no alvo-2 e, de lá, no alvo-3
+pentefino remoto -caso MAPA-1 -responsavel "Laboratório" -perfil completo -sudo \
+  -alvos lab/remoto/tmp/alvos.txt -chave-ssh lab/remoto/tmp/chave \
+  -hosts-conhecidos lab/remoto/tmp/known_hosts -aceitar-chave-nova -saida frota
+pentefino consolidar frota
+lab/remoto/subir.sh parar
+```
+
+Critério: o `frota/consolidado/consolidado.html` mostra as setas alvo-1 → alvo-2 → alvo-3, nessa ordem, com a conta `analista`, os endereços trocados pelos nomes das máquinas e os dois logins na linha do tempo única. O alvo-4 e o alvo-5, sem acesso, ficam fora do desenho. A CI confere o mesmo no `ci.yml`.
+
+No Windows não há cenário automático: são precisas duas máquinas. Para conferir à mão, faça um RDP ou um acesso a compartilhamento de uma para a outra, colete as duas e consolide.

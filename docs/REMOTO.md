@@ -84,15 +84,18 @@ de coleta ou pacotes soltos. Pacote cifrado precisa ser aberto antes com
 - `consolidado.html` e `consolidado.json`;
 - o relatório individual de cada máquina, numa subpasta com o nome dela.
 
-O consolidado traz três visões:
+O consolidado traz quatro visões:
 
 | Visão | O que mostra |
 |---|---|
 | **Máquinas por ordem de risco** | A nota de 0 a 100 de cada máquina (a mesma do relatório individual). No empate, vêm antes as que têm indicadores e mais itens raros de peso alto |
 | **Itens raros** | Contas, serviços, tarefas, cron, chaves SSH, binários SUID, portas em escuta e demais itens do inventário que existem em **uma só máquina** entre as do mesmo sistema (até 10% delas, em frota grande). Nome da máquina, SIDs e GUIDs são desconsiderados na comparação |
+| **Mapa do incidente** | Os logons que cada máquina registrou vindos de outra (`acessos.csv` de cada análise), cruzados: desenho de quem acessou quem, com a conta e a contagem; tabela das setas; contas que entraram em três máquinas ou mais em até uma hora; linha do tempo única de todas as máquinas, com filtro. O endereço vira nome de máquina quando bate com uma interface de uma coleta. Só aparece se houver acesso entre endereços diferentes |
 | **Indicadores por máquina** | Cada indicador do arquivo `-ioc` e em quais máquinas apareceu |
 
 Cuidados na leitura:
+
+- **O mapa é hipótese de trabalho.** A seta prova que houve logon vindo daquele endereço, não quem estava no teclado; administração remota, backup e monitoramento desenham as mesmas setas. A ordem depende do relógio de cada máquina. Endereço interno que aparece como "não coletada: colete esta" é a próxima coleta a fazer. Endereços que só erraram a senha ficam juntos num nó, e só os 12 endereços não coletados mais antigos que conseguiram entrar são desenhados um a um (o resto vai agrupado; o `acessos.csv` de cada máquina tem todos). Com mais de 40 nós o desenho dá lugar à tabela. A estação de onde o `pentefino remoto` foi disparado também pode aparecer no mapa, como origem dos logons da própria coleta.
 
 - Raro não é malicioso: um servidor com papel diferente dos outros terá itens só dele. É por onde começar a olhar, não a conclusão.
 - A raridade só é calculada com pelo menos 3 máquinas do mesmo sistema.

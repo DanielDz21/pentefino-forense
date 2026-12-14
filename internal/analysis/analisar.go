@@ -57,6 +57,7 @@ type Resultado struct {
 	Achados      []Achado           `json:"achados"`
 	Mudancas     []Mudanca          `json:"mudancas_linha_de_base,omitempty"`
 	Eventos      []Evento           `json:"-"`
+	Acessos      []Acesso           `json:"-"` // logons vindos de outras máquinas e tentativas de saída (acessos.csv)
 	Avisos       []string           `json:"avisos,omitempty"`
 	TotalIOCs    int                `json:"total_iocs,omitempty"`
 	Host         map[string]any     `json:"host,omitempty"`
@@ -276,6 +277,11 @@ func Analisar(caminho string, op Opcoes, versao string) (*Resultado, error) {
 		}
 	}
 
+	if c.SO() == "windows" {
+		r.Acessos = acessosWindows(c)
+	} else {
+		r.Acessos = acessosLinux(c, r.Linux)
+	}
 	r.Achados = agrupar(r.Achados)
 	ordenar(r.Achados)
 	r.Eventos = LinhaDoTempo(c, r.Achados)
@@ -360,6 +366,19 @@ func (r *Resultado) Gravar(dir string, coleta string) ([]string, error) {
 					t = x.Horario.Format(time.RFC3339)
 				}
 				_ = w.Write([]string{t, x.TipoHorario, x.Fonte, x.Programa, x.Caminho, fmt.Sprint(x.Execucoes), x.Usuario, x.SHA1, x.Detalhe, x.Arquivo})
+			}
+			w.Flush()
+			return w.Error()
+		}); err != nil {
+			return gerados, err
+		}
+	}
+	if len(r.Acessos) > 0 {
+		if err := grava("acessos.csv", func(f *os.File) error {
+			w := csv.NewWriter(f)
+			_ = w.Write([]string{"horario_utc", "sentido", "outra_ponta", "estacao", "conta", "protocolo", "sucesso", "fonte", "arquivo"})
+			for _, a := range r.Acessos {
+				_ = w.Write([]string{horaCSV(a.Horario), a.Sentido, a.Outro, a.Estacao, a.Conta, a.Protocolo, fmt.Sprint(a.Sucesso), a.Fonte, a.Arquivo})
 			}
 			w.Flush()
 			return w.Error()

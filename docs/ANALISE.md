@@ -11,6 +11,7 @@
 | `linha_do_tempo.csv` | Todos os eventos com horário em UTC (abre no Excel ou no Timeline Explorer) |
 | `execucoes.csv` | Vestígios de execução do Windows: Prefetch, Amcache, Shimcache, BAM e UserAssist (com o significado de cada horário) |
 | `arquivos_recentes.csv` | Arquivos e pastas abertos pelos usuários do Windows (atalhos da pasta Recent e Jump Lists) |
+| `acessos.csv` | Logons vindos de outros endereços (e, no Windows, uso de credenciais para chegar a outra máquina): horário, sentido, outra ponta, conta, protocolo, sucesso ou falha e fonte. É o que o `consolidar` cruza para montar o mapa do incidente |
 | `uso_de_rede.csv` | Amostras do SRUM: quanto cada programa enviou e recebeu pela rede, por usuário, de hora em hora |
 | `usn.csv` | Criações, exclusões e renomeações de programas, scripts e arquivos compactados no diário USN do NTFS |
 | `navegacao.csv` | Visitas e downloads de Chrome, Edge, Brave e Firefox (perfil completo) |
@@ -158,3 +159,26 @@ A severidade é média e o texto fala em "possivelmente": cópias que preservam 
 Limite conhecido: uma ferramenta que move o arquivo depois de trocar as datas, ou que grava direto no disco, também troca o `$FILE_NAME`; esse caso a regra não vê.
 
 Para ver as datas de qualquer arquivo, `pentefino interpretar -tipo mft ntfs/MFT` escreve uma linha por registro, com `criacao_utc` (mostrada) e `criacao_nome_utc` (gravada pelo sistema).
+
+## Acessos entre máquinas
+
+A análise junta numa tabela só (`acessos.csv`) os logons que a máquina registrou vindos de outro endereço:
+
+| Sistema | Fonte | O que entra |
+|---|---|---|
+| Windows | `logs/eventos_chave.csv`, eventos 4624 e 4625 | Logon de rede (tipo 3), RDP (tipo 10) e rede com senha em texto claro (tipo 8), com sucesso ou falha. Contas de máquina (`NOME$`), `ANONYMOUS LOGON` e origem local ficam de fora |
+| Windows | evento 4648 | Uso de credenciais explícitas para chegar a outro servidor: é a única fonte que mostra a **saída** desta máquina |
+| Windows | sessões de terminal 21 e 25 | Logon e reconexão por RDP, com o endereço de origem |
+| Linux | `auth.log`, `secure` e journal | `Accepted` e `Failed` do sshd, com conta, endereço e método |
+| Linux | wtmp e btmp | Sessões e falhas que trazem endereço de origem |
+
+O mesmo logon visto em duas fontes (4624 e sessão de terminal, `auth.log` e journal) conta uma vez: mesma origem, conta e resultado em até 5 segundos.
+
+Sozinha, a tabela não gera achado. Ela serve ao `pentefino consolidar`, que cruza os acessos de todas as coletas e monta o mapa do incidente (docs/REMOTO.md).
+
+Limites conhecidos:
+
+- o evento 1149 (autenticação do RDP, log RemoteConnectionManager) ainda não é coletado no CSV de eventos-chave; o RDP entra pelo 4624 tipo 10 e pelas sessões 21 e 25;
+- o `auth.log` no formato antigo não tem ano nem fuso: a análise usa o ano da coleta e trata a hora como UTC. Arquivos rotacionados e compactados (`.gz`) do `auth.log` não são lidos; o wtmp rotacionado é;
+- o CSV de eventos-chave guarda 30 dias e até 20 mil eventos por log: num servidor movimentado, os logons mais antigos não estão lá;
+- login do sshd sem terminal (um comando só, `scp`) não vai para o wtmp: só aparece se o `auth.log` ou o journal foi coletado.

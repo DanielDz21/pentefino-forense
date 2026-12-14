@@ -523,7 +523,10 @@ laboratório.
 
 `pentefino consolidar` cruza as coletas de um incidente: máquinas por ordem de
 risco, indicadores por máquina, itens raros (o que existe em uma só entre
-máquinas parecidas) e em quais máquinas cada achado apareceu.
+máquinas parecidas) e em quais máquinas cada achado apareceu. Quando as
+coletas registram logons de uma máquina na outra, o consolidado traz também o
+mapa do incidente: o desenho de quem acessou quem, com qual conta, e a linha do
+tempo de todas as máquinas numa lista só (detalhes em docs/REMOTO.md).
 
 ![Consolidar](img/manual/terminal-consolidar.png)
 
