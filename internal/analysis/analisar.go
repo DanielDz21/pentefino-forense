@@ -22,6 +22,8 @@ type Opcoes struct {
 
 	Sigma    string // pasta com regras Sigma adicionais (opcional)
 	SemSigma bool   // não aplicar regras Sigma (nem as embutidas)
+
+	Regras string // pasta com regras de achado da equipe em YAML (opcional)
 }
 
 // Resultado completo de uma análise.
@@ -140,6 +142,14 @@ func Analisar(caminho string, op Opcoes, versao string) (*Resultado, error) {
 	}
 	if !c.Manifest.Privileged {
 		r.Avisos = append(r.Avisos, "A coleta foi feita sem privilégio administrativo; vários artefatos não foram coletados.")
+	}
+
+	if op.Regras != "" {
+		regras, err := CarregarRegrasEquipe(op.Regras)
+		if err != nil {
+			return nil, fmt.Errorf("regras da equipe:\n%w", err)
+		}
+		r.Achados = append(r.Achados, AplicarRegrasEquipe(c, regras)...)
 	}
 
 	if op.IOC != "" {

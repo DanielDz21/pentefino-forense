@@ -83,6 +83,8 @@ func main() {
 		err = cmdSign(os.Args[2:])
 	case "interpretar":
 		err = cmdInterpretar(os.Args[2:])
+	case "regras":
+		err = cmdRegras(os.Args[2:])
 	case "definicoes", "definições":
 		err = cmdDefinicoes(os.Args[2:])
 	case "versao", "-v", "--version":
@@ -112,6 +114,7 @@ Comandos:
   exportar    grava a linha do tempo para Timesketch, Elastic/OpenSearch/Wazuh (ECS), l2tcsv e bodyfile
   enviar      manda um pacote para uma URL pré-assinada (S3, MinIO, Azure, GCS) ou pasta de rede
   decifrar    abre um pacote cifrado (.zip.age) com a chave privada da equipe
+  regras      valida regras de achado da equipe (YAML) e mostra o que elas achariam numa coleta
   chaves      gera o par de chaves para assinar pacotes de evidência
   assinar     assina um pacote e, opcionalmente, obtém carimbo do tempo (RFC 3161)
   interpretar lê .evtx, .pf e hives do registro avulsos e escreve JSON (um objeto por linha)
@@ -172,6 +175,7 @@ func cmdCollect(args []string) (err error) {
 	noZip := fs.Bool("sem-zip", false, "não empacotar a coleta em .zip")
 	analisar := fs.Bool("analisar", true, "gerar o relatório de triagem ao final (fora do pacote de evidência)")
 	base := fs.String("base", "", "coleta de linha de base para comparação no relatório (pasta ou .zip)")
+	regras := fs.String("regras", "", "pasta com regras de achado da equipe (*.yaml), aplicadas no relatório; formato em docs/REGRAS.md")
 	chave := fs.String("chave", "", "chave privada (triagem chaves) para assinar o pacote ao final")
 	memoria := fs.String("memoria", "", "captura a RAM antes de tudo com ferramenta externa: caminho do AVML/WinPmem ou \"auto\" (procura ao lado do triagem)")
 	tsa := fs.String("tsa", "", "URL de carimbo do tempo RFC 3161 (\"padrao\" = "+tsaPadrao+"); requer internet")
@@ -333,7 +337,7 @@ func cmdCollect(args []string) (err error) {
 	if *analisar {
 		// A análise é gravada ao lado do pacote, nunca dentro dele.
 		saida := strings.TrimSuffix(strings.TrimRight(dir, `/\`), filepath.Ext(dir)) + "_analise"
-		if err := runAnalysis(alvo, saida, analysis.Opcoes{Base: *base}); err != nil {
+		if err := runAnalysis(alvo, saida, analysis.Opcoes{Base: *base, Regras: *regras}); err != nil {
 			fmt.Fprintln(os.Stderr, "aviso: análise não concluída:", err)
 		}
 		if destinatarios != nil {
@@ -547,6 +551,7 @@ func cmdAnalyze(args []string) error {
 	yara := fs.String("yara", "", "arquivo de regras YARA (requer o binário yara instalado)")
 	sigmaDir := fs.String("sigma", "", "pasta com regras Sigma adicionais (.yml), somadas às 2 mil embutidas do SigmaHQ")
 	semSigma := fs.Bool("sem-sigma", false, "não aplicar regras Sigma aos logs EVTX")
+	regras := fs.String("regras", "", "pasta com regras de achado da equipe (*.yaml); formato em docs/REGRAS.md")
 	saida := fs.String("saida", "", "pasta do relatório (padrão: <coleta>_analise ao lado da coleta)")
 	fs.Usage = func() {
 		fmt.Fprintln(os.Stderr, "uso: triagem analisar [opções] <coleta.zip ou pasta>")
@@ -570,7 +575,7 @@ func cmdAnalyze(args []string) error {
 	if out == "" {
 		out = strings.TrimSuffix(strings.TrimRight(pos[0], `/\`), ".zip") + "_analise"
 	}
-	return runAnalysis(pos[0], out, analysis.Opcoes{Base: *base, IOC: *ioc, YARA: *yara, Sigma: *sigmaDir, SemSigma: *semSigma})
+	return runAnalysis(pos[0], out, analysis.Opcoes{Base: *base, IOC: *ioc, YARA: *yara, Sigma: *sigmaDir, SemSigma: *semSigma, Regras: *regras})
 }
 
 func sign(pacote string, priv ed25519.PrivateKey, responsavel, tsa string) error {
@@ -954,4 +959,42 @@ func avmlAjudaTemAcquire(ajuda string) bool {
 		}
 	}
 	return false
+}
+
+// cmdRegras valida uma pasta de regras de achado da equipe e, com -testar,
+// mostra o que elas achariam numa coleta, sem gerar relatório.
+func cmdRegras(args []string) error {
+	fs := flag.NewFlagSet("regras", flag.ExitOnError)
+	validar := fs.String("validar", "", "pasta com as regras da equipe (*.yaml)")
+	testar := fs.String("testar", "", "coleta (.zip ou pasta) em que aplicar as regras")
+	_ = fs.Parse(args)
+	if *validar == "" {
+		fs.Usage()
+		return fmt.Errorf("informe -validar <pasta>")
+	}
+	regras, err := analysis.CarregarRegrasEquipe(*validar)
+	if err != nil {
+		return err
+	}
+	fmt.Printf("%d regra(s) válida(s) em %s\n", len(regras), *validar)
+	if *testar == "" {
+		for _, r := range regras {
+			fmt.Printf("  %-40s %-8s %s\n", r.ID, r.Severidade, r.Titulo)
+		}
+		return nil
+	}
+	c, err := analysis.Abrir(*testar)
+	if err != nil {
+		return err
+	}
+	defer c.Fechar()
+	achados := analysis.AplicarRegrasEquipe(c, regras)
+	fmt.Printf("%d regra(s) dispararam em %s\n", len(achados), *testar)
+	for _, a := range achados {
+		fmt.Printf("\n[%s] %s  (%s)\n", a.Severidade, a.Titulo, a.Regra)
+		for _, e := range a.Evidencias {
+			fmt.Printf("    %s: %s\n", e.Arquivo, e.Trecho)
+		}
+	}
+	return nil
 }

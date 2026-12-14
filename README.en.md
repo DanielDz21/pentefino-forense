@@ -43,6 +43,8 @@ act on.
   MITRE ATT&CK mapping, baseline comparison, a 0 to 100 risk score, a unified
   timeline, an HTML report and a PDF technical report organised by the NIST
   SP 800-86 phases.
+- **Team rules.** Detections written in YAML over any text, CSV or JSONL file
+  in the package, validated and tested against a collection (`triagem regras`).
 - **Incident story**: the report lays out what the evidence suggests happened, in
   order and by attack stage, states what the narrative cannot answer, and lists
   what to do now and what not to do.

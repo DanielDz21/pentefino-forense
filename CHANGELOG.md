@@ -8,6 +8,8 @@ Fase 4 do plano: interoperabilidade e lançamento.
 
 ### Adicionado
 
+- Regras de achado da equipe em YAML: `analisar -regras <pasta>` e `coletar -regras <pasta>` aplicam detecções próprias sobre o pacote, sem mexer no código. Cada regra aponta arquivos do pacote, o formato (linhas, CSV ou JSON por linha) e as condições (`contem`, `igual`, `regex`, `ausente`, com `todas`, `qualquer` e `exceto`). `triagem regras -validar <pasta> [-testar <coleta>]` confere as regras e mostra o que achariam. Guia em docs/REGRAS.md, com exemplos.
+
 - História do incidente: o relatório (HTML, `relatorio_tecnico.pdf` e `achados.json`) passa a trazer "o que aconteceu, em ordem": os achados de severidade média ou maior pela data e pela etapa do ataque (entrada, execução, permanência, ocultação de rastros, saída de dados...), seguidos de "o que esta história não diz" (lacunas, como a falta de indício de como o acesso começou), "o que fazer agora" e "o que não fazer", conforme as etapas encontradas. É hipótese de trabalho montada sobre os achados; não acrescenta detecção nova.
 
 - Assistente de coleta: abrir o executável com duplo clique (ou `triagem` sem argumentos num terminal, ou `triagem assistente`) faz quatro perguntas em linguagem comum, escolhe o perfil pelo tipo de incidente, pede a permissão de administrador (UAC no Windows), coleta, mostra o veredito e abre o relatório no navegador. Sem terminal interativo (agendador, GPO), `triagem` sem argumentos continua mostrando a ajuda.
