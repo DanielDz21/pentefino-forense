@@ -187,6 +187,7 @@ func cmdCollect(args []string) (err error) {
 	regras := fs.String("regras", "", "pasta com regras de achado da equipe (*.yaml), aplicadas no relatório; formato em docs/REGRAS.md")
 	falsoPos := registrarFalsoPositivo(fs, false) // sem consulta online: nada de rede na coleta além do pedido
 	chave := fs.String("chave", "", "chave privada (pentefino chaves) para assinar o pacote ao final")
+	certificado := fs.String("certificado", "", descCertificado+"; o relatório técnico em PDF também sai assinado")
 	memoria := fs.String("memoria", "", "captura a RAM antes de tudo com ferramenta externa: caminho do AVML/WinPmem ou \"auto\" (procura ao lado do triagem)")
 	tsa := fs.String("tsa", "", "URL de carimbo do tempo RFC 3161 (\"padrao\" = "+tsaPadrao+"); requer internet")
 	defs := fs.String("definicoes", "", "pasta com definições de artefatos da equipe (*.yaml), somadas às embutidas")
@@ -206,6 +207,13 @@ func cmdCollect(args []string) (err error) {
 		if priv, err = assinatura.LerPrivada(*chave); err != nil {
 			return fmt.Errorf("chave de assinatura: %w", err)
 		}
+	}
+	if *certificado != "" {
+		// aberto antes da coleta: senha errada ou certificado vencido não podem aparecer só no fim
+		if certAnalise, err = lerCertificadoICP(*certificado); err != nil {
+			return err
+		}
+		tsaAnalise = *tsa
 	}
 
 	if *enviar != "" && *noZip {
@@ -394,6 +402,11 @@ func cmdCollect(args []string) (err error) {
 				fmt.Fprintln(os.Stderr, "aviso: assinatura não concluída:", err)
 			}
 		}
+		if certAnalise != nil {
+			if err := signICP(zipPath, certAnalise, *tsa); err != nil {
+				fmt.Fprintln(os.Stderr, "aviso: assinatura com certificado não concluída:", err)
+			}
+		}
 	}
 	if *analisar {
 		// A análise é gravada ao lado do pacote, nunca dentro dele.
@@ -552,7 +565,7 @@ func cmdDecifrar(args []string) error {
 	fmt.Printf("pacote decifrado: %s\nsha256: %s\n", destino, soma)
 	// O .sha256, a assinatura e o carimbo do pacote original acompanham o cifrado.
 	base := strings.TrimSuffix(origem, cifra.Extensao)
-	for _, ext := range []string{".sha256", ".sig", ".tsr"} {
+	for _, ext := range []string{".sha256", ".sig", ".tsr", ".p7s"} {
 		b, err := os.ReadFile(base + ext)
 		if err != nil {
 			continue
@@ -622,6 +635,8 @@ func cmdAnalyze(args []string) error {
 	regras := fs.String("regras", "", "pasta com regras de achado da equipe (*.yaml); formato em docs/REGRAS.md")
 	falsoPos := registrarFalsoPositivo(fs, true)
 	saida := fs.String("saida", "", "pasta do relatório (padrão: <coleta>_analise ao lado da coleta)")
+	certificado := fs.String("certificado", "", "certificado digital A1 (.pfx ou .p12, ICP-Brasil): o relatorio_tecnico.pdf sai assinado; a senha vem da variável de ambiente "+variavelSenhaCert)
+	tsaPDF := fs.String("tsa", "", "com -certificado: URL de carimbo do tempo RFC 3161 embutido na assinatura do PDF (\"padrao\" = "+tsaPadrao+")")
 	fs.Usage = func() {
 		fmt.Fprintln(os.Stderr, "uso: pentefino analisar [opções] <coleta.zip ou pasta>")
 		fs.PrintDefaults()
@@ -646,6 +661,13 @@ func cmdAnalyze(args []string) error {
 	}
 	op := analysis.Opcoes{Base: *base, IOC: *ioc, YARA: *yara, Sigma: *sigmaDir, SemSigma: *semSigma, Regras: *regras}
 	falsoPos.aplicar(&op)
+	if *certificado != "" {
+		var err error
+		if certAnalise, err = lerCertificadoICP(*certificado); err != nil {
+			return err
+		}
+		tsaAnalise = *tsaPDF
+	}
 	_, err := runAnalysis(pos[0], out, op)
 	return err
 }
@@ -695,7 +717,8 @@ func cmdKeys(args []string) error {
 
 func cmdSign(args []string) error {
 	fs := flag.NewFlagSet("assinar", flag.ExitOnError)
-	chave := fs.String("chave", "", "chave privada gerada por \"pentefino chaves\" (obrigatório)")
+	chave := fs.String("chave", "", "chave privada gerada por \"pentefino chaves\"")
+	certificado := fs.String("certificado", "", descCertificado+"; num PDF, a assinatura vai dentro do arquivo")
 	tsa := fs.String("tsa", "", "URL de carimbo do tempo RFC 3161 (\"padrao\" = "+tsaPadrao+")")
 	resp := fs.String("responsavel", "", "nome de quem assina")
 	var pos []string
@@ -707,14 +730,36 @@ func cmdSign(args []string) error {
 		pos = append(pos, fs.Arg(0))
 		args = fs.Args()[1:]
 	}
-	if *chave == "" || len(pos) != 1 {
-		return fmt.Errorf("uso: pentefino assinar -chave pentefino_chave_privada.pem [-tsa padrao] <pacote.zip>")
+	if (*chave == "" && *certificado == "") || len(pos) != 1 {
+		return fmt.Errorf("uso: pentefino assinar -chave pentefino_chave_privada.pem [-certificado titular.pfx] [-tsa padrao] <pacote.zip ou relatorio.pdf>")
 	}
-	priv, err := assinatura.LerPrivada(*chave)
-	if err != nil {
-		return err
+	ehPDF := strings.HasSuffix(strings.ToLower(pos[0]), ".pdf")
+	var cert *assinatura.Certificado
+	if *certificado != "" {
+		var err error
+		if cert, err = lerCertificadoICP(*certificado); err != nil {
+			return err
+		}
 	}
-	return sign(pos[0], priv, *resp, *tsa)
+	if ehPDF {
+		if cert == nil {
+			return fmt.Errorf("para assinar um PDF por dentro, informe -certificado; com -chave, a assinatura de um PDF fica num arquivo .sig ao lado: renomeie ou assine o pacote")
+		}
+		return signPDF(pos[0], strings.TrimSuffix(pos[0], filepath.Ext(pos[0]))+"_assinado.pdf", cert, *tsa)
+	}
+	if *chave != "" {
+		priv, err := assinatura.LerPrivada(*chave)
+		if err != nil {
+			return err
+		}
+		if err := sign(pos[0], priv, *resp, *tsa); err != nil {
+			return err
+		}
+	}
+	if cert != nil {
+		return signICP(pos[0], cert, *tsa)
+	}
+	return nil
 }
 
 func runAnalysis(alvo, saida string, op analysis.Opcoes) (*analysis.Resultado, error) {
@@ -726,6 +771,7 @@ func runAnalysis(alvo, saida string, op analysis.Opcoes) (*analysis.Resultado, e
 	if err != nil {
 		return nil, err
 	}
+	assinarRelatorioTecnico(saida)
 	fmt.Printf("\nANÁLISE: %s\n", r.Veredito)
 	fmt.Printf("achados: %d crítica, %d alta, %d média, %d baixa, %d info",
 		r.Contagem["crítica"], r.Contagem["alta"], r.Contagem["média"], r.Contagem["baixa"], r.Contagem["info"])
@@ -750,11 +796,17 @@ func runAnalysis(alvo, saida string, op analysis.Opcoes) (*analysis.Resultado, e
 func cmdVerify(args []string) error {
 	fs := flag.NewFlagSet("verificar", flag.ExitOnError)
 	pubKey := fs.String("chave-publica", "", "chave pública da equipe para confirmar quem assinou")
+	raizes := fs.String("raizes", "", "autoridades raiz a mais para conferir assinatura feita com certificado digital: arquivo PEM ou pasta com .pem, .crt ou .cer")
 	_ = fs.Parse(args)
 	if fs.NArg() != 1 {
-		return fmt.Errorf("uso: pentefino verificar <pasta ou arquivo .zip>")
+		return fmt.Errorf("uso: pentefino verificar <pasta, arquivo .zip ou PDF assinado>")
 	}
 	target := fs.Arg(0)
+	if info, err := os.Stat(target); err == nil && !info.IsDir() && strings.HasSuffix(strings.ToLower(target), ".pdf") {
+		if _, err := os.Stat(target + ".sig"); err != nil {
+			return verificarPDF(target, *raizes)
+		}
+	}
 	if info, err := os.Stat(target); err == nil && !info.IsDir() && cifra.Cifrado(target) {
 		if b, err := os.ReadFile(target + ".sha256"); err == nil {
 			got, _, err := evidence.HashFile(target)
@@ -814,10 +866,22 @@ func cmdVerify(args []string) error {
 			sigFalhou = true
 		}
 	}
+	if _, err := os.Stat(target + assinatura.ArquivoICP); err == nil {
+		pool, _, err := assinatura.Raizes(*raizes)
+		if err != nil {
+			return fmt.Errorf("-raizes: %w", err)
+		}
+		r, err := assinatura.VerificarPacoteICP(target, pool)
+		if relatarICP("assinatura com certificado digital", r, err) {
+			sigFalhou = true
+		}
+	}
 	// Arquivo avulso assinado com "pentefino assinar" (por exemplo, o SHA256SUMS de
 	// uma release): não há manifesto para conferir, só a assinatura.
 	if info, err := os.Stat(target); err == nil && !info.IsDir() && !strings.HasSuffix(strings.ToLower(target), ".zip") {
-		if _, err := os.Stat(target + ".sig"); err == nil {
+		_, errSig := os.Stat(target + ".sig")
+		_, errICP := os.Stat(target + assinatura.ArquivoICP)
+		if errSig == nil || errICP == nil {
 			if sigFalhou {
 				return fmt.Errorf("a verificação da assinatura falhou")
 			}

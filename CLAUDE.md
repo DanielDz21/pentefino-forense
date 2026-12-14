@@ -26,8 +26,9 @@ fim deste arquivo).
   arquivos da coleta, mensagens de commit, nomes de identificadores novos.
 - **Licença Apache 2.0.** Dependência externa nova é permitida "com equilíbrio":
   só quando poupa muito trabalho, licença compatível, projeto mantido, versão
-  fixada, registrada no [NOTICE](NOTICE). Hoje são `gopkg.in/yaml.v3` e `filippo.io/age` (cifragem do pacote; traz
-  `golang.org/x/crypto` e `x/sys`).
+  fixada, registrada no [NOTICE](NOTICE). Hoje são `gopkg.in/yaml.v3`, `filippo.io/age` (cifragem do pacote; traz
+  `golang.org/x/crypto` e `x/sys`) e `software.sslmate.com/src/go-pkcs12`
+  (abre o certificado A1 da assinatura ICP-Brasil).
   O SSH do `remoto` vem do `golang.org/x/crypto/ssh` (exige Go 1.26); o WinRM e
   o SQLite são implementações próprias.
 - **Repositório privado.** Não tornar público sem o mantenedor decidir (é a
@@ -62,7 +63,7 @@ JSON lines), `exportar`, `chaves`, `assinar`, `decifrar`, `enviar`, `remoto`, `c
 | `definicoes/{windows,linux}/N-fase.yaml` | Artefatos coletados, um arquivo por fase de volatilidade; embutidos no binário (`embed.go`), sobrescrevíveis com `-definicoes`. Formato em docs/DEFINICOES.md |
 | `internal/collector/` | Execução da coleta, leitor NTFS bruto (`ntfs*.go`), VSS, limites |
 | `internal/evidence/` | Manifesto, hashes, cadeia de custódia, pacote .zip |
-| `internal/assinatura/` | Ed25519 e carimbo do tempo RFC 3161 |
+| `internal/assinatura/` | Ed25519 e carimbo do tempo RFC 3161; `icp.go`: assinatura CMS no perfil CAdES-BES com certificado A1 (`.pfx`, aberto com o `go-pkcs12`) e a conferência dela, com ASN.1 montado à mão; `icp_pdf.go` liga ao `internal/pdf/assinar.go` (PAdES por atualização incremental). Raízes confiáveis embutidas em `raizes/` (cada uma com origem e hash no LEIAME de lá). Referências: `openssl cms -verify`, `pdfsig` e `qpdf`, chamados nos testes quando instalados |
 | `internal/remoto/` | `pentefino remoto`: disparo por SSH (`ssh.go`) e WinRM (`winrm.go`, `ntlm.go`), comandos por sistema (`plataforma.go`), orquestração e relatório (`remoto.go`); máquinas de laboratório em `lab/remoto/` |
 | `internal/envio/` | Envio do pacote por PUT em URL pré-assinada ou cópia para pasta de rede, com retentativa, conferência e recibo (`coletar -enviar`, `enviar`) |
 | `internal/cifra/` | Pacote cifrado no formato age (`coletar -cifrar`, `decifrar`, `chaves -cifragem`) |
@@ -136,8 +137,10 @@ O `ci.yml` também prova o build reproduzível (dois builds em pastas diferentes
   chegou à `main` nem a uma release.
 - Sobre o #14 há mais quatro PRs empilhados, das frentes "tamanho do dano" e
   "mapa do incidente": #15 datas adulteradas, #16 alcance da cifragem, #17
-  SRUM (leitor ESE) e o do mapa do incidente entre máquinas. Faltam as frentes
-  de assinatura ICP-Brasil e de leitura própria da memória RAM.
+  SRUM (leitor ESE), #18 mapa do incidente entre máquinas e o da assinatura com
+  certificado ICP-Brasil. Falta a frente de leitura própria da memória RAM.
+  Da assinatura ICP-Brasil, depende do mantenedor: assinar com um e-CPF A1 real
+  e validar no validar.iti.gov.br.
 - A CI não roda desde 11/12: o GitHub Actions recusa os jobs por pagamento ou
   limite de gastos da conta. Nenhum workflow dos PRs #9 a #14 rodou em runner,
   inclusive os nomes trocados no #14. Em 14/12, no topo da pilha (#14), `gofmt`,

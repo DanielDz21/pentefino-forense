@@ -9,6 +9,9 @@ Este produto inclui software desenvolvido por terceiros:
 - golang.org/x/crypto e golang.org/x/sys (https://go.googlesource.com/crypto),
   licença BSD de 3 cláusulas: usados pelo age; o x/crypto também fornece o
   cliente SSH do "pentefino remoto".
+- software.sslmate.com/src/go-pkcs12 (https://github.com/SSLMate/go-pkcs12),
+  licença BSD de 3 cláusulas: abre o certificado digital A1 (.pfx) usado na
+  assinatura com certificado ICP-Brasil.
 
 Regras de detecção embutidas:
 

@@ -6,7 +6,7 @@ O hash SHA-256 prova que a evidência não mudou **depois** que o hash foi anota
 |---|---|---|
 | **Assinatura Ed25519** | Que o pacote foi gerado ou recebido por quem tem a chave privada da equipe e não foi alterado desde então | `<pacote>.zip.sig` |
 | **Carimbo do tempo RFC 3161** | Que o pacote já existia naquele instante, atestado por uma Autoridade de Carimbo do Tempo independente | `<pacote>.zip.tsr` |
-| **Assinatura ICP-Brasil** (opcional, externa) | Autoria com presunção de veracidade jurídica (MP 2.200-2/2001), usando o certificado e-CPF ou e-CNPJ do responsável | `<pacote>.zip.p7s` |
+| **Assinatura com certificado ICP-Brasil** | Autoria com presunção de veracidade jurídica (MP 2.200-2/2001), usando o certificado e-CPF ou e-CNPJ do responsável | `<pacote>.zip.p7s` e, no relatório técnico, a assinatura dentro do próprio PDF |
 
 ## 1. Gerar o par de chaves da equipe (uma vez)
 
@@ -55,23 +55,61 @@ openssl ts -verify -token_in -in PACOTE.zip.tsr -data PACOTE.zip -CAfile cadeia_
 
 ## 4. Assinatura com certificado ICP-Brasil
 
-O certificado ICP-Brasil (e-CPF ou e-CNPJ, tipo A1 em arquivo `.pfx`) dá à assinatura presunção de veracidade perante terceiros. Como o formato exigido é CAdES (CMS), a assinatura é feita com o OpenSSL 3.0 ou superior, a partir do pacote gerado pelo pentefino-forense:
+O certificado ICP-Brasil (e-CPF ou e-CNPJ) dá à assinatura presunção de veracidade perante terceiros: o art. 10, § 1º, da MP 2.200-2/2001 presume verdadeiras, em relação ao signatário, as declarações de documento assinado com certificado da ICP-Brasil. A assinatura Ed25519 da equipe continua valendo como controle interno (§ 2º do mesmo artigo: vale entre as partes que a aceitam); a do certificado é a que se apresenta a quem está de fora.
+
+O Pente-fino assina com certificado do **tipo A1** (arquivo `.pfx` ou `.p12`). A senha do certificado vem da variável de ambiente `PENTEFINO_SENHA_CERT`, nunca da linha de comando:
 
 ```bash
-# 1. Extrair certificado e chave do .pfx (pede a senha do certificado)
-openssl pkcs12 -in meu_ecpf.pfx -clcerts -nokeys -out cert.pem
-openssl pkcs12 -in meu_ecpf.pfx -nocerts -out chave.pem
+export PENTEFINO_SENHA_CERT='...'        # no PowerShell: $env:PENTEFINO_SENHA_CERT = '...'
 
-# 2. Assinar o pacote no formato CAdES-BES destacado (.p7s)
-openssl cms -sign -binary -cades -md sha256 -in PACOTE.zip -signer cert.pem -inkey chave.pem -outform DER -out PACOTE.zip.p7s
+# na coleta: assina o pacote e o relatório técnico
+pentefino coletar -caso INC-2027-001 -responsavel "Ana Souza" -certificado ana_ecpf.pfx -tsa padrao
 
-# 3. Apagar a chave extraída
-shred -u chave.pem   # no Windows: cipher /w ou exclusão segura equivalente
+# depois, na estação da equipe (pode combinar com -chave)
+pentefino assinar -certificado ana_ecpf.pfx -tsa padrao PACOTE.zip
+pentefino assinar -certificado ana_ecpf.pfx relatorio_tecnico.pdf      # grava relatorio_tecnico_assinado.pdf
+pentefino analisar -certificado ana_ecpf.pfx PACOTE.zip                # o relatorio_tecnico.pdf já sai assinado
 ```
 
-A assinatura pode ser conferida no **Verificador de Conformidade do ITI** (<https://verificador.iti.gov.br>), enviando o `.zip` e o `.p7s`. Certificados A3 (token ou cartão) podem assinar o mesmo arquivo com o assinador do próprio fornecedor, desde que gere CAdES destacado.
+O que é gerado:
 
-Para ter também o carimbo de uma ACT credenciada na ICP-Brasil, informe a URL da ACT contratada em `-tsa`.
+| Arquivo | Formato | Conteúdo |
+|---|---|---|
+| `<pacote>.zip.p7s` | CMS destacado, perfil CAdES-BES | Hash do pacote, certificado do titular e a cadeia que veio no `.pfx`, horário declarado e a identificação do certificado nos atributos assinados (`signingCertificateV2`) |
+| `relatorio_tecnico.pdf` | PAdES (`ETSI.CAdES.detached`) | A mesma assinatura dentro do PDF, como atualização incremental: o conteúdo original não muda e qualquer leitor de PDF mostra o painel de assinatura |
+
+Com `-tsa`, o carimbo do tempo vai **embutido** na assinatura (atributo `signatureTimeStampToken`), além do `.tsr` da assinatura Ed25519, se ela também for pedida. Para ter o carimbo de uma Autoridade de Carimbo do Tempo credenciada na ICP-Brasil, informe em `-tsa` a URL da ACT contratada (o serviço é pago).
+
+### Verificar
+
+```bash
+pentefino verificar PACOTE.zip                          # confere também o .p7s, se existir
+pentefino verificar relatorio_tecnico.pdf               # confere a assinatura do PDF
+pentefino verificar -raizes minhas_raizes/ PACOTE.zip   # autoridades raiz a mais (PEM, .crt ou .cer)
+```
+
+O `verificar` informa: se o conteúdo é o que foi assinado, se a assinatura confere com o certificado, o titular, o emissor, e se o certificado chega a uma autoridade raiz confiável na data da assinatura. Num PDF, avisa também se algo foi acrescentado ao arquivo depois de assinar.
+
+As autoridades raiz em que o `verificar` confia sem `-raizes` ficam embutidas no binário e estão listadas, com origem e SHA-256, em [internal/assinatura/raizes/LEIAME.md](../internal/assinatura/raizes/LEIAME.md). Se a lista estiver vazia, a cadeia só é conferida com `-raizes`: baixe a cadeia da AC Raiz no repositório da ICP-Brasil (<https://www.gov.br/iti/pt-br/assuntos/repositorio>) e confira o hash publicado.
+
+A assinatura também pode ser conferida fora do Pente-fino:
+
+```bash
+openssl cms -verify -binary -inform DER -in PACOTE.zip.p7s -content PACOTE.zip -CAfile cadeia_icp.pem -purpose any -out /dev/null
+pdfsig relatorio_tecnico.pdf
+```
+
+e no **Validar do ITI** (<https://validar.iti.gov.br>), enviando o PDF ou o `.zip` com o `.p7s`.
+
+### Limites
+
+- **A3 não é suportado.** Certificado em token ou cartão exige o driver do fabricante (PKCS#11). Quem tem A3 assina o `.zip` e o PDF com o assinador do fornecedor ou com o Assinador do ITI, gerando CAdES destacado e PAdES; o `pentefino verificar` confere o resultado.
+- **Política de assinatura.** A assinatura sai no perfil básico (CAdES-BES), sem o identificador de política da ICP-Brasil (AD-RB). A presunção legal vem do certificado; o validador do ITI pode classificar a assinatura como fora das políticas da ICP-Brasil. Antes de depender dessa validação, teste um arquivo assinado com o seu certificado.
+- **Revogação não é consultada.** O `verificar` confere a cadeia e o prazo de validade, não a lista de certificados revogados (LCR) nem o OCSP.
+- **O carimbo embutido é conferido contra a assinatura, não contra a cadeia da autoridade de carimbo.** Para isso, use `openssl ts -verify` ou o validador do ITI.
+- **Sem carimbo, o horário é o declarado** por quem assinou (relógio da máquina): não é prova de data.
+- **PDF:** só os PDF gerados pelo Pente-fino são assinados (não é um assinador de PDF genérico), com uma assinatura por arquivo e sem carimbo visual na página.
+- **Sigilo da chave:** o `.pfx` e a senha dão poder de assinar em nome do titular. Não leve o certificado para a máquina investigada: colete, e assine depois na estação da equipe com `pentefino assinar -certificado`.
 
 ## 5. Cifrar o pacote
 

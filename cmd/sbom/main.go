@@ -75,11 +75,12 @@ type bom struct {
 // novo sem licença registrada aqui interrompe o build: é o lembrete de
 // conferir a licença e atualizar o NOTICE.
 var licencas = map[string]string{
-	"filippo.io/age":      "BSD-3-Clause",
-	"golang.org/x/crypto": "BSD-3-Clause",
-	"golang.org/x/sys":    "BSD-3-Clause",
-	"gopkg.in/yaml.v3":    "MIT AND Apache-2.0",
-	"stdlib":              "BSD-3-Clause",
+	"filippo.io/age":                     "BSD-3-Clause",
+	"golang.org/x/crypto":                "BSD-3-Clause",
+	"golang.org/x/sys":                   "BSD-3-Clause",
+	"gopkg.in/yaml.v3":                   "MIT AND Apache-2.0",
+	"software.sslmate.com/src/go-pkcs12": "BSD-3-Clause",
+	"stdlib":                             "BSD-3-Clause",
 }
 
 func lic(id string) []licenca {
