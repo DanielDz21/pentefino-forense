@@ -9,10 +9,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/DanielDz21/triagem-forense/internal/analysis"
-	"github.com/DanielDz21/triagem-forense/internal/cifra"
-	"github.com/DanielDz21/triagem-forense/internal/collector"
-	"github.com/DanielDz21/triagem-forense/internal/evidence"
+	"github.com/DanielDz21/pentefino-forense/internal/analysis"
+	"github.com/DanielDz21/pentefino-forense/internal/cifra"
+	"github.com/DanielDz21/pentefino-forense/internal/collector"
+	"github.com/DanielDz21/pentefino-forense/internal/evidence"
 )
 
 // O pacote de amostras sai cifrado, sem cópia em claro, com o manifesto

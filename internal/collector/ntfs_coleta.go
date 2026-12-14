@@ -10,7 +10,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/DanielDz21/triagem-forense/internal/evidence"
+	"github.com/DanielDz21/pentefino-forense/internal/evidence"
 )
 
 // AbridorVolume abre o volume NTFS do sistema em modo bruto.

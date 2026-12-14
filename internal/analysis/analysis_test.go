@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/DanielDz21/triagem-forense/internal/evidence"
+	"github.com/DanielDz21/pentefino-forense/internal/evidence"
 )
 
 // coletaFalsa monta uma coleta Linux mínima com os arquivos informados.

@@ -40,7 +40,7 @@ func TestNTFSVolumeReal(t *testing.T) {
 	}
 
 	// Arquivo comum: o conteúdo lido em modo bruto deve ser idêntico ao da API.
-	dir, err := os.MkdirTemp(os.Getenv("SystemDrive")+`\`, "triagem-ntfs-")
+	dir, err := os.MkdirTemp(os.Getenv("SystemDrive")+`\`, "pentefino-ntfs-")
 	if err != nil {
 		t.Skip(err)
 	}

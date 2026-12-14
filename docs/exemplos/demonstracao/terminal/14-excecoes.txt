@@ -1,7 +1,7 @@
-$ triagem excecoes -validar repo/docs/exemplos/excecoes.yaml -testar coletas/srv-web01_INC-2027-001_20261211T185001Z.zip
+$ pentefino excecoes -validar repo/docs/exemplos/excecoes.yaml -testar coletas/srv-web01_INC-2027-001_20261214T141413Z.zip
 1 exceção(ões) válida(s) em repo/docs/exemplos/excecoes.yaml
-1 achado(s) aceito(s) em coletas/srv-web01_INC-2027-001_20261211T185001Z.zip; 5 continuam no relatório
+1 achado(s) aceito(s) em coletas/srv-web01_INC-2027-001_20261214T141413Z.zip; 5 continuam no relatório
 
-[alta] Cron executa arquivo de diretório temporário: triagem-lab-script  (lnx.persistencia.cron_caminho)
+[alta] Cron executa arquivo de diretório temporário: pentefino-lab-script  (lnx.persistencia.cron_caminho)
     aceito por: Script do laboratório, chamado LAB-1 (Laboratório)
 [código de saída: 0]

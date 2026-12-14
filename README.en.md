@@ -1,8 +1,10 @@
 <div align="center">
 
-# triagem-forense
+# Pente-fino Forense
 
 **Automated forensic triage collector for Windows and Linux endpoints**
+
+Named after the Brazilian expression *passar o pente-fino*, "to go over it with a fine-tooth comb": examine everything, down to the last detail, until what is hidden turns up. The command is `pentefino`.
 
 A single executable that, in minutes, collects incident evidence in the right order, with hashes and chain of custody,<br>
 and delivers a <b>triage report</b> that says what is suspicious, why, and what to do about it.
@@ -22,7 +24,7 @@ and delivers a <b>triage report</b> that says what is suspicious, why, and what 
 
 Small teams without a forensic analyst usually face an incident with two bad
 options: reboot and reimage (destroying the evidence) or wait days for outside
-help. `triagem-forense` gives a third one: plug in a USB drive, run one
+help. `pentefino-forense` gives a third one: plug in a USB drive, run one
 command, and get a sealed evidence package plus a report that a generalist can
 act on.
 
@@ -46,7 +48,7 @@ act on.
 - **Mounted disk and samples.** `-raiz` collects from a mounted disk or image
   (a Windows disk can be read on Linux); `-amostras` copies the suspicious
   files into a separate, always-encrypted package.
-- **Automatic hub.** `triagem central` runs on the machine of the team: it
+- **Automatic hub.** `pentefino central` runs on the machine of the team: it
   receives packages from collectors (watched folder or HTTPS PUT with token),
   verifies the seal, decrypts, analyzes, updates the fleet view and notifies a
   webhook. Tampered packages go to quarantine.
@@ -54,7 +56,7 @@ act on.
   (accepted findings stay visible, out of the risk score), known-good hash
   lists, and optional hash-only reputation lookups (VirusTotal, MalwareBazaar).
 - **Team rules.** Detections written in YAML over any text, CSV or JSONL file
-  in the package, validated and tested against a collection (`triagem regras`).
+  in the package, validated and tested against a collection (`pentefino regras`).
 - **Incident story**: the report lays out what the evidence suggests happened, in
   order and by attack stage, states what the narrative cannot answer, and lists
   what to do now and what not to do.
@@ -71,8 +73,8 @@ rights, collects, and opens the report. The commands below do the same from
 the command line.
 
 **1. Download** the binary for the suspect machine from the Releases page and
-put it on a USB drive: `triagem_windows_amd64.exe`, `triagem_windows_arm64.exe`,
-`triagem_linux_amd64` or `triagem_linux_arm64`. To check the download, see
+put it on a USB drive: `pentefino_windows_amd64.exe`, `pentefino_windows_arm64.exe`,
+`pentefino_linux_amd64` or `pentefino_linux_arm64`. To check the download, see
 [Verifying a release](#verifying-a-release).
 
 **2. Collect**, as administrator, writing to the USB drive and not to the
@@ -81,12 +83,12 @@ both go to the chain-of-custody record.
 
 ```powershell
 # Windows, in an elevated PowerShell
-E:\triagem_windows_amd64.exe coletar -caso INC-2027-001 -responsavel "Ana Souza" -saida E:\coletas
+E:\pentefino_windows_amd64.exe coletar -caso INC-2027-001 -responsavel "Ana Souza" -saida E:\coletas
 ```
 
 ```sh
 # Linux
-sudo /media/usb/triagem_linux_amd64 coletar -caso INC-2027-001 -responsavel "Ana Souza" -saida /media/usb/coletas
+sudo /media/usb/pentefino_linux_amd64 coletar -caso INC-2027-001 -responsavel "Ana Souza" -saida /media/usb/coletas
 ```
 
 **3. Read the verdict** printed at the end, and write down the package hash:
@@ -117,7 +119,7 @@ folder is the version to attach to a case file, with every artifact hash in an
 annex. Anyone can later check the package:
 
 ```sh
-triagem verificar SRV-WEB01_INC-2027-001_20270115T120000Z.zip
+pentefino verificar SRV-WEB01_INC-2027-001_20270115T120000Z.zip
 # RESULTADO: íntegro, todos os hashes conferem   (intact, all hashes match)
 ```
 
@@ -156,13 +158,13 @@ own with `-definicoes` without recompiling.
 ## Exporting
 
 ```sh
-triagem exportar COLLECTION.zip        # writes COLLECTION_exportacao/
+pentefino exportar COLLECTION.zip        # writes COLLECTION_exportacao/
 ```
 
 | File | Use |
 |---|---|
 | `timesketch.jsonl` | `timesketch_importer ... timesketch.jsonl` |
-| `ecs_bulk.ndjson` | `curl -H 'Content-Type: application/x-ndjson' -XPOST host:9200/_bulk --data-binary @ecs_bulk.ndjson` (ECS 8.11, index `triagem-forense`) |
+| `ecs_bulk.ndjson` | `curl -H 'Content-Type: application/x-ndjson' -XPOST host:9200/_bulk --data-binary @ecs_bulk.ndjson` (ECS 8.11, index `pentefino-forense`) |
 | `ecs.ndjson` | One ECS document per line, for Filebeat, Logstash or Wazuh |
 | `linha_do_tempo_l2t.csv` | log2timeline `l2tcsv` super timeline |
 | `bodyfile.txt` | `mactime -b bodyfile.txt -d` (from `$MFT` on Windows) |
@@ -174,11 +176,11 @@ template in strict mode, and OpenSearch; a rejected field fails the build.
 
 Each release ships the binaries, `SHA256SUMS`, its Ed25519 signature
 (`SHA256SUMS.sig`) with an RFC 3161 timestamp, and a CycloneDX SBOM
-(`triagem-forense.cdx.json`).
+(`pentefino-forense.cdx.json`).
 
 ```sh
 sha256sum -c SHA256SUMS --ignore-missing
-triagem verificar -chave-publica chave_release_publica.pem SHA256SUMS
+pentefino verificar -chave-publica chave_release_publica.pem SHA256SUMS
 ```
 
 The release public key is in
@@ -198,7 +200,7 @@ Requires Go 1.26 or later.
 
 ```sh
 go test ./...
-go build -o triagem ./cmd/triagem
+go build -o pentefino ./cmd/pentefino
 ```
 
 ## Limits

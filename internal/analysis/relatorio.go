@@ -142,7 +142,7 @@ main button:not([data-sev]){font:12px var(--mono);border:1px solid var(--tinta);
 @media print{.cont,input,nav,main button{display:none}details{page-break-inside:avoid}.tabela{max-height:none}.longa{content-visibility:visible}header{background:none;color:#000}.marca{color:#000}}
 </style></head><body>
 <header><div class="topo">
-  <div class="marca">` + marcaSVG + `triagem-forense</div>
+  <div class="marca">` + marcaSVG + `pentefino-forense</div>
   <h1>Relatório de triagem</h1>
   <dl class="ficha"><div><dt>Caso</dt><dd>{{.M.CaseID}}</dd></div><div><dt>Equipamento</dt><dd>{{.M.Hostname}}</dd></div><div><dt>Sistema</dt><dd>{{.M.OS}}/{{.M.Arch}}</dd></div><div><dt>Coleta (UTC)</dt><dd>{{t .M.Started}}</dd></div><div><dt>Perfil</dt><dd>{{.M.Profile}}</dd></div></dl>
   <nav>{{if .R.Historia}}<a href="#historia">O que aconteceu</a>{{end}}<a href="#achados">Achados</a>{{if .R.Mudancas}}<a href="#mudancas">O que mudou</a>{{end}}{{if .R.Windows}}{{if .R.Windows.Execucoes}}<a href="#execucoes">Programas executados</a>{{end}}{{if .R.Windows.USB}}<a href="#usb">USB</a>{{end}}{{if .R.Windows.Recentes}}<a href="#recentes">Arquivos abertos</a>{{end}}{{end}}{{if .R.Linux}}<a href="#linux">Sessões e contêineres</a>{{end}}{{if .R.Downloads}}<a href="#downloads">Downloads</a>{{end}}<a href="#linha">Linha do tempo</a><a href="#coleta">Coleta</a><a href="comunicado_anpd_rascunho.html">Rascunho ANPD</a></nav>

@@ -11,7 +11,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/DanielDz21/triagem-forense/internal/artefatos/sqlite"
+	"github.com/DanielDz21/pentefino-forense/internal/artefatos/sqlite"
 )
 
 // Navegacao é uma visita ou um download tirado do histórico de um navegador.

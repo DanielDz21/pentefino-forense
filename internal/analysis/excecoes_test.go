@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/DanielDz21/triagem-forense/internal/reputacao"
+	"github.com/DanielDz21/pentefino-forense/internal/reputacao"
 )
 
 var hashA, hashB = strings.Repeat("a1", 32), strings.Repeat("b2", 32)

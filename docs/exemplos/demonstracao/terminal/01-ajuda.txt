@@ -1,5 +1,5 @@
-$ triagem < /dev/null
-triagem-forense v1.0.0-dev: triagem forense automatizada para endpoints Windows e Linux
+$ pentefino < /dev/null
+pentefino-forense v1.0.0-dev: triagem forense automatizada para endpoints Windows e Linux
 
 Comandos:
   assistente  conduz a coleta com perguntas simples (é o que abre com duplo clique, sem argumentos)
@@ -23,5 +23,5 @@ Comandos:
   definicoes  exporta ou valida as definições de artefatos (YAML)
   versao      mostra a versão
 
-Use "triagem <comando> -h" para ver as opções de cada comando.
+Use "pentefino <comando> -h" para ver as opções de cada comando.
 [código de saída: 2]

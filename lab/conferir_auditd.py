@@ -2,7 +2,7 @@
 """Confere a interpretação do audit.log com o ausearch, a ferramenta de referência do auditd.
 
 Uso:
-    triagem interpretar -tipo auditd audit.log > auditd.jsonl
+    pentefino interpretar -tipo auditd audit.log > auditd.jsonl
     python3 lab/conferir_auditd.py audit.log auditd.jsonl
 
 Compara, evento a evento (pelo serial), a quantidade de eventos e a linha de

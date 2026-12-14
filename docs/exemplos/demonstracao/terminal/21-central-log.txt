@@ -1,0 +1,23 @@
+$ cat central.log
+2026/12/14 14:14:13 recebendo por http em 127.0.0.1:8443 (1 token(s)); nos coletores: -enviar 'http://<este servidor>:8443/receber/{arquivo}?token=<token>'
+2026/12/14 14:14:13 central em central: vigiando /srv/demo/central/entrada a cada 2s
+2026/12/14 14:14:13 recebido srv-web01_INC-2027-001_20261214T141413Z.zip (token: matriz)
+2026/12/14 14:14:13 recebido srv-web01_INC-2027-001_20261214T141413Z.zip.sha256 (token: matriz)
+2026/12/14 14:14:13 recebido srv-web01_INC-2027-001_20261214T141413Z.zip.sig (token: matriz)
+2026/12/14 14:14:13 recebido srv-banco01_INC-2027-003_20261214T141413Z.zip (token: matriz)
+2026/12/14 14:14:13 recebido srv-banco01_INC-2027-003_20261214T141413Z.zip.sha256 (token: matriz)
+2026/12/14 14:14:13 recebido srv-banco01_INC-2027-003_20261214T141413Z.zip.sig (token: matriz)
+2026/12/14 14:14:13 recebido srv-arquivos01_INC-2027-002_20261214T141413Z.zip (token: matriz)
+2026/12/14 14:14:13 recebido srv-arquivos01_INC-2027-002_20261214T141413Z.zip.sha256 (token: matriz)
+2026/12/14 14:14:17 srv-arquivos01_INC-2027-002_20261214T141413Z.zip: chegou
+2026/12/14 14:14:17 srv-arquivos01_INC-2027-002_20261214T141413Z.zip: QUARENTENA: pacote sem assinatura, e a central exige a da equipe (-chave-publica)
+2026/12/14 14:14:17 aviso enviado (srv-arquivos01_INC-2027-002_20261214T141413Z.zip)
+2026/12/14 14:14:17 srv-banco01_INC-2027-003_20261214T141413Z.zip: chegou
+2026/12/14 14:14:17 srv-banco01_INC-2027-003_20261214T141413Z.zip: analisado (srv-banco01, risco 70): Comprometimento provável: isole o equipamento da rede e acione o plano de resposta a incidentes.
+2026/12/14 14:14:17 aviso enviado (srv-banco01_INC-2027-003_20261214T141413Z.zip)
+2026/12/14 14:14:17 srv-web01_INC-2027-001_20261214T141413Z.zip: chegou
+2026/12/14 14:14:17 srv-web01_INC-2027-001_20261214T141413Z.zip: analisado (srv-web01, risco 74): Comprometimento provável: isole o equipamento da rede e acione o plano de resposta a incidentes.
+2026/12/14 14:14:17 aviso enviado (srv-web01_INC-2027-001_20261214T141413Z.zip)
+2026/12/14 14:14:17 consolidado refeito com 2 máquina(s)
+2026/12/14 14:14:19 central encerrada
+[código de saída: 0]

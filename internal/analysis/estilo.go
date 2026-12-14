@@ -62,4 +62,4 @@ footer{max-width:1120px;margin:0 auto;padding:10px 24px 28px;color:var(--mut);fo
 func EstiloHTML() string { return iconeHTML + "<style>" + cssIdentidade + "</style>" }
 
 // MarcaHTML devolve a marca (as três barras e o nome), já em HTML.
-func MarcaHTML() string { return `<div class="marca">` + marcaSVG + `triagem-forense</div>` }
+func MarcaHTML() string { return `<div class="marca">` + marcaSVG + `pentefino-forense</div>` }

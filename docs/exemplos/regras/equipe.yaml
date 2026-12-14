@@ -1,5 +1,5 @@
 # Exemplo de regras de achado da equipe. Formato em docs/REGRAS.md.
-# Valide com: triagem regras -validar docs/exemplos/regras
+# Valide com: pentefino regras -validar docs/exemplos/regras
 regras:
   - id: equipe.cron_fora_do_expediente
     titulo: 'Agendamento do cron sem dono conhecido'
@@ -13,7 +13,7 @@ regras:
       todas:
         - { campo: linha, regex: '^\s*[0-9*@]' }      # é uma linha de agendamento
       qualquer:
-        - { campo: linha, contem: 'triagem-lab' }     # troque pelo que a sua equipe não reconhece
+        - { campo: linha, contem: 'pentefino-lab' }     # troque pelo que a sua equipe não reconhece
     exceto:
       - { campo: linha, contem: 'backup-oficial' }
     explicacao: 'A equipe mantém uma lista dos agendamentos aprovados. Este não está nela.'
@@ -48,6 +48,6 @@ regras:
         - { campo: exe, regex: '^/home/' }
     exceto:
       # O próprio coletor, quando é rodado com sudo a partir da pasta do analista.
-      - { campo: cmdline, regex: '(^|/)triagem(\.exe)? (coletar|assistente)\b' }
+      - { campo: cmdline, regex: '(^|/)pentefino(\.exe)? (coletar|assistente)\b' }
     explicacao: 'Programa executado como root a partir de uma pasta pessoal: fora do padrão de instalação.'
     recomendacao: 'Identifique o programa e quem o iniciou.'

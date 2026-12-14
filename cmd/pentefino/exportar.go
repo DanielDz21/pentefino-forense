@@ -7,7 +7,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/DanielDz21/triagem-forense/internal/analysis"
+	"github.com/DanielDz21/pentefino-forense/internal/analysis"
 )
 
 // cmdExportar grava a linha do tempo da coleta nos formatos de outras ferramentas.
@@ -28,7 +28,7 @@ func cmdExportar(args []string) error {
 		args = fl.Args()[1:]
 	}
 	if len(pos) != 1 {
-		return fmt.Errorf("uso: triagem exportar [-formato timesketch,ecs,ecs-bulk,l2tcsv,bodyfile] [-saida pasta] <coleta.zip ou pasta>")
+		return fmt.Errorf("uso: pentefino exportar [-formato timesketch,ecs,ecs-bulk,l2tcsv,bodyfile] [-saida pasta] <coleta.zip ou pasta>")
 	}
 	var formatos []string
 	if *formato == "todos" {

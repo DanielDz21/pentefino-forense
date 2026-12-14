@@ -64,8 +64,8 @@ Legenda de estado: **feito** · **falta VM** (feito, falta validação em VM do 
 | Perfis por cenário: ransomware, vazamento, conta comprometida, servidor web invadido, só voláteis | P1 | Cada perfil documenta as perguntas que responde e passa nos cenários do lab | feito (docs/PERFIS.md; conferido por perfil no `laboratorio.yml`) |
 | Pacote criptografado com a chave pública da equipe + subcomando `decifrar` | P1 | Sem a chave privada não abre; decifrado, o `verificar` dá íntegro | feito (formato age; provado na CI, inclusive abrindo com a ferramenta `age`) |
 | Envio por HTTPS para URL pré-assinada (S3, MinIO, Azure Blob, GCS) ou pasta de rede, com retentativa e conferência de hash | P1 | Envio ao MinIO sobrevive a queda de rede e o hash no destino confere | falta VM (provado na CI com URL pré-assinada num servidor S3 compatível, o SeaweedFS, derrubado durante o envio; o MinIO deixou de distribuir binários e imagens da edição comunitária, então falta só o teste no MinIO do mantenedor, se ele ainda for usado) |
-| `triagem remoto`: lista de máquinas via SSH (Linux) e WinRM (Windows), em paralelo, registrando na custódia quem disparou | P1 | 5 máquinas num comando, sem sobrar binário nelas | feito (CI: 5 máquinas Linux por SSH e um Windows Server por WinRM; falta repetir em VMs do mantenedor) |
-| `triagem consolidar`: ranking por risco, raridade (o que aparece em 1 de N máquinas), IOC por máquina | P1 | Entre 5 máquinas, a atacada aparece em primeiro e suas persistências como raras | feito (CI: 5 máquinas Linux, uma com os cenários do laboratório; as outras quatro com risco 0 e nenhum item raro) |
+| `pentefino remoto`: lista de máquinas via SSH (Linux) e WinRM (Windows), em paralelo, registrando na custódia quem disparou | P1 | 5 máquinas num comando, sem sobrar binário nelas | feito (CI: 5 máquinas Linux por SSH e um Windows Server por WinRM; falta repetir em VMs do mantenedor) |
+| `pentefino consolidar`: ranking por risco, raridade (o que aparece em 1 de N máquinas), IOC por máquina | P1 | Entre 5 máquinas, a atacada aparece em primeiro e suas persistências como raras | feito (CI: 5 máquinas Linux, uma com os cenários do laboratório; as outras quatro com risco 0 e nenhum item raro) |
 | Guia de disparo por GPO, Intune, Ansible e PsExec | P2 | Testado em pelo menos um | feito (docs/DISPARO.md; o playbook Ansible roda na CI em 5 máquinas; PsExec, GPO e Intune são receitas a validar no ambiente do mantenedor) |
 | Envio por SFTP | P3 | Mesmo critério do HTTPS | a fazer |
 
@@ -87,10 +87,10 @@ frente, empilhados sobre o da Fase 4:
 
 | Frente | Para quem | Estado |
 |---|---|---|
-| Assistente de duplo clique (`triagem` sem argumentos) | leigo | PR #7; falta o mantenedor testar o duplo clique com UAC numa VM |
+| Assistente de duplo clique (`pentefino` sem argumentos) | leigo | PR #7; falta o mantenedor testar o duplo clique com UAC numa VM |
 | História do incidente e "o que fazer agora" no relatório | leigo | PR #8 |
 | Regras de achado da equipe em YAML (`-regras`) | avançado | PR #9 |
-| Central automática (`triagem central`) | os dois | PR #12; falta o mantenedor testar com webhook real (Teams/Slack), atrás do proxy da empresa e com coletor Windows enviando |
+| Central automática (`pentefino central`) | os dois | PR #12; falta o mantenedor testar com webhook real (Teams/Slack), atrás do proxy da empresa e com coletor Windows enviando |
 | Exceções da equipe, hashes conhecidos e reputação por hash | os dois | PR #11; falta o mantenedor fazer uma consulta real ao VirusTotal/MalwareBazaar com a chave dele |
 | Disco montado (`-raiz`) e pacote de amostras (`-amostras`) | avançado | PR #10; falta o mantenedor repetir com um disco real de máquina desligada (Windows e Linux) |
 

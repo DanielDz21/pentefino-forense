@@ -5,8 +5,8 @@ backup que roda de uma pasta estranha, o script do cron da própria equipe.
 Três recursos, todos opcionais, tratam disso sem esconder nada.
 
 ```sh
-triagem analisar -excecoes excecoes.yaml -hashes-bons conhecidos/ coleta.zip
-triagem analisar -reputacao virustotal coleta.zip        # só o hash sai da máquina
+pentefino analisar -excecoes excecoes.yaml -hashes-bons conhecidos/ coleta.zip
+pentefino analisar -reputacao virustotal coleta.zip        # só o hash sai da máquina
 ```
 
 ## Exceções da equipe (`-excecoes`)
@@ -42,8 +42,8 @@ a lista de indicadores) e achados cujo arquivo um serviço de reputação aponto
 como malicioso.
 
 ```sh
-triagem excecoes -validar excecoes.yaml                     # confere o arquivo
-triagem excecoes -validar excecoes.yaml -testar coleta.zip  # o que aceitaria, e quais não casaram
+pentefino excecoes -validar excecoes.yaml                     # confere o arquivo
+pentefino excecoes -validar excecoes.yaml -testar coleta.zip  # o que aceitaria, e quais não casaram
 ```
 
 Vale em `analisar`, `coletar` e `consolidar`. Exemplo em
@@ -56,7 +56,7 @@ formato do `sha256sum` serve; `#` é comentário). Gere a lista a partir da
 coleta de uma máquina **sabidamente limpa**, como a imagem padrão:
 
 ```sh
-triagem hashes -de coleta-da-imagem-padrao.zip -saida conhecidos/imagem-2027.txt
+pentefino hashes -de coleta-da-imagem-padrao.zip -saida conhecidos/imagem-2027.txt
 ```
 
 Quando **todos** os arquivos de um achado estão na lista, ele ganha a marca
@@ -76,11 +76,11 @@ coleta.
 Desligada por padrão. Só em `analisar` e `consolidar`, nunca na coleta.
 
 ```sh
-export TRIAGEM_VT_CHAVE=...      # VirusTotal (API v3)
-triagem analisar -reputacao virustotal coleta.zip
+export PENTEFINO_VT_CHAVE=...      # VirusTotal (API v3)
+pentefino analisar -reputacao virustotal coleta.zip
 
-export TRIAGEM_MB_CHAVE=...      # MalwareBazaar (Auth-Key do abuse.ch)
-triagem analisar -reputacao malwarebazaar coleta.zip
+export PENTEFINO_MB_CHAVE=...      # MalwareBazaar (Auth-Key do abuse.ch)
+pentefino analisar -reputacao malwarebazaar coleta.zip
 ```
 
 - **Só o hash é enviado, nunca o arquivo.** Mesmo assim, a consulta revela ao

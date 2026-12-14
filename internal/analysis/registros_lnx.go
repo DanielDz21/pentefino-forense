@@ -10,8 +10,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/DanielDz21/triagem-forense/internal/artefatos/auditd"
-	"github.com/DanielDz21/triagem-forense/internal/artefatos/utmp"
+	"github.com/DanielDz21/pentefino-forense/internal/artefatos/auditd"
+	"github.com/DanielDz21/pentefino-forense/internal/artefatos/utmp"
 )
 
 // Sessao é um registro de wtmp (logins, logouts, inicializações) ou de btmp

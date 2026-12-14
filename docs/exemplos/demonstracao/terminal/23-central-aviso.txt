@@ -1,0 +1,57 @@
+$ python3 -c "
+import json
+for l in open('avisos.jsonl'):
+    print(json.dumps(json.loads(l), ensure_ascii=False, indent=2)); print()
+"
+{
+  "pentefino": {
+    "tipo": "quarentena",
+    "host": "srv-arquivos01",
+    "caso": "INC-2027-002",
+    "arquivo": "srv-arquivos01_INC-2027-002_20261214T141413Z.zip",
+    "sha256": "eb416a7079b46a7a6b77d4c2777717e9247bd70a5e35cf1871045a6e4982eb7c",
+    "motivo": "pacote sem assinatura, e a central exige a da equipe (-chave-publica)"
+  },
+  "text": "[pentefino] Pacote em QUARENTENA: srv-arquivos01_INC-2027-002_20261214T141413Z.zip. Motivo: pacote sem assinatura, e a central exige a da equipe (-chave-publica). Pode ser transferência incompleta ou pacote adulterado; confira antes de pedir nova coleta."
+}
+
+{
+  "pentefino": {
+    "tipo": "analise",
+    "host": "srv-banco01",
+    "caso": "INC-2027-003",
+    "arquivo": "srv-banco01_INC-2027-003_20261214T141413Z.zip",
+    "sha256": "aa336da45b9d01976182e59501f6bbe3357a772816b74e3f77ae84a8385f76fb",
+    "nivel": "crítica",
+    "risco": 70,
+    "veredito": "Comprometimento provável: isole o equipamento da rede e acione o plano de resposta a incidentes.",
+    "achados_mais_graves": [
+      "[crítica] Script chamado pelo cron contém comando suspeito: /usr/local/bin/pentefino-lab-atualiza.sh",
+      "[alta] Cron executa arquivo de diretório temporário: pentefino-lab-script"
+    ],
+    "relatorio": "https://central.exemplo:8443/painel/srv-banco01_INC-2027-003_20261214T141413Z_analise/relatorio.html"
+  },
+  "text": "[pentefino] srv-banco01 (caso INC-2027-003): nível CRÍTICA, risco 70. Comprometimento provável: isole o equipamento da rede e acione o plano de resposta a incidentes.\nPrincipais achados:\n- [crítica] Script chamado pelo cron contém comando suspeito: /usr/local/bin/pentefino-lab-atualiza.sh\n- [alta] Cron executa arquivo de diretório temporário: pentefino-lab-script\nRelatório: https://central.exemplo:8443/painel/srv-banco01_INC-2027-003_20261214T141413Z_analise/relatorio.html"
+}
+
+{
+  "pentefino": {
+    "tipo": "analise",
+    "host": "srv-web01",
+    "caso": "INC-2027-001",
+    "arquivo": "srv-web01_INC-2027-001_20261214T141413Z.zip",
+    "sha256": "868bc09cdb7c4502fddde30d11daf8db98a566aec65ed65c7badaeb9d1052c3a",
+    "nivel": "crítica",
+    "risco": 74,
+    "veredito": "Comprometimento provável: isole o equipamento da rede e acione o plano de resposta a incidentes.",
+    "achados_mais_graves": [
+      "[crítica] Script chamado pelo cron contém comando suspeito: /usr/local/bin/pentefino-lab-atualiza.sh",
+      "[alta] Binário SUID/SGID fora dos diretórios do sistema",
+      "[alta] Cron executa arquivo de diretório temporário: pentefino-lab-script"
+    ],
+    "relatorio": "https://central.exemplo:8443/painel/srv-web01_INC-2027-001_20261214T141413Z_analise/relatorio.html"
+  },
+  "text": "[pentefino] srv-web01 (caso INC-2027-001): nível CRÍTICA, risco 74. Comprometimento provável: isole o equipamento da rede e acione o plano de resposta a incidentes.\nPrincipais achados:\n- [crítica] Script chamado pelo cron contém comando suspeito: /usr/local/bin/pentefino-lab-atualiza.sh\n- [alta] Binário SUID/SGID fora dos diretórios do sistema\n- [alta] Cron executa arquivo de diretório temporário: pentefino-lab-script\nRelatório: https://central.exemplo:8443/painel/srv-web01_INC-2027-001_20261214T141413Z_analise/relatorio.html"
+}
+
+[código de saída: 0]

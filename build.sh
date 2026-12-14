@@ -18,14 +18,14 @@ bins=""
 for target in windows/amd64 windows/arm64 linux/amd64 linux/arm64; do
   os="${target%/*}"; arch="${target#*/}"
   ext=""; [ "$os" = windows ] && ext=".exe"
-  out="$SAIDA/triagem_${os}_${arch}${ext}"
-  GOOS="$os" GOARCH="$arch" go build -trimpath -buildvcs=false -ldflags "-s -w -buildid= -X main.version=${VERSION}" -o "$out" ./cmd/triagem
+  out="$SAIDA/pentefino_${os}_${arch}${ext}"
+  GOOS="$os" GOARCH="$arch" go build -trimpath -buildvcs=false -ldflags "-s -w -buildid= -X main.version=${VERSION}" -o "$out" ./cmd/pentefino
   echo "gerado $out"
   bins="$bins $out"
 done
 # SBOM (CycloneDX) com as dependências que de fato entraram em cada binário
-GOOS= GOARCH= go run ./cmd/sbom -versao "$VERSION" $bins > "$SAIDA/triagem-forense.cdx.json"
-echo "gerado $SAIDA/triagem-forense.cdx.json"
+GOOS= GOARCH= go run ./cmd/sbom -versao "$VERSION" $bins > "$SAIDA/pentefino-forense.cdx.json"
+echo "gerado $SAIDA/pentefino-forense.cdx.json"
 # No Windows (Git Bash) o sha256sum marca o modo binário com "*": o arquivo sai igual nos dois sistemas.
-(cd "$SAIDA" && sha256sum triagem_* triagem-forense.cdx.json | sed 's/ \*/  /' > SHA256SUMS)
+(cd "$SAIDA" && sha256sum pentefino_* pentefino-forense.cdx.json | sed 's/ \*/  /' > SHA256SUMS)
 cat "$SAIDA/SHA256SUMS"

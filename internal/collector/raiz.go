@@ -8,7 +8,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/DanielDz21/triagem-forense/internal/evidence"
+	"github.com/DanielDz21/pentefino-forense/internal/evidence"
 )
 
 // Coleta a partir de um disco montado (coletar -raiz): o sistema de arquivos

@@ -6,7 +6,7 @@ import (
 	"path/filepath"
 	"time"
 
-	"github.com/DanielDz21/triagem-forense/internal/analysis"
+	"github.com/DanielDz21/pentefino-forense/internal/analysis"
 )
 
 const maxLinhasIndice = 500
@@ -81,6 +81,6 @@ var tplIndice = template.Must(template.New("indice").Funcs(template.FuncMap{
 </tbody></table>{{end}}
 </section>
 </main>
-<footer>triagem-forense {{.Versao}} · central</footer>
+<footer>pentefino-forense {{.Versao}} · central</footer>
 </body></html>
 `))

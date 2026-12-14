@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/DanielDz21/triagem-forense/internal/evidence"
+	"github.com/DanielDz21/pentefino-forense/internal/evidence"
 )
 
 type logMudo struct{}

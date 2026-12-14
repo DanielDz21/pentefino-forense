@@ -98,7 +98,7 @@ func conectarSSH(ctx context.Context, a Alvo, cr Credenciais) (sessao, error) {
 		metodos = append(metodos, ssh.Password(cr.Senha))
 	}
 	if len(metodos) == 0 {
-		return nil, errors.New("sem credencial SSH: informe -chave-ssh, carregue a chave no agente ou defina TRIAGEM_SENHA")
+		return nil, errors.New("sem credencial SSH: informe -chave-ssh, carregue a chave no agente ou defina PENTEFINO_SENHA")
 	}
 	s := &sessaoSSH{}
 	cfg := &ssh.ClientConfig{User: a.Usuario, Auth: metodos, Timeout: 20 * time.Second,

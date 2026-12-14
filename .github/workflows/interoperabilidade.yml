@@ -1,6 +1,6 @@
 name: Interoperabilidade
 
-# Importa as exportações do triagem em ferramentas de verdade, em contêiner:
+# Importa as exportações do pentefino em ferramentas de verdade, em contêiner:
 # Elasticsearch (ECS com mapeamento oficial em modo estrito), OpenSearch e
 # Timesketch. Roda sob demanda e quando a exportação muda (no PR e na main).
 on:
@@ -29,13 +29,13 @@ jobs:
           go-version-file: go.mod
       - name: Atacar a máquina (cenários do laboratório), coletar e exportar
         run: |
-          go build -o triagem ./cmd/triagem
+          go build -o pentefino ./cmd/pentefino
           sudo apt-get update -qq && sudo apt-get install -y -qq auditd || true
           sudo systemctl start auditd || true
           sudo sh lab/linux/simular.sh --sim-estou-no-laboratorio
-          sudo ./triagem coletar -caso INTEROP-${{ github.run_number }} -responsavel "GitHub Actions" -perfil completo -saida coleta -analisar=false > /dev/null
+          sudo ./pentefino coletar -caso INTEROP-${{ github.run_number }} -responsavel "GitHub Actions" -perfil completo -saida coleta -analisar=false > /dev/null
           sudo chown -R "$(id -u)" coleta
-          ./triagem exportar -saida exportado coleta/*.zip
+          ./pentefino exportar -saida exportado coleta/*.zip
           wc -l exportado/*
           test -s exportado/timesketch.jsonl && test -s exportado/ecs_bulk.ndjson && test -s exportado/linha_do_tempo_l2t.csv && test -s exportado/bodyfile.txt
       - name: Elasticsearch com o mapeamento oficial do ECS em modo estrito

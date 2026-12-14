@@ -1,5 +1,5 @@
-$ triagem verificar adulterada/srv-web01_INC-2027-001_20261211T185001Z
-caso INC-2027-001 | host srv-web01 | coleta 2026-12-11T18:50:01Z | 60 arquivos conferidos
+$ pentefino verificar adulterada/srv-web01_INC-2027-001_20261214T141413Z
+caso INC-2027-001 | host srv-web01 | coleta 2026-12-14T14:14:13Z | 60 arquivos conferidos
   arquivos/etc/passwd                                          hash divergente
   plantado.txt                                                 não consta do manifesto
 erro: RESULTADO: 2 divergência(s) encontrada(s)

@@ -14,20 +14,20 @@ Privilégio administrativo:       sim
 Fuso horário do equipamento:     UTC
 
 3. AQUISIÇÃO
-Ferramenta:                      triagem-forense v1.0.0-dev
-SHA-256 da ferramenta:           0b01fe92a15207211d80556f200f718bedb36a22bb3113ed62af528d88b70498
+Ferramenta:                      pentefino-forense v1.0.0-dev
+SHA-256 da ferramenta:           fbd45c9401220b0499b4d660d415604c23782840d9ebc19ae04d2b0f198d7fe8
 Perfil de coleta:                completo
 Definições de artefatos:         embutidas na ferramenta
-Início (UTC):                    2026-12-11T18:50:01Z
-Fim (UTC):                       2026-12-11T18:50:01Z
+Início (UTC):                    2026-12-14T14:14:13Z
+Fim (UTC):                       2026-12-14T14:14:13Z
 Duração:                         0s
 Artefatos:                       57 ok, 0 parciais, 3 falhas, 16 indisponíveis, 0 ignorados
 
 4. INTEGRIDADE
-SHA-256 de manifesto.json:       3c2813323a514e439d3ce6ac6ea3b92c9b8337fbc54211bbafab9859da362260
+SHA-256 de manifesto.json:       7f4d406d4626d6aa4578c90762c7323f64870f878d7a216e5a107a37d826ce9d
 Os hashes individuais de cada arquivo estão em SHA256SUMS e em manifesto.json.
 O hash do pacote .zip é gravado ao lado dele, em <pacote>.zip.sha256.
-Verificação: triagem verificar <pasta ou .zip>   (ou: sha256sum -c SHA256SUMS)
+Verificação: pentefino verificar <pasta ou .zip>   (ou: sha256sum -c SHA256SUMS)
 
 5. TRANSFERÊNCIAS DE CUSTÓDIA (preencher à mão)
 Data/hora | Entregue por | Recebido por | Finalidade | Assinaturas

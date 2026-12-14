@@ -9,7 +9,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/DanielDz21/triagem-forense/internal/artefatos/cron"
+	"github.com/DanielDz21/pentefino-forense/internal/artefatos/cron"
 )
 
 var (

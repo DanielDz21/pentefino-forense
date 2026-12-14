@@ -5,11 +5,11 @@ Tudo o que o triagem coleta está descrito em arquivos YAML. Os arquivos oficiai
 ## Usar definições da equipe
 
 ```bash
-triagem definicoes -exportar minhas-definicoes   # copia as embutidas para consulta
+pentefino definicoes -exportar minhas-definicoes   # copia as embutidas para consulta
 # crie minhas-definicoes/equipe.yaml (veja os exemplos abaixo)
-triagem definicoes -validar minhas-definicoes    # confere Linux e Windows
-triagem listar -definicoes minhas-definicoes     # mostra a lista final
-triagem coletar -definicoes minhas-definicoes -caso INC-001 -responsavel "Nome"
+pentefino definicoes -validar minhas-definicoes    # confere Linux e Windows
+pentefino listar -definicoes minhas-definicoes     # mostra a lista final
+pentefino coletar -definicoes minhas-definicoes -caso INC-001 -responsavel "Nome"
 ```
 
 Na pasta passada em `-definicoes` são lidos, em ordem alfabética:

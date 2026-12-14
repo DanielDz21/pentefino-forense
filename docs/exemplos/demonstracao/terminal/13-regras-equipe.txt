@@ -1,9 +1,9 @@
-$ triagem regras -validar repo/docs/exemplos/regras -testar coletas/srv-web01_INC-2027-001_20261211T185001Z.zip
+$ pentefino regras -validar repo/docs/exemplos/regras -testar coletas/srv-web01_INC-2027-001_20261214T141413Z.zip
 3 regra(s) válida(s) em repo/docs/exemplos/regras
-1 regra(s) dispararam em coletas/srv-web01_INC-2027-001_20261211T185001Z.zip
+1 regra(s) dispararam em coletas/srv-web01_INC-2027-001_20261214T141413Z.zip
 
 [média] Agendamento do cron sem dono conhecido (3 ocorrências)  (equipe.cron_fora_do_expediente)
-    arquivos/etc/cron.d/triagem-lab: */30 * * * * root /bin/true triagem-lab-cron
-    arquivos/etc/cron.d/triagem-lab-script: 0 0 30 2 * root /usr/local/bin/triagem-lab-atualiza.sh >/dev/null 2>&1
-    arquivos/etc/cron.d/triagem-lab-script: 0 0 30 2 * root sh /tmp/.triagem-lab/payload.sh
+    arquivos/etc/cron.d/pentefino-lab: */30 * * * * root /bin/true pentefino-lab-cron
+    arquivos/etc/cron.d/pentefino-lab-script: 0 0 30 2 * root /usr/local/bin/pentefino-lab-atualiza.sh >/dev/null 2>&1
+    arquivos/etc/cron.d/pentefino-lab-script: 0 0 30 2 * root sh /tmp/.pentefino-lab/payload.sh
 [código de saída: 0]

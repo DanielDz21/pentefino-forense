@@ -16,11 +16,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/DanielDz21/triagem-forense/internal/analysis"
-	"github.com/DanielDz21/triagem-forense/internal/assinatura"
-	"github.com/DanielDz21/triagem-forense/internal/cifra"
-	"github.com/DanielDz21/triagem-forense/internal/envio"
-	"github.com/DanielDz21/triagem-forense/internal/evidence"
+	"github.com/DanielDz21/pentefino-forense/internal/analysis"
+	"github.com/DanielDz21/pentefino-forense/internal/assinatura"
+	"github.com/DanielDz21/pentefino-forense/internal/cifra"
+	"github.com/DanielDz21/pentefino-forense/internal/envio"
+	"github.com/DanielDz21/pentefino-forense/internal/evidence"
 )
 
 const procHdr = "pid,ppid,nome,uid,inicio_utc,exe,exe_apagado,sha256_exe,cmdline,cwd\n"
@@ -145,7 +145,7 @@ func TestEsteiraCompleta(t *testing.T) {
 		!strings.Contains(ts[0], "https://central.exemplo/painel/srv01_CASO_20270102T100000Z_analise/relatorio.html") || strings.Contains(ts[0], "PID 200") {
 		t.Errorf("avisos: %q", ts)
 	}
-	if d, _ := avisos.corpos[0]["triagem"].(map[string]any); d == nil || d["host"] != "srv01" || d["tipo"] != "analise" {
+	if d, _ := avisos.corpos[0]["pentefino"].(map[string]any); d == nil || d["host"] != "srv01" || d["tipo"] != "analise" {
 		t.Errorf("campos do aviso: %v", avisos.corpos[0])
 	}
 

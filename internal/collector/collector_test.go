@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/DanielDz21/triagem-forense/internal/evidence"
+	"github.com/DanielDz21/pentefino-forense/internal/evidence"
 )
 
 func TestArtifactTables(t *testing.T) {
@@ -164,9 +164,9 @@ func TestRunnerLimites(t *testing.T) {
 }
 
 func TestExpandPercent(t *testing.T) {
-	t.Setenv("TRIAGEM_X", "%TRIAGEM_X%")
+	t.Setenv("PENTEFINO_X", "%PENTEFINO_X%")
 	t.Setenv("SystemDrive", "C:")
-	if got := expandPercent(`%SystemDrive%\$Extend\$UsnJrnl:$J %TRIAGEM_X% 50%`); got != `C:\$Extend\$UsnJrnl:$J %TRIAGEM_X% 50%` {
+	if got := expandPercent(`%SystemDrive%\$Extend\$UsnJrnl:$J %PENTEFINO_X% 50%`); got != `C:\$Extend\$UsnJrnl:$J %PENTEFINO_X% 50%` {
 		t.Fatal(got)
 	}
 }

@@ -13,9 +13,9 @@ import (
 	"sync"
 	"time"
 
-	"github.com/DanielDz21/triagem-forense/internal/assinatura"
-	"github.com/DanielDz21/triagem-forense/internal/cifra"
-	"github.com/DanielDz21/triagem-forense/internal/remoto"
+	"github.com/DanielDz21/pentefino-forense/internal/assinatura"
+	"github.com/DanielDz21/pentefino-forense/internal/cifra"
+	"github.com/DanielDz21/pentefino-forense/internal/remoto"
 )
 
 // cmdRemoto dispara a coleta em várias máquinas e traz os pacotes.
@@ -37,7 +37,7 @@ func cmdRemoto(args []string) error {
 	sudo := fs.Bool("sudo", false, "Linux: executa a coleta com sudo -n quando o usuário não é root")
 	paralelo := fs.Int("paralelo", 5, "máquinas ao mesmo tempo")
 	limite := fs.Duration("limite", 2*time.Hour, "tempo limite por máquina")
-	binarios := fs.String("binarios", "", "pasta com os binários do triagem para as máquinas (triagem_linux_amd64, triagem_windows_amd64.exe...); padrão: a pasta deste executável")
+	binarios := fs.String("binarios", "", "pasta com os binários do triagem para as máquinas (pentefino_linux_amd64, pentefino_windows_amd64.exe...); padrão: a pasta deste executável")
 	inseguro := fs.Bool("winrm-sem-validar-certificado", false, "WinRM: não valida o certificado TLS da máquina (só laboratório)")
 	impressao := fs.String("winrm-impressao", "", "WinRM: SHA-256 do certificado TLS esperado da máquina (para certificado autoassinado)")
 	var pos []string
@@ -50,8 +50,8 @@ func cmdRemoto(args []string) error {
 		args = fs.Args()[1:]
 	}
 	if *caso == "" || *responsavel == "" || (len(pos) == 0 && *arqAlvos == "") {
-		return fmt.Errorf("uso: triagem remoto -caso <id> -responsavel <nome> [-perfil ...] [-alvos arquivo] [usuario@maquina ...]\n" +
-			"A senha, quando usada, vem da variável de ambiente TRIAGEM_SENHA")
+		return fmt.Errorf("uso: pentefino remoto -caso <id> -responsavel <nome> [-perfil ...] [-alvos arquivo] [usuario@maquina ...]\n" +
+			"A senha, quando usada, vem da variável de ambiente PENTEFINO_SENHA")
 	}
 	alvos, err := remoto.LerAlvos(*arqAlvos, pos, *usuario)
 	if err != nil {
@@ -63,7 +63,7 @@ func cmdRemoto(args []string) error {
 	}
 	if *cifrar != "" {
 		if *chave != "" {
-			return fmt.Errorf("-chave não combina com -cifrar: a assinatura é do pacote em claro, que não chega a esta estação; decifre e use \"triagem assinar\"")
+			return fmt.Errorf("-chave não combina com -cifrar: a assinatura é do pacote em claro, que não chega a esta estação; decifre e use \"pentefino assinar\"")
 		}
 		_, chaves, err := cifra.Destinatarios(*cifrar)
 		if err != nil {
@@ -82,7 +82,7 @@ func cmdRemoto(args []string) error {
 	}
 	var mu sync.Mutex
 	o := remoto.Opcoes{
-		Credenciais: remoto.Credenciais{ChaveSSH: *chaveSSH, Senha: os.Getenv("TRIAGEM_SENHA"), HostsConhecidos: *hosts, AceitarNova: *aceitar, Inseguro: *inseguro, ImpressaoTLS: *impressao},
+		Credenciais: remoto.Credenciais{ChaveSSH: *chaveSSH, Senha: os.Getenv("PENTEFINO_SENHA"), HostsConhecidos: *hosts, AceitarNova: *aceitar, Inseguro: *inseguro, ImpressaoTLS: *impressao},
 		Binario:     func(so, arq string) (string, error) { return binarioPara(*binarios, so, arq) },
 		Args:        coleta, Saida: *saida, Paralelo: *paralelo, Limite: *limite, Elevar: *sudo, Operador: operador,
 		Progresso: func(alvo, f string, a ...any) {
@@ -142,7 +142,7 @@ func binarioPara(pasta, so, arq string) (string, error) {
 	if so == "windows" {
 		ext = ".exe"
 	}
-	nome := fmt.Sprintf("triagem_%s_%s%s", so, arq, ext)
+	nome := fmt.Sprintf("pentefino_%s_%s%s", so, arq, ext)
 	pastas := []string{pasta}
 	if pasta == "" {
 		pastas = []string{filepath.Dir(eu), filepath.Join(filepath.Dir(eu), "dist"), "dist"}

@@ -1,4 +1,4 @@
-$ triagem perfis
+$ pentefino perfis
 volateis
   Só o que se perde ao desligar: processos, conexões e sessões. Para os primeiros minutos, antes de isolar ou desligar a máquina
   artefatos: 16 no Windows, 12 no Linux
@@ -42,5 +42,5 @@ servidor-web
   - O atacante escalou privilégio (SUID, sudo, serviço) ou criou persistência?
   - Há conexão de saída do servidor para a internet (shell reverso, mineração)?
 
-Use: triagem coletar -perfil <id> ...   |   triagem listar -perfil <id> -so windows
+Use: pentefino coletar -perfil <id> ...   |   pentefino listar -perfil <id> -so windows
 [código de saída: 0]

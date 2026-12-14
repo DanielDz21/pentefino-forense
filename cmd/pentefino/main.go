@@ -2,9 +2,9 @@
 //
 // Uso:
 //
-//	triagem coletar -caso INC-2027-001 -responsavel "Nome" -saida E:\coletas
-//	triagem verificar E:\coletas\HOST_20270115T120000Z.zip
-//	triagem listar [-so windows|linux] [-perfil completo]
+//	pentefino coletar -caso INC-2027-001 -responsavel "Nome" -saida E:\coletas
+//	pentefino verificar E:\coletas\HOST_20270115T120000Z.zip
+//	pentefino listar [-so windows|linux] [-perfil completo]
 package main
 
 import (
@@ -25,24 +25,24 @@ import (
 	"text/tabwriter"
 	"time"
 
-	"github.com/DanielDz21/triagem-forense/internal/analysis"
-	"github.com/DanielDz21/triagem-forense/internal/assinatura"
-	"github.com/DanielDz21/triagem-forense/internal/cifra"
-	"github.com/DanielDz21/triagem-forense/internal/collector"
-	"github.com/DanielDz21/triagem-forense/internal/envio"
-	"github.com/DanielDz21/triagem-forense/internal/evidence"
+	"github.com/DanielDz21/pentefino-forense/internal/analysis"
+	"github.com/DanielDz21/pentefino-forense/internal/assinatura"
+	"github.com/DanielDz21/pentefino-forense/internal/cifra"
+	"github.com/DanielDz21/pentefino-forense/internal/collector"
+	"github.com/DanielDz21/pentefino-forense/internal/envio"
+	"github.com/DanielDz21/pentefino-forense/internal/evidence"
 
 	"filippo.io/age"
 )
 
-const toolName = "triagem-forense"
+const toolName = "pentefino-forense"
 
 // version é definido na compilação: -ldflags "-X main.version=v0.1.0"
 var version = "dev"
 
 func main() {
 	if len(os.Args) < 2 {
-		// Duplo clique, ou "triagem" sozinho num terminal: o assistente conduz a coleta.
+		// Duplo clique, ou "pentefino" sozinho num terminal: o assistente conduz a coleta.
 		if entradaInterativa() {
 			if err := cmdAssistente(nil, true); err != nil {
 				fmt.Fprintln(os.Stderr, "erro:", err)
@@ -132,7 +132,7 @@ Comandos:
   definicoes  exporta ou valida as definições de artefatos (YAML)
   versao      mostra a versão
 
-Use "triagem <comando> -h" para ver as opções de cada comando.
+Use "pentefino <comando> -h" para ver as opções de cada comando.
 `, toolName, version)
 }
 
@@ -143,7 +143,7 @@ func parseProfile(s string) (collector.Profile, error) {
 	case "completo":
 		return collector.Completo, nil
 	}
-	return 0, fmt.Errorf("perfil inválido %q (use rapido, completo ou um perfil por cenário; veja \"triagem perfis\")", s)
+	return 0, fmt.Errorf("perfil inválido %q (use rapido, completo ou um perfil por cenário; veja \"pentefino perfis\")", s)
 }
 
 // resolverPerfil aceita rapido, completo ou o id de um perfil por cenário
@@ -177,7 +177,7 @@ func cmdCollect(args []string) (err error) {
 	caseID := fs.String("caso", "", "identificador do caso/incidente (obrigatório)")
 	examiner := fs.String("responsavel", "", "nome de quem executa a coleta (obrigatório)")
 	out := fs.String("saida", ".", "pasta de destino; prefira mídia externa ou compartilhamento de rede")
-	profile := fs.String("perfil", "rapido", "rapido | completo | perfil por cenário (ransomware, vazamento, conta-comprometida, servidor-web, volateis; veja \"triagem perfis\")")
+	profile := fs.String("perfil", "rapido", "rapido | completo | perfil por cenário (ransomware, vazamento, conta-comprometida, servidor-web, volateis; veja \"pentefino perfis\")")
 	notes := fs.String("obs", "", "observações para a cadeia de custódia")
 	maxMB := fs.Int64("max-arquivo", 512, "tamanho máximo, em MB, de cada arquivo copiado ou com hash calculado")
 	timeout := fs.Duration("timeout", 2*time.Minute, "tempo limite padrão por artefato")
@@ -186,16 +186,16 @@ func cmdCollect(args []string) (err error) {
 	base := fs.String("base", "", "coleta de linha de base para comparação no relatório (pasta ou .zip)")
 	regras := fs.String("regras", "", "pasta com regras de achado da equipe (*.yaml), aplicadas no relatório; formato em docs/REGRAS.md")
 	falsoPos := registrarFalsoPositivo(fs, false) // sem consulta online: nada de rede na coleta além do pedido
-	chave := fs.String("chave", "", "chave privada (triagem chaves) para assinar o pacote ao final")
+	chave := fs.String("chave", "", "chave privada (pentefino chaves) para assinar o pacote ao final")
 	memoria := fs.String("memoria", "", "captura a RAM antes de tudo com ferramenta externa: caminho do AVML/WinPmem ou \"auto\" (procura ao lado do triagem)")
 	tsa := fs.String("tsa", "", "URL de carimbo do tempo RFC 3161 (\"padrao\" = "+tsaPadrao+"); requer internet")
 	defs := fs.String("definicoes", "", "pasta com definições de artefatos da equipe (*.yaml), somadas às embutidas")
 	maxTotal := fs.Int64("max-total", 0, "tamanho máximo, em MB, da coleta inteira (0 = sem limite); o corte fica no manifesto")
-	cifrar := fs.String("cifrar", "", "chave pública de cifragem da equipe (age1... ou arquivo, de \"triagem chaves -cifragem\"): o pacote sai cifrado (.zip.age) e as cópias em claro são apagadas")
+	cifrar := fs.String("cifrar", "", "chave pública de cifragem da equipe (age1... ou arquivo, de \"pentefino chaves -cifragem\"): o pacote sai cifrado (.zip.age) e as cópias em claro são apagadas")
 	enviar := fs.String("enviar", "", "ao final, envia o pacote: URL https pré-assinada para PUT (S3, MinIO, Azure Blob, GCS; use {arquivo} no caminho para mandar também hash e assinatura) ou pasta de rede")
 	enviarHTTP := fs.Bool("enviar-http", false, "aceita destino http://, sem TLS (só para laboratório)")
-	disparadoPor := fs.String("disparado-por", "", "quem disparou a coleta à distância (preenchido pelo \"triagem remoto\"); vai para a cadeia de custódia")
-	amostras := fs.String("amostras", "", "copia os arquivos apontados pelos achados de severidade alta ou crítica para um pacote à parte, cifrado com esta chave pública de cifragem (age1... ou arquivo, de \"triagem chaves -cifragem\")")
+	disparadoPor := fs.String("disparado-por", "", "quem disparou a coleta à distância (preenchido pelo \"pentefino remoto\"); vai para a cadeia de custódia")
+	amostras := fs.String("amostras", "", "copia os arquivos apontados pelos achados de severidade alta ou crítica para um pacote à parte, cifrado com esta chave pública de cifragem (age1... ou arquivo, de \"pentefino chaves -cifragem\")")
 	raiz := fs.String("raiz", "", "coleta de um disco montado nesta pasta (máquina desligada ou imagem), em vez da máquina atual; só os artefatos que são arquivos")
 	soDisco := fs.String("so", "", "com -raiz: sistema do disco (windows | linux); por padrão, é detectado")
 	hostDisco := fs.String("host", "", "com -raiz: nome da máquina de origem do disco, para o manifesto")
@@ -424,12 +424,12 @@ func cmdCollect(args []string) (err error) {
 		if err := os.RemoveAll(dir); err != nil {
 			return fmt.Errorf("apagando a pasta da coleta em claro: %w", err)
 		}
-		fmt.Fprintf(console, "pacote cifrado: %s\nsha256 do pacote cifrado: %s\nPara abrir: triagem decifrar -chave <chave privada> %s\n", cifrado, soma, filepath.Base(cifrado))
+		fmt.Fprintf(console, "pacote cifrado: %s\nsha256 do pacote cifrado: %s\nPara abrir: pentefino decifrar -chave <chave privada> %s\n", cifrado, soma, filepath.Base(cifrado))
 		alvo = cifrado
 	}
 	if *enviar != "" {
 		if err := enviarPacote(ctx, console, *enviar, alvo, envio.Opcoes{PermitirHTTP: *enviarHTTP}); err != nil {
-			return fmt.Errorf("%w\nO pacote continua em %s; repita com: triagem enviar <destino> %s", err, filepath.Dir(alvo), filepath.Base(alvo))
+			return fmt.Errorf("%w\nO pacote continua em %s; repita com: pentefino enviar <destino> %s", err, filepath.Dir(alvo), filepath.Base(alvo))
 		}
 	}
 	return nil
@@ -469,10 +469,10 @@ func cmdEnviar(args []string) error {
 		args = fs.Args()[1:]
 	}
 	if len(pos) != 2 {
-		return fmt.Errorf("uso: triagem enviar [-tentativas N] <URL pré-assinada ou pasta de rede> <pacote.zip ou pacote.zip.age>")
+		return fmt.Errorf("uso: pentefino enviar [-tentativas N] <URL pré-assinada ou pasta de rede> <pacote.zip ou pacote.zip.age>")
 	}
 	if info, err := os.Stat(pos[1]); err != nil || info.IsDir() {
-		return fmt.Errorf("%s não é um pacote (.zip ou .zip.age); uso: triagem enviar <destino> <pacote>", envio.SemSegredo(pos[1]))
+		return fmt.Errorf("%s não é um pacote (.zip ou .zip.age); uso: pentefino enviar <destino> <pacote>", envio.SemSegredo(pos[1]))
 	}
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
 	defer stop()
@@ -501,7 +501,7 @@ func cifrarPacote(zipPath string, rs []age.Recipient) (string, string, error) {
 // cmdDecifrar abre um pacote cifrado com a chave privada da equipe.
 func cmdDecifrar(args []string) error {
 	fs := flag.NewFlagSet("decifrar", flag.ExitOnError)
-	chave := fs.String("chave", "", "chave privada de cifragem (triagem chaves -cifragem) (obrigatório)")
+	chave := fs.String("chave", "", "chave privada de cifragem (pentefino chaves -cifragem) (obrigatório)")
 	saida := fs.String("saida", "", "pasta onde gravar o pacote decifrado (padrão: a do pacote cifrado)")
 	var pos []string
 	for len(args) > 0 {
@@ -513,7 +513,7 @@ func cmdDecifrar(args []string) error {
 		args = fs.Args()[1:]
 	}
 	if *chave == "" || len(pos) != 1 {
-		return fmt.Errorf("uso: triagem decifrar -chave %s [-saida pasta] <pacote.zip.age>", cifra.ArquivoPrivada)
+		return fmt.Errorf("uso: pentefino decifrar -chave %s [-saida pasta] <pacote.zip.age>", cifra.ArquivoPrivada)
 	}
 	origem := pos[0]
 	if !cifra.Cifrado(origem) {
@@ -567,7 +567,7 @@ func cmdDecifrar(args []string) error {
 			_ = os.WriteFile(destino+ext, b, 0o640)
 		}
 	}
-	fmt.Printf("Agora confira o conteúdo: triagem verificar %s\n", destino)
+	fmt.Printf("Agora confira o conteúdo: pentefino verificar %s\n", destino)
 	return nil
 }
 
@@ -623,7 +623,7 @@ func cmdAnalyze(args []string) error {
 	falsoPos := registrarFalsoPositivo(fs, true)
 	saida := fs.String("saida", "", "pasta do relatório (padrão: <coleta>_analise ao lado da coleta)")
 	fs.Usage = func() {
-		fmt.Fprintln(os.Stderr, "uso: triagem analisar [opções] <coleta.zip ou pasta>")
+		fmt.Fprintln(os.Stderr, "uso: pentefino analisar [opções] <coleta.zip ou pasta>")
 		fs.PrintDefaults()
 	}
 	// aceita opções antes ou depois do caminho
@@ -680,7 +680,7 @@ func cmdKeys(args []string) error {
 			return fmt.Errorf("chave pública gerada não pôde ser relida")
 		}
 		fmt.Printf("chave privada de cifragem: %s  (fica só com a equipe; sem ela o pacote não abre)\n", priv)
-		fmt.Printf("chave pública de cifragem: %s\n  %s\n  (vai com o coletor: triagem coletar -cifrar %s ...)\n", pub, textos[0], filepath.Base(pub))
+		fmt.Printf("chave pública de cifragem: %s\n  %s\n  (vai com o coletor: pentefino coletar -cifrar %s ...)\n", pub, textos[0], filepath.Base(pub))
 		return nil
 	}
 	priv, pub, err := assinatura.GerarChaves(*dir)
@@ -695,7 +695,7 @@ func cmdKeys(args []string) error {
 
 func cmdSign(args []string) error {
 	fs := flag.NewFlagSet("assinar", flag.ExitOnError)
-	chave := fs.String("chave", "", "chave privada gerada por \"triagem chaves\" (obrigatório)")
+	chave := fs.String("chave", "", "chave privada gerada por \"pentefino chaves\" (obrigatório)")
 	tsa := fs.String("tsa", "", "URL de carimbo do tempo RFC 3161 (\"padrao\" = "+tsaPadrao+")")
 	resp := fs.String("responsavel", "", "nome de quem assina")
 	var pos []string
@@ -708,7 +708,7 @@ func cmdSign(args []string) error {
 		args = fs.Args()[1:]
 	}
 	if *chave == "" || len(pos) != 1 {
-		return fmt.Errorf("uso: triagem assinar -chave triagem_chave_privada.pem [-tsa padrao] <pacote.zip>")
+		return fmt.Errorf("uso: pentefino assinar -chave pentefino_chave_privada.pem [-tsa padrao] <pacote.zip>")
 	}
 	priv, err := assinatura.LerPrivada(*chave)
 	if err != nil {
@@ -752,7 +752,7 @@ func cmdVerify(args []string) error {
 	pubKey := fs.String("chave-publica", "", "chave pública da equipe para confirmar quem assinou")
 	_ = fs.Parse(args)
 	if fs.NArg() != 1 {
-		return fmt.Errorf("uso: triagem verificar <pasta ou arquivo .zip>")
+		return fmt.Errorf("uso: pentefino verificar <pasta ou arquivo .zip>")
 	}
 	target := fs.Arg(0)
 	if info, err := os.Stat(target); err == nil && !info.IsDir() && cifra.Cifrado(target) {
@@ -767,7 +767,7 @@ func cmdVerify(args []string) error {
 				fmt.Println("pacote cifrado: HASH DIVERGENTE de", filepath.Base(target)+".sha256")
 			}
 		}
-		return fmt.Errorf("o pacote está cifrado: abra com \"triagem decifrar -chave <chave privada> %s\" e verifique o .zip resultante", filepath.Base(target))
+		return fmt.Errorf("o pacote está cifrado: abra com \"pentefino decifrar -chave <chave privada> %s\" e verifique o .zip resultante", filepath.Base(target))
 	}
 	if strings.HasSuffix(strings.ToLower(target), ".zip") {
 		if b, err := os.ReadFile(target + ".sha256"); err == nil {
@@ -814,7 +814,7 @@ func cmdVerify(args []string) error {
 			sigFalhou = true
 		}
 	}
-	// Arquivo avulso assinado com "triagem assinar" (por exemplo, o SHA256SUMS de
+	// Arquivo avulso assinado com "pentefino assinar" (por exemplo, o SHA256SUMS de
 	// uma release): não há manifesto para conferir, só a assinatura.
 	if info, err := os.Stat(target); err == nil && !info.IsDir() && !strings.HasSuffix(strings.ToLower(target), ".zip") {
 		if _, err := os.Stat(target + ".sig"); err == nil {
@@ -973,7 +973,7 @@ func cmdPerfis(args []string) error {
 		fmt.Println()
 	}
 	if !*md {
-		fmt.Println("Use: triagem coletar -perfil <id> ...   |   triagem listar -perfil <id> -so windows")
+		fmt.Println("Use: pentefino coletar -perfil <id> ...   |   pentefino listar -perfil <id> -so windows")
 	}
 	return nil
 }
@@ -990,7 +990,7 @@ func cmdDefinicoes(args []string) error {
 			return err
 		}
 		fmt.Printf("%d arquivo(s) exportado(s) para %s\n", n, *exportar)
-		fmt.Println("Edite cópias com nomes próprios e use: triagem coletar -definicoes <pasta> ...")
+		fmt.Println("Edite cópias com nomes próprios e use: pentefino coletar -definicoes <pasta> ...")
 		return nil
 	case *validar != "":
 		for _, goos := range []string{"linux", "windows"} {

@@ -25,8 +25,8 @@ import (
 const (
 	// Extensao é acrescentada ao nome do pacote cifrado.
 	Extensao         = ".age"
-	ArquivoPrivada   = "triagem_cifra_chave_privada.txt"
-	ArquivoPublica   = "triagem_cifra_chave_publica.txt"
+	ArquivoPrivada   = "pentefino_cifra_chave_privada.txt"
+	ArquivoPublica   = "pentefino_cifra_chave_publica.txt"
 	prefixoPublica   = "age1"
 	prefixoPrivada   = "AGE-SECRET-KEY-1"
 	cabecalhoCifrado = "age-encryption.org/v1"
@@ -55,10 +55,10 @@ func GerarChaves(dir string) (privada, publica string, err error) {
 		return f.Close()
 	}
 	quando := time.Now().UTC().Format(time.RFC3339)
-	if err := grava(privada, fmt.Sprintf("# triagem-forense: chave PRIVADA de cifragem, criada em %s\n# chave pública: %s\n%s\n", quando, id.Recipient(), id), 0o600); err != nil {
+	if err := grava(privada, fmt.Sprintf("# pentefino-forense: chave PRIVADA de cifragem, criada em %s\n# chave pública: %s\n%s\n", quando, id.Recipient(), id), 0o600); err != nil {
 		return "", "", err
 	}
-	if err := grava(publica, fmt.Sprintf("# triagem-forense: chave pública de cifragem, criada em %s\n%s\n", quando, id.Recipient()), 0o644); err != nil {
+	if err := grava(publica, fmt.Sprintf("# pentefino-forense: chave pública de cifragem, criada em %s\n%s\n", quando, id.Recipient()), 0o644); err != nil {
 		return "", "", err
 	}
 	return privada, publica, nil

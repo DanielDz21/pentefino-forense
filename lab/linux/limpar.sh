@@ -3,32 +3,32 @@
 set -u
 [ "$(id -u)" -ne 0 ] && { echo "Execute como root."; exit 1; }
 
-for f in /run/triagem-lab-l4.pid /run/triagem-lab-l5.pid; do
+for f in /run/pentefino-lab-l4.pid /run/pentefino-lab-l5.pid; do
   [ -f "$f" ] && kill "$(cat "$f")" 2>/dev/null; rm -f "$f"
 done
-rm -f /etc/cron.d/triagem-lab /etc/cron.d/triagem-lab-script /usr/local/bin/triagem-lab-atualiza.sh
-if [ -f /etc/systemd/system/triagem-lab.service ]; then
-  systemctl disable --now triagem-lab.service >/dev/null 2>&1
-  rm -f /etc/systemd/system/triagem-lab.service
+rm -f /etc/cron.d/pentefino-lab /etc/cron.d/pentefino-lab-script /usr/local/bin/pentefino-lab-atualiza.sh
+if [ -f /etc/systemd/system/pentefino-lab.service ]; then
+  systemctl disable --now pentefino-lab.service >/dev/null 2>&1
+  rm -f /etc/systemd/system/pentefino-lab.service
   systemctl daemon-reload
 fi
-if [ -f /root/.ssh/authorized_keys.triagem-lab.bak ]; then
-  mv /root/.ssh/authorized_keys.triagem-lab.bak /root/.ssh/authorized_keys
+if [ -f /root/.ssh/authorized_keys.pentefino-lab.bak ]; then
+  mv /root/.ssh/authorized_keys.pentefino-lab.bak /root/.ssh/authorized_keys
 elif [ -f /root/.ssh/authorized_keys ]; then
-  sed -i '/TRIAGEM-LAB/d' /root/.ssh/authorized_keys
+  sed -i '/PENTEFINO-LAB/d' /root/.ssh/authorized_keys
   [ -s /root/.ssh/authorized_keys ] || rm -f /root/.ssh/authorized_keys
 fi
-id labtriagem >/dev/null 2>&1 && userdel -r labtriagem 2>/dev/null
-rm -rf /tmp/.triagem-lab /dev/shm/triagem-lab-implante
-rm -f /var/tmp/triagem-lab-suid
-rm -f /var/www/html/triagem-lab.php
-if [ -f /var/www/html/.triagem-lab-criada ]; then
-  rm -f /var/www/html/.triagem-lab-criada
+id labpentefino >/dev/null 2>&1 && userdel -r labpentefino 2>/dev/null
+rm -rf /tmp/.pentefino-lab /dev/shm/pentefino-lab-implante
+rm -f /var/tmp/pentefino-lab-suid
+rm -f /var/www/html/pentefino-lab.php
+if [ -f /var/www/html/.pentefino-lab-criada ]; then
+  rm -f /var/www/html/.pentefino-lab-criada
   rmdir /var/www/html /var/www 2>/dev/null
 fi
 if command -v docker >/dev/null 2>&1; then
-  docker rm -f triagem-lab >/dev/null 2>&1
-  docker rmi triagem-lab:vazia >/dev/null 2>&1
+  docker rm -f pentefino-lab >/dev/null 2>&1
+  docker rmi pentefino-lab:vazia >/dev/null 2>&1
 fi
-command -v auditctl >/dev/null 2>&1 && auditctl -d always,exit -F arch=b64 -S execve -k triagem-lab >/dev/null 2>&1
+command -v auditctl >/dev/null 2>&1 && auditctl -d always,exit -F arch=b64 -S execve -k pentefino-lab >/dev/null 2>&1
 echo "Limpeza concluída. Os eventos de log (L9 e L12) permanecem no histórico de logs, como é esperado."

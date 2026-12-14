@@ -23,7 +23,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/DanielDz21/triagem-forense/internal/sigma"
+	"github.com/DanielDz21/pentefino-forense/internal/sigma"
 )
 
 func main() {

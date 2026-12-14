@@ -11,9 +11,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/DanielDz21/triagem-forense/internal/evidence"
-	"github.com/DanielDz21/triagem-forense/internal/reputacao"
-	"github.com/DanielDz21/triagem-forense/internal/sigma"
+	"github.com/DanielDz21/pentefino-forense/internal/evidence"
+	"github.com/DanielDz21/pentefino-forense/internal/reputacao"
+	"github.com/DanielDz21/pentefino-forense/internal/sigma"
 )
 
 // Opcoes da análise.
@@ -79,7 +79,7 @@ func Analisar(caminho string, op Opcoes, versao string) (*Resultado, error) {
 		return nil, err
 	}
 	defer c.Fechar()
-	r := &Resultado{Ferramenta: "triagem-forense " + versao, GeradoEm: time.Now().UTC(), Coleta: c.Manifest, Arquivo: filepath.Base(caminho)}
+	r := &Resultado{Ferramenta: "pentefino-forense " + versao, GeradoEm: time.Now().UTC(), Coleta: c.Manifest, Arquivo: filepath.Base(caminho)}
 	_ = json.Unmarshal(c.Ler("sistema/host.json"), &r.Host)
 
 	if v, err := evidence.Verify(caminho); err == nil {

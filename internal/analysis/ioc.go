@@ -138,7 +138,7 @@ func regrasYARA(c *Coleta, regras string) ([]Achado, error) {
 			return nil, fmt.Errorf("binário yara não encontrado no PATH (instale em https://virustotal.github.io/yara/)")
 		}
 	}
-	dir, err := os.MkdirTemp("", "triagem-yara-")
+	dir, err := os.MkdirTemp("", "pentefino-yara-")
 	if err != nil {
 		return nil, err
 	}

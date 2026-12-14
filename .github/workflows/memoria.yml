@@ -1,7 +1,7 @@
 name: Memória RAM
 
 # Captura a RAM de verdade com AVML (Linux) e WinPmem (Windows) através do
-# triagem coletar -memoria e confere a imagem com o Volatility 3.
+# pentefino coletar -memoria e confere a imagem com o Volatility 3.
 # Roda sob demanda, em PRs que mexem no coletor e semanalmente.
 on:
   workflow_dispatch:
@@ -28,7 +28,7 @@ jobs:
           python-version: "3.12"
       - name: Preparar AVML e Volatility 3
         run: |
-          go build -o triagem ./cmd/triagem
+          go build -o pentefino ./cmd/pentefino
           curl -fsSL -o avml "https://github.com/microsoft/avml/releases/download/${AVML_VERSAO}/avml"
           chmod +x avml
           sha256sum avml
@@ -36,7 +36,7 @@ jobs:
           free -h; df -h "$RUNNER_TEMP"
       - name: Coletar com captura de RAM
         run: |
-          sudo ./triagem coletar -caso RAM-${{ github.run_number }} -responsavel "GitHub Actions" \
+          sudo ./pentefino coletar -caso RAM-${{ github.run_number }} -responsavel "GitHub Actions" \
             -memoria ./avml -saida "$RUNNER_TEMP/saida" -sem-zip -analisar=false
           sudo chown -R "$(id -u):$(id -g)" "$RUNNER_TEMP/saida"
       - name: Conferir a imagem
@@ -50,7 +50,7 @@ jobs:
           vol -q -f "$img" banners.Banners | tee banners.txt
           grep -F "$(uname -r)" banners.txt
           python3 lab/procurar_na_ram.py "$img" "RAM-${{ github.run_number }}"
-          ./triagem verificar "$d"
+          ./pentefino verificar "$d"
           echo "## AVML ${AVML_VERSAO}: imagem LiME válida, banner do kernel $(uname -r) encontrado pelo Volatility 3" >> "$GITHUB_STEP_SUMMARY"
 
   windows-winpmem:
@@ -66,7 +66,7 @@ jobs:
       - name: Preparar WinPmem e Volatility 3
         shell: pwsh
         run: |
-          go build -o triagem.exe ./cmd/triagem
+          go build -o pentefino.exe ./cmd/pentefino
           Invoke-WebRequest -Uri "https://github.com/Velocidex/WinPmem/releases/download/$env:WINPMEM_VERSAO/$env:WINPMEM_ARQUIVO" -OutFile $env:WINPMEM_ARQUIVO
           Get-FileHash $env:WINPMEM_ARQUIVO -Algorithm SHA256 | Format-List
           & "./$env:WINPMEM_ARQUIVO" acquire --help 2>&1 | Out-String
@@ -76,7 +76,7 @@ jobs:
       - name: Coletar com captura de RAM
         shell: pwsh
         run: |
-          ./triagem.exe coletar -caso "RAM-${{ github.run_number }}" -responsavel "GitHub Actions" `
+          ./pentefino.exe coletar -caso "RAM-${{ github.run_number }}" -responsavel "GitHub Actions" `
             -memoria "./$env:WINPMEM_ARQUIVO" -saida "$env:RUNNER_TEMP\saida" -sem-zip -analisar=false
       - name: Conferir a imagem
         shell: pwsh
@@ -91,11 +91,11 @@ jobs:
           # na memória do processo de coleta (linha de comando do triagem).
           python lab/procurar_na_ram.py $img "RAM-${{ github.run_number }}"
           if ($LASTEXITCODE -ne 0) { throw 'o identificador do caso não está na imagem' }
-          ./triagem.exe verificar $d.FullName
+          ./pentefino.exe verificar $d.FullName
           # O Volatility 3 nem sempre acha a tabela de páginas do kernel em VMs
           # Hyper-V com VBS (caso dos runners do GitHub): registrado, sem reprovar.
           $ErrorActionPreference = 'Continue'
           vol -q -f $img windows.pslist 2>&1 | Tee-Object pslist.txt
           $global:LASTEXITCODE = 0
-          $vol = if (Select-String -Path pslist.txt -Pattern 'triagem.exe' -Quiet) { 'Volatility 3 listou os processos, incluindo o triagem.exe' } else { 'Volatility 3 não montou a camada do kernel nesta VM (ver log)' }
+          $vol = if (Select-String -Path pslist.txt -Pattern 'pentefino.exe' -Quiet) { 'Volatility 3 listou os processos, incluindo o pentefino.exe' } else { 'Volatility 3 não montou a camada do kernel nesta VM (ver log)' }
           "## WinPmem $env:WINPMEM_VERSAO`: imagem de $([math]::Round($e.tamanho_bytes/1GB,1)) GB com o identificador do caso na memória. $vol" >> $env:GITHUB_STEP_SUMMARY

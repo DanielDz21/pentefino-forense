@@ -21,7 +21,7 @@ Na raiz do repositório:
 ```sh
 D=docs/exemplos/demonstracao
 mkdir -p $D/out /tmp/demo/src/repo/docs
-CGO_ENABLED=0 go build -o /tmp/demo/src/triagem ./cmd/triagem
+CGO_ENABLED=0 go build -o /tmp/demo/src/pentefino ./cmd/pentefino
 cp -r lab /tmp/demo/src/repo/ && cp -r docs/exemplos /tmp/demo/src/repo/docs/
 cp $D/rodar.sh /tmp/demo/src/
 docker run --rm --hostname srv-web01 -v /tmp/demo/src:/src:ro -v "$PWD/$D/out":/out ubuntu:24.04 bash /src/rodar.sh

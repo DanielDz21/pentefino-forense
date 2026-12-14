@@ -9,9 +9,9 @@ horario_utc,fonte,tipo,descricao,arquivo,destaque
 2024-03-31T00:06:27Z,arquivos,arquivo coletado modificado,/etc/cron.weekly/.placeholder,arquivos/etc/cron.weekly/.placeholder,false
 2024-03-31T00:06:27Z,arquivos,arquivo coletado modificado,/etc/cron.monthly/.placeholder,arquivos/etc/cron.monthly/.placeholder,false
 2024-03-31T08:41:03Z,arquivos,arquivo coletado modificado,/etc/bash.bashrc,arquivos/etc/bash.bashrc,false
-2024-03-31T08:41:03Z,arquivos,arquivo coletado modificado,/home/labtriagem/.bashrc,arquivos/home/labtriagem/.bashrc,false
+2024-03-31T08:41:03Z,arquivos,arquivo coletado modificado,/home/labpentefino/.bashrc,arquivos/home/labpentefino/.bashrc,false
 2024-03-31T08:41:03Z,arquivos,arquivo coletado modificado,/home/ubuntu/.bashrc,arquivos/home/ubuntu/.bashrc,false
-2024-03-31T08:41:03Z,arquivos,arquivo coletado modificado,/home/labtriagem/.profile,arquivos/home/labtriagem/.profile,false
+2024-03-31T08:41:03Z,arquivos,arquivo coletado modificado,/home/labpentefino/.profile,arquivos/home/labpentefino/.profile,false
 2024-03-31T08:41:03Z,arquivos,arquivo coletado modificado,/home/ubuntu/.profile,arquivos/home/ubuntu/.profile,false
 2024-04-08T14:38:40Z,arquivos,arquivo coletado modificado,/etc/cron.d/e2scrub_all,arquivos/etc/cron.d/e2scrub_all,false
 2024-04-22T13:04:27Z,arquivos,arquivo coletado modificado,/etc/profile,arquivos/etc/profile,false
@@ -23,23 +23,23 @@ horario_utc,fonte,tipo,descricao,arquivo,destaque
 2026-10-15T15:58:12Z,arquivos,arquivo coletado modificado,/etc/systemd/system/dbus-org.freedesktop.timesync1.service,arquivos/etc/systemd/system/dbus-org.freedesktop.timesync1.service,false
 2026-11-20T14:03:06Z,arquivos,arquivo coletado modificado,/var/log/wtmp,arquivos/var/log/wtmp,false
 2026-11-20T14:03:06Z,arquivos,arquivo coletado modificado,/var/log/btmp,arquivos/var/log/btmp,false
-2026-12-11T18:40:01Z,navegador,página visitada,https://www.example.org/ Exemplo (Firefox de labtriagem),arquivos/home/labtriagem/.mozilla/firefox/triagem-lab.default/places.sqlite,false
-2026-12-11T18:49:27Z,processos,início de processo,bash (PID 1) bash /src/rodar.sh,processos/processos_proc.csv,false
-2026-12-11T18:49:28Z,arquivos,arquivo coletado modificado,/etc/hosts,arquivos/etc/hosts,false
-2026-12-11T18:49:28Z,arquivos,arquivo coletado modificado,/etc/resolv.conf,arquivos/etc/resolv.conf,false
-2026-12-11T18:49:31Z,navegador,página visitada,https://triagem-lab.example.com/baixar TRIAGEM-LAB baixar ferramenta (Firefox de labtriagem),arquivos/home/labtriagem/.mozilla/firefox/triagem-lab.default/places.sqlite,false
-2026-12-11T18:49:58Z,arquivos,arquivo coletado modificado,/etc/cron.d/triagem-lab,arquivos/etc/cron.d/triagem-lab,false
-2026-12-11T18:49:58Z,arquivos,arquivo coletado modificado,/root/.ssh/authorized_keys,arquivos/root/.ssh/authorized_keys,false
-2026-12-11T18:49:59Z,processos,início de processo,python3 (PID 2631) python3 -m http.server 4444 --bind 127.0.0.1,processos/processos_proc.csv,false
-2026-12-11T18:50:00Z,processos,início de processo,triagem (PID 2713) triagem coletar -caso INC-2027-001 -responsavel Ana Souza -obs Alerta do monitoramento: conexao de saida suspeita -perfil completo -saida coletas -base coletas/srv-web01_BASE-2027_20261211T184958Z.zip -chave chaves/assinatura/triagem_chave_privada.pem -regras repo/docs/exemplos/regras -amostras chaves/cifragem/triagem_cifra_chave_publica.txt,processos/processos_proc.csv,false
-2026-12-11T18:50:00Z,pastas temporárias,arquivo modificado,/tmp/.triagem-lab/payload.sh,arquivos/temporarios.csv,false
-2026-12-11T18:50:00Z,pastas temporárias,arquivo modificado,/var/tmp/triagem-lab-suid,arquivos/temporarios.csv,false
-2026-12-11T18:50:00Z,arquivos,arquivo coletado modificado,/etc/passwd,arquivos/etc/passwd,false
-2026-12-11T18:50:00Z,arquivos,arquivo coletado modificado,/etc/group,arquivos/etc/group,false
-2026-12-11T18:50:01Z,achado,achado crítica,Script chamado pelo cron contém comando suspeito: /usr/local/bin/triagem-lab-atualiza.sh,persistencia/cron_alvos.jsonl,true
-2026-12-11T18:50:01Z,navegador,página visitada,https://triagem-lab.example.com/ferramenta-lab.exe ferramenta-lab.exe (Firefox de labtriagem),arquivos/home/labtriagem/.mozilla/firefox/triagem-lab.default/places.sqlite,false
-2026-12-11T18:50:01Z,navegador,download,"https://triagem-lab.example.com/ferramenta-lab.exe -> /home/labtriagem/Downloads/ferramenta-lab.sh (Firefox de labtriagem, concluído)",arquivos/home/labtriagem/.mozilla/firefox/triagem-lab.default/places.sqlite,false
-2026-12-11T18:50:01Z,arquivos,arquivo coletado modificado,/home/labtriagem/.mozilla/firefox/triagem-lab.default/places.sqlite,arquivos/home/labtriagem/.mozilla/firefox/triagem-lab.default/places.sqlite,false
-2026-12-11T18:50:01Z,arquivos,arquivo coletado modificado,/home/labtriagem/.mozilla/firefox/triagem-lab.default/places.sqlite-wal,arquivos/home/labtriagem/.mozilla/firefox/triagem-lab.default/places.sqlite-wal,false
-2026-12-11T18:50:01Z,arquivos,arquivo coletado modificado,/etc/cron.d/triagem-lab-script,arquivos/etc/cron.d/triagem-lab-script,false
-2026-12-11T18:50:01Z,triagem-forense,início da coleta,caso INC-2027-001 por Ana Souza,manifesto.json,false
+2026-12-14T14:04:13Z,navegador,página visitada,https://www.example.org/ Exemplo (Firefox de labpentefino),arquivos/home/labpentefino/.mozilla/firefox/pentefino-lab.default/places.sqlite,false
+2026-12-14T14:13:34Z,processos,início de processo,bash (PID 1) bash /src/rodar.sh,processos/processos_proc.csv,false
+2026-12-14T14:13:34Z,arquivos,arquivo coletado modificado,/etc/hosts,arquivos/etc/hosts,false
+2026-12-14T14:13:34Z,arquivos,arquivo coletado modificado,/etc/resolv.conf,arquivos/etc/resolv.conf,false
+2026-12-14T14:13:43Z,navegador,página visitada,https://pentefino-lab.example.com/baixar PENTEFINO-LAB baixar ferramenta (Firefox de labpentefino),arquivos/home/labpentefino/.mozilla/firefox/pentefino-lab.default/places.sqlite,false
+2026-12-14T14:14:11Z,arquivos,arquivo coletado modificado,/etc/cron.d/pentefino-lab,arquivos/etc/cron.d/pentefino-lab,false
+2026-12-14T14:14:11Z,arquivos,arquivo coletado modificado,/root/.ssh/authorized_keys,arquivos/root/.ssh/authorized_keys,false
+2026-12-14T14:14:12Z,processos,início de processo,python3 (PID 2635) python3 -m http.server 4444 --bind 127.0.0.1,processos/processos_proc.csv,false
+2026-12-14T14:14:12Z,processos,início de processo,pentefino (PID 2721) pentefino coletar -caso INC-2027-001 -responsavel Ana Souza -obs Alerta do monitoramento: conexao de saida suspeita -perfil completo -saida coletas -base coletas/srv-web01_BASE-2027_20261214T141410Z.zip -chave chaves/assinatura/pentefino_chave_privada.pem -regras repo/docs/exemplos/regras -amostras chaves/cifragem/pentefino_cifra_chave_publica.txt,processos/processos_proc.csv,false
+2026-12-14T14:14:13Z,pastas temporárias,arquivo modificado,/tmp/.pentefino-lab/payload.sh,arquivos/temporarios.csv,false
+2026-12-14T14:14:13Z,pastas temporárias,arquivo modificado,/var/tmp/pentefino-lab-suid,arquivos/temporarios.csv,false
+2026-12-14T14:14:13Z,achado,achado crítica,Script chamado pelo cron contém comando suspeito: /usr/local/bin/pentefino-lab-atualiza.sh,persistencia/cron_alvos.jsonl,true
+2026-12-14T14:14:13Z,arquivos,arquivo coletado modificado,/etc/passwd,arquivos/etc/passwd,false
+2026-12-14T14:14:13Z,arquivos,arquivo coletado modificado,/etc/group,arquivos/etc/group,false
+2026-12-14T14:14:13Z,navegador,página visitada,https://pentefino-lab.example.com/ferramenta-lab.exe ferramenta-lab.exe (Firefox de labpentefino),arquivos/home/labpentefino/.mozilla/firefox/pentefino-lab.default/places.sqlite,false
+2026-12-14T14:14:13Z,navegador,download,"https://pentefino-lab.example.com/ferramenta-lab.exe -> /home/labpentefino/Downloads/ferramenta-lab.sh (Firefox de labpentefino, concluído)",arquivos/home/labpentefino/.mozilla/firefox/pentefino-lab.default/places.sqlite,false
+2026-12-14T14:14:13Z,arquivos,arquivo coletado modificado,/home/labpentefino/.mozilla/firefox/pentefino-lab.default/places.sqlite,arquivos/home/labpentefino/.mozilla/firefox/pentefino-lab.default/places.sqlite,false
+2026-12-14T14:14:13Z,arquivos,arquivo coletado modificado,/home/labpentefino/.mozilla/firefox/pentefino-lab.default/places.sqlite-wal,arquivos/home/labpentefino/.mozilla/firefox/pentefino-lab.default/places.sqlite-wal,false
+2026-12-14T14:14:13Z,arquivos,arquivo coletado modificado,/etc/cron.d/pentefino-lab-script,arquivos/etc/cron.d/pentefino-lab-script,false
+2026-12-14T14:14:13Z,pentefino-forense,início da coleta,caso INC-2027-001 por Ana Souza,manifesto.json,false

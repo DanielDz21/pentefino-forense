@@ -8,10 +8,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/DanielDz21/triagem-forense/internal/artefatos/jumplist"
-	"github.com/DanielDz21/triagem-forense/internal/artefatos/lnk"
-	"github.com/DanielDz21/triagem-forense/internal/artefatos/mft"
-	"github.com/DanielDz21/triagem-forense/internal/artefatos/usn"
+	"github.com/DanielDz21/pentefino-forense/internal/artefatos/jumplist"
+	"github.com/DanielDz21/pentefino-forense/internal/artefatos/lnk"
+	"github.com/DanielDz21/pentefino-forense/internal/artefatos/mft"
+	"github.com/DanielDz21/pentefino-forense/internal/artefatos/usn"
 )
 
 // ArquivoRecente é um arquivo ou pasta que o usuário abriu, segundo os

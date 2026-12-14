@@ -1,6 +1,6 @@
 # Análise automática: como funciona
 
-`triagem analisar` (e o próprio `coletar`, ao final) lê uma coleta e gera, numa pasta `<coleta>_analise/` **fora** do pacote de evidência:
+`pentefino analisar` (e o próprio `coletar`, ao final) lê uma coleta e gera, numa pasta `<coleta>_analise/` **fora** do pacote de evidência:
 
 | Arquivo | Conteúdo |
 |---|---|
@@ -19,7 +19,7 @@
 | `comunicado_anpd_rascunho.md` / `.html` | Rascunho da comunicação de incidente à ANPD |
 
 ```bash
-triagem analisar [-base BASE.zip] [-ioc iocs.txt] [-yara regras.yar] [-sigma pasta] [-sem-sigma] [-saida pasta] COLETA.zip
+pentefino analisar [-base BASE.zip] [-ioc iocs.txt] [-yara regras.yar] [-sigma pasta] [-sem-sigma] [-saida pasta] COLETA.zip
 ```
 
 ## Leitores próprios
@@ -42,7 +42,7 @@ A análise não depende do Windows nem de ferramentas externas: os artefatos bin
 | `audit.log` (Linux) | Eventos agrupados pelo serial; linha de comando do `EXECVE` (argumentos em hexadecimal e partidos), autenticações e mudanças de conta | `ausearch` (no laboratório) |
 | `docker inspect` (Linux) | Imagem, comando, estado, montagens e privilégios de cada contêiner | |
 
-Hives lidos com o sistema ligado costumam estar "sujos" (com alterações ainda nos arquivos `.LOG1` e `.LOG2`). A ferramenta aplica esses logs antes de ler, como o Windows faria; sem isso, entradas recentes se perdem. As conferências com as ferramentas de Eric Zimmerman rodam a cada alteração no workflow [`conferencia.yml`](../.github/workflows/conferencia.yml), e o comando `triagem interpretar <arquivo>` expõe esses leitores para uso avulso (saída em JSON, um objeto por linha).
+Hives lidos com o sistema ligado costumam estar "sujos" (com alterações ainda nos arquivos `.LOG1` e `.LOG2`). A ferramenta aplica esses logs antes de ler, como o Windows faria; sem isso, entradas recentes se perdem. As conferências com as ferramentas de Eric Zimmerman rodam a cada alteração no workflow [`conferencia.yml`](../.github/workflows/conferencia.yml), e o comando `pentefino interpretar <arquivo>` expõe esses leitores para uso avulso (saída em JSON, um objeto por linha).
 
 ## Regras Sigma
 

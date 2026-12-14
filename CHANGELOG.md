@@ -6,6 +6,9 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 Fase 4 do plano: interoperabilidade e lançamento.
 
+### Alterado
+- **A ferramenta passa a se chamar Pente-fino Forense.** O comando é `pentefino` (antes `triagem`) e o repositório, `pentefino-forense`. Mudam junto: os binários das releases (`pentefino_linux_amd64`, `pentefino_windows_amd64.exe` e os de ARM), os nomes padrão dos arquivos de chave (`pentefino_chave_privada.pem`, `pentefino_cifra_chave_publica.txt`), a variável `PENTEFINO_SENHA` do `remoto` (antes `TRIAGEM_SENHA`), o campo `ferramenta` do manifesto, os tipos da exportação (`pentefino:alerta`, `dataset` `pentefino.*`) e o objeto `pentefino` do aviso da central. Pacotes coletados por versões anteriores continuam sendo verificados e analisados. As marcas dos cenários do laboratório também mudam (`pentefino-lab`, usuário `labpentefino`). As entradas antigas deste histórico mantêm o nome da época.
+
 ### Adicionado
 - **Manual completo** em docs/MANUAL.md: a ferramenta inteira num documento só, com as telas, os relatórios e os registros de uma execução real de ponta a ponta. O roteiro da execução, a saída de cada comando e os arquivos gerados estão em docs/exemplos/demonstracao.
 

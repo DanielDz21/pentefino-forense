@@ -27,10 +27,10 @@ func aspas(s string) string { return "'" + strings.ReplaceAll(s, "'", `'\''`) + 
 type posix struct{}
 
 func (posix) so() string          { return "linux" }
-func (posix) nomeBinario() string { return "triagem" }
+func (posix) nomeBinario() string { return "pentefino" }
 func (posix) criarPasta() string {
 	// /var/tmp costuma aceitar execução mesmo quando /tmp é montado com noexec
-	return `umask 077; d=$(mktemp -d /var/tmp/.triagem-XXXXXXXX 2>/dev/null || mktemp -d /tmp/.triagem-XXXXXXXX) && echo "$d"`
+	return `umask 077; d=$(mktemp -d /var/tmp/.pentefino-XXXXXXXX 2>/dev/null || mktemp -d /tmp/.pentefino-XXXXXXXX) && echo "$d"`
 }
 func (posix) gravar(c string) string {
 	return "umask 077; cat > " + aspas(c) + " && chmod 700 " + aspas(c)
@@ -74,9 +74,9 @@ func ps(script string) string {
 func aspasPS(s string) string { return "'" + strings.ReplaceAll(s, "'", "''") + "'" }
 
 func (windows) so() string          { return "windows" }
-func (windows) nomeBinario() string { return "triagem.exe" }
+func (windows) nomeBinario() string { return "pentefino.exe" }
 func (windows) criarPasta() string {
-	return ps(`$d=Join-Path $env:SystemRoot ('Temp\triagem-'+[guid]::NewGuid().ToString('N'));New-Item -ItemType Directory -Path $d|Out-Null;[Console]::Out.Write($d)`)
+	return ps(`$d=Join-Path $env:SystemRoot ('Temp\pentefino-'+[guid]::NewGuid().ToString('N'));New-Item -ItemType Directory -Path $d|Out-Null;[Console]::Out.Write($d)`)
 }
 func (windows) gravar(c string) string {
 	return ps(fmt.Sprintf(`$i=[Console]::OpenStandardInput();$o=[IO.File]::Create(%s);$i.CopyTo($o);$o.Close()`, aspasPS(c)))
