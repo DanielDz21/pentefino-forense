@@ -68,11 +68,16 @@ type Manifest struct {
 	ProfileDescription string   `json:"perfil_descricao,omitempty"`
 	ProfileQuestions   []string `json:"perfil_perguntas,omitempty"`
 	// DisparadoPor identifica quem iniciou a coleta à distância (triagem remoto).
-	DisparadoPor string    `json:"disparado_por,omitempty"`
-	LocalTZ      string    `json:"fuso_local"`
-	Started      time.Time `json:"inicio_utc"`
-	Finished     time.Time `json:"fim_utc"`
-	Entries      []Entry   `json:"artefatos"`
+	DisparadoPor string `json:"disparado_por,omitempty"`
+	// DiscoMontado é a pasta onde o disco coletado estava montado (coletar
+	// -raiz): a coleta não é da máquina que rodou a ferramenta, registrada em
+	// MaquinaDaColeta.
+	DiscoMontado    string    `json:"disco_montado,omitempty"`
+	MaquinaDaColeta string    `json:"maquina_da_coleta,omitempty"`
+	LocalTZ         string    `json:"fuso_local"`
+	Started         time.Time `json:"inicio_utc"`
+	Finished        time.Time `json:"fim_utc"`
+	Entries         []Entry   `json:"artefatos"`
 	// Definicoes lista os arquivos de definição de artefatos usados, com hash,
 	// para que outro examinador saiba exatamente o que foi mandado coletar.
 	Definicoes []DefinitionSource `json:"definicoes,omitempty"`

@@ -78,6 +78,7 @@ Ferramentas consagradas como KAPE, Velociraptor, CyLR e UAC são excelentes para
 | 📤 **Envio do pacote** | Com `-enviar`, o pacote vai para uma URL pré-assinada (S3, MinIO, Azure Blob, GCS) ou para uma pasta de rede. Repete a tentativa quando a rede cai e confere o que chegou ao destino; a assinatura da URL nunca aparece em tela, log ou recibo. |
 | 🔄 **Exportação** | `triagem exportar` leva a linha do tempo e os achados para o Timesketch, o Elastic/OpenSearch/Wazuh (ECS 8.11), o formato `l2tcsv` do log2timeline e o bodyfile do `mactime`. A CI importa de verdade em cada um. Ver [docs/EXPORTACAO.md](docs/EXPORTACAO.md). |
 | 🧭 **História do incidente** | O relatório conta o que os indícios sugerem que aconteceu, em ordem e por etapa do ataque, diz o que a narrativa não consegue responder e lista o que fazer agora e o que não fazer. Quem não é da área entende; quem é chega aos achados de origem. |
+| 💽 **Disco montado e amostras** | `-raiz` coleta de um disco de máquina desligada ou de uma imagem montada, inclusive disco de Windows lido num Linux. `-amostras` leva os arquivos suspeitos num pacote à parte, sempre cifrado, para análise de malware. Ver [docs/DISCO_E_AMOSTRAS.md](docs/DISCO_E_AMOSTRAS.md). |
 | 🧩 **Regras da equipe** | Além das regras próprias, do Sigma, de IOC e de YARA, a equipe escreve detecções em YAML sobre qualquer arquivo de texto, CSV ou JSONL do pacote, valida e testa contra uma coleta antes de usar. Ver [docs/REGRAS.md](docs/REGRAS.md). |
 | 📄 **Relatório técnico em PDF** | Além do relatório HTML, a análise grava `relatorio_tecnico.pdf`, organizado pelas fases do NIST SP 800-86 (coleta, exame, análise e relato), com o SHA-256 de cada artefato em anexo: é o documento para anexar a laudo, chamado ou registro do incidente. |
 | 🧾 **Release verificável** | Build reproduzível (o mesmo commit gera os mesmos binários, byte a byte), SBOM CycloneDX e `SHA256SUMS` assinado em cada release com a [chave de release](docs/chave_release_publica.pem) (impressão digital `76cd:1928:36db:7c0a:71aa:463c:9043:9cf2`). Ver [docs/RELEASE.md](docs/RELEASE.md). |
@@ -209,6 +210,8 @@ erro: RESULTADO: 2 divergência(s) encontrada(s)
 | `-tsa` | | URL de carimbo do tempo RFC 3161 (`padrao` = DigiCert). Requer internet |
 | `-definicoes` | | Pasta com definições de artefatos da equipe (`*.yaml`), somadas às embutidas. Veja [docs/DEFINICOES.md](docs/DEFINICOES.md) |
 | `-max-total` | `0` (sem limite) | Tamanho máximo, em MB, da coleta inteira. Atingido o limite, o restante é ignorado e o corte fica no manifesto |
+| `-raiz` | desligado | Coleta de um disco montado nesta pasta, em vez da máquina atual (`-so`, `-host`). Ver docs/DISCO_E_AMOSTRAS.md |
+| `-amostras` | desligado | Chave pública de cifragem: copia os arquivos apontados pelos achados altos e críticos para `<coleta>_amostras.zip.age` |
 | `-cifrar` | desligado | Chave pública de cifragem da equipe (`age1...` ou arquivo). O pacote sai como `.zip.age`, as cópias em claro são apagadas e o relatório só é gerado se `-analisar` for pedido |
 | `-enviar` | desligado | Destino do pacote ao final: URL `https` pré-assinada para PUT ou pasta de rede. Com `{arquivo}` no caminho, manda também hash, assinatura e carimbo |
 | `-silencioso` | desligado | Não escreve no console, para disparo por GPO, Intune ou agendador. O progresso fica em `coleta.log` |

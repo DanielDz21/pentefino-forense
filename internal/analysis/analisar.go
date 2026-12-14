@@ -140,6 +140,9 @@ func Analisar(caminho string, op Opcoes, versao string) (*Resultado, error) {
 			r.Avisos = append(r.Avisos, fmt.Sprintf("Artefato %s com status %s: %s", e.ArtifactID, e.Status, resumir(e.Error, 160)))
 		}
 	}
+	if c.Manifest.DiscoMontado != "" {
+		r.Avisos = append(r.Avisos, "Coleta de disco montado ("+c.Manifest.DiscoMontado+", lido na máquina "+c.Manifest.MaquinaDaColeta+"): não há processos, conexões, sessões nem saída de comandos. A ausência de achados sobre o que estava em execução não significa nada.")
+	}
 	if !c.Manifest.Privileged {
 		r.Avisos = append(r.Avisos, "A coleta foi feita sem privilégio administrativo; vários artefatos não foram coletados.")
 	}

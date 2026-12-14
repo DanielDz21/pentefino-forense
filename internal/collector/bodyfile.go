@@ -29,15 +29,18 @@ type metaArquivo struct {
 func bodyfile(raizes []string, profundidade int) FuncCollector {
 	return func(ctx context.Context, env Env, w io.Writer) error {
 		bw := bufio.NewWriterSize(w, 1<<16)
-		var expandidas []string
-		for _, r := range raizes {
-			m, _ := filepath.Glob(expandEnv(r))
-			expandidas = append(expandidas, m...)
-		}
+		expandidas, origens := env.Globs(raizes)
 		vistos := map[string]bool{}
-		for _, raiz := range expandidas {
+		for i, raiz := range expandidas {
 			// /bin, /sbin e /lib costumam ser atalhos para /usr: lista o destino uma vez só.
-			real, err := filepath.EvalSymlinks(raiz)
+			// No disco montado o caminho já vem resolvido dentro dele; seguir os links
+			// pelo sistema levaria à máquina do analista.
+			real, err := raiz, error(nil)
+			origem := origens[i]
+			if !env.EmDisco() {
+				real, err = filepath.EvalSymlinks(raiz)
+				origem = real
+			}
 			if err != nil || vistos[real] {
 				continue
 			}
@@ -64,7 +67,7 @@ func bodyfile(raizes []string, profundidade int) FuncCollector {
 					return nil
 				}
 				m := metaDe(p, info)
-				nome := strings.NewReplacer("|", "%7C", "\n", "%0A", "\r", "%0D").Replace(p)
+				nome := strings.NewReplacer("|", "%7C", "\n", "%0A", "\r", "%0D").Replace(env.mostrar(real, origem, p))
 				if info.Mode()&fs.ModeSymlink != 0 {
 					if alvo, err := os.Readlink(p); err == nil {
 						nome += " -> " + strings.NewReplacer("|", "%7C", "\n", "%0A", "\r", "%0D").Replace(alvo)

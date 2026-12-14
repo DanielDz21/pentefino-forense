@@ -185,6 +185,10 @@ func cmdCollect(args []string) (err error) {
 	enviar := fs.String("enviar", "", "ao final, envia o pacote: URL https pré-assinada para PUT (S3, MinIO, Azure Blob, GCS; use {arquivo} no caminho para mandar também hash e assinatura) ou pasta de rede")
 	enviarHTTP := fs.Bool("enviar-http", false, "aceita destino http://, sem TLS (só para laboratório)")
 	disparadoPor := fs.String("disparado-por", "", "quem disparou a coleta à distância (preenchido pelo \"triagem remoto\"); vai para a cadeia de custódia")
+	amostras := fs.String("amostras", "", "copia os arquivos apontados pelos achados de severidade alta ou crítica para um pacote à parte, cifrado com esta chave pública de cifragem (age1... ou arquivo, de \"triagem chaves -cifragem\")")
+	raiz := fs.String("raiz", "", "coleta de um disco montado nesta pasta (máquina desligada ou imagem), em vez da máquina atual; só os artefatos que são arquivos")
+	soDisco := fs.String("so", "", "com -raiz: sistema do disco (windows | linux); por padrão, é detectado")
+	hostDisco := fs.String("host", "", "com -raiz: nome da máquina de origem do disco, para o manifesto")
 	silencioso := fs.Bool("silencioso", false, "não escreve no console (para disparo por GPO, Intune ou agendador); o progresso fica em coleta.log")
 	_ = fs.Parse(args)
 	var priv ed25519.PrivateKey
@@ -214,6 +218,16 @@ func cmdCollect(args []string) (err error) {
 		}
 	}
 
+	var chavesAmostras []age.Recipient
+	if *amostras != "" {
+		if !*analisar {
+			return fmt.Errorf("-amostras depende da análise: os arquivos a copiar são os que os achados apontam")
+		}
+		if chavesAmostras, _, err = cifra.Destinatarios(*amostras); err != nil {
+			return fmt.Errorf("-amostras: %w", err)
+		}
+	}
+
 	if strings.TrimSpace(*caseID) == "" || strings.TrimSpace(*examiner) == "" {
 		return fmt.Errorf("-caso e -responsavel são obrigatórios (registro de cadeia de custódia)")
 	}
@@ -221,7 +235,41 @@ func cmdCollect(args []string) (err error) {
 	if err != nil {
 		return err
 	}
-	arts, fontes, err := collector.Carregar(runtime.GOOS, *defs)
+	// Disco montado: o sistema e o nome são os do disco, não os desta máquina.
+	sistema := runtime.GOOS
+	host, _ := os.Hostname()
+	maquinaDaColeta := ""
+	if *raiz != "" {
+		if *memoria != "" {
+			return fmt.Errorf("-memoria não combina com -raiz: um disco montado não tem memória a capturar")
+		}
+		abs, err := filepath.Abs(*raiz)
+		if err != nil {
+			return err
+		}
+		if st, err := os.Stat(abs); err != nil || !st.IsDir() {
+			return fmt.Errorf("-raiz: %s não é uma pasta acessível", abs)
+		}
+		*raiz = abs
+		if sistema = *soDisco; sistema == "" {
+			if sistema, err = collector.DetectarSistemaDoDisco(abs); err != nil {
+				return err
+			}
+		} else if sistema != "windows" && sistema != "linux" {
+			return fmt.Errorf("-so: use windows ou linux")
+		}
+		maquinaDaColeta = host
+		host = *hostDisco
+		if host == "" && sistema == "linux" {
+			host = collector.HostDoDisco(abs)
+		}
+		if host == "" {
+			host = "disco-montado"
+		}
+	} else if *soDisco != "" || *hostDisco != "" {
+		return fmt.Errorf("-so e -host só valem com -raiz")
+	}
+	arts, fontes, err := collector.Carregar(sistema, *defs)
 	if err != nil {
 		return fmt.Errorf("definições de artefatos: %w", err)
 	}
@@ -235,7 +283,6 @@ func cmdCollect(args []string) (err error) {
 	}
 
 	start := time.Now().UTC()
-	host, _ := os.Hostname()
 	dirName := fmt.Sprintf("%s_%s_%s", safe(host), safe(*caseID), start.Format("20060102T150405Z"))
 	dir := filepath.Join(*out, dirName)
 	if err := os.MkdirAll(dir, 0o750); err != nil {
@@ -267,7 +314,7 @@ func cmdCollect(args []string) (err error) {
 	m := &evidence.Manifest{
 		Tool: toolName, Version: version, ToolSHA256: toolSum,
 		CaseID: *caseID, Examiner: *examiner, Notes: *notes,
-		Hostname: host, OS: runtime.GOOS, Arch: runtime.GOARCH,
+		Hostname: host, OS: sistema, Arch: runtime.GOARCH, DiscoMontado: *raiz, MaquinaDaColeta: maquinaDaColeta,
 		RunAsUser: runAs, Privileged: isPrivileged(), Profile: nomePerfil(prof, cenario),
 		LocalTZ: zone, Started: start, Definicoes: fontes, DisparadoPor: *disparadoPor,
 	}
@@ -276,7 +323,11 @@ func cmdCollect(args []string) (err error) {
 	if cenario != nil {
 		m.ProfileDescription, m.ProfileQuestions = cenario.Descricao, cenario.Perguntas
 	}
-	lg.Printf("host %s (%s/%s) | perfil %s | privilegiado: %v", host, runtime.GOOS, runtime.GOARCH, m.Profile, m.Privileged)
+	lg.Printf("host %s (%s/%s) | perfil %s | privilegiado: %v", host, sistema, runtime.GOARCH, m.Profile, m.Privileged)
+	if *raiz != "" {
+		m.Arch = "desconhecida"
+		lg.Printf("DISCO MONTADO em %s, lido na máquina %s: só os artefatos que são arquivos; processos, conexões e comandos ficam de fora", *raiz, maquinaDaColeta)
+	}
 	if cenario != nil {
 		lg.Printf("perfil por cenário (%s): %s", cenario.Fonte, cenario.Descricao)
 	}
@@ -298,7 +349,7 @@ func cmdCollect(args []string) (err error) {
 	defer stop()
 	r := &collector.Runner{
 		Dir: dir, Manifest: m, Log: lg, DefaultTimeout: *timeout, MaxTotal: *maxTotal << 20,
-		Env: collector.Env{OS: runtime.GOOS, Profile: prof, Privileged: m.Privileged, MaxFileSize: *maxMB << 20, OutDir: dir, Cenario: cenario},
+		Env: collector.Env{OS: sistema, Raiz: *raiz, Profile: prof, Privileged: m.Privileged, MaxFileSize: *maxMB << 20, OutDir: dir, Cenario: cenario},
 	}
 	r.Run(ctx, arts)
 
@@ -337,8 +388,13 @@ func cmdCollect(args []string) (err error) {
 	if *analisar {
 		// A análise é gravada ao lado do pacote, nunca dentro dele.
 		saida := strings.TrimSuffix(strings.TrimRight(dir, `/\`), filepath.Ext(dir)) + "_analise"
-		if err := runAnalysis(alvo, saida, analysis.Opcoes{Base: *base, Regras: *regras}); err != nil {
+		res, err := runAnalysis(alvo, saida, analysis.Opcoes{Base: *base, Regras: *regras})
+		if err != nil {
 			fmt.Fprintln(os.Stderr, "aviso: análise não concluída:", err)
+		} else if chavesAmostras != nil {
+			if _, err := coletarAmostras(res, r.Env, dir, alvo, chavesAmostras, console); err != nil {
+				fmt.Fprintln(os.Stderr, "aviso: pacote de amostras não concluído:", err)
+			}
 		}
 		if destinatarios != nil {
 			fmt.Fprintln(console, "AVISO: o relatório de análise fica em claro em", saida)
@@ -575,7 +631,8 @@ func cmdAnalyze(args []string) error {
 	if out == "" {
 		out = strings.TrimSuffix(strings.TrimRight(pos[0], `/\`), ".zip") + "_analise"
 	}
-	return runAnalysis(pos[0], out, analysis.Opcoes{Base: *base, IOC: *ioc, YARA: *yara, Sigma: *sigmaDir, SemSigma: *semSigma, Regras: *regras})
+	_, err := runAnalysis(pos[0], out, analysis.Opcoes{Base: *base, IOC: *ioc, YARA: *yara, Sigma: *sigmaDir, SemSigma: *semSigma, Regras: *regras})
+	return err
 }
 
 func sign(pacote string, priv ed25519.PrivateKey, responsavel, tsa string) error {
@@ -645,14 +702,14 @@ func cmdSign(args []string) error {
 	return sign(pos[0], priv, *resp, *tsa)
 }
 
-func runAnalysis(alvo, saida string, op analysis.Opcoes) error {
+func runAnalysis(alvo, saida string, op analysis.Opcoes) (*analysis.Resultado, error) {
 	r, err := analysis.Analisar(alvo, op, version)
 	if err != nil {
-		return err
+		return nil, err
 	}
 	arqs, err := r.Gravar(saida, alvo)
 	if err != nil {
-		return err
+		return nil, err
 	}
 	fmt.Printf("\nANÁLISE: %s\n", r.Veredito)
 	fmt.Printf("achados: %d crítica, %d alta, %d média, %d baixa, %d info",
@@ -672,7 +729,7 @@ func runAnalysis(alvo, saida string, op analysis.Opcoes) error {
 			fmt.Println("relatório técnico (PDF, para anexar a laudo ou registro do incidente):", f)
 		}
 	}
-	return nil
+	return r, nil
 }
 
 func cmdVerify(args []string) error {

@@ -86,6 +86,28 @@ jobs:
           grep -q "equipe.cron_fora_do_expediente" regras-sim.txt
           ./triagem regras -validar docs/exemplos/regras -testar base/*.zip | tee regras-base.txt
           grep -q "^0 regra(s) dispararam" regras-base.txt
+      - name: Disco montado e amostras (a raiz do runner lida como disco; amostras decifradas e conferidas)
+        if: runner.os == 'Linux'
+        run: |
+          ./triagem chaves -cifragem -saida chaves-amostras > /dev/null
+          sudo ./triagem coletar -caso DISCO -responsavel "GitHub Actions" -saida disco -raiz / -host runner-disco \
+            -amostras chaves-amostras/triagem_cifra_chave_publica.txt | tee disco.txt
+          sudo chown -R "$USER" disco
+          grep -q "Script chamado pelo cron contém comando suspeito" disco.txt
+          grep -q '"disco_montado": "/"' disco/*/manifesto.json
+          test -z "$(ls disco/*_amostras disco/*_amostras.zip 2>/dev/null)"
+          ./triagem decifrar -chave chaves-amostras/triagem_cifra_chave_privada.txt -saida amostras-claro disco/*_amostras.zip.age
+          mkdir amostras-x && (cd amostras-x && unzip -q ../amostras-claro/*.zip)
+          python3 - <<'PY'
+          import json, glob, hashlib
+          d = glob.glob("amostras-x/*/")[0]
+          m = json.load(open(d + "amostras.json"))
+          ok = [a for a in m["amostras"] if a["status"] == "ok"]
+          assert any(a["caminho"].endswith("triagem-lab-atualiza.sh") for a in ok), m
+          for a in ok:
+              assert hashlib.sha256(open(d + a["arquivo"], "rb").read()).hexdigest() == a["sha256"], a
+          print(len(ok), "amostra(s) conferida(s)")
+          PY
       - name: Conferir cenários
         run: |
           echo "### Linha de base (${{ runner.os }})" >> "$GITHUB_STEP_SUMMARY"
