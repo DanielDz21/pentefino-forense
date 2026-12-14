@@ -46,6 +46,10 @@ act on.
 - **Mounted disk and samples.** `-raiz` collects from a mounted disk or image
   (a Windows disk can be read on Linux); `-amostras` copies the suspicious
   files into a separate, always-encrypted package.
+- **Automatic hub.** `triagem central` runs on the machine of the team: it
+  receives packages from collectors (watched folder or HTTPS PUT with token),
+  verifies the seal, decrypts, analyzes, updates the fleet view and notifies a
+  webhook. Tampered packages go to quarantine.
 - **Fewer false positives.** Team exceptions with reason, author and expiry
   (accepted findings stay visible, out of the risk score), known-good hash
   lists, and optional hash-only reputation lookups (VirusTotal, MalwareBazaar).

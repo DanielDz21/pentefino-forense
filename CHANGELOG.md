@@ -8,6 +8,8 @@ Fase 4 do plano: interoperabilidade e lançamento.
 
 ### Adicionado
 
+- `triagem central`: processo que fica na máquina da equipe e trata sozinho cada pacote que chega, por pasta vigiada ou por HTTP (o mesmo `PUT` do `coletar -enviar`, com token e TLS). Confere hash, selo e assinatura, decifra, analisa, refaz o consolidado e o índice, e avisa por webhook; o que falha na conferência vai para a quarentena com o motivo. Painel só de leitura com `-painel`. O pacote de amostras nunca é decifrado. Guia em docs/CENTRAL.md.
+
 - Exceções da equipe (`-excecoes arquivo.yaml`, em `analisar`, `coletar` e `consolidar`): achados já investigados saem da lista principal, da nota de risco e da história, mas ficam em "Achados aceitos pela equipe" no relatório, no PDF e no JSON, com motivo, autor e validade. `triagem excecoes -validar [-testar <coleta>]`.
 - Hashes conhecidos (`-hashes-bons`, lista gerada por `triagem hashes -de <coleta limpa>`): achado só com arquivos conhecidos desce um nível. Os achados ganham os campos `hashes`, `arquivo_conhecido` e `reputacao_maliciosa`.
 - Consulta opcional de reputação (`-reputacao virustotal|malwarebazaar`, só na análise): envia apenas o hash, com cache, limite de consultas e chave por variável de ambiente; arquivo malicioso sobe o achado para crítica. Guia em docs/REPUTACAO.md.
