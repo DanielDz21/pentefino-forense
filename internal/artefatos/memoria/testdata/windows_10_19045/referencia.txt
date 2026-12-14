@@ -1,0 +1,90 @@
+LAB-INICIO
+SO|Microsoft Windows 10 Enterprise Evaluation|10.0.19045|10.0.19041.2006
+RWX|4152|22c7d600000
+LIMPO|616
+MODULO|4152|7ff76c900000|C:\Windows\System32\ping.exe
+MODULO|4152|7ffecdd70000|C:\Windows\SYSTEM32\ntdll.dll
+MODULO|4152|7ffecbf60000|C:\Windows\System32\KERNEL32.DLL
+MODULO|4152|7ffecb740000|C:\Windows\System32\KERNELBASE.dll
+MODULO|4152|7ffecd720000|C:\Windows\System32\msvcrt.dll
+MODULO|4152|7ffecd200000|C:\Windows\System32\WS2_32.dll
+MODULO|4152|7ffecc700000|C:\Windows\System32\RPCRT4.dll
+MODULO|4152|7ffeca870000|C:\Windows\System32\IPHLPAPI.DLL
+MODULO|4152|7ffec2cd0000|C:\Windows\SYSTEM32\WINNSI.DLL
+MODULO|4152|7ffecd890000|C:\Windows\System32\NSI.dll
+MODULO|4152|7ffecab80000|C:\Windows\system32\mswsock.dll
+PROC|0|0|System Idle Process||
+PROC|4|0|System||
+PROC|92|4|Registry||
+PROC|320|4|smss.exe||
+PROC|424|408|csrss.exe||
+PROC|508|408|wininit.exe||
+PROC|644|508|services.exe||
+PROC|652|508|lsass.exe|C:\Windows\system32\lsass.exe|C:\Windows\system32\lsass.exe
+PROC|776|644|svchost.exe|C:\Windows\system32\svchost.exe|C:\Windows\system32\svchost.exe -k DcomLaunch -p
+PROC|804|508|fontdrvhost.exe|C:\Windows\system32\fontdrvhost.exe|"fontdrvhost.exe"
+PROC|888|644|svchost.exe|C:\Windows\system32\svchost.exe|C:\Windows\system32\svchost.exe -k RPCSS -p
+PROC|948|644|sppsvc.exe||
+PROC|64|644|svchost.exe|C:\Windows\System32\svchost.exe|C:\Windows\System32\svchost.exe -k netsvcs -p
+PROC|368|644|svchost.exe|C:\Windows\system32\svchost.exe|C:\Windows\system32\svchost.exe -k LocalServiceNoNetwork -p
+PROC|900|644|svchost.exe|C:\Windows\system32\svchost.exe|C:\Windows\system32\svchost.exe -k LocalService -p
+PROC|1208|644|svchost.exe|C:\Windows\System32\svchost.exe|C:\Windows\System32\svchost.exe -k LocalSystemNetworkRestricted -p
+PROC|1252|644|svchost.exe|C:\Windows\System32\svchost.exe|C:\Windows\System32\svchost.exe -k LocalServiceNetworkRestricted -p
+PROC|1328|644|svchost.exe|C:\Windows\system32\svchost.exe|C:\Windows\system32\svchost.exe -k NetworkService -p
+PROC|1384|644|svchost.exe|C:\Windows\system32\svchost.exe|C:\Windows\system32\svchost.exe -k LocalService
+PROC|1392|644|svchost.exe|C:\Windows\System32\svchost.exe|C:\Windows\System32\svchost.exe -k LocalServiceNetworkRestricted -p
+PROC|1628|644|svchost.exe||
+PROC|1772|644|svchost.exe|C:\Windows\system32\svchost.exe|C:\Windows\system32\svchost.exe -k LocalSystemNetworkRestricted
+PROC|1864|644|TrustedInstaller.exe|C:\Windows\servicing\TrustedInstaller.exe|C:\Windows\servicing\TrustedInstaller.exe
+PROC|1888|4|Memory Compression||
+PROC|1976|644|svchost.exe|C:\Windows\system32\svchost.exe|C:\Windows\system32\svchost.exe -k LocalServiceNetworkRestricted -p
+PROC|1984|644|svchost.exe|C:\Windows\System32\svchost.exe|C:\Windows\System32\svchost.exe -k LocalServiceNetworkRestricted -p
+PROC|1044|644|spoolsv.exe|C:\Windows\System32\spoolsv.exe|C:\Windows\System32\spoolsv.exe
+PROC|1176|644|svchost.exe|C:\Windows\system32\svchost.exe|C:\Windows\system32\svchost.exe -k LocalServiceNoNetworkFirewall -p
+PROC|2168|644|svchost.exe|C:\Windows\System32\svchost.exe|C:\Windows\System32\svchost.exe -k utcsvc -p
+PROC|2200|644|wlms.exe|C:\Windows\system32\wlms\wlms.exe|C:\Windows\system32\wlms\wlms.exe
+PROC|2216|644|MsMpEng.exe||
+PROC|2612|644|svchost.exe|C:\Windows\System32\svchost.exe|C:\Windows\System32\svchost.exe -k AppReadiness -p
+PROC|2688|644|svchost.exe|C:\Windows\system32\svchost.exe|C:\Windows\system32\svchost.exe -k appmodel -p
+PROC|2856|644|SearchIndexer.exe|C:\Windows\system32\SearchIndexer.exe|C:\Windows\system32\SearchIndexer.exe /Embedding
+PROC|2968|644|NisSrv.exe||
+PROC|3008|64|taskhostw.exe|C:\Windows\System32\taskhostw.exe|taskhostw.exe
+PROC|2632|644|svchost.exe||
+PROC|3056|64|MicrosoftEdgeUpdate.exe|C:\Program Files (x86)\Microsoft\EdgeUpdate\MicrosoftEdgeUpdate.exe|"C:\Program Files (x86)\Microsoft\EdgeUpdate\MicrosoftEdgeUpdate.exe" /c
+PROC|3312|776|CloudExperienceHostBroker.exe|C:\Windows\System32\CloudExperienceHostBroker.exe|C:\Windows\System32\CloudExperienceHostBroker.exe -Embedding
+PROC|3920|776|WmiPrvSE.exe|C:\Windows\system32\wbem\wmiprvse.exe|C:\Windows\system32\wbem\wmiprvse.exe
+PROC|3852|776|WmiPrvSE.exe|C:\Windows\system32\wbem\wmiprvse.exe|C:\Windows\system32\wbem\wmiprvse.exe
+PROC|4556|2856|SearchProtocolHost.exe|C:\Windows\system32\SearchProtocolHost.exe|"C:\Windows\system32\SearchProtocolHost.exe" Global\UsGthrFltPipeMssGthrPipe1_ Global\UsGthrCtrlFltPipeMssGthrPipe1 1 -2147483646 "Software\Microsoft\Windows Search" "Mozilla/4.0 (compatible; MSIE 6.0; Windows NT; MS Search 4.0 Robot)" "C:\ProgramData\Microsoft\Search\Data\Temp\usgthrsvc" "DownLevelDaemon" 
+PROC|4624|2856|SearchFilterHost.exe|C:\Windows\system32\SearchFilterHost.exe|"C:\Windows\system32\SearchFilterHost.exe" 0 800 804 812 8192 808 784 
+PROC|5072|5064|csrss.exe||
+PROC|5116|5064|winlogon.exe|C:\Windows\system32\winlogon.exe|winlogon.exe
+PROC|1800|5116|fontdrvhost.exe|C:\Windows\system32\fontdrvhost.exe|"fontdrvhost.exe"
+PROC|3048|5116|dwm.exe|C:\Windows\system32\dwm.exe|"dwm.exe"
+PROC|2540|64|sihost.exe|C:\Windows\System32\sihost.exe|sihost.exe
+PROC|2060|644|svchost.exe|C:\Windows\system32\svchost.exe|C:\Windows\system32\svchost.exe -k UnistackSvcGroup
+PROC|3236|1208|ctfmon.exe|C:\Windows\system32\ctfmon.exe|"ctfmon.exe"
+PROC|4248|4300|explorer.exe|C:\Windows\Explorer.EXE|C:\Windows\Explorer.EXE
+PROC|4336|4248|FirstLogonAnim.exe|C:\Windows\system32\oobe\FirstLogonAnim.exe|/RunFirstLogonAnim /explorer
+PROC|4520|64|taskhostw.exe|C:\Windows\System32\taskhostw.exe|taskhostw.exe {222A245B-E637-4AE9-A93F-A59CA119A75E}
+PROC|3272|4248|runonce.exe|C:\Windows\system32\runonce.exe|C:\Windows\system32\runonce.exe /Explorer
+PROC|3268|3272|cmd.exe|C:\Windows\System32\cmd.exe|"C:\Windows\System32\cmd.exe" /c "for %d in (D E F G) do if exist %d:\preparar.ps1 powershell -NoProfile -ExecutionPolicy Bypass -File %d:\preparar.ps1"
+PROC|3292|3268|conhost.exe|C:\Windows\system32\conhost.exe|\??\C:\Windows\system32\conhost.exe 0x4
+PROC|3380|776|smartscreen.exe|C:\Windows\System32\smartscreen.exe|C:\Windows\System32\smartscreen.exe -Embedding
+PROC|3264|3268|powershell.exe|C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe|powershell  -NoProfile -ExecutionPolicy Bypass -File E:\preparar.ps1
+PROC|816|644|svchost.exe|C:\Windows\system32\svchost.exe|C:\Windows\system32\svchost.exe -k ClipboardSvcGroup -p
+PROC|4152|3264|PING.EXE|C:\Windows\System32\ping.exe|"C:\Windows\System32\ping.exe" -n 100000 127.0.0.1 
+PROC|1908|4152|conhost.exe|C:\Windows\system32\conhost.exe|\??\C:\Windows\system32\conhost.exe 0x4
+PROC|616|3264|PING.EXE|C:\Windows\System32\ping.exe|"C:\Windows\System32\ping.exe" -n 100001 127.0.0.1 
+PROC|5044|616|conhost.exe|C:\Windows\system32\conhost.exe|\??\C:\Windows\system32\conhost.exe 0x4
+PROC|4788|776|TextInputHost.exe|C:\Windows\SystemApps\MicrosoftWindows.Client.CBS_cw5n1h2txyewy\TextInputHost.exe|"C:\Windows\SystemApps\MicrosoftWindows.Client.CBS_cw5n1h2txyewy\TextInputHost.exe" -ServerName:InputApp.AppXjd5de1g66v206tj52m9d0dtpppx4cgpn.mca
+PROC|4904|776|StartMenuExperienceHost.exe|C:\Windows\SystemApps\Microsoft.Windows.StartMenuExperienceHost_cw5n1h2txyewy\StartMenuExperienceHost.exe|"C:\Windows\SystemApps\Microsoft.Windows.StartMenuExperienceHost_cw5n1h2txyewy\StartMenuExperienceHost.exe" -ServerName:App.AppXywbrabmsek0gm3tkwpr5kwzbs55tkqay.mca
+PROC|748|776|RuntimeBroker.exe|C:\Windows\System32\RuntimeBroker.exe|C:\Windows\System32\RuntimeBroker.exe -Embedding
+PROC|3744|776|SearchApp.exe|C:\Windows\SystemApps\Microsoft.Windows.Search_cw5n1h2txyewy\SearchApp.exe|"C:\Windows\SystemApps\Microsoft.Windows.Search_cw5n1h2txyewy\SearchApp.exe" -ServerName:CortanaUI.AppX8z9r6jm96hw4bsbneegw0kyxx296wr9t.mca
+PROC|3580|776|SppExtComObj.Exe|C:\Windows\system32\SppExtComObj.exe|C:\Windows\system32\SppExtComObj.exe -Embedding
+PROC|4652|776|RuntimeBroker.exe|C:\Windows\System32\RuntimeBroker.exe|C:\Windows\System32\RuntimeBroker.exe -Embedding
+PROC|5604|644|svchost.exe||
+PROC|5660|776|MoUsoCoreWorker.exe|C:\Windows\System32\mousocoreworker.exe|C:\Windows\System32\mousocoreworker.exe -Embedding
+PROC|6068|776|WinStore.App.exe|C:\Program Files\WindowsApps\Microsoft.WindowsStore_11910.1002.5.0_x64__8wekyb3d8bbwe\WinStore.App.exe|"C:\Program Files\WindowsApps\Microsoft.WindowsStore_11910.1002.5.0_x64__8wekyb3d8bbwe\WinStore.App.exe" -ServerName:App.AppXc75wvwned5vhz4xyxxecvgdjhdkgsdza.mca
+PROC|6076|776|ApplicationFrameHost.exe|C:\Windows\system32\ApplicationFrameHost.exe|C:\Windows\system32\ApplicationFrameHost.exe -Embedding
+PROC|5548|776|RuntimeBroker.exe|C:\Windows\System32\RuntimeBroker.exe|C:\Windows\System32\RuntimeBroker.exe -Embedding
+PRONTO-PARA-COPIAR-A-MEMORIA

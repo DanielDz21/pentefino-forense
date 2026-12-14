@@ -66,7 +66,15 @@ feito por `TestGerarDadosDeTesteWindows` (`gerar_win_test.go`):
 - `tirar_da_lista.json`: as duas trocas de 8 bytes que tiram um processo da
   lista do kernel, para os testes de processo escondido.
 
-A máquina nunca teve rede nem dado pessoal. As páginas contêm trechos de
+`windows_10_19045` e `windows_11_26100` vêm da mesma máquina de laboratório com
+`SISTEMA=cliente`, com os mesmos quatro arquivos:
+
+| Pasta | Sistema | ISO de avaliação (SHA-256) | Kernel e PDB | Páginas no recorte |
+|---|---|---|---|---|
+| `windows_10_19045` | Windows 10 Enterprise 22H2, 2 GB | `19045.2006.220908-0225.22h2_release_svc_refresh_CLIENTENTERPRISEEVAL_OEMRET_x64FRE_en-us.iso` (`ef7312733a9f5d7d51cfa04ac497671995674ca5e1058d5164d6028f0938d668`) | 10.0.19041.2006, `68A17FAF3012B7846079AEECDBE0A5831` | 4.772 |
+| `windows_11_26100` | Windows 11 Enterprise 24H2, 4 GB | `26100.1742.240906-0331.ge_release_svc_refresh_CLIENTENTERPRISEEVAL_OEMRET_x64FRE_en-us.iso` (`755a90d43e826a74b9e1932a34788b898e028272439b777e5593dee8d53622ae`) | 10.0.26100.1742, `953A8DE880B0818C32DA2DEC1D79C2D91` | 11.361 |
+
+As máquinas nunca tiveram rede nem dado pessoal. As páginas contêm trechos de
 memória do Windows em execução (código e dados da Microsoft), usados aqui só
 como dado de teste, na menor quantidade que faz os testes passarem.
 

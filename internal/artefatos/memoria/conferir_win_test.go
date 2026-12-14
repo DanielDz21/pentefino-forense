@@ -110,7 +110,9 @@ func conferirComReferenciaWindows(t *testing.T, ps, fora []ProcessoWindows, arq 
 			case !ok:
 				diferentes++
 				t.Errorf("processo %s (%s) da referência não está na lista lida da memória", c[1], c[3])
-			case p.Nome != nome && !(c[1] == "4" && p.Nome == "System") || itoa(p.PPID) != c[2]:
+			// O Windows 10 e o 11 mostram "Memory Compression" para o processo
+			// que no kernel se chama MemCompression (não tem executável).
+			case p.Nome != nome && !(c[1] == "4" && p.Nome == "System") && !(p.Nome == "MemCompression" && c[3] == "Memory Compression") || itoa(p.PPID) != c[2]:
 				diferentes++
 				t.Errorf("processo %s diferente:\n  memória:    %s ppid=%d\n  referência: %s", c[1], p.Nome, p.PPID, l)
 			default:

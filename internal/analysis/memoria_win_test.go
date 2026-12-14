@@ -22,7 +22,12 @@ const (
 // um processo que recebeu de outro uma região privada de escrita e execução.
 func coletaComMemoriaWin(t *testing.T, mexer func(arqs map[string]string, pids map[string]string)) string {
 	t.Helper()
-	dir := filepath.Join("..", "artefatos", "memoria", "testdata", amostraMemWin)
+	return coletaComMemoriaWinDe(t, amostraMemWin, mexer)
+}
+
+func coletaComMemoriaWinDe(t *testing.T, amostra string, mexer func(arqs map[string]string, pids map[string]string)) string {
+	t.Helper()
+	dir := filepath.Join("..", "artefatos", "memoria", "testdata", amostra)
 	f, err := os.Open(filepath.Join(dir, "ram.lime.gz"))
 	if err != nil {
 		t.Fatal(err)
@@ -214,5 +219,49 @@ func TestMemoriaWindowsNaoAnalisada(t *testing.T) {
 	}
 	if ks, err := KernelsDaMemoria(col); err != nil || len(ks) == 0 || ks[0] != outro {
 		t.Errorf("KernelsDaMemoria: %v %v", ks, err)
+	}
+}
+
+// O Windows 10 e o 11 com área de trabalho têm mais programas que geram código
+// (navegador, busca, .NET): só o processo que recebeu a região de outro pode
+// passar de baixa, e nada pode aparecer como escondido.
+func TestMemoriaWindowsCliente(t *testing.T) {
+	for _, c := range []struct {
+		amostra, kernel string
+		total, comRWX   int
+	}{
+		{"windows_10_19045", "68A17FAF3012B7846079AEECDBE0A5831", 76, 5},
+		{"windows_11_26100", "953A8DE880B0818C32DA2DEC1D79C2D91", 130, 4},
+	} {
+		t.Run(c.amostra, func(t *testing.T) {
+			r, err := Analisar(coletaComMemoriaWinDe(t, c.amostra, nil), Opcoes{SemSigma: true}, "teste")
+			if err != nil {
+				t.Fatal(err)
+			}
+			m := r.Memoria
+			if m == nil || m.Sistema != "windows" || m.Total != c.total || m.ForaDaLista != 0 || m.ForaDaColeta != 0 || m.ComRWX != c.comRWX || !strings.Contains(m.Kernel, c.kernel) {
+				t.Fatalf("resumo da memória: total %d, fora da lista %d, fora da coleta %d, com rwx %d, avisos=%v", m.Total, m.ForaDaLista, m.ForaDaColeta, m.ComRWX, r.Avisos)
+			}
+			ping := 0
+			for _, a := range achadosDe(r, "win.memoria.regiao_rwx_privada") {
+				t.Logf("%s: %s", a.Severidade, a.Titulo)
+				if strings.Contains(a.Titulo, "PING.EXE") {
+					ping++
+					if a.Severidade != Media {
+						t.Errorf("processo injetado: %s", a.Severidade)
+					}
+				} else if a.Severidade != Baixa {
+					t.Errorf("falso positivo acima de baixa: %s (%s)", a.Titulo, a.Severidade)
+				}
+			}
+			if ping != 1 {
+				t.Errorf("esperava um achado no processo injetado, veio %d", ping)
+			}
+			for _, id := range []string{"win.memoria.processo_oculto", "win.memoria.processo_fora_da_listagem"} {
+				for _, a := range achadosDe(r, id) {
+					t.Errorf("achado indevido na máquina limpa: %s", a.Titulo)
+				}
+			}
+		})
 	}
 }

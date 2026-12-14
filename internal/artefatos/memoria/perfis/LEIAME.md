@@ -16,6 +16,8 @@ processos que o próprio Windows informou, numa imagem de memória de verdade.
 | Arquivo | Windows | Kernel | Conferido com |
 |---|---|---|---|
 | `D801A9AFC0FB7761380800F708633DEA1.json` | Server 2022 (21H2) | 10.0.20348.587 | máquina de laboratório `lab/memoria/windows`, 14/12/2026 |
+| `68A17FAF3012B7846079AEECDBE0A5831.json` | 10 Enterprise 22H2 | 10.0.19041.2006 | máquina de laboratório `lab/memoria/windows` (`SISTEMA=cliente`), 14/12/2026 |
+| `953A8DE880B0818C32DA2DEC1D79C2D91.json` | 11 Enterprise 24H2 | 10.0.26100.1742 | máquina de laboratório `lab/memoria/windows` (`SISTEMA=cliente`, 4 GB), 14/12/2026 |
 
 Para outra compilação, a equipe gera o perfil na máquina de análise:
 
