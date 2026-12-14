@@ -1,8 +1,10 @@
-# Roda dentro da máquina de laboratório, no logon: cria os cenários, manda pela
-# serial a referência (processos vistos pelo próprio Windows) e avisa que a
-# memória pode ser copiada.
+# Roda dentro da máquina de laboratório, no logon. Sem tarefa no CD, cria os
+# cenários de memória, manda pela serial a referência (processos vistos pelo
+# próprio Windows) e avisa que a memória pode ser copiada. Com um tarefa.ps1
+# no CD (lab/vm/rodar.sh), roda a tarefa e avisa quando ela termina.
 $ErrorActionPreference = 'Continue'
 $serial = New-Object System.IO.Ports.SerialPort 'COM1', 115200
+$serial.Encoding = [System.Text.Encoding]::UTF8
 $serial.Open()
 function Dizer($t) { $serial.Write($t + "`n") }
 Dizer 'LAB-INICIO'
@@ -13,6 +15,19 @@ try {
         Copy-Item $PSCommandPath C:\lab\preparar.ps1 -Force
         New-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Run' -Name PentefinoLab -Force `
             -Value 'powershell -NoProfile -ExecutionPolicy Bypass -File C:\lab\preparar.ps1' | Out-Null
+    }
+    # Se o CD da vez traz um tarefa.ps1 (lab/vm/rodar.sh), a máquina roda a
+    # tarefa no lugar dos cenários de memória e avisa quando ela termina.
+    $tarefa = 'D', 'E', 'F', 'G' | ForEach-Object { "${_}:\tarefa.ps1" } | Where-Object { Test-Path $_ } | Select-Object -First 1
+    if ($tarefa) {
+        Dizer "TAREFA-INICIO|$tarefa"
+        try {
+            [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
+            & powershell -NoProfile -ExecutionPolicy Bypass -File $tarefa 2>&1 | ForEach-Object { Dizer ('T| ' + $_) }
+            Dizer ('TAREFA-SAIDA|' + $LASTEXITCODE)
+        } catch { Dizer ('ERRO|' + $_) }
+        Dizer 'TAREFA-CONCLUIDA'
+        Start-Sleep -Seconds 86400
     }
     Add-Type -Namespace Lab -Name Mem -MemberDefinition @'
 [DllImport("kernel32.dll", SetLastError=true)] public static extern IntPtr OpenProcess(uint acesso, bool herda, int pid);

@@ -65,6 +65,13 @@ Cada achado tem severidade (crítica, alta, média, baixa ou info), técnica do 
 
 Regras da própria equipe, em YAML, entram com `-regras` ([REGRAS.md](REGRAS.md)).
 
+Duas coisas que a análise do Windows deixa de fora de propósito, para a máquina sem incidente não gerar alerta:
+
+- **O que a própria coleta abriu.** O coletor e os processos que descendem dele (o PowerShell com comando codificado que ele usa para listar processos, por exemplo) não viram achado de processo. O coletor é reconhecido pelo hash do executável gravado no manifesto.
+- **O que o instalador do Windows fez.** A coleta grava a data de instalação do sistema (`sistema/instalacao.txt`). Conta criada, inclusão em grupo e serviço instalado até uma hora antes ou depois dessa data saem como informativos, com a explicação: são as contas, os grupos e os serviços de fábrica. Serviço em pasta suspeita ou com comando suspeito nunca é rebaixado, e coleta antiga, sem o arquivo, não rebaixa nada.
+
+Em pacote de Windows, a análise procura os arquivos sem distinguir maiúsculas de minúsculas: a pasta do sistema vem como `C:\Windows` numa máquina e `C:\WINDOWS` em outra (Windows 11).
+
 **Linux**: processos com executável apagado ou rodando da memória (memfd); processos em /tmp e /dev/shm; disfarce de thread do kernel; shell reverso; ld.so.preload; contas com UID 0; cron, systemd e arquivos de shell com comandos maliciosos; cron que executa arquivo de pasta temporária e **script chamado pelo cron com comando malicioso** (a linha do agendamento pode ser inocente: a análise lê o conteúdo do script, que a coleta guarda em `persistencia/cron_alvos.jsonl`); comandos suspeitos nos históricos; SUID fora do sistema; força bruta de SSH e **força bruta seguida de login bem-sucedido**; comandos suspeitos registrados pelo auditd; contêiner com a raiz da máquina montada, em modo privilegiado ou com o soquete do Docker.
 
 **Navegadores** (os dois sistemas): programa, script ou imagem de disco baixado; download que o navegador marcou como perigoso; programa baixado e depois executado.

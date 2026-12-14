@@ -96,14 +96,24 @@ func (c *Coleta) Existe(nome string) bool {
 	return err == nil
 }
 
-// Arquivos devolve os arquivos do manifesto cujo caminho casa com o padrão (path.Match).
+// Arquivos devolve os arquivos do manifesto cujo caminho casa com o padrão
+// (path.Match). Em coleta de Windows a comparação não distingue maiúsculas: a
+// pasta do sistema vem como C:\Windows numa máquina e C:\WINDOWS em outra.
 func (c *Coleta) Arquivos(padrao string) []string {
 	var out []string
+	semCaixa := c.Manifest.OS == "windows"
+	if semCaixa {
+		padrao = strings.ToLower(padrao)
+	}
 	for _, e := range c.Manifest.Entries {
 		if e.File == "" {
 			continue
 		}
-		if ok, _ := path.Match(padrao, e.File); ok {
+		nome := e.File
+		if semCaixa {
+			nome = strings.ToLower(nome)
+		}
+		if ok, _ := path.Match(padrao, nome); ok {
 			out = append(out, e.File)
 		}
 	}

@@ -160,6 +160,7 @@ Gerado por `pentefino listar -markdown`. A coluna Fase segue a ordem de volatili
 | 2. Rede | `rede.firewall_regras` | Regras do firewall | completo |  |
 | 2. Rede | `rede.hosts` | Arquivo hosts | rapido |  |
 | 3. Sistema e contas | `sistema.systeminfo` | Informações do sistema e hotfixes | rapido |  |
+| 3. Sistema e contas | `sistema.instalacao` | Data de instalação do Windows, em UTC | rapido |  |
 | 3. Sistema e contas | `contas.usuarios_locais` | Contas locais | rapido |  |
 | 3. Sistema e contas | `contas.administradores` | Membros do grupo Administradores | rapido |  |
 | 3. Sistema e contas | `contas.whoami` | Contexto de execução da coleta | rapido |  |

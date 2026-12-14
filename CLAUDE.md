@@ -93,6 +93,7 @@ JSON lines), `exportar`, `chaves`, `assinar`, `decifrar`, `enviar`, `remoto`, `c
 | `internal/analysis/alcance_win.go` | Alcance de cifragem em massa medido no diário USN (extensão nova, arquivos, pastas, início e fim, nota de resgate): achado `win.ransomware.cifragem_em_massa`, seção no relatório e no PDF, parágrafo no rascunho da ANPD. Os limites (`minArquivosCifrados` etc.) e as listas de extensões comuns ficam no topo do arquivo |
 | `internal/analysis/consolidar.go` | `pentefino consolidar`: ranking por risco, raridade entre máquinas e IOC por máquina |
 | `internal/analysis/acessos.go`, `mapa.go` | Mapa do incidente: `acessos.go` tira de cada coleta os logons vindos de outro endereço (`Resultado.Acessos`, `acessos.csv`); `mapa.go` cruza os de todas as coletas no `consolidar` (nós, setas, contas em várias máquinas, linha do tempo única) e desenha o SVG. Não cria achado: a seta prova o logon, não a invasão. Prova no laboratório: `lab/remoto/saltar.sh` |
+| `lab/vm/` | Laboratório Windows em máquina virtual local (QEMU em contêiner, sem rede): `rodar.sh` sobe uma máquina instalada com uma pasta de entrada e um volume de saída e roda uma tarefa (`tarefas/laboratorio.cmd`, `tarefas/gotest.cmd`); `conferir.sh` aprova ou reprova o resultado. A máquina limpa é instalada por `lab/memoria/windows/gerar.sh` com `LIMPA=1` |
 | `lab/` | Laboratório: `simular`/`limpar` com 18 cenários Windows e 14 Linux (W14, W18 e L10 a L12 opcionais: pedem Python, uma segunda máquina, Docker ou auditd), `conferir.py`, `conferir_ez.py` (desempata tamanho com o disco e, se ele não servir, com o dado bruto da `$MFT`), `despejar_mft.py` (atributos brutos de um arquivo na `$MFT`), `conferir_auditd.py`, `gerar_historico.py`, ROTEIRO.md |
 | `docs/` | MANUAL (documento completo, com capturas em `docs/img/manual` geradas por `docs/exemplos/demonstracao/rodar.sh`; refazer as capturas quando a saída de um comando ou o relatório mudar), DESENHO (arquitetura), ANALISE, DEFINICOES, ASSINATURA, GUIA_EQUIPES, INICIO_RAPIDO, PLAYBOOKS, EXPORTACAO, RELEASE, PLANO; `README.en.md` na raiz (manter em dia com o README) |
 
@@ -143,9 +144,15 @@ O `ci.yml` também prova o build reproduzível (dois builds em pastas diferentes
   da pilha, só rodaram `gofmt`, `go vet` (Linux e `GOOS=windows`) e
   `go test ./...` no Linux. Não há PR aberto.
 - A memória do Windows foi conferida em Server 2022, Windows 10 22H2 e
-  Windows 11 24H2, sempre em máquina virtual (sem VBS). Os discos das três
-  máquinas ficam em `~/.cache/pentefino-lab/win` na máquina de desenvolvimento
-  e servem às próximas provas (roteiro do laboratório, testes do Go no Windows).
+  Windows 11 24H2, sempre em máquina virtual (sem VBS).
+- Sem a CI, o Windows é provado em máquinas virtuais locais (`lab/vm`, guia em
+  lab/vm/LEIAME.md): em 14/12 o roteiro do laboratório passou no Windows 10 e
+  no 11 (máquina limpa sem alerta alto, 15 de 18 cenários) e `go vet` e
+  `go test ./...` passaram dentro dos dois. Antes de mexer em coleta ou em
+  regra do Windows, rode de novo. Os discos das máquinas limpas ficam em
+  `~/.cache/pentefino-lab/win` (`limpa10`, `limpa11`) na máquina de
+  desenvolvimento. Falta nessa etapa: conferir os leitores com as ferramentas
+  do Eric Zimmerman dentro da máquina virtual.
   Da assinatura ICP-Brasil, depende do mantenedor: assinar com um e-CPF A1 real
   e validar no validar.iti.gov.br.
 - **Caminho até a v1.0.0 (decidido em 14/12, detalhe em docs/PLANO.md):**

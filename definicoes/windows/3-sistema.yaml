@@ -9,6 +9,13 @@ artefatos:
     comando: ['systeminfo', '/fo', 'list']
     saida: sistema/systeminfo.txt
 
+  - id: sistema.instalacao
+    descricao: 'Data de instalação do Windows, em UTC'
+    categoria: sistema
+    fase: sistema
+    powershell: '(Get-CimInstance Win32_OperatingSystem).InstallDate.ToUniversalTime().ToString("o")'
+    saida: sistema/instalacao.txt
+
   - id: contas.usuarios_locais
     descricao: 'Contas locais'
     categoria: contas

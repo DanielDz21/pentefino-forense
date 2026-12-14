@@ -124,7 +124,8 @@ class Coleta:
         return (self.raiz / nome).read_bytes()
 
     def procurar(self, padrao):
-        return sorted(n for n in self.nomes if fnmatch.fnmatchcase(n, padrao))
+        # sem distinguir maiúsculas: no Windows 11 a pasta do sistema vem como C/WINDOWS
+        return sorted(n for n in self.nomes if fnmatch.fnmatchcase(n.lower(), padrao.lower()))
 
 
 def decodificar(dados, codificacao):

@@ -163,6 +163,29 @@ Guarde, para cada VM:
 
 O workflow [`laboratorio.yml`](../.github/workflows/laboratorio.yml) executa este mesmo roteiro (linha de base, simulação, coleta, conferência e limpeza) em máquinas descartáveis com Windows Server e Ubuntu, a cada mudança no coletor ou nos cenários. A tabela de resultados aparece no resumo de cada execução, na aba **Actions**. Isso não substitui o laboratório com Windows 10/11 de usuário, mas garante que nenhuma alteração no código quebre a detecção.
 
+### Sem a CI: o mesmo roteiro em máquina virtual local
+
+Com o GitHub Actions parado, o roteiro do Windows roda em máquinas virtuais na máquina de desenvolvimento, sem rede, montadas e conduzidas por `lab/vm` (passo a passo em [lab/vm/LEIAME.md](vm/LEIAME.md)): instalação limpa do ISO de avaliação, coleta de base, simulação, coleta rápida e completa, e depois, fora da máquina, `lab/vm/conferir.sh`. Os testes do Go (`go vet` e `go test ./...`) rodam dentro do mesmo Windows.
+
+Resultado em 14/12/2026:
+
+| | Windows 10 Enterprise 22H2 | Windows 11 Enterprise 24H2 |
+|---|---|---|
+| Os três pacotes no `pentefino verificar` (rodado no Linux) | íntegros | íntegros |
+| Cenários vistos na linha de base | 0 de 18 | 0 de 18 |
+| Achados na máquina limpa | 7 informativos e 2 médios, nenhum alto | 10, todos informativos |
+| Cenários vistos na coleta rápida | 11 de 18 | 11 de 18 |
+| Cenários vistos na coleta completa | 15 de 18 | 15 de 18 |
+| Achados depois da simulação, com a linha de base | 1 crítica, 11 altas, 23 médias | 1 crítica, 10 altas, 19 médias |
+| Coleta completa | cerca de 7 minutos, 51 MB | cerca de 8 minutos |
+| `go vet ./...` e `go test ./...` dentro do Windows | passam (26 pacotes) | passam (26 pacotes) |
+
+Os dois achados médios da máquina limpa do Windows 10 são "Serviço instalado" de dois drivers que o próprio Windows instalou ao ligar (o da placa de rede da máquina virtual e o WPD), mais de uma hora depois da instalação do sistema, fora da janela em que isso é tratado como obra do instalador. Numa rodada feita dentro dessa hora, os 9 achados saíram informativos.
+
+Os três cenários que faltam não chegam a acontecer nessas máquinas: W10 (a consulta DNS não fica no cache sem um servidor que responda), W14 (pede Python) e W18 (pede uma segunda máquina). Os cenários W12, W16 e W17 e as regras `win.usn.executado_apagado`, `win.evasao.datas_adulteradas` e `win.ransomware.cifragem_em_massa` foram vistos aqui pela primeira vez num Windows de verdade.
+
+O que as máquinas virtuais mostraram e foi corrigido: o coletor acusava como suspeito o PowerShell que ele mesmo abre; contas e serviços criados pelo instalador do Windows viravam alerta alto; no Windows 11 o pacote era reprovado no `verificar` fora do Windows, por a pasta do sistema aparecer com duas grafias (`C:\WINDOWS` e `C:\Windows`); e um teste do cache de reputação exigia permissão de arquivo que o Windows não tem.
+
 ## 9. Movimento entre máquinas (mapa do incidente)
 
 O mapa do `pentefino consolidar` é provado nas máquinas de `lab/remoto`, que são contêineres Linux com SSH:
