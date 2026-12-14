@@ -116,28 +116,61 @@ JSON lines), `exportar`, `chaves`, `assinar`, `decifrar`, `enviar`, `remoto`, `c
 
 O `ci.yml` também prova o build reproduzível (dois builds em pastas diferentes, Linux x Windows), valida o SBOM e a assinatura do `SHA256SUMS`.
 
-## Onde paramos (2026-12-10)
+## Onde paramos (2026-12-14)
 
 - Releases publicadas: v0.1.0, v0.2.0, v0.3.0 (Fase 1), v0.4.0 (Fase 2, PR #2)
   e v0.5.0 (Fase 3, PR #4: perfis por cenário, pacote cifrado, envio, `remoto`,
   `consolidar` e guia de disparo).
-- Fase 4 (v1.0.0) no PR #6: exportação Timesketch/ECS/l2tcsv/bodyfile, relatório
-  técnico em PDF, build reproduzível, SBOM, `SHA256SUMS` assinado e documentação
-  de produto (README PT e EN, início rápido, playbooks).
+- Na `main`: Fase 4 (PR #6: exportação Timesketch/ECS/l2tcsv/bodyfile, relatório
+  técnico em PDF, build reproduzível, SBOM, `SHA256SUMS` assinado, README PT e
+  EN, início rápido, playbooks), assistente de duplo clique (PR #7) e história
+  do incidente no relatório (PR #8).
+- Seis PRs abertos, empilhados nesta ordem; o merge segue a mesma ordem:
+  #9 regras da equipe em YAML (base `main`), #10 disco montado e pacote de
+  amostras, #11 exceções, hashes conhecidos e reputação por hash, #12 central
+  automática, #13 manual com capturas de execução real, #14 troca de nome para
+  Bem-te-vi Forense (comando `bemtevi`).
+- A CI não roda desde 11/12: o GitHub Actions recusa os jobs por pagamento ou
+  limite de gastos da conta. Nenhum workflow dos PRs #9 a #14 rodou em runner,
+  inclusive os nomes trocados no #14. Em 14/12, no topo da pilha (#14), `gofmt`,
+  `go vet` e `go test ./...` passaram no Linux; Windows, laboratório, RAM e
+  conferência com as ferramentas de referência dependem da CI.
+- O repositório já se chama `bemtevi-forense` no GitHub (o endereço antigo
+  `triagem-forense` redireciona), o mesmo caminho do módulo Go.
+- **Nome e INPI (consulta de 14/12 no pePI, sem advogado):** "Bem-te-vi" não
+  está livre nas classes 9 e 42. Em vigor: "BemTeVi SISTEMAS" (processo
+  909076189, classe 9, Vital Tech Indústria e Comércio, vigente até 29/08/2037),
+  que já apresentou oposição a outros pedidos "Bemtevi" na classe 9 (942214358,
+  942314182, 934265348, 934459720). Em exame: "Bemtevi" de Bemtevi Tecnologias
+  Inovadoras (942214358 e 942314182 na classe 9, com aplicativos baixáveis;
+  942306104 na classe 42), "Bemtevix" (classe 9) e "BEMTEVIZ" (classe 42).
+  Também em vigor na classe 42, de outros ramos: "Agência Bem-te-vi" e "Bemtevi
+  Consultoria Ambiental". O mantenedor decide se mantém o nome, se acrescenta
+  um elemento distintivo ou se troca, antes de pedir registro e antes da v1.0.0.
+  Ninguém conferiu ainda a especificação completa do registro da Vital Tech: o
+  pePI mostra só o começo ("Contadores [medidores]; Cronógrafos…").
+- A vídeo-demonstração de 90 s com o nome novo foi refeita a partir das saídas
+  de `docs/exemplos/demonstracao`; a fonte fica fora do repositório.
 - Para fechar a Fase 4, falta o mantenedor: revisar o `relatorio_tecnico.pdf`;
-  pedir a uma pessoa de fora que siga o docs/INICIO_RAPIDO.md; decidir a publicação do repositório e a v1.0.0.
+  pedir a uma pessoa de fora que siga o docs/INICIO_RAPIDO.md; decidir o nome
+  (item acima), a publicação do repositório e a v1.0.0.
 - A chave de release já existe: a pública está em
   `docs/chave_release_publica.pem` e a privada no segredo `CHAVE_RELEASE`. A
   primeira release assinada ainda não saiu, então o caminho do `release.yml`
   com a chave de verdade ainda não foi exercitado.
 - A prova do Timesketch roda só na CI (`interoperabilidade.yml`), não na
   máquina de desenvolvimento.
-- Pendências do mantenedor: rodar o roteiro `lab/ROTEIRO.md` numa VM Windows
-  10/11 (inclui WinPmem e conferência do NTFS com FTK Imager); repetir a Fase 3
-  fora da CI: `bemtevi remoto` em 4 a 5 VMs (SSH e WinRM, inclusive conta de
+- Pendências do mantenedor em VM: rodar o roteiro `lab/ROTEIRO.md` num Windows
+  10/11 (WinPmem, conferência do NTFS com FTK Imager, Sigma ligado, linha do
+  tempo com 100 mil eventos; hoje o HTML para em 20 mil); repetir a Fase 3 fora
+  da CI: `bemtevi remoto` em 4 a 5 VMs (SSH e WinRM, inclusive conta de
   domínio), envio a um armazenamento S3 real e as receitas de PsExec, GPO e
   Intune de docs/DISPARO.md (o MinIO comunitário deixou de distribuir binários;
-  a CI usa o SeaweedFS).
+  a CI usa o SeaweedFS). Das frentes novas: duplo clique com UAC (#7), central
+  com webhook real, proxy e coletor Windows (#12), consulta real ao
+  VirusTotal/MalwareBazaar (#11) e disco real de máquina desligada (#10).
+- Código ainda não começado: envio por SFTP (P3) e site de documentação (depois
+  de público).
 
 ## Relação com o Projeto de Aplicação
 
