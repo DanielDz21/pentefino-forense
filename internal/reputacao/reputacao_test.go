@@ -7,6 +7,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 	"time"
@@ -135,7 +136,8 @@ func TestConsultarTodosLimiteCacheEErro(t *testing.T) {
 	if res.Consultados != 2 || res.Pulados != 1 || len(res.Respostas) != 2 || len(res.Avisos) != 1 {
 		t.Errorf("limite: %+v", res)
 	}
-	if info, err := os.Stat(arq); err != nil || info.Mode().Perm() != 0o600 {
+	// o Windows não tem as permissões do Unix: lá só se confere que o arquivo existe
+	if info, err := os.Stat(arq); err != nil || (runtime.GOOS != "windows" && info.Mode().Perm() != 0o600) {
 		t.Errorf("cache: %v", err)
 	}
 	// segunda rodada: dois do cache, um novo

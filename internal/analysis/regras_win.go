@@ -6,6 +6,7 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+	"time"
 )
 
 var (
@@ -34,10 +35,11 @@ func regrasWindows(c *Coleta) []Achado {
 		pids = append(pids, pid)
 	}
 	sort.Slice(pids, func(i, j int) bool { a, _ := strconv.Atoi(pids[i]); b, _ := strconv.Atoi(pids[j]); return a < b })
+	doColetor := processosDoColetor(procs, c.Manifest.ToolSHA256)
 	for _, pid := range pids {
 		pr := procs[pid]
-		if pr.hash != "" && strings.EqualFold(pr.hash, c.Manifest.ToolSHA256) {
-			continue // o próprio coletor
+		if doColetor[pid] {
+			continue // o próprio coletor e o que ele mesmo abriu para coletar
 		}
 		trecho := fmt.Sprintf("PID %s (pai %s) %s | %s", pr.pid, pr.ppid, pr.caminho, resumir(pr.cmd, 400))
 		if pp, ok := casar(padroesCmdWindows, pr.cmd); ok {
@@ -282,9 +284,59 @@ func regrasWindows(c *Coleta) []Achado {
 	return as
 }
 
+// processosDoColetor devolve os PIDs do coletor (pelo hash do executável) e
+// dos processos que descendem dele: o PowerShell que a coleta abre para listar
+// processos aparece na própria lista, com comando codificado, e não é achado.
+func processosDoColetor(procs map[string]processoWin, hashDoColetor string) map[string]bool {
+	seus := map[string]bool{}
+	if hashDoColetor == "" {
+		return seus
+	}
+	for pid, p := range procs {
+		if p.hash != "" && strings.EqualFold(p.hash, hashDoColetor) {
+			seus[pid] = true
+		}
+	}
+	for mudou := len(seus) > 0; mudou; {
+		mudou = false
+		for pid, p := range procs {
+			if !seus[pid] && seus[p.ppid] && pid != p.ppid {
+				seus[pid], mudou = true, true
+			}
+		}
+	}
+	return seus
+}
+
+// janelaDaInstalacao é o tempo, antes e depois da data de instalação do
+// Windows, em que conta criada, inclusão em grupo e serviço instalado são obra
+// do próprio instalador. Passa disso, voltam a ser achado.
+const janelaDaInstalacao = time.Hour
+
+// instalacaoDoWindows lê a data de instalação que a coleta gravou
+// (sistema/instalacao.txt). Zero se a coleta não tem o arquivo.
+func instalacaoDoWindows(c *Coleta) time.Time {
+	t, err := time.Parse(time.RFC3339Nano, strings.TrimSpace(strings.TrimPrefix(c.Texto("sistema/instalacao.txt"), "\ufeff")))
+	if err != nil {
+		return time.Time{}
+	}
+	return t.UTC()
+}
+
 // regrasEventosWindows analisa o CSV de eventos-chave.
 func regrasEventosWindows(c *Coleta) []Achado {
 	var as []Achado
+	instalacao := instalacaoDoWindows(c)
+	// daInstalacao rebaixa para informativo o achado de evento que o próprio
+	// instalador do Windows gera (contas e grupos iniciais, serviços de fábrica)
+	daInstalacao := func(a Achado, quando time.Time) Achado {
+		if instalacao.IsZero() || quando.IsZero() || quando.Before(instalacao.Add(-janelaDaInstalacao)) || quando.After(instalacao.Add(janelaDaInstalacao)) {
+			return a
+		}
+		a.Severidade = Info
+		a.Explicacao += " O evento é do período de instalação do Windows (" + instalacao.Format("2006-01-02 15:04") + " UTC), quando o próprio instalador cria contas, grupos e serviços."
+		return a
+	}
 	falhas := map[string]int{}
 	falhaEx := map[string]string{}
 	for _, r := range c.CSV("logs/eventos_chave.csv") {
@@ -307,17 +359,17 @@ func regrasEventosWindows(c *Coleta) []Achado {
 			as = append(as, novo("win.evento.log_limpo_sistema", Alta, "evasao", "T1070.001",
 				"Um log de eventos foi apagado (evento 104)", "Um log do Windows foi limpo.", "Verifique quem limpou e por quê.").com(arq, resumir(msg, 400)).em(t))
 		case log == "Security" && id == "4720":
-			as = append(as, novo("win.evento.conta_criada", Media, "contas", "T1136.001",
+			as = append(as, daInstalacao(novo("win.evento.conta_criada", Media, "contas", "T1136.001",
 				"Conta de usuário criada: "+campo(0), "Uma conta nova foi criada no período analisado.",
-				"Confirme se a criação tem chamado ou autorização correspondente.").com(arq, resumir(dados, 300)).em(t).chave("evtuser|"+strings.ToLower(campo(0))))
+				"Confirme se a criação tem chamado ou autorização correspondente.").com(arq, resumir(dados, 300)).em(t).chave("evtuser|"+strings.ToLower(campo(0))), t))
 		case log == "Security" && (id == "4732" || id == "4728" || id == "4756"):
 			sev := Media
 			if strings.Contains(dados, "S-1-5-32-544") || regexp.MustCompile(`(?i)admin`).MatchString(dados) {
 				sev = Alta
 			}
-			as = append(as, novo("win.evento.grupo_privilegiado", sev, "contas", "T1098",
+			as = append(as, daInstalacao(novo("win.evento.grupo_privilegiado", sev, "contas", "T1098",
 				"Conta incluída em grupo de segurança (evento "+id+")", "Uma conta foi adicionada a um grupo. Inclusões no grupo Administradores dão controle total da máquina.",
-				"Confirme a autorização e remova a conta do grupo se não houver.").com(arq, resumir(dados, 300)).em(t))
+				"Confirme a autorização e remova a conta do grupo se não houver.").com(arq, resumir(dados, 300)).em(t), t))
 		case log == "System" && id == "7045":
 			sev := Media
 			if caminhoSuspeitoWindows(dados) {
@@ -326,9 +378,13 @@ func regrasEventosWindows(c *Coleta) []Achado {
 			if pp, ok := casar(padroesCmdWindows, dados); ok {
 				sev = max(sev, pp.sev)
 			}
-			as = append(as, novo("win.evento.servico_instalado", sev, "persistencia", "T1543.003",
+			instalado := novo("win.evento.servico_instalado", sev, "persistencia", "T1543.003",
 				"Serviço instalado: "+campo(0), "Um serviço novo foi instalado no período. Ferramentas como PsExec e muitos malwares instalam serviços.",
-				"Confira se a instalação corresponde a software autorizado.").com(arq, resumir(dados, 400)).em(t))
+				"Confira se a instalação corresponde a software autorizado.").com(arq, resumir(dados, 400)).em(t)
+			if sev == Media { // serviço em pasta suspeita ou com comando suspeito não é do instalador
+				instalado = daInstalacao(instalado, t)
+			}
+			as = append(as, instalado)
 		case log == "Security" && id == "4698":
 			as = append(as, novo("win.evento.tarefa_criada", Media, "persistencia", "T1053.005",
 				"Tarefa agendada criada (evento 4698)", "Uma tarefa agendada foi criada no período analisado.",

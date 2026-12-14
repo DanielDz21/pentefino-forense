@@ -10,6 +10,7 @@ import (
 	"path/filepath"
 	"runtime"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/DanielDz21/pentefino-forense/internal/evidence"
@@ -22,6 +23,7 @@ type Logger interface {
 
 // Runner executa os artefatos e registra cada resultado no manifesto.
 type Runner struct {
+	caixa    caixaDasPastas
 	Dir      string // pasta da coleta
 	Env      Env
 	Manifest *evidence.Manifest
@@ -112,11 +114,49 @@ func (r *Runner) timeout(a Artifact) time.Duration {
 	return 2 * time.Minute
 }
 
+// caixaDasPastas guarda, para cada pasta já criada na coleta, a grafia com que
+// ela foi criada. No Windows o disco não distingue maiúsculas: se um artefato
+// grava em arquivos/C/WINDOWS (o Windows 11 devolve assim a pasta do sistema)
+// e outro em arquivos/C/Windows, os dois caem na mesma pasta, mas o manifesto
+// ficaria com duas grafias e a conferência num sistema que distingue (Linux)
+// acusaria arquivo ausente. A primeira grafia vale para todos.
+type caixaDasPastas struct {
+	mu     sync.Mutex
+	vistas map[string]string
+}
+
+func (c *caixaDasPastas) acertar(rel string) string {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if c.vistas == nil {
+		c.vistas = map[string]string{}
+	}
+	partes := strings.Split(rel, "/")
+	chave, saida := "", ""
+	for i, p := range partes {
+		if i == len(partes)-1 { // o nome do arquivo fica como veio
+			saida += p
+			break
+		}
+		chave += strings.ToLower(p) + "/"
+		if ja, ok := c.vistas[chave]; ok {
+			p = ja
+		} else {
+			c.vistas[chave] = p
+		}
+		saida += p + "/"
+	}
+	return saida
+}
+
 // create abre o arquivo de saída garantindo que fica dentro da pasta da coleta.
 func (r *Runner) create(rel string) (*os.File, string, error) {
 	rel = filepath.ToSlash(filepath.Clean(filepath.FromSlash(rel)))
 	if strings.HasPrefix(rel, "../") || rel == ".." || filepath.IsAbs(rel) {
 		return nil, "", fmt.Errorf("caminho de saída inválido: %s", rel)
+	}
+	if runtime.GOOS == "windows" {
+		rel = r.caixa.acertar(rel)
 	}
 	full := filepath.Join(r.Dir, filepath.FromSlash(rel))
 	if err := os.MkdirAll(filepath.Dir(full), 0o750); err != nil {
@@ -187,6 +227,9 @@ func (r *Runner) runCmd(ctx context.Context, a Artifact) {
 func (r *Runner) runExport(ctx context.Context, a Artifact) {
 	e := r.base(a)
 	rel := filepath.ToSlash(filepath.Clean(a.Output))
+	if runtime.GOOS == "windows" {
+		rel = r.caixa.acertar(rel)
+	}
 	full := filepath.Join(r.Dir, filepath.FromSlash(rel))
 	args := make([]string, len(a.Export))
 	for i, s := range a.Export {

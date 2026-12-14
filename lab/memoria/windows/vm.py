@@ -13,13 +13,22 @@ import json, os, shutil, socket, subprocess, sys, time
 
 MEM_MB = int(os.environ.get("MEM_MB", "2048"))
 RESPOSTA = os.environ.get("RESPOSTA", "autounattend.xml")
+# LIMPA: a máquina é instalada sem o roteiro do logon (nenhum PowerShell do
+# laboratório roda nela) e a memória não é copiada. É a máquina "limpa" do
+# roteiro do laboratório, usada por lab/vm/rodar.sh com TECLAS=1.
+LIMPA = bool(os.environ.get("LIMPA"))
+PRONTA = "INSTALACAO-CONCLUIDA" if LIMPA else "PRONTO-PARA-COPIAR-A-MEMORIA"
 DISCO_GB = os.environ.get("DISCO_GB", "24")
 disco, console = "/trabalho/disco.qcow2", "/trabalho/console.txt"
 instalar = not os.path.exists(disco)
 if instalar:
     subprocess.check_call(["qemu-img", "create", "-q", "-f", "qcow2", disco, DISCO_GB + "G"])
     os.makedirs("/tmp/resposta", exist_ok=True)  # o instalador só lê o arquivo com este nome
-    shutil.copy("/lab/" + RESPOSTA, "/tmp/resposta/autounattend.xml")
+    resposta = open("/lab/" + RESPOSTA, encoding="utf-8").read()
+    if LIMPA:
+        ini, fim = resposta.index("<CommandLine>"), resposta.index("</CommandLine>")
+        resposta = resposta[:ini] + "<CommandLine>cmd /c echo INSTALACAO-CONCLUIDA &gt; COM1" + resposta[fim:]
+    open("/tmp/resposta/autounattend.xml", "w", encoding="utf-8").write(resposta)
     shutil.copy("/lab/preparar.ps1", "/tmp/resposta/preparar.ps1")
     subprocess.check_call(["genisoimage", "-quiet", "-J", "-r", "-V", "RESPOSTA", "-o", "/tmp/resposta.iso",
                            "/tmp/resposta/autounattend.xml", "/tmp/resposta/preparar.ps1"])
@@ -56,7 +65,7 @@ try:
         if vm.poll() is not None:
             sys.exit("a máquina virtual terminou antes da hora")
         texto = open(console, errors="replace").read() if os.path.exists(console) else ""
-        if "PRONTO-PARA-COPIAR-A-MEMORIA" in texto:
+        if PRONTA in texto:
             break
         if time.time() > proxima_foto:  # a tela, para acompanhar a instalação
             qmp("screendump", filename="/saida/tela.ppm")
@@ -64,6 +73,15 @@ try:
         if time.time() > limite:
             sys.exit("a máquina não ficou pronta a tempo; veja /saida/tela.ppm")
         time.sleep(2)
+    if LIMPA:
+        time.sleep(90)  # deixa o primeiro logon terminar antes de desligar
+        qmp("system_powerdown")
+        for _ in range(180):
+            if vm.poll() is not None:
+                break
+            time.sleep(1)
+        print("máquina limpa instalada")
+        sys.exit(0)
     qmp("stop")  # a memória não muda durante a cópia
     # Com 3,5 GB ou mais, o QEMU põe só 3 GB abaixo dos 4 GB de endereço e o
     # resto acima; a cópia vai até o fim da memória, com o intervalo no meio

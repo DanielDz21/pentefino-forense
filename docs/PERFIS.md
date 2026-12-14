@@ -87,12 +87,12 @@ Máquina cifrada ou com nota de resgate: reconstrói a entrada, a execução, a 
 
 | Sistema | Artefatos | Cenários do laboratório |
 |---|---|---|
-| windows | 56 | W1, W2, W3, W4, W5, W6, W7, W8, W9, W11, W12, W16, W17 |
+| windows | 57 | W1, W2, W3, W4, W5, W6, W7, W8, W9, W11, W12, W16, W17 |
 | linux | 48 | L1, L2, L3, L4, L5, L6, L7, L8, L9, L11, L14 |
 
 <details><summary>Artefatos no windows</summary>
 
-`sistema.host`, `processos.cim`, `processos.tasklist`, `processos.servicos`, `rede.conexoes`, `rede.conexoes_binario`, `sessoes.usuarios`, `sessoes.smb_entrada`, `rede.dns_cache`, `rede.arp`, `rede.rotas`, `rede.interfaces`, `rede.unidades_mapeadas`, `rede.compartilhamentos`, `rede.firewall`, `rede.hosts`, `sistema.systeminfo`, `contas.usuarios_locais`, `contas.administradores`, `contas.whoami`, `sistema.programas`, `sistema.defender`, `persistencia.tarefas`, `persistencia.tarefas_detalhe`, `persistencia.servicos`, `persistencia.run_keys`, `persistencia.wmi`, `persistencia.inicializar`, `logs.eventos_chave`, `logs.evtx.security`, `logs.evtx.system`, `logs.evtx.microsoft-windows-powershell_operational`, `logs.evtx.microsoft-windows-sysmon_operational`, `logs.evtx.microsoft-windows-windows_defender_operational`, `logs.evtx.microsoft-windows-terminalservices-localsessionmanager_operational`, `logs.evtx.application`, `logs.evtx.windows_powershell`, `logs.evtx.microsoft-windows-taskscheduler_operational`, `logs.evtx.microsoft-windows-terminalservices-remoteconnectionmanager_operational`, `logs.evtx.microsoft-windows-wmi-activity_operational`, `logs.evtx.microsoft-windows-bits-client_operational`, `logs.evtx.microsoft-windows-codeintegrity_operational`, `logs.evtx.microsoft-windows-windows_firewall_with_advanced_security_firewall`, `logs.evtx.microsoft-windows-applocker_exe_and_dll`, `logs.historico_powershell`, `execucao.prefetch`, `ntfs.mft`, `ntfs.usnjrnl`, `registro.usuarios_amcache`, `arquivos.bloqueados`, `arquivos.recentes`, `registro.system`, `registro.software`, `registro.sam`, `registro.security`, `arquivos.temporarios`
+`sistema.host`, `processos.cim`, `processos.tasklist`, `processos.servicos`, `rede.conexoes`, `rede.conexoes_binario`, `sessoes.usuarios`, `sessoes.smb_entrada`, `rede.dns_cache`, `rede.arp`, `rede.rotas`, `rede.interfaces`, `rede.unidades_mapeadas`, `rede.compartilhamentos`, `rede.firewall`, `rede.hosts`, `sistema.systeminfo`, `sistema.instalacao`, `contas.usuarios_locais`, `contas.administradores`, `contas.whoami`, `sistema.programas`, `sistema.defender`, `persistencia.tarefas`, `persistencia.tarefas_detalhe`, `persistencia.servicos`, `persistencia.run_keys`, `persistencia.wmi`, `persistencia.inicializar`, `logs.eventos_chave`, `logs.evtx.security`, `logs.evtx.system`, `logs.evtx.microsoft-windows-powershell_operational`, `logs.evtx.microsoft-windows-sysmon_operational`, `logs.evtx.microsoft-windows-windows_defender_operational`, `logs.evtx.microsoft-windows-terminalservices-localsessionmanager_operational`, `logs.evtx.application`, `logs.evtx.windows_powershell`, `logs.evtx.microsoft-windows-taskscheduler_operational`, `logs.evtx.microsoft-windows-terminalservices-remoteconnectionmanager_operational`, `logs.evtx.microsoft-windows-wmi-activity_operational`, `logs.evtx.microsoft-windows-bits-client_operational`, `logs.evtx.microsoft-windows-codeintegrity_operational`, `logs.evtx.microsoft-windows-windows_firewall_with_advanced_security_firewall`, `logs.evtx.microsoft-windows-applocker_exe_and_dll`, `logs.historico_powershell`, `execucao.prefetch`, `ntfs.mft`, `ntfs.usnjrnl`, `registro.usuarios_amcache`, `arquivos.bloqueados`, `arquivos.recentes`, `registro.system`, `registro.software`, `registro.sam`, `registro.security`, `arquivos.temporarios`
 
 </details>
 
@@ -116,12 +116,12 @@ Suspeita de cópia ou envio indevido de dados: o que foi aberto, por quem, e par
 
 | Sistema | Artefatos | Cenários do laboratório |
 |---|---|---|
-| windows | 31 | W10, W13, W14 |
+| windows | 32 | W10, W13, W14 |
 | linux | 25 | L5, L10 |
 
 <details><summary>Artefatos no windows</summary>
 
-`sistema.host`, `processos.cim`, `processos.tasklist`, `processos.servicos`, `rede.conexoes`, `rede.conexoes_binario`, `sessoes.usuarios`, `sessoes.smb_entrada`, `rede.dns_cache`, `rede.arp`, `rede.rotas`, `rede.interfaces`, `rede.unidades_mapeadas`, `rede.compartilhamentos`, `rede.firewall`, `rede.hosts`, `contas.usuarios_locais`, `contas.administradores`, `contas.whoami`, `sistema.programas`, `logs.eventos_chave`, `logs.evtx.security`, `logs.historico_powershell`, `execucao.prefetch`, `ntfs.mft`, `ntfs.usnjrnl`, `registro.usuarios_amcache`, `arquivos.recentes`, `navegadores.historico`, `registro.system`, `arquivos.temporarios`
+`sistema.host`, `processos.cim`, `processos.tasklist`, `processos.servicos`, `rede.conexoes`, `rede.conexoes_binario`, `sessoes.usuarios`, `sessoes.smb_entrada`, `rede.dns_cache`, `rede.arp`, `rede.rotas`, `rede.interfaces`, `rede.unidades_mapeadas`, `rede.compartilhamentos`, `rede.firewall`, `rede.hosts`, `sistema.instalacao`, `contas.usuarios_locais`, `contas.administradores`, `contas.whoami`, `sistema.programas`, `logs.eventos_chave`, `logs.evtx.security`, `logs.historico_powershell`, `execucao.prefetch`, `ntfs.mft`, `ntfs.usnjrnl`, `registro.usuarios_amcache`, `arquivos.recentes`, `navegadores.historico`, `registro.system`, `arquivos.temporarios`
 
 </details>
 
@@ -145,12 +145,12 @@ Senha vazada, login de origem estranha ou conta criada sem autorização: quem e
 
 | Sistema | Artefatos | Cenários do laboratório |
 |---|---|---|
-| windows | 30 | W2, W3, W4, W9, W11 |
+| windows | 31 | W2, W3, W4, W9, W11 |
 | linux | 26 | L1, L2, L3, L6, L9, L14 |
 
 <details><summary>Artefatos no windows</summary>
 
-`sistema.host`, `processos.cim`, `processos.tasklist`, `processos.servicos`, `rede.conexoes`, `rede.conexoes_binario`, `sessoes.usuarios`, `sessoes.smb_entrada`, `contas.usuarios_locais`, `contas.administradores`, `contas.whoami`, `persistencia.tarefas`, `persistencia.tarefas_detalhe`, `persistencia.servicos`, `persistencia.run_keys`, `persistencia.wmi`, `persistencia.inicializar`, `logs.eventos_chave`, `logs.evtx.security`, `logs.evtx.system`, `logs.evtx.microsoft-windows-powershell_operational`, `logs.evtx.microsoft-windows-terminalservices-localsessionmanager_operational`, `logs.evtx.microsoft-windows-terminalservices-remoteconnectionmanager_operational`, `logs.historico_powershell`, `execucao.prefetch`, `registro.usuarios_amcache`, `arquivos.recentes`, `registro.system`, `registro.sam`, `registro.security`
+`sistema.host`, `processos.cim`, `processos.tasklist`, `processos.servicos`, `rede.conexoes`, `rede.conexoes_binario`, `sessoes.usuarios`, `sessoes.smb_entrada`, `sistema.instalacao`, `contas.usuarios_locais`, `contas.administradores`, `contas.whoami`, `persistencia.tarefas`, `persistencia.tarefas_detalhe`, `persistencia.servicos`, `persistencia.run_keys`, `persistencia.wmi`, `persistencia.inicializar`, `logs.eventos_chave`, `logs.evtx.security`, `logs.evtx.system`, `logs.evtx.microsoft-windows-powershell_operational`, `logs.evtx.microsoft-windows-terminalservices-localsessionmanager_operational`, `logs.evtx.microsoft-windows-terminalservices-remoteconnectionmanager_operational`, `logs.historico_powershell`, `execucao.prefetch`, `registro.usuarios_amcache`, `arquivos.recentes`, `registro.system`, `registro.sam`, `registro.security`
 
 </details>
 
@@ -174,12 +174,12 @@ Site ou aplicação web invadida: webshell, comando lançado pelo servidor web, 
 
 | Sistema | Artefatos | Cenários do laboratório |
 |---|---|---|
-| windows | 53 | W1, W4, W7, W15 |
+| windows | 54 | W1, W4, W7, W15 |
 | linux | 52 | L1, L4, L5, L7, L8, L13, L14 |
 
 <details><summary>Artefatos no windows</summary>
 
-`sistema.host`, `processos.cim`, `processos.tasklist`, `processos.servicos`, `rede.conexoes`, `rede.conexoes_binario`, `sessoes.usuarios`, `sessoes.smb_entrada`, `rede.dns_cache`, `rede.arp`, `rede.rotas`, `rede.interfaces`, `rede.unidades_mapeadas`, `rede.compartilhamentos`, `rede.firewall`, `rede.hosts`, `sistema.systeminfo`, `contas.usuarios_locais`, `contas.administradores`, `contas.whoami`, `sistema.programas`, `sistema.defender`, `persistencia.tarefas`, `persistencia.tarefas_detalhe`, `persistencia.servicos`, `persistencia.run_keys`, `persistencia.wmi`, `persistencia.inicializar`, `logs.eventos_chave`, `logs.evtx.security`, `logs.evtx.system`, `logs.evtx.microsoft-windows-powershell_operational`, `logs.evtx.microsoft-windows-sysmon_operational`, `logs.evtx.microsoft-windows-windows_defender_operational`, `logs.evtx.microsoft-windows-terminalservices-localsessionmanager_operational`, `logs.evtx.application`, `logs.evtx.windows_powershell`, `logs.evtx.microsoft-windows-taskscheduler_operational`, `logs.evtx.microsoft-windows-terminalservices-remoteconnectionmanager_operational`, `logs.evtx.microsoft-windows-wmi-activity_operational`, `logs.evtx.microsoft-windows-bits-client_operational`, `logs.evtx.microsoft-windows-codeintegrity_operational`, `logs.evtx.microsoft-windows-windows_firewall_with_advanced_security_firewall`, `logs.evtx.microsoft-windows-applocker_exe_and_dll`, `logs.historico_powershell`, `logs.iis`, `execucao.prefetch`, `ntfs.mft`, `ntfs.usnjrnl`, `registro.usuarios_amcache`, `registro.system`, `arquivos.web`, `arquivos.temporarios`
+`sistema.host`, `processos.cim`, `processos.tasklist`, `processos.servicos`, `rede.conexoes`, `rede.conexoes_binario`, `sessoes.usuarios`, `sessoes.smb_entrada`, `rede.dns_cache`, `rede.arp`, `rede.rotas`, `rede.interfaces`, `rede.unidades_mapeadas`, `rede.compartilhamentos`, `rede.firewall`, `rede.hosts`, `sistema.systeminfo`, `sistema.instalacao`, `contas.usuarios_locais`, `contas.administradores`, `contas.whoami`, `sistema.programas`, `sistema.defender`, `persistencia.tarefas`, `persistencia.tarefas_detalhe`, `persistencia.servicos`, `persistencia.run_keys`, `persistencia.wmi`, `persistencia.inicializar`, `logs.eventos_chave`, `logs.evtx.security`, `logs.evtx.system`, `logs.evtx.microsoft-windows-powershell_operational`, `logs.evtx.microsoft-windows-sysmon_operational`, `logs.evtx.microsoft-windows-windows_defender_operational`, `logs.evtx.microsoft-windows-terminalservices-localsessionmanager_operational`, `logs.evtx.application`, `logs.evtx.windows_powershell`, `logs.evtx.microsoft-windows-taskscheduler_operational`, `logs.evtx.microsoft-windows-terminalservices-remoteconnectionmanager_operational`, `logs.evtx.microsoft-windows-wmi-activity_operational`, `logs.evtx.microsoft-windows-bits-client_operational`, `logs.evtx.microsoft-windows-codeintegrity_operational`, `logs.evtx.microsoft-windows-windows_firewall_with_advanced_security_firewall`, `logs.evtx.microsoft-windows-applocker_exe_and_dll`, `logs.historico_powershell`, `logs.iis`, `execucao.prefetch`, `ntfs.mft`, `ntfs.usnjrnl`, `registro.usuarios_amcache`, `registro.system`, `arquivos.web`, `arquivos.temporarios`
 
 </details>
 

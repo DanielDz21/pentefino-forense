@@ -201,6 +201,17 @@
   },
   {
     "admin": false,
+    "categoria": "sistema",
+    "comando": "powershell -NoProfile -NonInteractive -ExecutionPolicy Bypass -Command [Console]::OutputEncoding=[Text.Encoding]::UTF8; $ErrorActionPreference='Continue'; $ProgressPreference='SilentlyContinue'; (Get-CimInstance Win32_OperatingSystem).InstallDate.ToUniversalTime().ToString(\"o\")",
+    "descricao": "Data de instalação do Windows, em UTC",
+    "id": "sistema.instalacao",
+    "ordem": 30,
+    "perfil": "rapido",
+    "saida": "sistema/instalacao.txt",
+    "tempo_limite": "0s"
+  },
+  {
+    "admin": false,
     "categoria": "contas",
     "comando": "powershell -NoProfile -NonInteractive -ExecutionPolicy Bypass -Command [Console]::OutputEncoding=[Text.Encoding]::UTF8; $ErrorActionPreference='Continue'; $ProgressPreference='SilentlyContinue'; \u0026 {\nGet-LocalUser | Select-Object Name,Enabled,LastLogon,PasswordLastSet,PasswordRequired,SID,Description\n} | ConvertTo-Csv -NoTypeInformation",
     "descricao": "Contas locais",

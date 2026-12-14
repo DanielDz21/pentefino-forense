@@ -43,7 +43,7 @@ perfis:
       - 'Rodou alguma ferramenta de compactação, sincronização ou envio de arquivos?'
       - 'Para quais endereços externos a máquina se conectou?'
     categorias: [processos, rede, sessoes, contas, execucao, navegadores]
-    incluir: ['sistema.host', 'sistema.programas', 'sistema.pacotes', 'arquivos.recentes', 'registro.usuarios_amcache', 'registro.system',
+    incluir: ['sistema.host', 'sistema.instalacao', 'sistema.programas', 'sistema.pacotes', 'arquivos.recentes', 'registro.usuarios_amcache', 'registro.system',
               'ntfs.mft', 'ntfs.usnjrnl', 'logs.evtx.security', 'logs.eventos_chave', 'logs.historico_powershell',
               'logs.historico_shell', 'logs.autenticacao', 'arquivos.bodyfile_usuarios', 'arquivos.temporarios']
     excluir: ['rede.firewall_regras']
@@ -60,7 +60,7 @@ perfis:
       - 'O que a conta executou depois de entrar?'
       - 'Ficou algum acesso que sobrevive à troca da senha (chave SSH, tarefa, serviço, conta nova)?'
     categorias: [sessoes, contas, persistencia, processos, execucao]
-    incluir: ['sistema.host', 'rede.conexoes*', 'logs.evtx.security', 'logs.evtx.system', 'logs.eventos_chave',
+    incluir: ['sistema.host', 'sistema.instalacao', 'rede.conexoes*', 'logs.evtx.security', 'logs.evtx.system', 'logs.eventos_chave',
               'logs.evtx.microsoft-windows-terminalservices-*', 'logs.evtx.microsoft-windows-powershell_operational',
               'logs.historico_powershell', 'logs.historico_shell', 'logs.autenticacao', 'logs.sistema', 'logs.journal_recente',
               'registro.usuarios_amcache', 'registro.system', 'registro.sam', 'registro.security', 'arquivos.recentes']

@@ -111,8 +111,8 @@ desenvolvimento, e cada PR diz o que não foi provado.
 | Etapa | Entrega | Pronto quando | Estado |
 |---|---|---|---|
 | 1. Fechar e provar | Memória RAM no Windows 10 e 11 | Perfil embutido de cada um, conferido com a lista de processos do próprio Windows | feito em 14/12 (Windows 10 22H2: 73 processos, 0 diferentes; Windows 11 24H2: 128 processos, 0 diferentes; em máquina virtual, sem VBS) |
-| 1 | Roteiro do laboratório Windows em máquina virtual | 18 cenários detectados, máquina limpa sem alerta alto, leitores conferidos com as ferramentas do Eric Zimmerman | a fazer |
-| 1 | Testes do Go rodando dentro do Windows | `go test ./...` passa na máquina virtual | a fazer |
+| 1 | Roteiro do laboratório Windows em máquina virtual | 18 cenários detectados, máquina limpa sem alerta alto, leitores conferidos com as ferramentas do Eric Zimmerman | feito em parte em 14/12 (`lab/vm`): Windows 10 e 11 com máquina limpa sem alerta alto e 15 de 18 cenários (W10, W14 e W18 não acontecem na máquina sem rede); falta a conferência com as ferramentas do Eric Zimmerman dentro da máquina |
+| 1 | Testes do Go rodando dentro do Windows | `go test ./...` passa na máquina virtual | feito em 14/12: `go vet` e `go test ./...` passam no Windows 10 e no 11 (26 pacotes) |
 | 2. Experiência de uso | Relatório interativo (busca, filtros, linha do tempo com 100 mil eventos) | Um arquivo só, offline, sem biblioteca, legível sem JavaScript | a fazer |
 | 2 | Central com casos (estado, responsável, anotações, mapa e linha do tempo por caso) | Sem banco externo; anotação nunca altera evidência | a fazer |
 | 2 | Explicação por IA, opcional (`pentefino explicar`) | Modelo local por padrão; nomes trocados por apelidos antes de qualquer envio; nunca na coleta | a fazer |
