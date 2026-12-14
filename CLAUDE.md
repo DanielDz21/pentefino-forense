@@ -21,6 +21,7 @@ fim deste arquivo).
 ## Decisões do mantenedor (seguir sempre)
 
 - **Commits sem a linha `Co-Authored-By`.** Nenhum commit leva esse trailer.
+- **Documentação sem emojis** e em linguagem direta, inclusive o README.
 - **Tudo em português:** mensagens da ferramenta, documentação, nomes de
   arquivos da coleta, mensagens de commit, nomes de identificadores novos.
 - **Licença Apache 2.0.** Dependência externa nova é permitida "com equilíbrio":
@@ -87,7 +88,7 @@ JSON lines), `exportar`, `chaves`, `assinar`, `decifrar`, `enviar`, `remoto`, `c
 | `internal/analysis/estilo.go` | Identidade visual dos HTML (relatório, consolidado, rascunho ANPD): CSS e marca compartilhados. Regra: leve, só fontes do sistema, sem imagem, biblioteca, sombra ou animação |
 | `internal/analysis/consolidar.go` | `triagem consolidar`: ranking por risco, raridade entre máquinas e IOC por máquina |
 | `lab/` | Laboratório: `simular`/`limpar` com 15 cenários Windows e 14 Linux (W14 e L10 a L12 opcionais: pedem Python, Docker ou auditd), `conferir.py`, `conferir_ez.py` (desempata tamanho com o disco e, se ele não servir, com o dado bruto da `$MFT`), `despejar_mft.py` (atributos brutos de um arquivo na `$MFT`), `conferir_auditd.py`, `gerar_historico.py`, ROTEIRO.md |
-| `docs/` | DESENHO (arquitetura), ANALISE, DEFINICOES, ASSINATURA, GUIA_EQUIPES, INICIO_RAPIDO, PLAYBOOKS, EXPORTACAO, RELEASE, PLANO; `README.en.md` na raiz (manter em dia com o README) |
+| `docs/` | MANUAL (documento completo, com capturas em `docs/img/manual` geradas por `docs/exemplos/demonstracao/rodar.sh`; refazer as capturas quando a saída de um comando ou o relatório mudar), DESENHO (arquitetura), ANALISE, DEFINICOES, ASSINATURA, GUIA_EQUIPES, INICIO_RAPIDO, PLAYBOOKS, EXPORTACAO, RELEASE, PLANO; `README.en.md` na raiz (manter em dia com o README) |
 
 ## Regras de qualidade
 

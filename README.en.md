@@ -1,6 +1,6 @@
 <div align="center">
 
-# 🔎 triagem-forense
+# triagem-forense
 
 **Automated forensic triage collector for Windows and Linux endpoints**
 
@@ -213,6 +213,8 @@ go build -o triagem ./cmd/triagem
 - No macOS support yet.
 
 ## Documentation (Portuguese)
+
+The [manual](docs/MANUAL.md) covers the whole tool, with screenshots from a real run.
 
 [Quick start](docs/INICIO_RAPIDO.md) ·
 [Playbooks by scenario](docs/PLAYBOOKS.md) ·

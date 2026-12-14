@@ -1,0 +1,27 @@
+$ triagem < /dev/null
+triagem-forense v1.0.0-dev: triagem forense automatizada para endpoints Windows e Linux
+
+Comandos:
+  assistente  conduz a coleta com perguntas simples (é o que abre com duplo clique, sem argumentos)
+  coletar     executa a coleta no equipamento atual
+  verificar   confere a integridade de uma coleta (pasta ou .zip)
+  analisar    gera relatório de triagem, linha do tempo e rascunho ANPD de uma coleta
+  remoto      coleta em várias máquinas por SSH ou WinRM, em paralelo, sem deixar o binário nelas
+  consolidar  cruza as coletas de várias máquinas: ordem de risco, itens raros e indicadores por máquina
+  exportar    grava a linha do tempo para Timesketch, Elastic/OpenSearch/Wazuh (ECS), l2tcsv e bodyfile
+  enviar      manda um pacote para uma URL pré-assinada (S3, MinIO, Azure, GCS) ou pasta de rede
+  decifrar    abre um pacote cifrado (.zip.age) com a chave privada da equipe
+  central     fica rodando na máquina da equipe: recebe os pacotes, confere, analisa, consolida e avisa
+  regras      valida regras de achado da equipe (YAML) e mostra o que elas achariam numa coleta
+  excecoes    valida o arquivo de exceções da equipe e mostra o que ele aceitaria numa coleta
+  hashes      gera a lista de hashes conhecidos a partir da coleta de uma máquina limpa
+  chaves      gera o par de chaves para assinar pacotes de evidência
+  assinar     assina um pacote e, opcionalmente, obtém carimbo do tempo (RFC 3161)
+  interpretar lê .evtx, .pf e hives do registro avulsos e escreve JSON (um objeto por linha)
+  listar      mostra os artefatos coletados por sistema e perfil
+  perfis      mostra os perfis por cenário e as perguntas que cada um responde
+  definicoes  exporta ou valida as definições de artefatos (YAML)
+  versao      mostra a versão
+
+Use "triagem <comando> -h" para ver as opções de cada comando.
+[código de saída: 2]
