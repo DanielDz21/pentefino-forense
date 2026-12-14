@@ -99,13 +99,40 @@ frente, empilhados sobre o da Fase 4:
 | Mapa do incidente no `consolidar`: acessos entre máquinas (`acessos.csv`), desenho, contas em várias máquinas e linha do tempo única | os dois | provado no Linux com 5 máquinas de laboratório e dois saltos por SSH (`lab/remoto/saltar.sh`); o lado Windows (4624, 4625, 4648, sessões de terminal) só tem teste com eventos montados, falta conferir a ordem dos campos numa coleta real |
 | Assinatura com certificado ICP-Brasil A1: CAdES no pacote (`.p7s`), PAdES no relatório técnico, carimbo embutido, `verificar` com cadeia | os dois | assinatura aceita pelo `openssl cms -verify` e pelo `pdfsig`, estrutura do PDF aprovada pelo `qpdf`, com cadeia de teste; falta o mantenedor assinar com um e-CPF A1 real e validar no validar.iti.gov.br; política AD-RB declarada e raízes v5 e v10 embutidas (as demais só com `-raizes`) |
 | Leitura própria da memória RAM do Linux (experimental): LiME, BTF e kallsyms, processos, regiões, processo escondido | os dois | leitor conferido com o `/proc` de máquinas de laboratório nos kernels 5.15, 6.8 (4 e 5 níveis de paginação) e 7.0; falta ler uma imagem do AVML de máquina real (passo novo no `memoria.yml`, depende da CI) e comparar com o Volatility 3 |
-| Leitura própria da memória RAM do Windows (experimental): perfil de símbolos tirado do PDB (`pentefino simbolos`), lista de processos, varredura atrás de processo tirado da lista, VADs | os dois | conferido com a lista de processos do próprio Windows numa máquina de laboratório (Server 2022, 10.0.20348.587); falta conferir Windows 10 e 11, ler uma imagem do WinPmem de máquina real (passo novo no `memoria.yml`, depende da CI) e comparar com o Volatility 3 |
+| Leitura própria da memória RAM do Windows (experimental): perfil de símbolos tirado do PDB (`pentefino simbolos`), lista de processos, varredura atrás de processo tirado da lista, VADs | os dois | conferido com a lista de processos do próprio Windows numa máquina de laboratório (Server 2022, 10.0.20348.587); Windows 10 22H2 e 11 24H2 conferidos em 14/12; falta ler uma imagem do WinPmem de máquina real (passo novo no `memoria.yml`, depende da CI) e comparar com o Volatility 3 |
+
+### Caminho até a v1.0.0 (decidido em 2026-12-14)
+
+As frentes acima entraram na `main` em 14/12 (PRs #9 a #21). O que falta, na
+ordem, um PR por entrega sobre a `main`. A CI segue parada: a prova é local, em
+contêineres e em máquinas virtuais Windows criadas na máquina de
+desenvolvimento, e cada PR diz o que não foi provado.
+
+| Etapa | Entrega | Pronto quando | Estado |
+|---|---|---|---|
+| 1. Fechar e provar | Memória RAM no Windows 10 e 11 | Perfil embutido de cada um, conferido com a lista de processos do próprio Windows | feito em 14/12 (Windows 10 22H2: 73 processos, 0 diferentes; Windows 11 24H2: 128 processos, 0 diferentes; em máquina virtual, sem VBS) |
+| 1 | Roteiro do laboratório Windows em máquina virtual | 18 cenários detectados, máquina limpa sem alerta alto, leitores conferidos com as ferramentas do Eric Zimmerman | a fazer |
+| 1 | Testes do Go rodando dentro do Windows | `go test ./...` passa na máquina virtual | a fazer |
+| 2. Experiência de uso | Relatório interativo (busca, filtros, linha do tempo com 100 mil eventos) | Um arquivo só, offline, sem biblioteca, legível sem JavaScript | a fazer |
+| 2 | Central com casos (estado, responsável, anotações, mapa e linha do tempo por caso) | Sem banco externo; anotação nunca altera evidência | a fazer |
+| 2 | Explicação por IA, opcional (`pentefino explicar`) | Modelo local por padrão; nomes trocados por apelidos antes de qualquer envio; nunca na coleta | a fazer |
+| 2 | Contenção guiada (`pentefino conter`) | Só depois do pacote selado; ações reversíveis e registradas, com o desfazer provado no laboratório | a fazer |
+| 3. Capacidades novas | Memória mais funda: rede e módulos do kernel na memória, YARA nos processos, trecho injetado como amostra | Conferido com o sistema vivo e com o Volatility 3 | a fazer |
+| 3 | Contêineres e Kubernetes | Cenários em Docker e `kind` detectados, nó limpo sem alerta alto | a fazer |
+| 3 | Nuvem e identidade: AWS CloudTrail, Microsoft 365/Entra ID, Google Workspace | Conta de nuvem aparece no mapa do incidente; AWS provada com conta de teste, as outras com amostras públicas | a fazer |
+| 4. Lançamento | Comparativo medido com KAPE, Velociraptor, UAC e CyLR | Mesmos cenários, método e limites publicados em docs/COMPARATIVO.md | a fazer |
+| 4 | Pacotes de instalação (.deb, .rpm, winget, Scoop, Homebrew, imagem da central) | Cobertos pelo `SHA256SUMS` assinado e pelo SBOM | a fazer |
+| 4 | Site de documentação gerado do repositório (`cmd/site`) | Conferido localmente; vai ao ar no dia da release | a fazer |
+| 4 | Três artigos técnicos (memória sem pacote de símbolos, ICP-Brasil em evidência digital, um coletor do zero) | Prontos em `docs/artigos` para publicar depois da v1.0.0 | a fazer |
+
+Ponto de controle em 11/01: se as etapas 1 e 2 não estiverem na `main`, o
+mantenedor escolhe o que da etapa 3 cede.
 
 ## Depois da v1.0
 
-macOS (Unified Logs, LaunchAgents, quarentena); Kubernetes e contêineres a
-fundo; servidor central leve para receber pacotes; publicar as
-definições como artefatos do Velociraptor; logs do Microsoft 365 e Entra ID.
+macOS (Unified Logs, LaunchAgents, quarentena); publicar as definições como
+artefatos do Velociraptor; certificado A3 (token) na assinatura; envio por
+SFTP.
 
 ## Riscos
 

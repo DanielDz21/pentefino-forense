@@ -131,25 +131,37 @@ O `ci.yml` também prova o build reproduzível (dois builds em pastas diferentes
   técnico em PDF, build reproduzível, SBOM, `SHA256SUMS` assinado, README PT e
   EN, início rápido, playbooks), assistente de duplo clique (PR #7) e história
   do incidente no relatório (PR #8).
-- Seis PRs abertos, empilhados nesta ordem; o merge segue a mesma ordem:
-  #9 regras da equipe em YAML (base `main`), #10 disco montado e pacote de
-  amostras, #11 exceções, hashes conhecidos e reputação por hash, #12 central
-  automática, #13 manual com capturas de execução real, #14 troca de nome:
-  primeiro para Bem-te-vi Forense e, depois da consulta ao INPI, para Pente-fino Forense (comando `pentefino`). O nome Bem-te-vi nunca
-  chegou à `main` nem a uma release.
-- Sobre o #14 há mais quatro PRs empilhados, das frentes "tamanho do dano" e
-  "mapa do incidente": #15 datas adulteradas, #16 alcance da cifragem, #17
-  SRUM (leitor ESE), #18 mapa do incidente entre máquinas, #19 assinatura com
-  certificado ICP-Brasil, #20 leitura própria da memória RAM do Linux e o da
-  memória do Windows (as duas experimentais). Da memória do Windows só o
-  Server 2022 foi conferido; falta Windows 10 e 11.
+- Em 14/12 entraram na `main`, na ordem, os PRs #9 a #21: regras da equipe em
+  YAML (#9), disco montado e pacote de amostras (#10), exceções, hashes
+  conhecidos e reputação por hash (#11), central automática (#12), manual com
+  capturas de execução real (#13), troca de nome para Pente-fino Forense,
+  comando `pentefino` (#14; o nome Bem-te-vi nunca chegou a uma release), datas
+  adulteradas (#15), alcance da cifragem (#16), SRUM e leitor ESE (#17), mapa
+  do incidente entre máquinas (#18), assinatura com certificado ICP-Brasil
+  (#19) e leitura própria da memória RAM do Linux (#20) e do Windows (#21), as
+  duas experimentais. O merge foi feito com a CI parada: antes dele, no topo
+  da pilha, só rodaram `gofmt`, `go vet` (Linux e `GOOS=windows`) e
+  `go test ./...` no Linux. Não há PR aberto.
+- A memória do Windows foi conferida em Server 2022, Windows 10 22H2 e
+  Windows 11 24H2, sempre em máquina virtual (sem VBS). Os discos das três
+  máquinas ficam em `~/.cache/pentefino-lab/win` na máquina de desenvolvimento
+  e servem às próximas provas (roteiro do laboratório, testes do Go no Windows).
   Da assinatura ICP-Brasil, depende do mantenedor: assinar com um e-CPF A1 real
   e validar no validar.iti.gov.br.
+- **Caminho até a v1.0.0 (decidido em 14/12, detalhe em docs/PLANO.md):**
+  primeiro fechar e provar o que existe em máquinas virtuais Windows criadas
+  na máquina de desenvolvimento (memória no Windows 10 e 11, roteiro do
+  laboratório, testes do Go no Windows); depois relatório interativo, central
+  com casos, explicação por IA opcional e contenção guiada; depois memória
+  mais funda, contêineres e Kubernetes, nuvem e identidade; por fim
+  comparativo medido, pacotes de instalação, site e artigos. Um PR por
+  entrega, direto sobre a `main`. A CI segue parada por decisão do
+  mantenedor: a conferência é local e cada PR diz o que não foi provado.
 - A CI não roda desde 11/12: o GitHub Actions recusa os jobs por pagamento ou
-  limite de gastos da conta. Nenhum workflow dos PRs #9 a #14 rodou em runner,
-  inclusive os nomes trocados no #14. Em 14/12, no topo da pilha (#14), `gofmt`,
-  `go vet` e `go test ./...` passaram no Linux; Windows, laboratório, RAM e
-  conferência com as ferramentas de referência dependem da CI.
+  limite de gastos da conta. Nenhum workflow dos PRs #9 a #21 rodou em runner,
+  inclusive os nomes trocados no #14. Testes no Windows, laboratório, RAM e
+  conferência com as ferramentas de referência passam a ser feitos nas
+  máquinas virtuais locais (etapa "fechar e provar").
 - O repositório se chama `pentefino-forense` no GitHub (os endereços antigos
   `triagem-forense` e `bemtevi-forense` redirecionam), o mesmo caminho do
   módulo Go.
@@ -164,8 +176,10 @@ O `ci.yml` também prova o build reproduzível (dois builds em pastas diferentes
   pequenos com "pentefino" ou "pente-fino" no nome, três deles de segurança,
   nenhum estabelecido. O mantenedor vai lançar como estudo acadêmico, sem fins
   comerciais e sem pedido de registro da marca.
-- A vídeo-demonstração de 90 s com o nome novo foi refeita a partir das saídas
-  de `docs/exemplos/demonstracao`; a fonte fica fora do repositório.
+- A vídeo-demonstração tem 125 s: as cinco etapas feitas das saídas de
+  `docs/exemplos/demonstracao` e um bloco com alcance da cifragem, SRUM, mapa
+  do incidente, assinatura com certificado e memória RAM. A fonte fica fora do
+  repositório.
 - Para fechar a Fase 4, falta o mantenedor: revisar o `relatorio_tecnico.pdf`;
   pedir a uma pessoa de fora que siga o docs/INICIO_RAPIDO.md; consultar o INPI
   sobre o nome (item acima), decidir a publicação do repositório e a v1.0.0.

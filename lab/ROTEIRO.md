@@ -204,15 +204,24 @@ O processo a mais na memória, em dois casos, nasceu depois que a máquina listo
 
 ### Windows
 
-A máquina Windows de laboratório é montada por `lab/memoria/windows/gerar.sh` (Docker e `/dev/kvm`): instala sozinha o Windows Server 2022 de avaliação (ISO do centro de avaliação da Microsoft, 4,7 GB), sem rede, e no logon roda o `preparar.ps1`, que cria dois processos `ping` (um recebe de outro processo uma região privada de escrita e execução, o outro fica limpo), manda pela serial a lista de processos e os módulos vistos pelo próprio Windows e avisa que a memória pode ser copiada.
+A máquina Windows de laboratório é montada por `lab/memoria/windows/gerar.sh` (Docker e `/dev/kvm`): instala sozinha o Windows de avaliação (ISO do centro de avaliação da Microsoft, de 4,7 a 5,2 GB: Server 2022, ou Windows 10 e 11 Enterprise com `SISTEMA=cliente`), sem rede, e no logon roda o `preparar.ps1`, que cria dois processos `ping` (um recebe de outro processo uma região privada de escrita e execução, o outro fica limpo), manda pela serial a lista de processos e os módulos vistos pelo próprio Windows e avisa que a memória pode ser copiada.
 
 ```sh
 lab/memoria/windows/gerar.sh SERVER_EVAL_x64FRE_en-us.iso /tmp/win-trabalho /tmp/win
+# Windows 10 e 11: SISTEMA=cliente (e MEM_MB=4096 no 11), uma pasta de trabalho por sistema
 pentefino simbolos -listar /tmp/win/ram.bruta        # mostra a identificação do kernel
 # o ntkrnlmp.pdb daquela identificação vai para /tmp/win (o "pentefino simbolos" baixa; ou curl no servidor de símbolos)
 PENTEFINO_MEMORIA_LAB_WIN=/tmp/win go test ./internal/artefatos/memoria -run ConferirComAMaquinaWindows -v
 ```
 
 Critério: todo processo informado pelo Windows está na lista lida da memória com o mesmo nome e pai; executável e linha de comando iguais onde o Windows os informou; os módulos do processo de teste estão entre as regiões, no mesmo endereço; a região injetada aparece no endereço que o `VirtualAllocEx` devolveu; e a varredura não acha processo ativo fora da lista. Resultado em 14/12/2026, Windows Server 2022 (kernel 10.0.20348.587), 2 GB: 45 processos, 0 diferentes; executável igual em 34 de 34 informados; linha de comando igual em 34; 11 de 11 módulos; região injetada no endereço certo; 4 processos já terminados na varredura, nenhum ativo.
+
+| Sistema | Kernel | Memória | Processos na referência | Diferentes | Executável igual | Linha de comando igual | Módulos | Só na varredura (terminados) |
+|---|---|---|---|---|---|---|---|---|
+| Windows Server 2022 | 10.0.20348.587 | 2 GB | 45 | 0 | 34 de 34 | 34 | 11 de 11 | 4 |
+| Windows 10 Enterprise 22H2 | 10.0.19041.2006 | 2 GB | 73 | 0 | 59 de 59 | 59 | 11 de 11 | 5 |
+| Windows 11 Enterprise 24H2 | 10.0.26100.1742 | 4 GB | 128 | 0 | 112 de 112 | 112 | 11 de 11 | 2 |
+
+Nos três a região injetada aparece no endereço certo e nenhum processo ativo fica fora da lista. Na análise, só o processo que recebeu a região sai com gravidade média; antivírus, PowerShell, busca do Windows e SmartScreen saem como baixa. O `pentefino simbolos` baixou sozinho o PDB do Windows 10 no servidor da Microsoft. Com 3,5 GB ou mais, o QEMU põe parte da memória acima dos 4 GB de endereço: a cópia (`vm.py`) vai até o fim, senão a leitura não localiza o kernel.
 
 O processo tirado da lista do kernel não tem cenário na máquina (pediria um driver): é provado nos testes, trocando na imagem os dois ponteiros que um rootkit trocaria (`TestProcessoTiradoDaLista`).

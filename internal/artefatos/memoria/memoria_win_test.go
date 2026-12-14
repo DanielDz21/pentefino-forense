@@ -5,11 +5,26 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 )
 
 const amostraWin, kernelWin = "windows_2022_20348", "D801A9AFC0FB7761380800F708633DEA1"
+
+// amostrasWin são os recortes de testdata/, um por sistema conferido, com a
+// identificação do kernel de cada um. Os testes de leitura rodam em todos.
+var amostrasWin = []struct{ dir, kernel string }{
+	{amostraWin, kernelWin},
+	{"windows_10_19045", "68A17FAF3012B7846079AEECDBE0A5831"},
+	{"windows_11_26100", "953A8DE880B0818C32DA2DEC1D79C2D91"},
+}
+
+func emCadaAmostraWin(t *testing.T, f func(t *testing.T, amostra, kernel string)) {
+	for _, a := range amostrasWin {
+		t.Run(a.dir, func(t *testing.T) { f(t, a.dir, a.kernel) })
+	}
+}
 
 // Remendo é uma troca de 8 bytes na imagem de teste (posição no arquivo LiME).
 type Remendo struct {
@@ -19,7 +34,7 @@ type Remendo struct {
 
 // abrirWin abre o recorte de testdata/ (origem no LEIAME.md de lá) com o
 // perfil embutido daquele kernel.
-func abrirWin(t testing.TB, lime []byte) (*Windows, *Imagem, error) {
+func abrirWin(t testing.TB, lime []byte, kernelWin string) (*Windows, *Imagem, error) {
 	img, err := AbrirLiME(bytes.NewReader(lime), int64(len(lime)))
 	if err != nil {
 		return nil, nil, err
@@ -39,14 +54,16 @@ func abrirWin(t testing.TB, lime []byte) (*Windows, *Imagem, error) {
 // O recorte é lido e comparado com o que o próprio Windows informou no mesmo
 // instante (referencia.txt): processos, executáveis, linhas de comando, os
 // módulos do processo de teste e a região injetada.
-func TestImagemWindows(t *testing.T) {
+func TestImagemWindows(t *testing.T) { emCadaAmostraWin(t, imagemWindows) }
+
+func imagemWindows(t *testing.T, amostraWin, kernelWin string) {
 	lime := lerGz(t, filepath.Join("testdata", amostraWin, "ram.lime.gz"))
 	img, _ := AbrirLiME(bytes.NewReader(lime), int64(len(lime)))
 	v, err := VarrerWindows(img)
 	if err != nil || len(v.DTBs) < 20 || len(v.Kernels) == 0 || v.Kernels[0] != kernelWin {
 		t.Fatalf("varredura: %d tabelas de páginas, kernels %v, erro %v", len(v.DTBs), v.Kernels, err)
 	}
-	w, _, err := abrirWin(t, lime)
+	w, _, err := abrirWin(t, lime, kernelWin)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -71,9 +88,11 @@ func TestImagemWindows(t *testing.T) {
 
 // Processo tirado da lista do kernel (o que um rootkit faz: troca os dois
 // ponteiros dos vizinhos) some da lista e tem de aparecer na varredura, ativo.
-func TestProcessoTiradoDaLista(t *testing.T) {
+func TestProcessoTiradoDaLista(t *testing.T) { emCadaAmostraWin(t, processoTiradoDaLista) }
+
+func processoTiradoDaLista(t *testing.T, amostraWin, kernelWin string) {
 	lime := lerGz(t, filepath.Join("testdata", amostraWin, "ram.lime.gz"))
-	w, img, err := abrirWin(t, lime)
+	w, img, err := abrirWin(t, lime, kernelWin)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -115,14 +134,14 @@ func TestProcessoTiradoDaLista(t *testing.T) {
 	// análise, que não enxerga o interior deste pacote
 	arqRemendo := filepath.Join("testdata", amostraWin, "tirar_da_lista.json")
 	js, _ := json.Marshal(remendos)
-	if os.Getenv("PENTEFINO_MEMORIA_GRAVAR") != "" {
+	if os.Getenv("PENTEFINO_MEMORIA_GRAVAR") == amostraWin {
 		os.WriteFile(arqRemendo, append(js, '\n'), 0o644)
 	}
 	if gravado, _ := os.ReadFile(arqRemendo); strings.TrimSpace(string(gravado)) != string(js) {
 		t.Errorf("%s não corresponde à imagem: %s x %s", arqRemendo, gravado, js)
 	}
 
-	w, _, err = abrirWin(t, lime)
+	w, _, err = abrirWin(t, lime, kernelWin)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -195,6 +214,29 @@ func TestPDB(t *testing.T) {
 	}
 }
 
+// Em todo recorte, o perfil que sai do PDB recortado é o embutido.
+func TestPerfisDosRecortes(t *testing.T) {
+	emCadaAmostraWin(t, func(t *testing.T, amostra, kernel string) {
+		p, err := LerPDB(lerGz(t, filepath.Join("testdata", amostra, "ntkrnlmp_recorte.pdb.gz")))
+		if err != nil {
+			t.Fatal(err)
+		}
+		pf, err := p.Perfil()
+		if err != nil {
+			t.Fatal(err)
+		}
+		emb, err := BuscarPerfilWindows(kernel, "")
+		if err != nil {
+			t.Fatal(err)
+		}
+		a, _ := json.Marshal(pf)
+		b, _ := json.Marshal(emb)
+		if !bytes.Equal(a, b) {
+			t.Errorf("perfil do PDB diferente do embutido:\n%s\n%s", a, b)
+		}
+	})
+}
+
 // Perfil de outro kernel, incompleto ou com números absurdos é recusado; a
 // leitura nunca segue com números de outra compilação.
 func TestPerfilErrado(t *testing.T) {
@@ -235,7 +277,7 @@ func TestPerfilErrado(t *testing.T) {
 	if _, err := LerPerfilWindows([]byte(`{"guid":"X","simbolos":{},"campos":{}}`)); err == nil {
 		t.Error("perfil vazio devia ser recusado")
 	}
-	if got := PerfisEmbutidos(); len(got) == 0 || got[0] != kernelWin {
+	if got := PerfisEmbutidos(); len(got) != len(amostrasWin) || !slices.Contains(got, kernelWin) {
 		t.Errorf("perfis embutidos: %v", got)
 	}
 }
@@ -284,7 +326,7 @@ func FuzzImagemWindows(f *testing.F) {
 		for i := uint64(pos); i < uint64(len(b)); i += uint64(passo)*65537 + 1 {
 			b[i] = valor
 		}
-		if w, _, err := abrirWin(t, b); err == nil {
+		if w, _, err := abrirWin(t, b, kernelWin); err == nil {
 			ps, _ := w.Processos(true)
 			_, _ = w.VarrerProcessos(ps, true)
 		}

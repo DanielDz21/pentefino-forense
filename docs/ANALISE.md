@@ -221,7 +221,7 @@ Quando a coleta foi feita com `-memoria` num Windows, a análise lê a imagem br
 
 No Windows a posição dos campos das estruturas do kernel muda a cada atualização, e a máquina não guarda essa informação como o Linux guarda o BTF. Ela vem do PDB público do kernel, que a Microsoft distribui no servidor de símbolos. O Pente-fino guarda só o necessário, num **perfil de símbolos**: dois endereços e a posição de 26 campos, num JSON de 2 KB com o nome da identificação do kernel.
 
-- O binário já traz os perfis conferidos (`internal/artefatos/memoria/perfis`; hoje, o do Windows Server 2022, kernel 10.0.20348.587).
+- O binário já traz os perfis conferidos (`internal/artefatos/memoria/perfis`; hoje, três: Windows Server 2022, kernel 10.0.20348.587; Windows 10 22H2, kernel 10.0.19041.2006; Windows 11 24H2, kernel 10.0.26100.1742). O perfil vale para aquela compilação exata do kernel: máquina com outra atualização pede o passo abaixo.
 - Para outra compilação, na **máquina de análise** (nunca na suspeita):
 
 ```sh
@@ -247,7 +247,7 @@ Regra de qualidade: se não houver perfil para o kernel da imagem, se o perfil f
 
 Limites, por ser experimental:
 
-- só x86-64; conferido numa única compilação (Windows Server 2022, 10.0.20348.587), em máquina virtual QEMU. Windows 10 e 11 dependem de gerar o perfil com `pentefino simbolos` e ainda não foram conferidos;
+- só x86-64; conferido em três compilações (Windows Server 2022, Windows 10 22H2 e Windows 11 24H2), todas em máquina virtual QEMU, sem a segurança baseada em virtualização (VBS) ligada. Máquina real com VBS ainda não foi conferida;
 - a imagem tem de ser a bruta do WinPmem; despejo de falha (`.dmp`) e imagem compactada não são lidos;
 - a proteção de uma região é a da reserva: memória reservada como leitura e escrita e depois trocada para execução (`VirtualProtect`) não aparece como `rwx`. O `windows.malfind` do Volatility tem o mesmo limite;
 - a varredura só acha a estrutura de processo que está em páginas físicas vizinhas; a que estiver partida entre páginas distantes escapa;
