@@ -99,6 +99,29 @@ func (r *Resultado) ComunicadoANPD(w io.Writer) error {
 		}
 		pr("\n")
 	}
+	if r.Windows != nil && r.Windows.Alcance != nil && r.Windows.Alcance.Arquivos > 0 {
+		x := r.Windows.Alcance
+		antes := ""
+		if !x.InicioNoDiario {
+			antes = " ou antes"
+		}
+		pr("**Indisponibilidade de dados (indício de cifragem em massa):** o diário do sistema de arquivos deste equipamento registra %d arquivos, em %d pastas, que passaram a ter a extensão `%s` entre **%s UTC**%s e **%s UTC**.",
+			x.Arquivos, x.Pastas, x.Extensao, x.Inicio.Format("2006-01-02 15:04"), antes, x.Fim.Format("2006-01-02 15:04"))
+		if len(x.Usuarios) > 0 {
+			pr(" Perfis de usuário atingidos: %s.", strings.Join(x.Usuarios, ", "))
+		}
+		if len(x.PastasAtingidas) > 0 {
+			var ps []string
+			for i, p := range x.PastasAtingidas {
+				if i == 5 {
+					break
+				}
+				ps = append(ps, fmt.Sprintf("`%s` (%d)", p.Nome, p.Arquivos))
+			}
+			pr(" Pastas mais atingidas: %s.", strings.Join(ps, "; "))
+		}
+		pr(" Fonte: `usn.csv` da análise. O número é o piso do que foi atingido neste equipamento; não cobre compartilhamentos de rede nem outras máquinas. Use a lista de pastas para levantar quais dados pessoais estavam nelas (item 4). Cifragem não prova, sozinha, que os dados foram copiados para fora.\n\n")
+	}
 	pr("**Causa principal, se identificável:** %s\n\n", preencher)
 
 	pr("## 4. Dados pessoais e titulares afetados\n\n")

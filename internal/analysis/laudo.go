@@ -188,6 +188,37 @@ func (r *Resultado) PDF(w io.Writer, pacote string) error {
 	}
 	d.Nota("A nota soma pesos por achado (crítico 35, alto 12, médio 4, baixo 1) e por categoria de ataque distinta, limitada a 100. Serve para ordenar equipamentos, não mede dano.")
 
+	if r.Windows != nil && r.Windows.Alcance != nil {
+		x := r.Windows.Alcance
+		const f = "2006-01-02 15:04:05"
+		if x.Arquivos > 0 {
+			d.Subsecao("Alcance da cifragem")
+			d.Paragrafo("Medido no diário de alterações do NTFS ($UsnJrnl). São indícios: o número conta só o que o diário ainda guarda e não inclui arquivo regravado sem mudar de nome, nem outras máquinas ou compartilhamentos de rede.")
+			d.Campo("Arquivos atingidos", fmt.Sprintf("%d, em %d pasta(s), com a extensão nova %s", x.Arquivos, x.Pastas, x.Extensao))
+		} else {
+			d.Subsecao("Possível nota de resgate")
+			d.Paragrafo("O diário de alterações do NTFS mostra o mesmo arquivo de texto criado em muitas pastas num intervalo curto. A análise não mediu troca de extensão em massa.")
+		}
+		inicio := x.Inicio.Format(f) + " UTC"
+		if !x.InicioNoDiario {
+			inicio += " ou antes (o diário começa perto deste horário)"
+		}
+		d.Campo("Início", inicio)
+		d.Campo("Fim", x.Fim.Format(f)+" UTC ("+x.Duracao()+")")
+		if len(x.Usuarios) > 0 {
+			d.Campo("Perfis atingidos", strings.Join(x.Usuarios, ", "))
+		}
+		if x.Nota != "" {
+			d.Campo("Possível nota", fmt.Sprintf("%s, em %d pasta(s); uma cópia: %s", x.Nota, x.PastasComNota, x.CaminhoNota))
+		}
+		for _, p := range x.PastasAtingidas {
+			d.Item(fmt.Sprintf("%s: %d arquivo(s)", p.Nome, p.Arquivos))
+		}
+		if r.SombrasApagadas() {
+			d.Nota("Há indício de apagamento das cópias de sombra; a recuperação depende dos backups.")
+		}
+	}
+
 	if h := r.Historia; h != nil {
 		d.Subsecao("Sequência dos indícios")
 		d.Paragrafo("Os achados de severidade média ou maior, na ordem das datas registradas no equipamento e pela etapa do ataque a que correspondem. É hipótese de trabalho para orientar a resposta, não conclusão sobre autoria.")

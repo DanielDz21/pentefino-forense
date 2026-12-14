@@ -145,7 +145,7 @@ main button:not([data-sev]){font:12px var(--mono);border:1px solid var(--tinta);
   <div class="marca">` + marcaSVG + `pentefino-forense</div>
   <h1>Relatório de triagem</h1>
   <dl class="ficha"><div><dt>Caso</dt><dd>{{.M.CaseID}}</dd></div><div><dt>Equipamento</dt><dd>{{.M.Hostname}}</dd></div><div><dt>Sistema</dt><dd>{{.M.OS}}/{{.M.Arch}}</dd></div><div><dt>Coleta (UTC)</dt><dd>{{t .M.Started}}</dd></div><div><dt>Perfil</dt><dd>{{.M.Profile}}</dd></div></dl>
-  <nav>{{if .R.Historia}}<a href="#historia">O que aconteceu</a>{{end}}<a href="#achados">Achados</a>{{if .R.Mudancas}}<a href="#mudancas">O que mudou</a>{{end}}{{if .R.Windows}}{{if .R.Windows.Execucoes}}<a href="#execucoes">Programas executados</a>{{end}}{{if .R.Windows.USB}}<a href="#usb">USB</a>{{end}}{{if .R.Windows.Recentes}}<a href="#recentes">Arquivos abertos</a>{{end}}{{end}}{{if .R.Linux}}<a href="#linux">Sessões e contêineres</a>{{end}}{{if .R.Downloads}}<a href="#downloads">Downloads</a>{{end}}<a href="#linha">Linha do tempo</a><a href="#coleta">Coleta</a><a href="comunicado_anpd_rascunho.html">Rascunho ANPD</a></nav>
+  <nav>{{if .R.Historia}}<a href="#historia">O que aconteceu</a>{{end}}<a href="#achados">Achados</a>{{if .R.Mudancas}}<a href="#mudancas">O que mudou</a>{{end}}{{if .R.Windows}}{{if .R.Windows.Alcance}}<a href="#alcance">Alcance</a>{{end}}{{if .R.Windows.Execucoes}}<a href="#execucoes">Programas executados</a>{{end}}{{if .R.Windows.USB}}<a href="#usb">USB</a>{{end}}{{if .R.Windows.Recentes}}<a href="#recentes">Arquivos abertos</a>{{end}}{{end}}{{if .R.Linux}}<a href="#linux">Sessões e contêineres</a>{{end}}{{if .R.Downloads}}<a href="#downloads">Downloads</a>{{end}}<a href="#linha">Linha do tempo</a><a href="#coleta">Coleta</a><a href="comunicado_anpd_rascunho.html">Rascunho ANPD</a></nav>
 </div></header><div class="escala"></div>
 <main>
 <section class="veredito" style="--n:var(--{{cls .R.Nivel}})">
@@ -228,6 +228,22 @@ main button:not([data-sev]){font:12px var(--mono);border:1px solid var(--tinta);
 </tbody></table></div></section>
 {{end}}
 
+{{if .R.Windows}}{{with .R.Windows.Alcance}}
+<section class="card" id="alcance"><h2>{{if .Arquivos}}Alcance da cifragem{{else}}Possível nota de resgate{{end}}</h2>
+<p class="ajuda">Medido no diário de alterações do NTFS ($UsnJrnl), que registra cada renomeação, criação e exclusão de arquivo. São indícios: o número conta só o que o diário ainda guarda e não inclui arquivo regravado sem mudar de nome, nem outras máquinas ou compartilhamentos de rede.</p>
+<div class="grid">
+{{if .Arquivos}}<div><span>Arquivos atingidos</span>{{.Arquivos}}, em {{.Pastas}} pasta(s)</div><div><span>Extensão nova</span><code>{{.Extensao}}</code></div>
+{{end}}<div><span>Início (UTC)</span>{{t .Inicio}}{{if not .InicioNoDiario}} ou antes: o diário começa perto deste horário{{end}}</div><div><span>Fim (UTC)</span>{{t .Fim}} ({{.Duracao}})</div>
+{{if .Usuarios}}<div style="grid-column:1/-1"><span>Perfis de usuário atingidos</span>{{range $i, $u := .Usuarios}}{{if $i}}, {{end}}{{$u}}{{end}}</div>
+{{end}}{{if .Nota}}<div style="grid-column:1/-1"><span>Possível nota de resgate</span>{{.Nota}}, criada em {{.PastasComNota}} pasta(s); uma cópia: <code>{{.CaminhoNota}}</code></div>
+{{end}}{{if .Tipos}}<div style="grid-column:1/-1"><span>Tipos de arquivo mais atingidos</span>{{range $i, $x := .Tipos}}{{if $i}}, {{end}}{{$x.Nome}} ({{$x.Arquivos}}){{end}}</div>
+{{end}}<div style="grid-column:1/-1"><span>Recuperação</span>{{if $.R.SombrasApagadas}}Há indício de que as cópias de sombra foram apagadas (veja os achados); conte com os backups.{{else}}A análise não encontrou comando de apagamento das cópias de sombra. Verifique com <code>vssadmin list shadows</code> se ainda existem, antes de qualquer restauração.{{end}}</div>
+</div>
+{{if .PastasAtingidas}}<div class="tabela" style="margin-top:14px"><table><thead><tr><th>Pastas mais atingidas</th><th style="width:120px">Arquivos</th></tr></thead><tbody>
+{{range .PastasAtingidas}}<tr><td class="d">{{.Nome}}</td><td>{{.Arquivos}}</td></tr>
+{{end}}</tbody></table></div>{{end}}
+<p class="ajuda">A lista completa dos arquivos está em usn.csv: filtre {{if .Extensao}}pela extensão {{.Extensao}}{{end}}{{if and .Extensao .Nota}} ou {{end}}{{if .Nota}}pelo nome da nota{{end}}.</p></section>
+{{end}}{{end}}
 {{with .R.Windows}}{{if .Execucoes}}
 <section class="card longa" id="execucoes"><h2>Programas executados ou presentes ({{len .Execucoes}} registros)</h2>
 <p class="ajuda">Reúne Prefetch, Amcache, Shimcache, BAM e UserAssist, lidos diretamente dos arquivos coletados{{if .Hives}} (hives: {{range $i, $h := .Hives}}{{if $i}}; {{end}}{{$h}}{{end}}){{end}}. O significado do horário muda conforme a fonte: veja a coluna "tipo". Shimcache e Amcache provam que o arquivo existiu, não necessariamente que rodou.{{if gt (len .Execucoes) 3000}} Aqui aparecem os 3.000 mais recentes; a lista completa está em execucoes.csv.{{end}}</p>

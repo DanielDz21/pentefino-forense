@@ -349,6 +349,10 @@ func artefatosArquivos(c *Coleta, res *ArtefatosWindows) ([]Achado, []Evento, []
 		ev(m.Horario, "diário USN", "arquivo "+m.Tipo, desc, arqUSN)
 	}
 	as = append(as, regrasUSN(res, arqUSN)...)
+	if len(res.USN) > 0 {
+		res.Alcance = medirAlcance(res.Mudancas, res.USN[0].Inicio)
+		as = append(as, regraAlcance(res.Alcance, arqUSN)...)
+	}
 	asDatas, avDatas := regrasDatasAdulteradas(c, unidadeDoDiario(arqUSN))
 	as, avisos = append(as, asDatas...), append(avisos, avDatas...)
 	return as, linha, avisos

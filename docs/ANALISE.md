@@ -58,7 +58,7 @@ Cada máquina recebe uma nota de 0 a 100 para priorizar a investigação: críti
 
 Cada achado tem severidade (crítica, alta, média, baixa ou info), técnica do MITRE ATT&CK, explicação em linguagem simples, recomendação e as evidências exatas (arquivo da coleta e trecho). As regras cobrem, entre outros:
 
-**Windows**: linhas de comando maliciosas (PowerShell codificado, download por script, LOLBins como mshta, regsvr32, rundll32 e certutil, Mimikatz, dump do LSASS, apagamento de cópias de sombra); processos em pastas de usuário ou temporárias; documento do Office abrindo interpretador; programas suspeitos com conexão externa ou porta de escuta; chaves Run, Winlogon e BootExecute; serviços e tarefas com binários fora do sistema; assinaturas WMI; exclusões e desativação do Defender; executáveis em pastas temporárias; eventos de log apagado (1102), contas criadas (4720), inclusão em grupos (4732), serviços instalados (7045), força bruta (4625) e scripts PowerShell suspeitos (4104); as regras Sigma; programa criado, executado e apagado (diário USN); programa ou script com datas possivelmente adulteradas (`$MFT`); ferramentas de ataque e programas executados de pastas suspeitas (Prefetch, BAM, UserAssist, Amcache, Shimcache); IFEO, SilentProcessExit, AppInit_DLLs, pacotes LSA não padrão e ServiceDll fora do sistema.
+**Windows**: linhas de comando maliciosas (PowerShell codificado, download por script, LOLBins como mshta, regsvr32, rundll32 e certutil, Mimikatz, dump do LSASS, apagamento de cópias de sombra); processos em pastas de usuário ou temporárias; documento do Office abrindo interpretador; programas suspeitos com conexão externa ou porta de escuta; chaves Run, Winlogon e BootExecute; serviços e tarefas com binários fora do sistema; assinaturas WMI; exclusões e desativação do Defender; executáveis em pastas temporárias; eventos de log apagado (1102), contas criadas (4720), inclusão em grupos (4732), serviços instalados (7045), força bruta (4625) e scripts PowerShell suspeitos (4104); as regras Sigma; programa criado, executado e apagado (diário USN); programa ou script com datas possivelmente adulteradas (`$MFT`); cifragem em massa e nota de resgate (diário USN); ferramentas de ataque e programas executados de pastas suspeitas (Prefetch, BAM, UserAssist, Amcache, Shimcache); IFEO, SilentProcessExit, AppInit_DLLs, pacotes LSA não padrão e ServiceDll fora do sistema.
 
 Regras da própria equipe, em YAML, entram com `-regras` ([REGRAS.md](REGRAS.md)).
 
@@ -93,7 +93,26 @@ hxxp://atualizacao-segura[.]example/x   # URL de download
 
 A análise é heurística e serve à **triagem**: priorizar o que olhar primeiro. Ela pode ter falsos positivos (software legítimo com comportamento incomum) e falsos negativos (técnicas que não têm regra). As conclusões finais exigem a revisão de um analista.
 
-## Datas adulteradas (timestomping)
+## Alcance da cifragem (ransomware)
+
+Quando o diário USN da coleta mostra o desenho de uma cifragem em massa, a análise mede o tamanho dela e mostra na seção "Alcance da cifragem" do relatório, no PDF e no rascunho da ANPD:
+
+- a extensão nova dos arquivos, quantos foram atingidos e em quantas pastas;
+- o início e o fim (o início é o ponto de partida para achar, na linha do tempo, o programa que rodou pouco antes);
+- as pastas e os tipos de arquivo mais atingidos e os perfis de usuário;
+- a possível nota de resgate: o mesmo arquivo de texto criado em muitas pastas.
+
+O achado `win.ransomware.cifragem_em_massa` (ATT&CK T1486, severidade crítica) só sai quando tudo isto vale junto: pelo menos 100 arquivos ganharam a mesma extensão, 100 deles dentro de uma hora, em 3 pastas ou mais, vindos de 3 tipos diferentes, com pelo menos 20 arquivos de dados de usuário (documentos, planilhas, imagens, bancos), e a extensão não é uma das comuns (`.bak`, `.tmp`, `.zip` e semelhantes). Valem as renomeações e também o caso em que o programa grava a cópia cifrada e apaga o original. A nota entra no mesmo achado e é apontada como arquivo suspeito, o que a leva para o pacote de amostras. Sem cifragem medida, o mesmo arquivo de texto criado em 20 pastas ou mais em uma hora vira o achado `win.ransomware.nota_em_varias_pastas`, de severidade alta.
+
+O que a medida não diz:
+
+- o número é um piso: conta só o que o diário ainda guarda (ele é circular) e, no máximo, o último milhão de mudanças. Se o diário começa a menos de uma hora do início medido, o relatório escreve "ou antes";
+- cifragem que regrava o arquivo sem mudar o nome não aparece;
+- compartilhamentos de rede e outras máquinas ficam de fora: colete as outras máquinas e use o `consolidar`;
+- cifragem não prova que os dados foram copiados para fora.
+
+A linha "Recuperação" diz se a análise encontrou comando de apagamento das cópias de sombra. Ela não verifica se as cópias ainda existem.
+
 
 Cada arquivo do NTFS tem dois jogos de datas na `$MFT`. O do atributo `$STANDARD_INFORMATION` é o que o Explorer e o `dir` mostram, e qualquer programa pode trocá-lo. O do atributo `$FILE_NAME` é gravado pelo próprio Windows ao criar, renomear ou mover o arquivo, e os programas comuns não o alcançam. Quem quer que um programa recém-chegado pareça antigo troca o primeiro; o segundo fica com a data verdadeira.
 

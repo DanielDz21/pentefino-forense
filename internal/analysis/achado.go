@@ -120,6 +120,7 @@ var tecnicas = map[string]string{
 	"T1218":     "Execução por binários assinados do sistema (LOLBins)",
 	"T1204.002": "Execução de arquivo malicioso pelo usuário",
 	"T1219":     "Software de acesso remoto",
+	"T1486":     "Dados cifrados para causar impacto (ransomware)",
 	"T1490":     "Inibição da recuperação do sistema",
 	"T1496":     "Sequestro de recursos (mineração)",
 	"T1543.002": "Serviço systemd",
