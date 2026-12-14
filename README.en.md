@@ -131,7 +131,7 @@ pentefino verificar SRV-WEB01_INC-2027-001_20270115T120000Z.zip
 | `verificar` | Verify a package: hashes, signature and timestamp |
 | `analisar` | Analyse a package again (`-ioc`, `-yara`, `-sigma`, `-base`) |
 | `exportar` | Export to Timesketch, ECS, l2tcsv and bodyfile (`-formato`) |
-| `interpretar` | Parse loose artifacts (`.evtx`, `.pf`, registry hives, `$UsnJrnl:$J`, `.lnk`, Jump Lists, SQLite, wtmp/btmp, `audit.log`) to JSON lines |
+| `interpretar` | Parse loose artifacts (`.evtx`, `.pf`, registry hives, `$UsnJrnl:$J`, `$MFT`, `.lnk`, Jump Lists, SQLite, wtmp/btmp, `audit.log`) to JSON lines |
 | `remoto` | Collect from many machines over SSH and WinRM |
 | `consolidar` | Cross several collections: risk ranking, rare items, IOC hits per machine |
 | `chaves`, `assinar`, `decifrar`, `enviar` | Generate keys, sign, decrypt and upload a package |

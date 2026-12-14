@@ -106,6 +106,7 @@ jobs:
           # bodyfile exportado da $MFT x MFTECmd sobre a mesma $MFT
           if (Test-Path -LiteralPath (Join-Path $d 'ntfs\MFT')) {
             ./pentefino.exe exportar -formato bodyfile -sem-sigma -saida nosso $d
+            ./pentefino.exe interpretar -tipo mft -saida nosso\mft.jsonl (Join-Path $d 'ntfs\MFT')
             & (exe MFTECmd) -f (Join-Path $d 'ntfs\MFT') --csv ezout\mft
           }
           # atalhos do menu Iniciar: existem em toda instalação do Windows

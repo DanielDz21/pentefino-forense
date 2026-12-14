@@ -87,7 +87,7 @@ Máquina cifrada ou com nota de resgate: reconstrói a entrada, a execução, a 
 
 | Sistema | Artefatos | Cenários do laboratório |
 |---|---|---|
-| windows | 56 | W1, W2, W3, W4, W5, W6, W7, W8, W9, W11, W12 |
+| windows | 56 | W1, W2, W3, W4, W5, W6, W7, W8, W9, W11, W12, W16 |
 | linux | 48 | L1, L2, L3, L4, L5, L6, L7, L8, L9, L11, L14 |
 
 <details><summary>Artefatos no windows</summary>

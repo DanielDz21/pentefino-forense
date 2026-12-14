@@ -69,7 +69,7 @@ JSON lines), `exportar`, `chaves`, `assinar`, `decifrar`, `enviar`, `remoto`, `c
 | `internal/artefatos/evtx/` | Leitor EVTX próprio (BinXML) |
 | `internal/artefatos/prefetch/` | Prefetch v17 a v31, incluindo MAM/LZXPRESS Huffman |
 | `internal/artefatos/registro/` | Leitor regf com replay de .LOG1/.LOG2; Shimcache, Amcache, UserAssist, BAM, serviços, autoexecução, USB |
-| `internal/artefatos/usn/`, `mft/` | Diário USN (`$UsnJrnl:$J`); `$MFT`: árvore de diretórios, datas e tamanho, juntando nome longo e conteúdo de registros de extensão |
+| `internal/artefatos/usn/`, `mft/` | Diário USN (`$UsnJrnl:$J`); `$MFT`: árvore de diretórios, datas (as do `$STANDARD_INFORMATION` e as do `$FILE_NAME`, base da regra de datas adulteradas em `internal/analysis/datas_win.go`) e tamanho, juntando nome longo e conteúdo de registros de extensão |
 | `internal/artefatos/lnk/`, `jumplist/` | Atalhos (MS-SHLLINK) e Jump Lists (CFB + DestList; customDestinations) |
 | `internal/artefatos/sqlite/` | Leitor próprio de SQLite, só leitura, com `-wal` (histórico de navegadores); sem dependência externa |
 | `internal/artefatos/utmp/`, `auditd/` | wtmp/btmp/utmp e log do auditd (Linux) |
@@ -87,7 +87,7 @@ JSON lines), `exportar`, `chaves`, `assinar`, `decifrar`, `enviar`, `remoto`, `c
 | `internal/analysis/historia.go` | História do incidente: achados em ordem de data e por etapa do ataque (técnica ATT&CK → etapa), lacunas e providências. Não cria achado; só reorganiza. Regra: falar em indício, nunca em certeza |
 | `internal/analysis/estilo.go` | Identidade visual dos HTML (relatório, consolidado, rascunho ANPD): CSS e marca compartilhados. Regra: leve, só fontes do sistema, sem imagem, biblioteca, sombra ou animação |
 | `internal/analysis/consolidar.go` | `pentefino consolidar`: ranking por risco, raridade entre máquinas e IOC por máquina |
-| `lab/` | Laboratório: `simular`/`limpar` com 15 cenários Windows e 14 Linux (W14 e L10 a L12 opcionais: pedem Python, Docker ou auditd), `conferir.py`, `conferir_ez.py` (desempata tamanho com o disco e, se ele não servir, com o dado bruto da `$MFT`), `despejar_mft.py` (atributos brutos de um arquivo na `$MFT`), `conferir_auditd.py`, `gerar_historico.py`, ROTEIRO.md |
+| `lab/` | Laboratório: `simular`/`limpar` com 16 cenários Windows e 14 Linux (W14 e L10 a L12 opcionais: pedem Python, Docker ou auditd), `conferir.py`, `conferir_ez.py` (desempata tamanho com o disco e, se ele não servir, com o dado bruto da `$MFT`), `despejar_mft.py` (atributos brutos de um arquivo na `$MFT`), `conferir_auditd.py`, `gerar_historico.py`, ROTEIRO.md |
 | `docs/` | MANUAL (documento completo, com capturas em `docs/img/manual` geradas por `docs/exemplos/demonstracao/rodar.sh`; refazer as capturas quando a saída de um comando ou o relatório mudar), DESENHO (arquitetura), ANALISE, DEFINICOES, ASSINATURA, GUIA_EQUIPES, INICIO_RAPIDO, PLAYBOOKS, EXPORTACAO, RELEASE, PLANO; `README.en.md` na raiz (manter em dia com o README) |
 
 ## Regras de qualidade

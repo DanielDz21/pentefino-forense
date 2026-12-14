@@ -155,6 +155,17 @@ Cenario 'W15' 'script pentefino-lab.aspx em C:\inetpub\wwwroot' {
     Set-Content -Path "$site\pentefino-lab.aspx" -Value '<%-- PENTEFINO-LAB cenario W15 --%><% Response.Write("inofensivo") %>'
 }
 
+# W16. Datas adulteradas (T1070.006): o programa novo recebe datas de 2019, como se sempre tivesse estado ali.
+# SetCreationTimeUtc troca só o $STANDARD_INFORMATION; o $FILE_NAME guarda a criação verdadeira.
+Cenario 'W16' "programa com datas trocadas para 2019 em $pasta" {
+    $exe = "$pasta\pentefino-lab-datas.exe"
+    Copy-Item "$env:SystemRoot\System32\whoami.exe" $exe
+    $antiga = [datetime]::new(2019, 3, 1, 10, 0, 0, [DateTimeKind]::Utc)
+    [IO.File]::SetCreationTimeUtc($exe, $antiga)
+    [IO.File]::SetLastWriteTimeUtc($exe, $antiga)
+    [IO.File]::SetLastAccessTimeUtc($exe, $antiga)
+}
+
 $estado | ConvertTo-Json | Set-Content -Path $estadoArq -Encoding UTF8
 Write-Host ''
 Write-Host 'Pronto. Agora rode a coleta (perfil completo) e depois: python3 lab\conferir.py <coleta.zip>'

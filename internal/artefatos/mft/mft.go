@@ -34,6 +34,13 @@ type Registro struct {
 	TemDados    bool // o registro traz o início do conteúdo ($DATA); senão ele está noutro registro
 	NomeDOS     bool // só o nome curto (8.3) está neste registro; o longo está numa extensão
 	Principal   bool // o tamanho veio do fluxo principal (sem nome), não de um fluxo com nome
+
+	// Datas do atributo $FILE_NAME do nome escolhido. O Windows só as grava ao
+	// criar, renomear ou mover o arquivo, e os programas comuns não conseguem
+	// alterá-las; por isso servem de contraprova às datas do
+	// $STANDARD_INFORMATION, que qualquer programa pode trocar.
+	CriacaoNome     time.Time
+	ModificacaoNome time.Time
 }
 
 const (
@@ -205,6 +212,7 @@ func nome(reg []byte, x *Registro) bool {
 			u[i] = le.Uint16(v[66+2*i:])
 		}
 		x.Pai, x.SeqPai, x.Nome, x.NomeDOS = pai&0xFFFFFFFFFFFF, uint16(pai>>48), string(utf16.Decode(u)), v[65] == nomeDOS
+		x.CriacaoNome, x.ModificacaoNome = filetime(le.Uint64(v[8:])), filetime(le.Uint64(v[16:]))
 		achou = true
 		if v[65] != nomeDOS {
 			break

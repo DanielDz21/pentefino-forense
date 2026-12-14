@@ -10,11 +10,13 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"time"
 
 	"github.com/DanielDz21/pentefino-forense/internal/artefatos/auditd"
 	"github.com/DanielDz21/pentefino-forense/internal/artefatos/evtx"
 	"github.com/DanielDz21/pentefino-forense/internal/artefatos/jumplist"
 	"github.com/DanielDz21/pentefino-forense/internal/artefatos/lnk"
+	"github.com/DanielDz21/pentefino-forense/internal/artefatos/mft"
 	"github.com/DanielDz21/pentefino-forense/internal/artefatos/prefetch"
 	"github.com/DanielDz21/pentefino-forense/internal/artefatos/registro"
 	"github.com/DanielDz21/pentefino-forense/internal/artefatos/sqlite"
@@ -27,11 +29,11 @@ import (
 // objeto JSON por linha, para uso em outras ferramentas ou para conferência.
 func cmdInterpretar(args []string) error {
 	fs := flag.NewFlagSet("interpretar", flag.ExitOnError)
-	tipo := fs.String("tipo", "auto", "auto, evtx, prefetch, usn, lnk, jumplist, sqlite, utmp, auditd, amcache, shimcache, bam, servicos, usb, userassist, autoexec")
+	tipo := fs.String("tipo", "auto", "auto, evtx, prefetch, usn, mft, lnk, jumplist, sqlite, utmp, auditd, amcache, shimcache, bam, servicos, usb, userassist, autoexec")
 	aplicarSigma := fs.Bool("sigma", false, "para EVTX: escreve só os eventos que disparam regras Sigma, com a regra")
 	saida := fs.String("saida", "", "arquivo de saída (padrão: tela)")
 	fs.Usage = func() {
-		fmt.Fprintln(os.Stderr, "uso: pentefino interpretar [opções] <arquivo>...\n\nLê .evtx, .pf, hives do registro (SYSTEM, SOFTWARE, NTUSER.DAT, Amcache.hve; os .LOG1/.LOG2 ao lado são aplicados), o diário USN ($UsnJrnl:$J), atalhos .lnk, Jump Lists, bancos SQLite (histórico de navegadores; o -wal ao lado é aplicado), wtmp/btmp/utmp e o log do auditd, e escreve JSON, um objeto por linha.")
+		fmt.Fprintln(os.Stderr, "uso: pentefino interpretar [opções] <arquivo>...\n\nLê .evtx, .pf, hives do registro (SYSTEM, SOFTWARE, NTUSER.DAT, Amcache.hve; os .LOG1/.LOG2 ao lado são aplicados), o diário USN ($UsnJrnl:$J), a $MFT, atalhos .lnk, Jump Lists, bancos SQLite (histórico de navegadores; o -wal ao lado é aplicado), wtmp/btmp/utmp e o log do auditd, e escreve JSON, um objeto por linha.")
 		fs.PrintDefaults()
 	}
 	_ = fs.Parse(args)
@@ -88,6 +90,8 @@ func cmdInterpretar(args []string) error {
 				t = "prefetch"
 			case string(cab[:4]) == "regf":
 				t = "hive"
+			case string(cab[:4]) == "FILE":
+				t = "mft"
 			case string(cab[:8]) == string(lnk.Assinatura[:8]):
 				t = "lnk"
 			case string(cab[:8]) == "\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1" || strings.HasSuffix(strings.ToLower(arq), "destinations-ms"):
@@ -204,6 +208,34 @@ func cmdInterpretar(args []string) error {
 			})
 			f.Close()
 			fmt.Fprintf(os.Stderr, "%s: %d registros, %d V4 ignorados, %d posições inválidas\n", arq, st.Registros, st.V4, st.Invalidos)
+			if err != nil {
+				return err
+			}
+		case "mft":
+			f, err := os.Open(arq)
+			if err != nil {
+				return err
+			}
+			n := 0
+			err = mft.Percorrer(f, func(r mft.Registro) error {
+				n++
+				return escrever("mft", arq, struct {
+					Entrada         uint64    `json:"entrada"`
+					Sequencia       uint16    `json:"sequencia"`
+					Pai             uint64    `json:"entrada_pai"`
+					Nome            string    `json:"nome"`
+					Diretorio       bool      `json:"diretorio"`
+					EmUso           bool      `json:"em_uso"`
+					Extensao        bool      `json:"nome_em_registro_de_extensao,omitempty"`
+					Tamanho         uint64    `json:"tamanho"`
+					Criacao         time.Time `json:"criacao_utc"`
+					Modificacao     time.Time `json:"modificacao_utc"`
+					CriacaoNome     time.Time `json:"criacao_nome_utc"`
+					ModificacaoNome time.Time `json:"modificacao_nome_utc"`
+				}{r.Entrada, r.Sequencia, r.Pai, r.Nome, r.Diretorio, r.EmUso, r.Extensao, r.Tamanho, r.Criacao, r.Modificacao, r.CriacaoNome, r.ModificacaoNome})
+			})
+			f.Close()
+			fmt.Fprintf(os.Stderr, "%s: %d registros com nome\n", arq, n)
 			if err != nil {
 				return err
 			}

@@ -71,7 +71,7 @@ jobs:
           import json, glob
           r = json.load(open(glob.glob("sim/*_analise/achados.json")[0], encoding="utf-8"))
           regras = {a["regra"] for a in r["achados"]}
-          for esperada in ("win.usn.executado_apagado", "nav.download.programa", "lnx.auditd.comando", "lnx.docker.raiz_montada", "lnx.persistencia.cron_script", "lnx.persistencia.cron_caminho"):
+          for esperada in ("win.usn.executado_apagado", "win.evasao.datas_adulteradas", "nav.download.programa", "lnx.auditd.comando", "lnx.docker.raiz_montada", "lnx.persistencia.cron_script", "lnx.persistencia.cron_caminho"):
               print("achado dos cenários novos:", esperada, "sim" if esperada in regras else "não")
           h = r.get("historia") or {}
           print("história do incidente:", len(h.get("passos", [])), "passo(s) com data,", len(h.get("sem_data", [])), "sem data; etapas:", h.get("fases"))

@@ -37,4 +37,4 @@ if ($estado -and $estado.AuditoriaLogonAntes -and $estado.AuditoriaLogonAntes -n
 }
 Clear-DnsClientCache
 Remove-Item $estadoArq -Force
-Write-Host 'Limpeza concluída. Os eventos já gravados nos logs (W4, W5, W11) e no diário USN (W12) permanecem, como é esperado.'
+Write-Host 'Limpeza concluída. Os eventos já gravados nos logs (W4, W5, W11) e no diário USN (W12 e W16) permanecem, como é esperado.'
