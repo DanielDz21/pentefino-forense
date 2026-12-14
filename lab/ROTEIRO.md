@@ -51,6 +51,7 @@ Este roteiro valida, em ambiente controlado, se o **Pente-fino Forense** revela 
 | W13 | T1005 Dados do sistema local | Cria o atalho recente `PENTEFINO-LAB documento-lab.lnk` | `arquivos/C/Users/*/AppData/Roaming/Microsoft/Windows/Recent/`; `arquivos_recentes.csv` |
 | W15 | T1505.003 Webshell | Cria `C:\inetpub\wwwroot\pentefino-lab.aspx`, que só imprime um texto | `arquivos/web.csv` (perfil completo ou `servidor-web`); achado na análise |
 | W16 | T1070.006 Datas adulteradas | Copia um programa para `pentefino-lab-datas.exe` e troca as datas dele para 01/03/2019 | `ntfs/MFT` (perfil completo ou `ransomware`); achado "Datas possivelmente adulteradas" na análise |
+| W17 | T1486 Dados cifrados (ransomware) | Cria 300 arquivos de teste em 12 pastas de `pentefino-lab\cifragem`, renomeia todos para `.pentefinolab` e deixa `LEIA-ME-PENTEFINO-LAB.txt` em cada pasta (nada é cifrado) | `$UsnJrnl:$J` (perfil completo ou `ransomware`); achado crítico e seção "Alcance da cifragem" na análise |
 | W14 | T1105 Transferência de ferramenta | Cria um histórico do Chrome com o download de `ferramenta-lab.exe` (precisa de Python; nada é baixado) | `.../Google/Chrome/User Data/Default/History` (perfil completo); `navegacao.csv` |
 
 ### Linux (`lab/linux/simular.sh`)

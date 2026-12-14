@@ -94,6 +94,7 @@ frente, empilhados sobre o da Fase 4:
 | Exceções da equipe, hashes conhecidos e reputação por hash | os dois | PR #11; falta o mantenedor fazer uma consulta real ao VirusTotal/MalwareBazaar com a chave dele |
 | Disco montado (`-raiz`) e pacote de amostras (`-amostras`) | avançado | PR #10; falta o mantenedor repetir com um disco real de máquina desligada (Windows e Linux) |
 | Datas adulteradas: `$STANDARD_INFORMATION` x `$FILE_NAME` na `$MFT` | os dois | leitor conferido com o `ntfsinfo` do ntfs-3g; falta a CI rodar o cenário W16 e a conferência com o MFTECmd num Windows |
+| Alcance da cifragem (ransomware) medido no diário USN, no relatório e no rascunho da ANPD | os dois | provado com diários montados nos testes; falta a CI rodar o cenário W17 num Windows e confirmar zero alerta na máquina limpa |
 
 ## Depois da v1.0
 

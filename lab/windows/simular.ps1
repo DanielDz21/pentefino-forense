@@ -166,6 +166,24 @@ Cenario 'W16' "programa com datas trocadas para 2019 em $pasta" {
     [IO.File]::SetLastAccessTimeUtc($exe, $antiga)
 }
 
+# W17. Cifragem em massa (T1486): 300 arquivos de teste, criados aqui mesmo, ganham a extensão .pentefinolab,
+# e uma nota aparece em cada pasta. Nenhum arquivo é cifrado e nada fora de $pasta é tocado.
+Cenario 'W17' "300 arquivos de teste renomeados para .pentefinolab em $pasta\cifragem" {
+    $tipos = '.docx', '.xlsx', '.pdf', '.jpg', '.sql'
+    foreach ($p in 1..12) {
+        $dir = "$pasta\cifragem\setor$p"
+        New-Item -ItemType Directory -Force -Path $dir | Out-Null
+        foreach ($i in 1..25) {
+            Set-Content -Path "$dir\arquivo$i$($tipos[$i % 5])" -Value 'PENTEFINO-LAB cenario W17'
+        }
+    }
+    Start-Sleep -Seconds 2
+    Get-ChildItem "$pasta\cifragem" -Recurse -File | ForEach-Object { Rename-Item -LiteralPath $_.FullName -NewName ($_.Name + '.pentefinolab') }
+    foreach ($p in 1..12) {
+        Set-Content -Path "$pasta\cifragem\setor$p\LEIA-ME-PENTEFINO-LAB.txt" -Value 'PENTEFINO-LAB cenario W17: isto é um teste, nenhum arquivo foi cifrado.'
+    }
+}
+
 $estado | ConvertTo-Json | Set-Content -Path $estadoArq -Encoding UTF8
 Write-Host ''
 Write-Host 'Pronto. Agora rode a coleta (perfil completo) e depois: python3 lab\conferir.py <coleta.zip>'

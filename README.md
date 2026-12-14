@@ -615,7 +615,7 @@ Para compilar só para o seu sistema: `go build -o pentefino ./cmd/pentefino`.
 
 A pasta [`lab/`](lab/) traz um laboratório completo para provar que a coleta revela técnicas reais de ataque:
 
-- **30 cenários inofensivos** que imitam técnicas do MITRE ATT&CK, 16 no Windows e 14 no Linux: chave Run, tarefa agendada, serviço, PowerShell codificado, exclusão no Defender, assinatura WMI, conta administradora nova, cron, systemd, chave SSH, processo com binário apagado, SUID, força bruta, programa executado e apagado, programa com datas adulteradas, documento aberto, download pelo navegador, contêiner privilegiado e outros.
+- **31 cenários inofensivos** que imitam técnicas do MITRE ATT&CK, 17 no Windows e 14 no Linux: chave Run, tarefa agendada, serviço, PowerShell codificado, exclusão no Defender, assinatura WMI, conta administradora nova, cron, systemd, chave SSH, processo com binário apagado, SUID, força bruta, programa executado e apagado, programa com datas adulteradas, cifragem em massa com nota de resgate, documento aberto, download pelo navegador, contêiner privilegiado e outros.
 - Scripts para **simular** e para **desfazer** cada cenário (`simular.ps1`/`limpar.ps1` e `simular.sh`/`limpar.sh`).
 - O [`conferir.py`](lab/conferir.py), que lê uma coleta e mostra quais cenários aparecem e em qual arquivo está a evidência.
 - O [roteiro passo a passo](lab/ROTEIRO.md), com o ambiente, os critérios de aceitação e a planilha de métricas.

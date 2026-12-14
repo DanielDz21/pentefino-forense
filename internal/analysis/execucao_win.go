@@ -36,6 +36,7 @@ type ArtefatosWindows struct {
 	Hives     []string                  `json:"hives,omitempty"`
 	Recentes  []ArquivoRecente          `json:"arquivos_recentes,omitempty"`
 	USN       []ResumoUSN               `json:"diario_usn,omitempty"`
+	Alcance   *AlcanceCifragem          `json:"alcance_cifragem,omitempty"`
 	Mudancas  []MudancaArquivo          `json:"-"` // criações, exclusões e renomeações do diário USN (usn.csv)
 }
 
