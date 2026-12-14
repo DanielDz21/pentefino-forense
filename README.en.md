@@ -46,6 +46,9 @@ act on.
 - **Mounted disk and samples.** `-raiz` collects from a mounted disk or image
   (a Windows disk can be read on Linux); `-amostras` copies the suspicious
   files into a separate, always-encrypted package.
+- **Fewer false positives.** Team exceptions with reason, author and expiry
+  (accepted findings stay visible, out of the risk score), known-good hash
+  lists, and optional hash-only reputation lookups (VirusTotal, MalwareBazaar).
 - **Team rules.** Detections written in YAML over any text, CSV or JSONL file
   in the package, validated and tested against a collection (`triagem regras`).
 - **Incident story**: the report lays out what the evidence suggests happened, in

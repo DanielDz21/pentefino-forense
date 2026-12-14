@@ -2,6 +2,7 @@ package analysis
 
 import (
 	"sort"
+	"strings"
 	"time"
 )
 
@@ -43,7 +44,13 @@ type Achado struct {
 	Horario      *time.Time  `json:"horario_utc,omitempty"`
 	// Arquivos são os caminhos, na máquina de origem, dos arquivos que o achado
 	// aponta como suspeitos. É o que "coletar -amostras" copia.
-	Arquivos    []string    `json:"arquivos_na_maquina,omitempty"`
+	Arquivos []string `json:"arquivos_na_maquina,omitempty"`
+	// Hashes são os SHA-256 que aparecem nas evidências. Conhecido: todos
+	// constam na lista de hashes da equipe. Malicioso: um serviço de
+	// reputação apontou algum deles como malware.
+	Hashes      []string    `json:"hashes,omitempty"`
+	Conhecido   bool        `json:"arquivo_conhecido,omitempty"`
+	Malicioso   bool        `json:"reputacao_maliciosa,omitempty"`
 	Chave       string      `json:"-"` // identifica o item para comparação com a linha de base
 	NaLinhaBase bool        `json:"presente_na_linha_de_base,omitempty"`
 	NovoNaBase  bool        `json:"novo_desde_linha_de_base,omitempty"`
@@ -153,6 +160,17 @@ func (a Achado) arq(caminhos ...string) Achado {
 	for _, p := range caminhos {
 		if p != "" {
 			a.Arquivos = append(a.Arquivos, p)
+		}
+	}
+	return a
+}
+
+// hash registra o SHA-256 de um arquivo que o achado aponta, quando ele não
+// aparece no texto das evidências.
+func (a Achado) hash(hs ...string) Achado {
+	for _, h := range hs {
+		if len(h) == 64 {
+			a.Hashes = append(a.Hashes, strings.ToLower(h))
 		}
 	}
 	return a

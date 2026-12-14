@@ -85,6 +85,10 @@ func main() {
 		err = cmdInterpretar(os.Args[2:])
 	case "regras":
 		err = cmdRegras(os.Args[2:])
+	case "excecoes", "exceções":
+		err = cmdExcecoes(os.Args[2:])
+	case "hashes":
+		err = cmdHashes(os.Args[2:])
 	case "definicoes", "definições":
 		err = cmdDefinicoes(os.Args[2:])
 	case "versao", "-v", "--version":
@@ -115,6 +119,8 @@ Comandos:
   enviar      manda um pacote para uma URL pré-assinada (S3, MinIO, Azure, GCS) ou pasta de rede
   decifrar    abre um pacote cifrado (.zip.age) com a chave privada da equipe
   regras      valida regras de achado da equipe (YAML) e mostra o que elas achariam numa coleta
+  excecoes    valida o arquivo de exceções da equipe e mostra o que ele aceitaria numa coleta
+  hashes      gera a lista de hashes conhecidos a partir da coleta de uma máquina limpa
   chaves      gera o par de chaves para assinar pacotes de evidência
   assinar     assina um pacote e, opcionalmente, obtém carimbo do tempo (RFC 3161)
   interpretar lê .evtx, .pf e hives do registro avulsos e escreve JSON (um objeto por linha)
@@ -176,6 +182,7 @@ func cmdCollect(args []string) (err error) {
 	analisar := fs.Bool("analisar", true, "gerar o relatório de triagem ao final (fora do pacote de evidência)")
 	base := fs.String("base", "", "coleta de linha de base para comparação no relatório (pasta ou .zip)")
 	regras := fs.String("regras", "", "pasta com regras de achado da equipe (*.yaml), aplicadas no relatório; formato em docs/REGRAS.md")
+	falsoPos := registrarFalsoPositivo(fs, false) // sem consulta online: nada de rede na coleta além do pedido
 	chave := fs.String("chave", "", "chave privada (triagem chaves) para assinar o pacote ao final")
 	memoria := fs.String("memoria", "", "captura a RAM antes de tudo com ferramenta externa: caminho do AVML/WinPmem ou \"auto\" (procura ao lado do triagem)")
 	tsa := fs.String("tsa", "", "URL de carimbo do tempo RFC 3161 (\"padrao\" = "+tsaPadrao+"); requer internet")
@@ -388,7 +395,9 @@ func cmdCollect(args []string) (err error) {
 	if *analisar {
 		// A análise é gravada ao lado do pacote, nunca dentro dele.
 		saida := strings.TrimSuffix(strings.TrimRight(dir, `/\`), filepath.Ext(dir)) + "_analise"
-		res, err := runAnalysis(alvo, saida, analysis.Opcoes{Base: *base, Regras: *regras})
+		opAnalise := analysis.Opcoes{Base: *base, Regras: *regras}
+		falsoPos.aplicar(&opAnalise)
+		res, err := runAnalysis(alvo, saida, opAnalise)
 		if err != nil {
 			fmt.Fprintln(os.Stderr, "aviso: análise não concluída:", err)
 		} else if chavesAmostras != nil {
@@ -608,6 +617,7 @@ func cmdAnalyze(args []string) error {
 	sigmaDir := fs.String("sigma", "", "pasta com regras Sigma adicionais (.yml), somadas às 2 mil embutidas do SigmaHQ")
 	semSigma := fs.Bool("sem-sigma", false, "não aplicar regras Sigma aos logs EVTX")
 	regras := fs.String("regras", "", "pasta com regras de achado da equipe (*.yaml); formato em docs/REGRAS.md")
+	falsoPos := registrarFalsoPositivo(fs, true)
 	saida := fs.String("saida", "", "pasta do relatório (padrão: <coleta>_analise ao lado da coleta)")
 	fs.Usage = func() {
 		fmt.Fprintln(os.Stderr, "uso: triagem analisar [opções] <coleta.zip ou pasta>")
@@ -631,7 +641,9 @@ func cmdAnalyze(args []string) error {
 	if out == "" {
 		out = strings.TrimSuffix(strings.TrimRight(pos[0], `/\`), ".zip") + "_analise"
 	}
-	_, err := runAnalysis(pos[0], out, analysis.Opcoes{Base: *base, IOC: *ioc, YARA: *yara, Sigma: *sigmaDir, SemSigma: *semSigma, Regras: *regras})
+	op := analysis.Opcoes{Base: *base, IOC: *ioc, YARA: *yara, Sigma: *sigmaDir, SemSigma: *semSigma, Regras: *regras}
+	falsoPos.aplicar(&op)
+	_, err := runAnalysis(pos[0], out, op)
 	return err
 }
 

@@ -86,6 +86,27 @@ jobs:
           grep -q "equipe.cron_fora_do_expediente" regras-sim.txt
           ./triagem regras -validar docs/exemplos/regras -testar base/*.zip | tee regras-base.txt
           grep -q "^0 regra(s) dispararam" regras-base.txt
+      - name: Exceções e hashes conhecidos (o achado aceito sai da contagem e continua no relatório)
+        if: runner.os == 'Linux'
+        run: |
+          ./triagem excecoes -validar docs/exemplos/excecoes.yaml -testar sim/*.zip | tee excecoes.txt
+          grep -q "^1 achado(s) aceito(s)" excecoes.txt
+          ./triagem analisar -saida analise-excecoes -excecoes docs/exemplos/excecoes.yaml sim/*.zip > /dev/null
+          ./triagem hashes -de base/*.zip -saida conhecidos.txt
+          ./triagem analisar -saida analise-conhecidos -hashes-bons conhecidos.txt sim/*.zip > /dev/null
+          python3 - <<'PY'
+          import json, glob
+          com = json.load(open("analise-excecoes/achados.json", encoding="utf-8"))
+          assert [a["achado"]["regra"] for a in com["achados_aceitos"]] == ["lnx.persistencia.cron_caminho"], com.get("achados_aceitos")
+          assert not any("payload.sh" in json.dumps(a, ensure_ascii=False) and a["regra"] == "lnx.persistencia.cron_caminho" for a in com["achados"])
+          assert "Achados aceitos pela equipe (1)" in open("analise-excecoes/relatorio.html", encoding="utf-8").read()
+          con = json.load(open("analise-conhecidos/achados.json", encoding="utf-8"))
+          conhecidos = [a["titulo"] for a in con["achados"] if a.get("arquivo_conhecido")]
+          # a lista vem da máquina antes do ataque: nada do que foi plantado pode constar nela
+          assert not conhecidos, conhecidos
+          assert any(a.get("hashes") for a in con["achados"]), "nenhum achado carrega hash"
+          print(len(com["achados_aceitos"]), "achado aceito;", sum(1 for a in con["achados"] if a.get("hashes")), "achado(s) com hash, nenhum conhecido pela linha de base")
+          PY
       - name: Disco montado e amostras (a raiz do runner lida como disco; amostras decifradas e conferidas)
         if: runner.os == 'Linux'
         run: |

@@ -204,6 +204,21 @@ main button:not([data-sev]){font:12px var(--mono);border:1px solid var(--tinta);
 {{end}}
 </section>
 
+{{if .R.Aceitos}}
+<details class="card" id="aceitos"><summary><b>Achados aceitos pela equipe ({{len .R.Aceitos}})</b>: já investigados e considerados legítimos; não entram na nota de risco</summary>
+<p class="ajuda">Vieram do arquivo de exceções informado na análise. Confira se o motivo ainda vale: uma exceção antiga pode esconder um ataque novo.</p>
+<div class="tabela"><table><thead><tr><th>Severidade</th><th>Achado</th><th>Motivo</th><th>Quem decidiu</th><th>Validade</th></tr></thead><tbody>
+{{range .R.Aceitos}}<tr><td><span class="sev {{cls .Achado.Severidade}}">{{.Achado.Severidade}}</span></td><td class="d">{{.Achado.Titulo}}<br><code>{{.Achado.Regra}}</code>{{range .Achado.Evidencias}}<br><span class="ajuda">{{.Arquivo}}: {{.Trecho}}</span>{{end}}</td><td>{{.Motivo}}</td><td>{{.Autor}}</td><td>{{if .Validade}}{{.Validade}}{{else}}sem validade{{end}}</td></tr>{{end}}
+</tbody></table></div></details>
+{{end}}
+{{with .R.Reputacao}}
+<details class="card" id="reputacao"><summary><b>Reputação de hashes ({{.Fonte}})</b>: {{.Consultados}} consultado(s) no serviço, {{.DoCache}} do cache, {{.Maliciosos}} apontado(s) como malicioso(s)</summary>
+<p class="ajuda">Só os hashes (SHA-256) foram enviados ao serviço, nunca os arquivos. A consulta revela a terceiros que estes hashes foram vistos.{{if .Pulados}} {{.Pulados}} hash(es) ficaram sem consulta.{{end}}</p>
+{{if .Respostas}}<div class="tabela"><table><thead><tr><th>SHA-256</th><th>Resultado</th></tr></thead><tbody>
+{{range .Respostas}}<tr><td class="d"><code>{{.Hash}}</code></td><td>{{.Resumo}}</td></tr>{{end}}
+</tbody></table></div>{{else}}<p>Nenhum dos hashes é conhecido do serviço.</p>{{end}}</details>
+{{end}}
+
 {{if .R.Mudancas}}
 <section class="card longa" id="mudancas"><h2>O que mudou desde a linha de base ({{len .R.Mudancas}})</h2>
 <p class="ajuda">Linha de base: {{.R.Base.Hostname}}, coletada em {{t .R.Base.Started}} UTC (caso {{.R.Base.CaseID}}). "Novo" é o que apareceu depois; "removido" é o que existia e sumiu.</p>
