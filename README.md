@@ -209,7 +209,7 @@ erro: RESULTADO: 2 divergência(s) encontrada(s)
 | `-sem-zip` | desligado | Não empacota a coleta em `.zip` |
 | `-analisar` | ligado | Gera o relatório de triagem ao final, numa pasta `_analise` ao lado do pacote (use `-analisar=false` para desligar) |
 | `-base` | | Coleta de linha de base para o relatório mostrar o que mudou |
-| `-memoria` | | Captura a RAM antes de tudo: caminho do AVML/WinPmem, ou `auto` para procurar ao lado do executável |
+| `-memoria` | | Captura a RAM antes de tudo: caminho do AVML/WinPmem, ou `auto` para procurar ao lado do executável. No Linux, guarda junto os tipos e os símbolos do kernel, e a análise lê a imagem (experimental): processos, regiões de memória e processo escondido |
 | `-chave` | | Chave privada da equipe para assinar o pacote ao final |
 | `-tsa` | | URL de carimbo do tempo RFC 3161 (`padrao` = DigiCert). Requer internet |
 | `-definicoes` | | Pasta com definições de artefatos da equipe (`*.yaml`), somadas às embutidas. Veja [docs/DEFINICOES.md](docs/DEFINICOES.md) |

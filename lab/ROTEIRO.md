@@ -180,3 +180,24 @@ lab/remoto/subir.sh parar
 Critério: o `frota/consolidado/consolidado.html` mostra as setas alvo-1 → alvo-2 → alvo-3, nessa ordem, com a conta `analista`, os endereços trocados pelos nomes das máquinas e os dois logins na linha do tempo única. O alvo-4 e o alvo-5, sem acesso, ficam fora do desenho. A CI confere o mesmo no `ci.yml`.
 
 No Windows não há cenário automático: são precisas duas máquinas. Para conferir à mão, faça um RDP ou um acesso a compartilhamento de uma para a outra, colete as duas e consolide.
+
+## 10. Leitura da memória RAM (experimental)
+
+O leitor próprio de memória do Linux é provado com uma máquina virtual pequena, montada por `lab/memoria/gerar.sh` (precisa de Docker; usa `/dev/kvm` se houver). A máquina sobe o kernel de uma distribuição, cria dois cenários (`lab/memoria/alvo.c`: memória anônima com escrita e execução, e executável apagado depois de iniciado), grava de dentro dela a lista de processos e os mapas de memória, e tem a memória copiada pelo QEMU:
+
+```sh
+BASE=ubuntu:24.04 lab/memoria/gerar.sh /tmp/mem          # ubuntu:22.04 pede DISCO=ide; SEM_KVM=1 dá paginação de 5 níveis
+tar -xf /tmp/mem/ref.tar -C /tmp/mem
+PENTEFINO_MEMORIA_LAB=/tmp/mem go test ./internal/artefatos/memoria -run ConferirComAMaquina -v
+```
+
+Critério: todos os processos da referência aparecem na leitura com o mesmo nome, pai, usuário e executável, e as regiões dos processos de teste são iguais às do `/proc/PID/maps`, linha por linha. Resultado em 14/12/2026:
+
+| Kernel | Processos (memória / referência) | Linhas de mapas conferidas | Diferenças |
+|---|---|---|---|
+| 5.15.0-208 (Ubuntu 22.04) | 59 / 58 | 31 | 0 |
+| 6.8.0-155 (Ubuntu 24.04) | 61 / 61 | 31 | 0 |
+| 6.8.0-155, paginação de 5 níveis | 62 / 62 | 31 | 0 |
+| 7.0.0-48 (Ubuntu 26.04) | 68 / 67 | 34 | 0 |
+
+O processo a mais na memória, em dois casos, nasceu depois que a máquina listou os processos. Numa máquina real, o caminho é `pentefino coletar -memoria auto` como root e a análise normal; o workflow `memoria.yml` faz isso com o AVML e compara com a lista de processos da coleta.

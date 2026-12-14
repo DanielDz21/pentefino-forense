@@ -1,0 +1,37 @@
+== 85
+00400000-00401000 r--p 00000000 00:02 7                                  /bin/alvo
+00401000-0047f000 r-xp 00001000 00:02 7                                  /bin/alvo
+0047f000-004a5000 r--p 0007f000 00:02 7                                  /bin/alvo
+004a5000-004aa000 r--p 000a4000 00:02 7                                  /bin/alvo
+004aa000-004ac000 rw-p 000a9000 00:02 7                                  /bin/alvo
+004ac000-004b2000 rw-p 00000000 00:00 0 
+1b5dd000-1b5ff000 rw-p 00000000 00:00 0                                  [heap]
+71481355d000-71481355f000 rwxp 00000000 00:00 0 
+7ffcd3afc000-7ffcd3b1d000 rw-p 00000000 00:00 0                          [stack]
+7ffcd3bd8000-7ffcd3bdc000 r--p 00000000 00:00 0                          [vvar]
+7ffcd3bdc000-7ffcd3bde000 r-xp 00000000 00:00 0                          [vdso]
+ffffffffff600000-ffffffffff601000 --xp 00000000 00:00 0                  [vsyscall]
+== 84
+00400000-00401000 r--p 00000000 00:02 7                                  /bin/alvo
+00401000-0047f000 r-xp 00001000 00:02 7                                  /bin/alvo
+0047f000-004a5000 r--p 0007f000 00:02 7                                  /bin/alvo
+004a5000-004aa000 r--p 000a4000 00:02 7                                  /bin/alvo
+004aa000-004ac000 rw-p 000a9000 00:02 7                                  /bin/alvo
+004ac000-004b2000 rw-p 00000000 00:00 0 
+19e1a000-19e3c000 rw-p 00000000 00:00 0                                  [heap]
+7fff955ba000-7fff955db000 rw-p 00000000 00:00 0                          [stack]
+7fff955db000-7fff955df000 r--p 00000000 00:00 0                          [vvar]
+7fff955df000-7fff955e1000 r-xp 00000000 00:00 0                          [vdso]
+ffffffffff600000-ffffffffff601000 --xp 00000000 00:00 0                  [vsyscall]
+== 87
+00400000-00401000 r--p 00000000 00:18 2                                  /tmp/apagado (deleted)
+00401000-0047f000 r-xp 00001000 00:18 2                                  /tmp/apagado (deleted)
+0047f000-004a5000 r--p 0007f000 00:18 2                                  /tmp/apagado (deleted)
+004a5000-004aa000 r--p 000a4000 00:18 2                                  /tmp/apagado (deleted)
+004aa000-004ac000 rw-p 000a9000 00:18 2                                  /tmp/apagado (deleted)
+004ac000-004b2000 rw-p 00000000 00:00 0 
+085d4000-085f6000 rw-p 00000000 00:00 0                                  [heap]
+7ffd59cca000-7ffd59ceb000 rw-p 00000000 00:00 0                          [stack]
+7ffd59da2000-7ffd59da6000 r--p 00000000 00:00 0                          [vvar]
+7ffd59da6000-7ffd59da8000 r-xp 00000000 00:00 0                          [vdso]
+ffffffffff600000-ffffffffff601000 --xp 00000000 00:00 0                  [vsyscall]

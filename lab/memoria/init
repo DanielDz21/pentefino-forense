@@ -1,0 +1,35 @@
+#!/bin/busybox sh
+# init da máquina virtual de teste: sobe processos conhecidos, grava num disco
+# de saída o que a coleta guardaria (BTF, kallsyms, processos, mapas) e avisa
+# pela serial que a memória pode ser copiada.
+/bin/busybox --install -s /bin
+mount -t proc proc /proc
+mount -t sysfs sys /sys
+mount -t devtmpfs dev /dev
+mount -t tmpfs tmp /tmp
+hostname alvo-memoria
+
+/bin/alvo dormir &
+/bin/alvo rwx &
+cp /bin/alvo /tmp/apagado
+/tmp/apagado dormir &
+sleep 1
+rm /tmp/apagado
+sleep 600 &
+
+mkdir /tmp/ref
+cat /proc/kallsyms > /tmp/ref/kallsyms
+cat /sys/kernel/btf/vmlinux > /tmp/ref/btf_vmlinux
+uname -r > /tmp/ref/versao
+cat /proc/version > /tmp/ref/proc_version
+for d in /proc/[0-9]*; do
+  p=${d#/proc/}
+  echo "$p|$(cut -d' ' -f4 $d/stat 2>/dev/null)|$(cat $d/comm 2>/dev/null)|$(readlink $d/exe 2>/dev/null)|$(grep '^Uid:' $d/status | cut -f2)"
+done > /tmp/ref/processos.txt
+for p in $(pidof alvo apagado); do echo "== $p"; cat /proc/$p/maps; done > /tmp/ref/mapas.txt
+disco=/dev/vda; [ -b $disco ] || disco=/dev/sda
+[ -b $disco ] || echo SEM-DISCO-DE-SAIDA > /dev/ttyS0
+cd /tmp/ref && tar c * > $disco
+sync
+echo PRONTO-PARA-COPIAR-A-MEMORIA > /dev/ttyS0
+sleep 100000
