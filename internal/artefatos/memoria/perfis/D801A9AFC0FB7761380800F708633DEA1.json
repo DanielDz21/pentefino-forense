@@ -1,0 +1,124 @@
+{
+ "pdb": "ntkrnlmp.pdb",
+ "guid": "D801A9AFC0FB7761380800F708633DEA1",
+ "simbolos": {
+  "PsActiveProcessHead": 12739488,
+  "PsInitialSystemProcess": 13699040
+ },
+ "campos": {
+  "_CONTROL_AREA.FilePointer": {
+   "d": 64,
+   "t": 8
+  },
+  "_EPROCESS.ActiveProcessLinks": {
+   "d": 1096,
+   "t": 16
+  },
+  "_EPROCESS.ActiveThreads": {
+   "d": 1520,
+   "t": 4
+  },
+  "_EPROCESS.CreateTime": {
+   "d": 1128,
+   "t": 8
+  },
+  "_EPROCESS.ExitTime": {
+   "d": 2112,
+   "t": 8
+  },
+  "_EPROCESS.ImageFileName": {
+   "d": 1448,
+   "t": 15
+  },
+  "_EPROCESS.InheritedFromUniqueProcessId": {
+   "d": 1344,
+   "t": 8
+  },
+  "_EPROCESS.Peb": {
+   "d": 1360,
+   "t": 8
+  },
+  "_EPROCESS.SeAuditProcessCreationInfo": {
+   "d": 1472,
+   "t": 8
+  },
+  "_EPROCESS.UniqueProcessId": {
+   "d": 1088,
+   "t": 8
+  },
+  "_EPROCESS.VadRoot": {
+   "d": 2008,
+   "t": 8
+  },
+  "_FILE_OBJECT.FileName": {
+   "d": 88,
+   "t": 16
+  },
+  "_KPROCESS.DirectoryTableBase": {
+   "d": 40,
+   "t": 8
+  },
+  "_MMVAD.Subsection": {
+   "d": 72,
+   "t": 8
+  },
+  "_MMVAD_SHORT.EndingVpn": {
+   "d": 28,
+   "t": 4
+  },
+  "_MMVAD_SHORT.EndingVpnHigh": {
+   "d": 33,
+   "t": 1
+  },
+  "_MMVAD_SHORT.StartingVpn": {
+   "d": 24,
+   "t": 4
+  },
+  "_MMVAD_SHORT.StartingVpnHigh": {
+   "d": 32,
+   "t": 1
+  },
+  "_MMVAD_SHORT.u.VadFlags.PrivateMemory": {
+   "d": 48,
+   "t": 4,
+   "b": 21,
+   "nb": 1
+  },
+  "_MMVAD_SHORT.u.VadFlags.Protection": {
+   "d": 48,
+   "t": 4,
+   "b": 7,
+   "nb": 5
+  },
+  "_PEB.ProcessParameters": {
+   "d": 32,
+   "t": 8
+  },
+  "_RTL_BALANCED_NODE.Left": {
+   "d": 0,
+   "t": 8
+  },
+  "_RTL_BALANCED_NODE.Right": {
+   "d": 8,
+   "t": 8
+  },
+  "_RTL_USER_PROCESS_PARAMETERS.CommandLine": {
+   "d": 112,
+   "t": 16
+  },
+  "_RTL_USER_PROCESS_PARAMETERS.ImagePathName": {
+   "d": 96,
+   "t": 16
+  },
+  "_SUBSECTION.ControlArea": {
+   "d": 0,
+   "t": 8
+  }
+ },
+ "tamanhos": {
+  "_EPROCESS": 2944,
+  "_KPROCESS": 1080,
+  "_MMVAD": 136,
+  "_MMVAD_SHORT": 64
+ }
+}

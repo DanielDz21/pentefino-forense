@@ -27,6 +27,11 @@ type Opcoes struct {
 
 	Regras string // pasta com regras de achado da equipe em YAML (opcional)
 
+	// Simbolos é a pasta com perfis de símbolos do kernel do Windows gerados
+	// por "pentefino simbolos", para a leitura da imagem de memória (opcional;
+	// os embutidos valem sem ela).
+	Simbolos string
+
 	Excecoes   string // arquivo de exceções da equipe (opcional)
 	HashesBons string // arquivo ou pasta com SHA-256 conhecidos da equipe (opcional)
 
@@ -105,6 +110,10 @@ func Analisar(caminho string, op Opcoes, versao string) (*Resultado, error) {
 		r.Achados = append(r.Achados, as...)
 		r.Avisos = append(r.Avisos, av...)
 		linhaSigma = append(linhaSigma, linha...)
+		mem, asMem, avMem := analisarMemoriaWindows(c, op.Simbolos)
+		r.Memoria = mem
+		r.Achados = append(r.Achados, asMem...)
+		r.Avisos = append(r.Avisos, avMem...)
 		if !op.SemSigma {
 			conj, err := sigma.Embutido()
 			if err != nil {
@@ -386,6 +395,26 @@ func (r *Resultado) Gravar(dir string, coleta string) ([]string, error) {
 				_ = w.Write([]string{fmt.Sprint(p.PID), fmt.Sprint(p.PPID), fmt.Sprint(p.UID), p.Nome, fmt.Sprint(p.DoKernel), fmt.Sprint(p.Encerrando),
 					fmt.Sprintf("%.3f", float64(p.InicioNs)/1e9), p.Executavel, fmt.Sprint(p.ExecutavelApagado), p.LinhaDeComando, fmt.Sprint(len(p.Regioes)),
 					fmt.Sprint(p.RegioesRWX), fmt.Sprint(p.ForaDaLista), strings.Join(p.Avisos, "; ")})
+			}
+			w.Flush()
+			return w.Error()
+		}); err != nil {
+			return gerados, err
+		}
+	}
+	if r.Memoria != nil && len(r.Memoria.ProcessosWin) > 0 {
+		if err := grava("memoria_processos.csv", func(f *os.File) error {
+			w := csv.NewWriter(f)
+			_ = w.Write([]string{"pid", "ppid", "nome", "criacao_utc", "saida_utc", "threads", "executavel", "linha_de_comando", "regioes", "regioes_rwx_privadas", "na_lista_do_kernel", "fora_da_lista_da_coleta", "avisos"})
+			hora := func(t time.Time) string {
+				if t.IsZero() {
+					return ""
+				}
+				return t.Format(time.RFC3339)
+			}
+			for _, p := range r.Memoria.ProcessosWin {
+				_ = w.Write([]string{fmt.Sprint(p.PID), fmt.Sprint(p.PPID), p.Nome, hora(p.Criacao), hora(p.Saida), fmt.Sprint(p.Threads), p.Executavel, p.LinhaDeComando,
+					fmt.Sprint(len(p.Regioes)), fmt.Sprint(p.RegioesRWX), fmt.Sprint(p.NaLista), fmt.Sprint(p.ForaDaLista), strings.Join(p.Avisos, "; ")})
 			}
 			w.Flush()
 			return w.Error()

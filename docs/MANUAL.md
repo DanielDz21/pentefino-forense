@@ -241,7 +241,7 @@ falha fica registrada com o motivo e não interrompe a coleta.
 | `-perfil` | `rapido` (padrão), `completo` ou um perfil por cenário |
 | `-obs` | Observação livre, registrada na custódia |
 | `-base` | Coleta de linha de base para o relatório mostrar o que mudou |
-| `-memoria` | Captura a RAM antes de tudo, com AVML ou WinPmem colocado ao lado do executável (`auto`). No Linux, a análise lê a imagem (experimental; docs/ANALISE.md) |
+| `-memoria` | Captura a RAM antes de tudo, com AVML ou WinPmem colocado ao lado do executável (`auto`). A análise lê a imagem, no Linux e no Windows (experimental; docs/ANALISE.md) |
 | `-chave`, `-tsa` | Assina o pacote e pede carimbo do tempo RFC 3161 |
 | `-cifrar` | O pacote sai como `.zip.age` e as cópias em claro são apagadas |
 | `-enviar` | Manda o pacote para uma URL pré-assinada, para a central ou para uma pasta de rede |
@@ -703,6 +703,7 @@ real a coleta traz mais. Os nomes, o caso e os endereços são fictícios
 | `pentefino regras -validar <pasta> [-testar <coleta>]` | Valida e testa regras da equipe |
 | `pentefino excecoes -validar <arquivo> [-testar <coleta>]` | Valida e testa exceções |
 | `pentefino hashes -de <coleta limpa> -saida <arquivo>` | Gera a lista de hashes conhecidos |
+| `pentefino simbolos -saida <pasta> <coleta>` | Prepara os símbolos do kernel do Windows para a análise da imagem de memória (`analisar -simbolos <pasta>`); roda na máquina de análise |
 | `pentefino interpretar [-tipo ...] [-sigma] <arquivo>...` | Lê artefatos avulsos e escreve JSON |
 | `pentefino listar [-so] [-perfil] [-markdown]` | Lista os artefatos por sistema e perfil |
 | `pentefino perfis [-markdown]` | Mostra os perfis por cenário |

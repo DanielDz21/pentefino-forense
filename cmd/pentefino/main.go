@@ -91,6 +91,8 @@ func main() {
 		err = cmdExcecoes(os.Args[2:])
 	case "hashes":
 		err = cmdHashes(os.Args[2:])
+	case "simbolos", "símbolos":
+		err = cmdSimbolos(os.Args[2:])
 	case "definicoes", "definições":
 		err = cmdDefinicoes(os.Args[2:])
 	case "versao", "-v", "--version":
@@ -124,6 +126,7 @@ Comandos:
   regras      valida regras de achado da equipe (YAML) e mostra o que elas achariam numa coleta
   excecoes    valida o arquivo de exceções da equipe e mostra o que ele aceitaria numa coleta
   hashes      gera a lista de hashes conhecidos a partir da coleta de uma máquina limpa
+  simbolos    prepara os símbolos do kernel do Windows para a análise da imagem de memória
   chaves      gera o par de chaves para assinar pacotes de evidência
   assinar     assina um pacote e, opcionalmente, obtém carimbo do tempo (RFC 3161)
   interpretar lê .evtx, .pf e hives do registro avulsos e escreve JSON (um objeto por linha)
@@ -649,6 +652,7 @@ func cmdAnalyze(args []string) error {
 	sigmaDir := fs.String("sigma", "", "pasta com regras Sigma adicionais (.yml), somadas às 2 mil embutidas do SigmaHQ")
 	semSigma := fs.Bool("sem-sigma", false, "não aplicar regras Sigma aos logs EVTX")
 	regras := fs.String("regras", "", "pasta com regras de achado da equipe (*.yaml); formato em docs/REGRAS.md")
+	simbolos := fs.String("simbolos", "", "pasta com símbolos do kernel do Windows gerados por \"pentefino simbolos\", para ler a imagem de memória")
 	falsoPos := registrarFalsoPositivo(fs, true)
 	saida := fs.String("saida", "", "pasta do relatório (padrão: <coleta>_analise ao lado da coleta)")
 	certificado := fs.String("certificado", "", "certificado digital A1 (.pfx ou .p12, ICP-Brasil): o relatorio_tecnico.pdf sai assinado; a senha vem da variável de ambiente "+variavelSenhaCert)
@@ -675,7 +679,7 @@ func cmdAnalyze(args []string) error {
 	if out == "" {
 		out = strings.TrimSuffix(strings.TrimRight(pos[0], `/\`), ".zip") + "_analise"
 	}
-	op := analysis.Opcoes{Base: *base, IOC: *ioc, YARA: *yara, Sigma: *sigmaDir, SemSigma: *semSigma, Regras: *regras}
+	op := analysis.Opcoes{Base: *base, IOC: *ioc, YARA: *yara, Sigma: *sigmaDir, SemSigma: *semSigma, Regras: *regras, Simbolos: *simbolos}
 	falsoPos.aplicar(&op)
 	if *certificado != "" {
 		var err error

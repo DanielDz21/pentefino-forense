@@ -1,0 +1,62 @@
+LAB-INICIO
+SO|Microsoft Windows Server 2022 Standard Evaluation|10.0.20348|10.0.20348.587
+RWX|2520|2662fcc0000
+LIMPO|376
+MODULO|2520|7ff736f80000|C:\Windows\System32\ping.exe
+MODULO|2520|7ff8276b0000|C:\Windows\SYSTEM32\ntdll.dll
+MODULO|2520|7ff826410000|C:\Windows\System32\KERNEL32.DLL
+MODULO|2520|7ff824f80000|C:\Windows\System32\KERNELBASE.dll
+MODULO|2520|7ff8259b0000|C:\Windows\System32\msvcrt.dll
+MODULO|2520|7ff825cc0000|C:\Windows\System32\WS2_32.dll
+MODULO|2520|7ff825ba0000|C:\Windows\System32\RPCRT4.dll
+MODULO|2520|7ff823f30000|C:\Windows\System32\IPHLPAPI.DLL
+MODULO|2520|7ff821050000|C:\Windows\SYSTEM32\WINNSI.DLL
+MODULO|2520|7ff825e40000|C:\Windows\System32\NSI.dll
+MODULO|2520|7ff8241e0000|C:\Windows\system32\mswsock.dll
+PROC|0|0|System Idle Process||
+PROC|4|0|System||
+PROC|100|4|Registry||
+PROC|288|4|smss.exe||
+PROC|396|380|csrss.exe||
+PROC|468|380|wininit.exe||
+PROC|476|460|csrss.exe||
+PROC|532|460|winlogon.exe|C:\Windows\system32\winlogon.exe|winlogon.exe
+PROC|600|468|services.exe||
+PROC|612|468|lsass.exe|C:\Windows\system32\lsass.exe|C:\Windows\system32\lsass.exe
+PROC|720|600|svchost.exe|C:\Windows\system32\svchost.exe|C:\Windows\system32\svchost.exe -k DcomLaunch -p
+PROC|740|532|fontdrvhost.exe|C:\Windows\system32\fontdrvhost.exe|"fontdrvhost.exe"
+PROC|748|468|fontdrvhost.exe|C:\Windows\system32\fontdrvhost.exe|"fontdrvhost.exe"
+PROC|836|600|svchost.exe|C:\Windows\system32\svchost.exe|C:\Windows\system32\svchost.exe -k RPCSS -p
+PROC|892|600|sppsvc.exe||
+PROC|948|600|svchost.exe|C:\Windows\System32\svchost.exe|C:\Windows\System32\svchost.exe -k netsvcs -p
+PROC|984|600|svchost.exe|C:\Windows\system32\svchost.exe|C:\Windows\system32\svchost.exe -k LocalServiceNoNetwork -p
+PROC|680|600|svchost.exe|C:\Windows\System32\svchost.exe|C:\Windows\System32\svchost.exe -k LocalServiceNetworkRestricted -p
+PROC|460|600|svchost.exe|C:\Windows\system32\svchost.exe|C:\Windows\system32\svchost.exe -k LocalService
+PROC|1032|600|svchost.exe|C:\Windows\system32\svchost.exe|C:\Windows\system32\svchost.exe -k LocalService -p
+PROC|1096|600|svchost.exe|C:\Windows\system32\svchost.exe|C:\Windows\system32\svchost.exe -k NetworkService -p
+PROC|1136|600|TrustedInstaller.exe|C:\Windows\servicing\TrustedInstaller.exe|C:\Windows\servicing\TrustedInstaller.exe
+PROC|1212|600|svchost.exe|C:\Windows\system32\svchost.exe|C:\Windows\system32\svchost.exe -k LocalServiceNoNetworkFirewall -p
+PROC|1400|600|svchost.exe|C:\Windows\System32\svchost.exe|C:\Windows\System32\svchost.exe -k utcsvc -p
+PROC|1428|600|MsMpEng.exe||
+PROC|1448|600|wlms.exe|C:\Windows\system32\wlms\wlms.exe|C:\Windows\system32\wlms\wlms.exe
+PROC|1456|600|svchost.exe|C:\Windows\system32\svchost.exe|C:\Windows\system32\svchost.exe -k appmodel -p
+PROC|1464|600|svchost.exe|C:\Windows\system32\svchost.exe|C:\Windows\system32\svchost.exe -k LocalSystemNetworkRestricted -p
+PROC|1476|600|svchost.exe|C:\Windows\System32\svchost.exe|C:\Windows\System32\svchost.exe -k smbsvcs
+PROC|1804|600|svchost.exe|C:\Windows\System32\svchost.exe|C:\Windows\System32\svchost.exe -k AppReadiness -p
+PROC|2116|720|WmiPrvSE.exe|C:\Windows\system32\wbem\wmiprvse.exe|C:\Windows\system32\wbem\wmiprvse.exe
+PROC|2168|720|WmiPrvSE.exe|C:\Windows\system32\wbem\wmiprvse.exe|C:\Windows\system32\wbem\wmiprvse.exe
+PROC|2324|600|NisSrv.exe||
+PROC|2432|720|TiWorker.exe|C:\Windows\winsxs\amd64_microsoft-windows-servicingstack_31bf3856ad364e35_10.0.20348.557_none_f1edaeb8515fa10d\TiWorker.exe|C:\Windows\winsxs\amd64_microsoft-windows-servicingstack_31bf3856ad364e35_10.0.20348.557_none_f1edaeb8515fa10d\TiWorker.exe -Embedding
+PROC|2540|600|svchost.exe||
+PROC|2720|948|taskhostw.exe|C:\Windows\System32\taskhostw.exe|taskhostw.exe {222A245B-E637-4AE9-A93F-A59CA119A75E}
+PROC|2788|2768|servercoreshell.exe|C:\Windows\system32\servercoreshell.exe|servercoreshell.exe
+PROC|2828|2788|runonce.exe|C:\Windows\system32\runonce.exe|C:\Windows\system32\runonce.exe /Explorer
+PROC|2888|2828|cmd.exe|C:\Windows\System32\cmd.exe|"C:\Windows\System32\cmd.exe" /c "for %d in (D E F G) do if exist %d:\preparar.ps1 powershell -NoProfile -ExecutionPolicy Bypass -File %d:\preparar.ps1"
+PROC|2896|2888|conhost.exe|C:\Windows\system32\conhost.exe|\??\C:\Windows\system32\conhost.exe 0x4
+PROC|2936|2888|powershell.exe|C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe|powershell  -NoProfile -ExecutionPolicy Bypass -File E:\preparar.ps1
+PROC|464|720|SppExtComObj.Exe|C:\Windows\system32\SppExtComObj.exe|C:\Windows\system32\SppExtComObj.exe -Embedding
+PROC|2520|2936|PING.EXE|C:\Windows\System32\ping.exe|"C:\Windows\System32\ping.exe" -n 100000 127.0.0.1 
+PROC|2492|2520|conhost.exe|C:\Windows\system32\conhost.exe|\??\C:\Windows\system32\conhost.exe 0x4
+PROC|376|2936|PING.EXE|C:\Windows\System32\ping.exe|"C:\Windows\System32\ping.exe" -n 100001 127.0.0.1 
+PROC|2900|376|conhost.exe|C:\Windows\system32\conhost.exe|\??\C:\Windows\system32\conhost.exe 0x4
+PRONTO-PARA-COPIAR-A-MEMORIA

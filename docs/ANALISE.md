@@ -11,7 +11,7 @@
 | `linha_do_tempo.csv` | Todos os eventos com horário em UTC (abre no Excel ou no Timeline Explorer) |
 | `execucoes.csv` | Vestígios de execução do Windows: Prefetch, Amcache, Shimcache, BAM e UserAssist (com o significado de cada horário) |
 | `arquivos_recentes.csv` | Arquivos e pastas abertos pelos usuários do Windows (atalhos da pasta Recent e Jump Lists) |
-| `memoria_processos.csv` | Processos lidos da imagem de memória do Linux (experimental): PID, pai, usuário, nome, executável, se foi apagado, linha de comando, número de regiões, regiões anônimas com escrita e execução e se o processo está fora da lista que a coleta fez por /proc |
+| `memoria_processos.csv` | Processos lidos da imagem de memória (experimental). No Linux: PID, pai, usuário, nome, executável, se foi apagado, linha de comando, número de regiões, regiões anônimas com escrita e execução e se o processo está fora da lista que a coleta fez por /proc. No Windows: PID, pai, nome, criação, saída, threads, executável, linha de comando, regiões, regiões privadas com escrita e execução, se está na lista do kernel e se está fora da listagem da coleta |
 | `acessos.csv` | Logons vindos de outros endereços (e, no Windows, uso de credenciais para chegar a outra máquina): horário, sentido, outra ponta, conta, protocolo, sucesso ou falha e fonte. É o que o `consolidar` cruza para montar o mapa do incidente |
 | `uso_de_rede.csv` | Amostras do SRUM: quanto cada programa enviou e recebeu pela rede, por usuário, de hora em hora |
 | `usn.csv` | Criações, exclusões e renomeações de programas, scripts e arquivos compactados no diário USN do NTFS |
@@ -214,3 +214,43 @@ Limites, por ser experimental:
 - página que estava no disco de troca não está na imagem: a linha de comando desse processo fica vazia;
 - pacote `.zip`: a imagem é extraída para um arquivo temporário do tamanho da RAM durante a análise;
 - conferência: comparado com o `/proc` da própria máquina, no mesmo instante, em máquinas virtuais de laboratório com os kernels 5.15, 6.8 e 7.0 do Ubuntu (`lab/memoria`); a comparação com o Volatility 3 e a leitura de uma imagem feita pelo AVML ficam no workflow `memoria.yml`.
+
+## Memória RAM do Windows (experimental)
+
+Quando a coleta foi feita com `-memoria` num Windows, a análise lê a imagem bruta do WinPmem (`memoria/ram.raw`, em que a posição no arquivo é o endereço físico).
+
+No Windows a posição dos campos das estruturas do kernel muda a cada atualização, e a máquina não guarda essa informação como o Linux guarda o BTF. Ela vem do PDB público do kernel, que a Microsoft distribui no servidor de símbolos. O Pente-fino guarda só o necessário, num **perfil de símbolos**: dois endereços e a posição de 26 campos, num JSON de 2 KB com o nome da identificação do kernel.
+
+- O binário já traz os perfis conferidos (`internal/artefatos/memoria/perfis`; hoje, o do Windows Server 2022, kernel 10.0.20348.587).
+- Para outra compilação, na **máquina de análise** (nunca na suspeita):
+
+```sh
+pentefino simbolos -saida simbolos coleta.zip     # acha o kernel na imagem, baixa o PDB e grava o perfil
+pentefino analisar -simbolos simbolos coleta.zip
+```
+
+O `simbolos` é o único passo da análise que usa a rede. Ele envia ao servidor da Microsoft só a identificação do kernel, que é a mesma para todas as máquinas com aquela atualização do Windows. Sem internet: `pentefino simbolos -listar coleta.zip` mostra a identificação, o PDB é baixado em outra máquina e entra com `pentefino simbolos -pdb ntkrnlmp.pdb`. `-servidor` aponta para um espelho interno.
+
+Como a leitura funciona: uma passada pela imagem acha as tabelas de páginas (pela entrada que aponta para a própria tabela) e a identificação do PDB do kernel. Com o perfil daquela identificação, o kernel é localizado na memória virtual e conferido: o processo inicial tem de ser o System, PID 4. Daí saem a lista de processos ativos (`PsActiveProcessHead`) e, de cada processo, o executável, a linha de comando e as regiões de memória (árvore de VADs, com o arquivo mapeado quando há). Uma segunda passada procura estruturas de processo em toda a memória física, sem depender da lista.
+
+Achados:
+
+| Regra | Severidade | Quando |
+|---|---|---|
+| `win.memoria.processo_oculto` | alta | A varredura achou um processo que não terminou e tem threads, mas não está na lista de processos ativos do kernel. É a técnica de rootkit de tirar o processo da lista (DKOM) |
+| `win.memoria.processo_fora_da_listagem` | alta | O processo está na lista do kernel e não na listagem que a coleta pediu ao Windows (`processos/processos.csv`), e existia havia mais de 10 minutos |
+| `win.memoria.regiao_rwx_privada` | média (baixa em programas que geram código: .NET, Java, navegadores, e no antivírus da Microsoft) | Região privada do processo reservada com escrita e execução ao mesmo tempo: onde fica código injetado ou desempacotado |
+
+Processos já terminados cuja estrutura ainda está na memória aparecem no `memoria_processos.csv` (com a hora de saída) e não geram achado.
+
+Regra de qualidade: se não houver perfil para o kernel da imagem, se o perfil for de outra compilação ou se o kernel não for localizado, o relatório traz "Memória RAM capturada, mas NÃO analisada", com o motivo e o comando a rodar. A leitura nunca segue com os números de outro kernel.
+
+Limites, por ser experimental:
+
+- só x86-64; conferido numa única compilação (Windows Server 2022, 10.0.20348.587), em máquina virtual QEMU. Windows 10 e 11 dependem de gerar o perfil com `pentefino simbolos` e ainda não foram conferidos;
+- a imagem tem de ser a bruta do WinPmem; despejo de falha (`.dmp`) e imagem compactada não são lidos;
+- a proteção de uma região é a da reserva: memória reservada como leitura e escrita e depois trocada para execução (`VirtualProtect`) não aparece como `rwx`. O `windows.malfind` do Volatility tem o mesmo limite;
+- a varredura só acha a estrutura de processo que está em páginas físicas vizinhas; a que estiver partida entre páginas distantes escapa;
+- página que foi para o arquivo de paginação não está na imagem: a linha de comando desse processo fica vazia;
+- máquina com proteção por virtualização (VBS) pode não ter o kernel localizado; nesse caso sai o aviso de memória não analisada;
+- pacote `.zip`: a imagem é extraída para um arquivo temporário do tamanho da RAM durante a análise, e é lida duas vezes.
