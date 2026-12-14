@@ -72,6 +72,7 @@ JSON lines), `exportar`, `chaves`, `assinar`, `decifrar`, `enviar`, `remoto`, `c
 | `internal/artefatos/registro/` | Leitor regf com replay de .LOG1/.LOG2; Shimcache, Amcache, UserAssist, BAM, serviços, autoexecução, USB |
 | `internal/artefatos/usn/`, `mft/` | Diário USN (`$UsnJrnl:$J`); `$MFT`: árvore de diretórios, datas (as do `$STANDARD_INFORMATION` e as do `$FILE_NAME`, base da regra de datas adulteradas em `internal/analysis/datas_win.go`) e tamanho, juntando nome longo e conteúdo de registros de extensão |
 | `internal/artefatos/ese/`, `srum/` | Leitor próprio de bancos ESE (páginas, árvores B+, catálogo, colunas fixas, variáveis e marcadas, valores longos, compactação de 7 bits; não aplica os logs de transação nem expande LZXPRESS) e, sobre ele, o SRUM (`SRUDB.dat`): uso de rede e de disco por programa. Conferido com a dissect.esedb pelo `lab/conferir_ese.py`. A análise fica em `internal/analysis/srum_win.go` (`uso_de_rede.csv`, seção no relatório, achados `win.srum.*`) |
+| `internal/artefatos/memoria/` | Leitura própria da imagem de memória do Linux (experimental, x86-64): LiME (`lime.go`), BTF (`btf.go`), kallsyms, e em `linux.go` a localização do kernel, a tradução de endereços (4 e 5 níveis), a lista de processos, as regiões (árvore maple ou lista antiga) e os caminhos de arquivo. Os testes usam recortes de imagens reais (`testdata/`, gerados por `gerar_test.go` a partir de `lab/memoria/gerar.sh`). Regras em `internal/analysis/memoria_lnx.go`; memória que não pôde ser lida vira aviso, nunca silêncio |
 | `internal/artefatos/lnk/`, `jumplist/` | Atalhos (MS-SHLLINK) e Jump Lists (CFB + DestList; customDestinations) |
 | `internal/artefatos/sqlite/` | Leitor próprio de SQLite, só leitura, com `-wal` (histórico de navegadores); sem dependência externa |
 | `internal/artefatos/utmp/`, `auditd/` | wtmp/btmp/utmp e log do auditd (Linux) |
@@ -137,8 +138,9 @@ O `ci.yml` também prova o build reproduzível (dois builds em pastas diferentes
   chegou à `main` nem a uma release.
 - Sobre o #14 há mais quatro PRs empilhados, das frentes "tamanho do dano" e
   "mapa do incidente": #15 datas adulteradas, #16 alcance da cifragem, #17
-  SRUM (leitor ESE), #18 mapa do incidente entre máquinas e o da assinatura com
-  certificado ICP-Brasil. Falta a frente de leitura própria da memória RAM.
+  SRUM (leitor ESE), #18 mapa do incidente entre máquinas, #19 assinatura com
+  certificado ICP-Brasil e o da leitura própria da memória RAM do Linux
+  (experimental). Da memória falta a parte Windows (símbolos por PDB).
   Da assinatura ICP-Brasil, depende do mantenedor: assinar com um e-CPF A1 real
   e validar no validar.iti.gov.br.
 - A CI não roda desde 11/12: o GitHub Actions recusa os jobs por pagamento ou

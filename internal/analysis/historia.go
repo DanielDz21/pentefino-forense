@@ -44,7 +44,7 @@ var faseDaTecnica = map[string]string{
 	"T1053": "persistencia", "T1098": "persistencia", "T1136": "persistencia", "T1543": "persistencia", "T1546": "persistencia",
 	"T1547": "persistencia", "T1574": "persistencia", "T1505": "persistencia", "T1556": "persistencia",
 	"T1548": "privilegio", "T1611": "privilegio", "T1068": "privilegio",
-	"T1027": "evasao", "T1036": "evasao", "T1070": "evasao", "T1562": "evasao", "T1014": "evasao",
+	"T1027": "evasao", "T1036": "evasao", "T1070": "evasao", "T1562": "evasao", "T1014": "evasao", "T1055": "evasao",
 	"T1003": "credenciais", "T1552": "credenciais", "T1555": "credenciais",
 	"T1021": "movimento_lateral", "T1570": "movimento_lateral",
 	"T1560": "coleta", "T1005": "coleta",

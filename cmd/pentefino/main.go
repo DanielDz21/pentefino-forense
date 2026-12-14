@@ -297,7 +297,7 @@ func cmdCollect(args []string) (err error) {
 		if err != nil {
 			return err
 		}
-		arts = append([]collector.Artifact{ram}, arts...)
+		arts = append(append([]collector.Artifact{ram}, apoioDaMemoria()...), arts...)
 	}
 
 	start := time.Now().UTC()
@@ -623,6 +623,22 @@ func ramArtifact(ferramenta string) (collector.Artifact, error) {
 		Description: fmt.Sprintf("Captura da memória RAM com %s (sha256 %s)", filepath.Base(abs), sum),
 		Export:      args, Output: "memoria/ram." + ext,
 	}, nil
+}
+
+// apoioDaMemoria são os dois arquivos que deixam a análise ler a imagem de
+// memória do Linux sem pacote de símbolos: os tipos do kernel (BTF) e os
+// endereços dos símbolos (kallsyms), que mudam a cada inicialização. São
+// copiados logo depois da captura, antes de qualquer outra coisa.
+func apoioDaMemoria() []collector.Artifact {
+	if runtime.GOOS != "linux" {
+		return nil
+	}
+	return []collector.Artifact{
+		{ID: "memoria.btf", Category: "memoria", Order: collector.OrdemRAM, Timeout: time.Minute,
+			Description: "Tipos do kernel (BTF), para a análise da imagem de memória", Cmd: []string{"cat", "/sys/kernel/btf/vmlinux"}, Output: "memoria/btf_vmlinux"},
+		{ID: "memoria.kallsyms", Category: "memoria", Order: collector.OrdemRAM, NeedsAdmin: true, Timeout: time.Minute,
+			Description: "Endereços dos símbolos do kernel (kallsyms), para a análise da imagem de memória", Cmd: []string{"cat", "/proc/kallsyms"}, Output: "memoria/kallsyms.txt"},
+	}
 }
 
 func cmdAnalyze(args []string) error {

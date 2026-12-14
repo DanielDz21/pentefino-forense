@@ -8,7 +8,7 @@ on:
   schedule:
     - cron: "0 6 * * 1"
   pull_request:
-    paths: ["cmd/**", "internal/collector/**", "definicoes/**", ".github/workflows/memoria.yml"]
+    paths: ["cmd/**", "internal/collector/**", "internal/artefatos/memoria/**", "internal/analysis/memoria_lnx.go", "definicoes/**", ".github/workflows/memoria.yml"]
 
 env:
   AVML_VERSAO: v0.21.0
@@ -52,6 +52,30 @@ jobs:
           python3 lab/procurar_na_ram.py "$img" "RAM-${{ github.run_number }}"
           ./pentefino verificar "$d"
           echo "## AVML ${AVML_VERSAO}: imagem LiME válida, banner do kernel $(uname -r) encontrado pelo Volatility 3" >> "$GITHUB_STEP_SUMMARY"
+      - name: Ler a imagem com o leitor próprio e comparar com a lista de processos da coleta
+        run: |
+          d=$(ls -d "$RUNNER_TEMP"/saida/*/ | head -1)
+          test -s "$d/memoria/btf_vmlinux" && test -s "$d/memoria/kallsyms.txt"
+          ./pentefino analisar -sem-sigma -saida "$RUNNER_TEMP/analise" "$d" | tail -5
+          python3 - "$RUNNER_TEMP/analise" "$d" <<'PY'
+          import csv, json, sys
+          analise, coleta = sys.argv[1], sys.argv[2]
+          rel = json.load(open(analise + "/relatorio.json"))
+          avisos = [a for a in rel.get("avisos", []) if "Memória" in a]
+          assert rel.get("memoria"), "a memória não foi analisada: %s" % avisos
+          mem = {int(l["pid"]): l for l in csv.DictReader(open(analise + "/memoria_processos.csv"))}
+          proc = {int(l["pid"]): l for l in csv.DictReader(open(coleta + "/processos/processos_proc.csv"))}
+          assert mem[1]["nome"] == "systemd" and mem[1]["executavel"].endswith("/systemd"), mem[1]
+          comuns = [p for p in proc if p in mem]
+          # a lista por /proc é feita depois da captura: quase todos os processos têm de estar nas duas
+          assert len(comuns) >= 0.9 * len(proc), (len(comuns), len(proc))
+          nomes = sum(1 for p in comuns if proc[p]["nome"].startswith(mem[p]["nome"]))
+          exes = sum(1 for p in comuns if not proc[p]["exe"] or proc[p]["exe"].replace(" (deleted)", "") == mem[p]["executavel"])
+          assert nomes >= 0.98 * len(comuns) and exes >= 0.95 * len(comuns), (nomes, exes, len(comuns))
+          ocultos = [a for a in rel["achados"] if a["regra"] == "lnx.memoria.processo_oculto"]
+          assert not ocultos, ocultos
+          print("leitor próprio: %d processos na memória, %d na coleta, %d em comum, nomes iguais em %d, executável igual em %d; %s" % (len(mem), len(proc), len(comuns), nomes, exes, rel["memoria"]["kernel"][:60]))
+          PY
 
   windows-winpmem:
     runs-on: windows-latest

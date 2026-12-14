@@ -241,7 +241,7 @@ falha fica registrada com o motivo e não interrompe a coleta.
 | `-perfil` | `rapido` (padrão), `completo` ou um perfil por cenário |
 | `-obs` | Observação livre, registrada na custódia |
 | `-base` | Coleta de linha de base para o relatório mostrar o que mudou |
-| `-memoria` | Captura a RAM antes de tudo, com AVML ou WinPmem colocado ao lado do executável (`auto`) |
+| `-memoria` | Captura a RAM antes de tudo, com AVML ou WinPmem colocado ao lado do executável (`auto`). No Linux, a análise lê a imagem (experimental; docs/ANALISE.md) |
 | `-chave`, `-tsa` | Assina o pacote e pede carimbo do tempo RFC 3161 |
 | `-cifrar` | O pacote sai como `.zip.age` e as cópias em claro são apagadas |
 | `-enviar` | Manda o pacote para uma URL pré-assinada, para a central ou para uma pasta de rede |

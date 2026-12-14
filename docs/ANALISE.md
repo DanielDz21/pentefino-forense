@@ -11,6 +11,7 @@
 | `linha_do_tempo.csv` | Todos os eventos com horário em UTC (abre no Excel ou no Timeline Explorer) |
 | `execucoes.csv` | Vestígios de execução do Windows: Prefetch, Amcache, Shimcache, BAM e UserAssist (com o significado de cada horário) |
 | `arquivos_recentes.csv` | Arquivos e pastas abertos pelos usuários do Windows (atalhos da pasta Recent e Jump Lists) |
+| `memoria_processos.csv` | Processos lidos da imagem de memória do Linux (experimental): PID, pai, usuário, nome, executável, se foi apagado, linha de comando, número de regiões, regiões anônimas com escrita e execução e se o processo está fora da lista que a coleta fez por /proc |
 | `acessos.csv` | Logons vindos de outros endereços (e, no Windows, uso de credenciais para chegar a outra máquina): horário, sentido, outra ponta, conta, protocolo, sucesso ou falha e fonte. É o que o `consolidar` cruza para montar o mapa do incidente |
 | `uso_de_rede.csv` | Amostras do SRUM: quanto cada programa enviou e recebeu pela rede, por usuário, de hora em hora |
 | `usn.csv` | Criações, exclusões e renomeações de programas, scripts e arquivos compactados no diário USN do NTFS |
@@ -182,3 +183,34 @@ Limites conhecidos:
 - o `auth.log` no formato antigo não tem ano nem fuso: a análise usa o ano da coleta e trata a hora como UTC. Arquivos rotacionados e compactados (`.gz`) do `auth.log` não são lidos; o wtmp rotacionado é;
 - o CSV de eventos-chave guarda 30 dias e até 20 mil eventos por log: num servidor movimentado, os logons mais antigos não estão lá;
 - login do sshd sem terminal (um comando só, `scp`) não vai para o wtmp: só aparece se o `auth.log` ou o journal foi coletado.
+
+## Memória RAM do Linux (experimental)
+
+Quando a coleta foi feita com `-memoria` num Linux, a análise lê a imagem da RAM (`memoria/ram.lime`, o formato do AVML) sem depender de pacote de símbolos. A coleta guarda, logo depois da captura, dois arquivos da própria máquina:
+
+| Arquivo | De onde vem | Para que serve |
+|---|---|---|
+| `memoria/btf_vmlinux` | `/sys/kernel/btf/vmlinux` | Os tipos do kernel daquela compilação: em que posição fica cada campo de cada estrutura |
+| `memoria/kallsyms.txt` | `/proc/kallsyms` (precisa de root) | Os endereços dos símbolos naquela inicialização (o KASLR muda a cada boot) |
+
+Com isso a análise localiza o kernel na imagem (pelo texto de versão, confirmado pelo `init_task`), usa a tabela de páginas do kernel para traduzir endereços (4 ou 5 níveis, páginas de 4 KiB, 2 MiB e 1 GiB) e percorre a lista de processos. De cada processo saem: PID, pai, usuário, nome, executável (com o caminho completo, atravessando pontos de montagem), se o executável foi apagado, linha de comando e as regiões de memória, como no `/proc/PID/maps`.
+
+Achados:
+
+| Regra | Severidade | Quando |
+|---|---|---|
+| `lnx.memoria.processo_oculto` | alta | O processo está na lista do kernel e não na que a coleta fez por `/proc` (`processos/processos_proc.csv`), existia havia mais de 10 minutos quando a memória foi capturada e não estava encerrando. É o sinal de rootkit que esconde processo das ferramentas do sistema |
+| `lnx.memoria.regiao_rwx_anonima` | média (baixa em programas que geram código, como Java, Node e navegadores) | Região sem arquivo por trás, com leitura, escrita e execução ao mesmo tempo: onde fica código injetado ou desempacotado |
+| `lnx.memoria.exe_apagado` | alta | O executável está apagado segundo a memória, e a listagem por `/proc` não mostrou isso |
+
+Regra de qualidade: **memória não analisada nunca vira "nada encontrado"**. Se faltar o BTF ou o kallsyms, se o kallsyms vier zerado (coleta sem root), se os símbolos forem de outra inicialização ou se a imagem não for LiME, o relatório traz o aviso "Memória RAM capturada, mas NÃO analisada", com o motivo, e a imagem continua no pacote para o Volatility.
+
+Limites, por ser experimental:
+
+- só x86-64, só Linux com BTF (`CONFIG_DEBUG_INFO_BTF`, padrão nas distribuições atuais); Windows ainda não;
+- imagem compactada do AVML (`--compress`) não é lida;
+- a lista vem de `init_task.tasks`: um rootkit que tira o processo também dessa lista não é visto aqui (o Volatility tem `linux.psscan` para isso);
+- mais de 5 processos antigos fora da lista viram um aviso, não achados: é o desenho de coleta feita dentro de contêiner, onde os PIDs são outros;
+- página que estava no disco de troca não está na imagem: a linha de comando desse processo fica vazia;
+- pacote `.zip`: a imagem é extraída para um arquivo temporário do tamanho da RAM durante a análise;
+- conferência: comparado com o `/proc` da própria máquina, no mesmo instante, em máquinas virtuais de laboratório com os kernels 5.15, 6.8 e 7.0 do Ubuntu (`lab/memoria`); a comparação com o Volatility 3 e a leitura de uma imagem feita pelo AVML ficam no workflow `memoria.yml`.

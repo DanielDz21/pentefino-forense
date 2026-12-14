@@ -64,6 +64,7 @@ type Resultado struct {
 	Sigma        *ResumoSigma       `json:"sigma,omitempty"`
 	Windows      *ArtefatosWindows  `json:"artefatos_windows,omitempty"`
 	Linux        *ArtefatosLinux    `json:"artefatos_linux,omitempty"`
+	Memoria      *ResumoMemoria     `json:"memoria,omitempty"`
 	Navegadores  *ResumoNavegacao   `json:"navegadores,omitempty"`
 	Downloads    []Navegacao        `json:"downloads,omitempty"`
 	Navegacao    []Navegacao        `json:"-"` // visitas e downloads (navegacao.csv)
@@ -131,6 +132,10 @@ func Analisar(caminho string, op Opcoes, versao string) (*Resultado, error) {
 		r.Linux = al
 		r.Achados = append(r.Achados, as...)
 		r.Avisos = append(r.Avisos, av...)
+		mem, asMem, avMem := analisarMemoriaLinux(c)
+		r.Memoria = mem
+		r.Achados = append(r.Achados, asMem...)
+		r.Avisos = append(r.Avisos, avMem...)
 		linhaSigma = append(linhaSigma, linha...)
 	default:
 		return nil, fmt.Errorf("sistema %q não suportado na análise", c.SO())
@@ -366,6 +371,21 @@ func (r *Resultado) Gravar(dir string, coleta string) ([]string, error) {
 					t = x.Horario.Format(time.RFC3339)
 				}
 				_ = w.Write([]string{t, x.TipoHorario, x.Fonte, x.Programa, x.Caminho, fmt.Sprint(x.Execucoes), x.Usuario, x.SHA1, x.Detalhe, x.Arquivo})
+			}
+			w.Flush()
+			return w.Error()
+		}); err != nil {
+			return gerados, err
+		}
+	}
+	if r.Memoria != nil && len(r.Memoria.Processos) > 0 {
+		if err := grava("memoria_processos.csv", func(f *os.File) error {
+			w := csv.NewWriter(f)
+			_ = w.Write([]string{"pid", "ppid", "uid", "nome", "thread_do_kernel", "encerrando", "inicio_s_desde_o_boot", "executavel", "executavel_apagado", "linha_de_comando", "regioes", "regioes_rwx_anonimas", "fora_da_lista", "avisos"})
+			for _, p := range r.Memoria.Processos {
+				_ = w.Write([]string{fmt.Sprint(p.PID), fmt.Sprint(p.PPID), fmt.Sprint(p.UID), p.Nome, fmt.Sprint(p.DoKernel), fmt.Sprint(p.Encerrando),
+					fmt.Sprintf("%.3f", float64(p.InicioNs)/1e9), p.Executavel, fmt.Sprint(p.ExecutavelApagado), p.LinhaDeComando, fmt.Sprint(len(p.Regioes)),
+					fmt.Sprint(p.RegioesRWX), fmt.Sprint(p.ForaDaLista), strings.Join(p.Avisos, "; ")})
 			}
 			w.Flush()
 			return w.Error()
