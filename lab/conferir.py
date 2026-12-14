@@ -61,6 +61,8 @@ CENARIOS = {
         ("W17", "Cifragem em massa e nota de resgate (diário USN)", "T1486",
          [("arquivos/C/$Extend/$UsnJrnl%3A$J", r"arquivo5\.docx\.pentefinolab", "utf16"),
           ("arquivos/C/$Extend/$UsnJrnl%3A$J", r"LEIA-ME-PENTEFINO-LAB\.txt", "utf16")]),
+        ("W18", "Envio volumoso por programa em pasta pública (SRUM)", "T1041",
+         [("arquivos/C/Windows/System32/sru/SRUDB.dat", r"pentefino-lab-envio\.exe", "utf16")]),
     ],
     "linux": [
         ("L1", "Persistência por cron", "T1053.003",

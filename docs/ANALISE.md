@@ -11,6 +11,7 @@
 | `linha_do_tempo.csv` | Todos os eventos com horário em UTC (abre no Excel ou no Timeline Explorer) |
 | `execucoes.csv` | Vestígios de execução do Windows: Prefetch, Amcache, Shimcache, BAM e UserAssist (com o significado de cada horário) |
 | `arquivos_recentes.csv` | Arquivos e pastas abertos pelos usuários do Windows (atalhos da pasta Recent e Jump Lists) |
+| `uso_de_rede.csv` | Amostras do SRUM: quanto cada programa enviou e recebeu pela rede, por usuário, de hora em hora |
 | `usn.csv` | Criações, exclusões e renomeações de programas, scripts e arquivos compactados no diário USN do NTFS |
 | `navegacao.csv` | Visitas e downloads de Chrome, Edge, Brave e Firefox (perfil completo) |
 | `sessoes.csv` | Linux: logins, logouts, inicializações (wtmp) e logins com falha (btmp) |
@@ -58,7 +59,7 @@ Cada máquina recebe uma nota de 0 a 100 para priorizar a investigação: críti
 
 Cada achado tem severidade (crítica, alta, média, baixa ou info), técnica do MITRE ATT&CK, explicação em linguagem simples, recomendação e as evidências exatas (arquivo da coleta e trecho). As regras cobrem, entre outros:
 
-**Windows**: linhas de comando maliciosas (PowerShell codificado, download por script, LOLBins como mshta, regsvr32, rundll32 e certutil, Mimikatz, dump do LSASS, apagamento de cópias de sombra); processos em pastas de usuário ou temporárias; documento do Office abrindo interpretador; programas suspeitos com conexão externa ou porta de escuta; chaves Run, Winlogon e BootExecute; serviços e tarefas com binários fora do sistema; assinaturas WMI; exclusões e desativação do Defender; executáveis em pastas temporárias; eventos de log apagado (1102), contas criadas (4720), inclusão em grupos (4732), serviços instalados (7045), força bruta (4625) e scripts PowerShell suspeitos (4104); as regras Sigma; programa criado, executado e apagado (diário USN); programa ou script com datas possivelmente adulteradas (`$MFT`); cifragem em massa e nota de resgate (diário USN); ferramentas de ataque e programas executados de pastas suspeitas (Prefetch, BAM, UserAssist, Amcache, Shimcache); IFEO, SilentProcessExit, AppInit_DLLs, pacotes LSA não padrão e ServiceDll fora do sistema.
+**Windows**: linhas de comando maliciosas (PowerShell codificado, download por script, LOLBins como mshta, regsvr32, rundll32 e certutil, Mimikatz, dump do LSASS, apagamento de cópias de sombra); processos em pastas de usuário ou temporárias; documento do Office abrindo interpretador; programas suspeitos com conexão externa ou porta de escuta; chaves Run, Winlogon e BootExecute; serviços e tarefas com binários fora do sistema; assinaturas WMI; exclusões e desativação do Defender; executáveis em pastas temporárias; eventos de log apagado (1102), contas criadas (4720), inclusão em grupos (4732), serviços instalados (7045), força bruta (4625) e scripts PowerShell suspeitos (4104); as regras Sigma; programa criado, executado e apagado (diário USN); programa ou script com datas possivelmente adulteradas (`$MFT`); cifragem em massa e nota de resgate (diário USN); programa em pasta temporária, ferramenta de transferência ou envio volumoso pela rede (SRUM); ferramentas de ataque e programas executados de pastas suspeitas (Prefetch, BAM, UserAssist, Amcache, Shimcache); IFEO, SilentProcessExit, AppInit_DLLs, pacotes LSA não padrão e ServiceDll fora do sistema.
 
 Regras da própria equipe, em YAML, entram com `-regras` ([REGRAS.md](REGRAS.md)).
 
@@ -93,7 +94,36 @@ hxxp://atualizacao-segura[.]example/x   # URL de download
 
 A análise é heurística e serve à **triagem**: priorizar o que olhar primeiro. Ela pode ter falsos positivos (software legítimo com comportamento incomum) e falsos negativos (técnicas que não têm regra). As conclusões finais exigem a revisão de um analista.
 
-## Alcance da cifragem (ransomware)
+## Quanto saiu pela rede (SRUM)
+
+O Windows mantém um monitor de uso de recursos (SRUM) que anota, mais ou menos de hora em hora, quantos bytes cada programa enviou e recebeu pela rede, por usuário, e guarda isso por 30 a 60 dias no arquivo `SRUDB.dat`. É a fonte da própria máquina que responde, depois do fato, "quanto saiu e por qual programa". O arquivo fica bloqueado pelo sistema; a coleta o copia por uma cópia de sombra temporária, no perfil `completo`.
+
+A análise lê o banco com um leitor próprio do formato ESE e entrega:
+
+- a seção "Uso de rede por programa" do relatório, com os 15 programas que mais enviaram, o total do período e a maior amostra de cada um;
+- `uso_de_rede.csv`, com todas as amostras;
+- na linha do tempo, cada amostra em que um programa enviou 100 MB ou mais.
+
+Três regras olham esses números (só programas; serviços e pacotes da loja ficam de fora):
+
+| Regra | Severidade | Quando dispara |
+|---|---|---|
+| `win.srum.ferramenta_de_transferencia` | alta | Programa feito para copiar dados para fora (rclone, MEGA, WinSCP, restic, ngrok e semelhantes) enviou 20 MB ou mais no período. `curl`, `ftp`, `bitsadmin` e `certutil` na pasta do sistema não contam só pelo nome |
+| `win.srum.envio_de_pasta_suspeita` | alta | Programa que roda de pasta temporária, pública, de downloads ou da lixeira enviou 100 MB ou mais no período |
+| `win.srum.envio_volumoso` | média | Qualquer programa enviou 2 GB ou mais numa única amostra, e pelo menos 3 vezes o que recebeu nela |
+
+O que os números não dizem:
+
+- para onde os dados foram nem quais eram: cruze o horário com os logs do firewall ou do proxy;
+- o horário exato: cada amostra soma cerca de uma hora e leva o horário em que foi gravada;
+- o tráfego da máquina para ela mesma não entra;
+- a última hora antes da coleta pode faltar: o leitor não aplica os logs de transação do banco, e o relatório avisa quando o banco foi copiado sem estar fechado;
+- backup, sincronização de arquivos e videoconferência enviam muito todos os dias. A regra de envio volumoso é de severidade média por isso; use as exceções da equipe para o que for rotina conhecida.
+
+No rascunho da ANPD, o volume somado dos programas apontados aparece como teto do que pode ter saído por eles neste equipamento.
+
+`pentefino interpretar SRUDB.dat` escreve as amostras de rede e de uso de disco por programa; `-tipo ese` despeja qualquer banco ESE, tabela por tabela.
+
 
 Quando o diário USN da coleta mostra o desenho de uma cifragem em massa, a análise mede o tamanho dela e mostra na seção "Alcance da cifragem" do relatório, no PDF e no rascunho da ANPD:
 

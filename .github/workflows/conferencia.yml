@@ -153,3 +153,25 @@ jobs:
           path: |
             nosso
             ezout
+
+  ese-srum:
+    # Leitor ESE e SRUM: compara, valor por valor, com a biblioteca dissect.esedb
+    # sobre o SRUDB.dat de testdata. A comparação com o SrumECmd num Windows ainda
+    # não foi escrita.
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Comparar com a dissect.esedb
+        run: |
+          pip install dissect.esedb==3.18
+          go build -o pentefino ./cmd/pentefino
+          gunzip -c internal/artefatos/srum/testdata/SRUDB_win10.dat.gz > SRUDB.dat
+          ./pentefino interpretar -tipo ese -saida ese.jsonl SRUDB.dat
+          python lab/conferir_ese.py SRUDB.dat ese.jsonl

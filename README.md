@@ -182,7 +182,7 @@ erro: RESULTADO: 2 divergência(s) encontrada(s)
 | `pentefino verificar [-chave-publica chave.pem] <pasta ou .zip>` | Confere a integridade de uma coleta e, se houver, a assinatura e o carimbo do tempo |
 | `pentefino analisar [-base BASE.zip] [-ioc iocs.txt] [-yara regras.yar] [-sigma pasta] [-sem-sigma] <coleta>` | Gera relatório, linha do tempo, nota de risco e rascunho ANPD de uma coleta (o `coletar` já faz isso ao final) |
 | `pentefino exportar [-formato timesketch,ecs,ecs-bulk,l2tcsv,bodyfile] [-saida pasta] <coleta>` | Exporta a linha do tempo e os achados para Timesketch, Elastic (ECS), log2timeline e `mactime` ([docs/EXPORTACAO.md](docs/EXPORTACAO.md)) |
-| `pentefino interpretar [-tipo ...] [-sigma] <arquivo>...` | Lê artefatos avulsos (`.evtx`, `.pf`, hives do registro, `$UsnJrnl:$J`, `$MFT`, `.lnk`, Jump Lists, bancos SQLite, wtmp/btmp, `audit.log`) e escreve JSON, um objeto por linha |
+| `pentefino interpretar [-tipo ...] [-sigma] <arquivo>...` | Lê artefatos avulsos (`.evtx`, `.pf`, hives do registro, `$UsnJrnl:$J`, `$MFT`, `SRUDB.dat` e outros bancos ESE, `.lnk`, Jump Lists, bancos SQLite, wtmp/btmp, `audit.log`) e escreve JSON, um objeto por linha |
 | `pentefino chaves -saida pasta` | Gera o par de chaves da equipe para assinar pacotes |
 | `pentefino assinar -chave chave.pem [-tsa padrao] <pacote.zip>` | Assina um pacote e obtém carimbo do tempo RFC 3161 |
 | `pentefino listar [-so windows\|linux] [-perfil rapido\|completo\|<cenário>] [-definicoes pasta] [-markdown]` | Lista os artefatos que serão coletados |
@@ -615,7 +615,7 @@ Para compilar só para o seu sistema: `go build -o pentefino ./cmd/pentefino`.
 
 A pasta [`lab/`](lab/) traz um laboratório completo para provar que a coleta revela técnicas reais de ataque:
 
-- **31 cenários inofensivos** que imitam técnicas do MITRE ATT&CK, 17 no Windows e 14 no Linux: chave Run, tarefa agendada, serviço, PowerShell codificado, exclusão no Defender, assinatura WMI, conta administradora nova, cron, systemd, chave SSH, processo com binário apagado, SUID, força bruta, programa executado e apagado, programa com datas adulteradas, cifragem em massa com nota de resgate, documento aberto, download pelo navegador, contêiner privilegiado e outros.
+- **32 cenários inofensivos** que imitam técnicas do MITRE ATT&CK, 18 no Windows e 14 no Linux: chave Run, tarefa agendada, serviço, PowerShell codificado, exclusão no Defender, assinatura WMI, conta administradora nova, cron, systemd, chave SSH, processo com binário apagado, SUID, força bruta, programa executado e apagado, programa com datas adulteradas, cifragem em massa com nota de resgate, envio volumoso pela rede, documento aberto, download pelo navegador, contêiner privilegiado e outros.
 - Scripts para **simular** e para **desfazer** cada cenário (`simular.ps1`/`limpar.ps1` e `simular.sh`/`limpar.sh`).
 - O [`conferir.py`](lab/conferir.py), que lê uma coleta e mostra quais cenários aparecem e em qual arquivo está a evidência.
 - O [roteiro passo a passo](lab/ROTEIRO.md), com o ambiente, os critérios de aceitação e a planilha de métricas.

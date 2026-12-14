@@ -70,6 +70,7 @@ JSON lines), `exportar`, `chaves`, `assinar`, `decifrar`, `enviar`, `remoto`, `c
 | `internal/artefatos/prefetch/` | Prefetch v17 a v31, incluindo MAM/LZXPRESS Huffman |
 | `internal/artefatos/registro/` | Leitor regf com replay de .LOG1/.LOG2; Shimcache, Amcache, UserAssist, BAM, serviços, autoexecução, USB |
 | `internal/artefatos/usn/`, `mft/` | Diário USN (`$UsnJrnl:$J`); `$MFT`: árvore de diretórios, datas (as do `$STANDARD_INFORMATION` e as do `$FILE_NAME`, base da regra de datas adulteradas em `internal/analysis/datas_win.go`) e tamanho, juntando nome longo e conteúdo de registros de extensão |
+| `internal/artefatos/ese/`, `srum/` | Leitor próprio de bancos ESE (páginas, árvores B+, catálogo, colunas fixas, variáveis e marcadas, valores longos, compactação de 7 bits; não aplica os logs de transação nem expande LZXPRESS) e, sobre ele, o SRUM (`SRUDB.dat`): uso de rede e de disco por programa. Conferido com a dissect.esedb pelo `lab/conferir_ese.py`. A análise fica em `internal/analysis/srum_win.go` (`uso_de_rede.csv`, seção no relatório, achados `win.srum.*`) |
 | `internal/artefatos/lnk/`, `jumplist/` | Atalhos (MS-SHLLINK) e Jump Lists (CFB + DestList; customDestinations) |
 | `internal/artefatos/sqlite/` | Leitor próprio de SQLite, só leitura, com `-wal` (histórico de navegadores); sem dependência externa |
 | `internal/artefatos/utmp/`, `auditd/` | wtmp/btmp/utmp e log do auditd (Linux) |
@@ -88,7 +89,7 @@ JSON lines), `exportar`, `chaves`, `assinar`, `decifrar`, `enviar`, `remoto`, `c
 | `internal/analysis/estilo.go` | Identidade visual dos HTML (relatório, consolidado, rascunho ANPD): CSS e marca compartilhados. Regra: leve, só fontes do sistema, sem imagem, biblioteca, sombra ou animação |
 | `internal/analysis/alcance_win.go` | Alcance de cifragem em massa medido no diário USN (extensão nova, arquivos, pastas, início e fim, nota de resgate): achado `win.ransomware.cifragem_em_massa`, seção no relatório e no PDF, parágrafo no rascunho da ANPD. Os limites (`minArquivosCifrados` etc.) e as listas de extensões comuns ficam no topo do arquivo |
 | `internal/analysis/consolidar.go` | `pentefino consolidar`: ranking por risco, raridade entre máquinas e IOC por máquina |
-| `lab/` | Laboratório: `simular`/`limpar` com 17 cenários Windows e 14 Linux (W14 e L10 a L12 opcionais: pedem Python, Docker ou auditd), `conferir.py`, `conferir_ez.py` (desempata tamanho com o disco e, se ele não servir, com o dado bruto da `$MFT`), `despejar_mft.py` (atributos brutos de um arquivo na `$MFT`), `conferir_auditd.py`, `gerar_historico.py`, ROTEIRO.md |
+| `lab/` | Laboratório: `simular`/`limpar` com 18 cenários Windows e 14 Linux (W14, W18 e L10 a L12 opcionais: pedem Python, uma segunda máquina, Docker ou auditd), `conferir.py`, `conferir_ez.py` (desempata tamanho com o disco e, se ele não servir, com o dado bruto da `$MFT`), `despejar_mft.py` (atributos brutos de um arquivo na `$MFT`), `conferir_auditd.py`, `gerar_historico.py`, ROTEIRO.md |
 | `docs/` | MANUAL (documento completo, com capturas em `docs/img/manual` geradas por `docs/exemplos/demonstracao/rodar.sh`; refazer as capturas quando a saída de um comando ou o relatório mudar), DESENHO (arquitetura), ANALISE, DEFINICOES, ASSINATURA, GUIA_EQUIPES, INICIO_RAPIDO, PLAYBOOKS, EXPORTACAO, RELEASE, PLANO; `README.en.md` na raiz (manter em dia com o README) |
 
 ## Regras de qualidade
@@ -111,7 +112,7 @@ JSON lines), `exportar`, `chaves`, `assinar`, `decifrar`, `enviar`, `remoto`, `c
 | `ci.yml` | govulncheck, gofmt, vet e testes em windows-latest e ubuntu-latest, coleta real assinada com TSA + `verificar` |
 | `laboratorio.yml` | Roda os cenários de ataque e a linha de base (push na main ou manual); no Linux abre o bodyfile no `mactime` e compara o auditd com o `ausearch` |
 | `memoria.yml` | Captura real de RAM com AVML e WinPmem e confere com Volatility 3 |
-| `conferencia.yml` | Compara `interpretar` com PECmd, AppCompatCacheParser, AmcacheParser, EvtxECmd, MFTECmd, LECmd e JLECmd no Windows, e o bodyfile da `$MFT` com o MFTECmd |
+| `conferencia.yml` | Compara `interpretar` com PECmd, AppCompatCacheParser, AmcacheParser, EvtxECmd, MFTECmd, LECmd e JLECmd no Windows, e o bodyfile da `$MFT` com o MFTECmd; num Ubuntu, compara o leitor ESE com a dissect.esedb |
 | `interoperabilidade.yml` | Importa a exportação num Timesketch, num Elasticsearch com ECS estrito e num OpenSearch; `mactime` e colunas do l2tcsv |
 | `release.yml` | Compila, gera o SBOM, assina o `SHA256SUMS` (segredo `CHAVE_RELEASE`) e anexa tudo quando o mantenedor publica a release |
 

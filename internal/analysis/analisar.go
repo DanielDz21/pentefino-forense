@@ -425,6 +425,20 @@ func (r *Resultado) Gravar(dir string, coleta string) ([]string, error) {
 			return gerados, err
 		}
 	}
+	if r.Windows != nil && len(r.Windows.AmostrasRede) > 0 {
+		if err := grava("uso_de_rede.csv", func(f *os.File) error {
+			w := csv.NewWriter(f)
+			_ = w.Write([]string{"horario_utc", "programa", "tipo_programa", "usuario_sid", "bytes_enviados", "bytes_recebidos", "tipo_interface", "interface_luid", "id"})
+			for _, x := range r.Windows.AmostrasRede {
+				_ = w.Write([]string{x.Horario.Format(time.RFC3339), x.Programa, x.TipoPrograma, x.Usuario, fmt.Sprint(x.Enviados), fmt.Sprint(x.Recebidos),
+					x.TipoInterface, fmt.Sprint(x.Interface), fmt.Sprint(x.ID)})
+			}
+			w.Flush()
+			return w.Error()
+		}); err != nil {
+			return gerados, err
+		}
+	}
 	if r.Windows != nil && len(r.Windows.Mudancas) > 0 {
 		if err := grava("usn.csv", func(f *os.File) error {
 			w := csv.NewWriter(f)
