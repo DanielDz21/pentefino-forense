@@ -145,7 +145,7 @@ main button:not([data-sev]){font:12px var(--mono);border:1px solid var(--tinta);
   <div class="marca">` + marcaSVG + `pentefino-forense</div>
   <h1>Relatório de triagem</h1>
   <dl class="ficha"><div><dt>Caso</dt><dd>{{.M.CaseID}}</dd></div><div><dt>Equipamento</dt><dd>{{.M.Hostname}}</dd></div><div><dt>Sistema</dt><dd>{{.M.OS}}/{{.M.Arch}}</dd></div><div><dt>Coleta (UTC)</dt><dd>{{t .M.Started}}</dd></div><div><dt>Perfil</dt><dd>{{.M.Profile}}</dd></div></dl>
-  <nav>{{if .R.Historia}}<a href="#historia">O que aconteceu</a>{{end}}<a href="#achados">Achados</a>{{if .R.Mudancas}}<a href="#mudancas">O que mudou</a>{{end}}{{if .R.Windows}}{{if .R.Windows.Alcance}}<a href="#alcance">Alcance</a>{{end}}{{if .R.Windows.Execucoes}}<a href="#execucoes">Programas executados</a>{{end}}{{if .R.Windows.USB}}<a href="#usb">USB</a>{{end}}{{if .R.Windows.Recentes}}<a href="#recentes">Arquivos abertos</a>{{end}}{{end}}{{if .R.Linux}}<a href="#linux">Sessões e contêineres</a>{{end}}{{if .R.Downloads}}<a href="#downloads">Downloads</a>{{end}}<a href="#linha">Linha do tempo</a><a href="#coleta">Coleta</a><a href="comunicado_anpd_rascunho.html">Rascunho ANPD</a></nav>
+  <nav>{{if .R.Historia}}<a href="#historia">O que aconteceu</a>{{end}}<a href="#achados">Achados</a>{{if .R.Mudancas}}<a href="#mudancas">O que mudou</a>{{end}}{{if .R.Windows}}{{if .R.Windows.Alcance}}<a href="#alcance">Alcance</a>{{end}}{{if .R.Windows.Execucoes}}<a href="#execucoes">Programas executados</a>{{end}}{{if .R.Windows.Rede}}<a href="#rede">Uso de rede</a>{{end}}{{if .R.Windows.USB}}<a href="#usb">USB</a>{{end}}{{if .R.Windows.Recentes}}<a href="#recentes">Arquivos abertos</a>{{end}}{{end}}{{if .R.Linux}}<a href="#linux">Sessões e contêineres</a>{{end}}{{if .R.Downloads}}<a href="#downloads">Downloads</a>{{end}}<a href="#linha">Linha do tempo</a><a href="#coleta">Coleta</a><a href="comunicado_anpd_rascunho.html">Rascunho ANPD</a></nav>
 </div></header><div class="escala"></div>
 <main>
 <section class="veredito" style="--n:var(--{{cls .R.Nivel}})">
@@ -251,6 +251,12 @@ main button:not([data-sev]){font:12px var(--mono);border:1px solid var(--tinta);
 <div class="tabela"><table id="texec"><thead><tr><th style="width:150px">Horário (UTC)</th><th>Tipo</th><th>Fonte</th><th>Caminho</th><th>Execuções</th><th>Usuário</th><th>Detalhe</th></tr></thead><tbody>
 {{range $i, $x := .Execucoes}}{{if lt $i 3000}}<tr><td>{{t $x.Horario}}</td><td>{{$x.TipoHorario}}</td><td>{{$x.Fonte}}</td><td class="d">{{$x.Caminho}}</td><td>{{if $x.Execucoes}}{{$x.Execucoes}}{{end}}</td><td>{{$x.Usuario}}</td><td class="d">{{$x.Detalhe}}{{if $x.SHA1}} sha1 {{$x.SHA1}}{{end}}</td></tr>{{end}}{{end}}
 </tbody></table></div></section>
+{{end}}{{with .Rede}}
+<section class="card" id="rede"><h2>Uso de rede por programa (SRUM)</h2>
+<p class="ajuda">O Windows anota, mais ou menos de hora em hora, quanto cada programa enviou e recebeu pela rede. Entre {{t .Inicio}} e {{t .Fim}} UTC há {{.Amostras}} amostra(s) de {{.Total}} programa(s) e serviço(s): {{.EnviadosLegivel}} enviados e {{.RecebidosLegivel}} recebidos no total. A tabela mostra quem mais enviou; todas as amostras estão em uso_de_rede.csv. O registro diz quanto saiu e por qual programa, não para onde nem o quê.{{if .Sujo}} O banco não estava fechado quando foi copiado: a última hora antes da coleta pode faltar.{{end}}</p>
+<div class="tabela"><table><thead><tr><th>Programa</th><th style="width:110px">Enviado</th><th style="width:110px">Recebido</th><th style="width:150px">Maior envio numa amostra</th><th style="width:150px">Primeira amostra (UTC)</th><th style="width:150px">Última (UTC)</th></tr></thead><tbody>
+{{range .Programas}}<tr><td class="d">{{.Programa}}{{if .PastaSuspeita}} <b>(pasta temporária ou pública)</b>{{end}}{{if ne .Tipo "programa"}}<br><small>{{.Tipo}}</small>{{end}}</td><td>{{.EnviadosLegivel}}</td><td>{{.RecebidosLegivel}}</td><td>{{.MaiorEnvioLegivel}}<br><small>{{t .QuandoMaior}}</small></td><td>{{t .Primeiro}}</td><td>{{t .Ultimo}}</td></tr>
+{{end}}</tbody></table></div></section>
 {{end}}{{if .USB}}
 <section class="card" id="usb"><h2>Dispositivos de armazenamento USB ({{len .USB}})</h2>
 <p class="ajuda">Dispositivos já conectados, segundo o registro (USBSTOR). Útil para avaliar vazamento de dados por mídia removível.</p>

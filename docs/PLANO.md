@@ -95,11 +95,12 @@ frente, empilhados sobre o da Fase 4:
 | Disco montado (`-raiz`) e pacote de amostras (`-amostras`) | avançado | PR #10; falta o mantenedor repetir com um disco real de máquina desligada (Windows e Linux) |
 | Datas adulteradas: `$STANDARD_INFORMATION` x `$FILE_NAME` na `$MFT` | os dois | leitor conferido com o `ntfsinfo` do ntfs-3g; falta a CI rodar o cenário W16 e a conferência com o MFTECmd num Windows |
 | Alcance da cifragem (ransomware) medido no diário USN, no relatório e no rascunho da ANPD | os dois | provado com diários montados nos testes; falta a CI rodar o cenário W17 num Windows e confirmar zero alerta na máquina limpa |
+| Uso de rede por programa (leitor ESE e SRUM), achados de envio e volume no rascunho da ANPD | os dois | leitor conferido com a dissect.esedb num `SRUDB.dat` de Windows 10; falta conferir com o SrumECmd e um banco de Windows 11, exercitar o cenário W18 em VM e medir os falsos positivos das regras numa máquina de uso real |
 
 ## Depois da v1.0
 
 macOS (Unified Logs, LaunchAgents, quarentena); Kubernetes e contêineres a
-fundo; SRUM/ESE; servidor central leve para receber pacotes; publicar as
+fundo; servidor central leve para receber pacotes; publicar as
 definições como artefatos do Velociraptor; logs do Microsoft 365 e Entra ID.
 
 ## Riscos

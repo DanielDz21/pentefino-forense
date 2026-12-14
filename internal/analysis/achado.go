@@ -138,6 +138,8 @@ var tecnicas = map[string]string{
 	"T1571":     "Porta não padrão",
 	"T1560":     "Compactação de dados coletados",
 	"T1562.001": "Desativação ou alteração de defesas",
+	"T1041":     "Exfiltração pelo canal de comando e controle",
+	"T1048":     "Exfiltração por protocolo alternativo",
 	"T1567":     "Exfiltração para serviço web",
 	"T1572":     "Tunelamento de protocolo",
 	"T1574.006": "Sequestro do carregador dinâmico (LD_PRELOAD)",

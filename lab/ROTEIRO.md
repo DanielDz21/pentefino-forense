@@ -52,6 +52,7 @@ Este roteiro valida, em ambiente controlado, se o **Pente-fino Forense** revela 
 | W15 | T1505.003 Webshell | Cria `C:\inetpub\wwwroot\pentefino-lab.aspx`, que só imprime um texto | `arquivos/web.csv` (perfil completo ou `servidor-web`); achado na análise |
 | W16 | T1070.006 Datas adulteradas | Copia um programa para `pentefino-lab-datas.exe` e troca as datas dele para 01/03/2019 | `ntfs/MFT` (perfil completo ou `ransomware`); achado "Datas possivelmente adulteradas" na análise |
 | W17 | T1486 Dados cifrados (ransomware) | Cria 300 arquivos de teste em 12 pastas de `pentefino-lab\cifragem`, renomeia todos para `.pentefinolab` e deixa `LEIA-ME-PENTEFINO-LAB.txt` em cada pasta (nada é cifrado) | `$UsnJrnl:$J` (perfil completo ou `ransomware`); achado crítico e seção "Alcance da cifragem" na análise |
+| W18 | T1041 Exfiltração | Copia o `curl.exe` para `pentefino-lab-envio.exe` e envia 150 MB de zeros para outra máquina do laboratório (opcional: precisa de `PENTEFINO_LAB_DESTINO`; ainda não exercitado em VM) | `Windows/System32/sru/SRUDB.dat` (perfil completo); `uso_de_rede.csv`, seção "Uso de rede por programa" e achado na análise |
 | W14 | T1105 Transferência de ferramenta | Cria um histórico do Chrome com o download de `ferramenta-lab.exe` (precisa de Python; nada é baixado) | `.../Google/Chrome/User Data/Default/History` (perfil completo); `navegacao.csv` |
 
 ### Linux (`lab/linux/simular.sh`)
@@ -134,7 +135,7 @@ Repita para cada VM. Anote os tempos e resultados na planilha da seção 6.
 
 Notas de interpretação:
 - No perfil **rápido**, os cenários W4 (só pelo evento 7045), L8 (SUID) e as hives do registro não são coletados por definição. Registre a diferença entre perfis; ela é um resultado em si.
-- W14, L10, L11 e L12 são opcionais: o script avisa `[pulou]` quando falta Python, Docker ou auditd, e o cenário não conta como aplicável.
+- W14, W18, L10, L11 e L12 são opcionais: o script avisa quando falta Python, Docker, auditd ou, no W18, uma segunda máquina para receber o envio (`PENTEFINO_LAB_DESTINO`), e o cenário não conta como aplicável.
 - W11 depende da auditoria de falhas de logon, que o script liga. Em ambientes corporativos ela costuma vir da GPO, o que vale citar no relatório como requisito de configuração (Processo 2, logs).
 
 ## 6. Planilha de resultados

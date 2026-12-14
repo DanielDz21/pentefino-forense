@@ -10,6 +10,7 @@ import (
 
 	"github.com/DanielDz21/pentefino-forense/internal/artefatos/prefetch"
 	"github.com/DanielDz21/pentefino-forense/internal/artefatos/registro"
+	"github.com/DanielDz21/pentefino-forense/internal/artefatos/srum"
 )
 
 // Execucao é um vestígio de que um programa existiu ou foi executado,
@@ -29,15 +30,17 @@ type Execucao struct {
 
 // ArtefatosWindows reúne o que foi extraído do registro e do Prefetch.
 type ArtefatosWindows struct {
-	Execucoes []Execucao                `json:"execucoes,omitempty"`
-	USB       []registro.DispositivoUSB `json:"usb,omitempty"`
-	Servicos  int                       `json:"servicos_lidos,omitempty"`
-	Autoexec  []registro.Autoexec       `json:"autoexecucao,omitempty"`
-	Hives     []string                  `json:"hives,omitempty"`
-	Recentes  []ArquivoRecente          `json:"arquivos_recentes,omitempty"`
-	USN       []ResumoUSN               `json:"diario_usn,omitempty"`
-	Alcance   *AlcanceCifragem          `json:"alcance_cifragem,omitempty"`
-	Mudancas  []MudancaArquivo          `json:"-"` // criações, exclusões e renomeações do diário USN (usn.csv)
+	Execucoes    []Execucao                `json:"execucoes,omitempty"`
+	USB          []registro.DispositivoUSB `json:"usb,omitempty"`
+	Servicos     int                       `json:"servicos_lidos,omitempty"`
+	Autoexec     []registro.Autoexec       `json:"autoexecucao,omitempty"`
+	Hives        []string                  `json:"hives,omitempty"`
+	Recentes     []ArquivoRecente          `json:"arquivos_recentes,omitempty"`
+	USN          []ResumoUSN               `json:"diario_usn,omitempty"`
+	Alcance      *AlcanceCifragem          `json:"alcance_cifragem,omitempty"`
+	Rede         *UsoDeRede                `json:"uso_de_rede,omitempty"`
+	AmostrasRede []srum.UsoRede            `json:"-"` // amostras do SRUM (uso_de_rede.csv)
+	Mudancas     []MudancaArquivo          `json:"-"` // criações, exclusões e renomeações do diário USN (usn.csv)
 }
 
 func baseNome(p string) string {
@@ -240,6 +243,10 @@ func artefatosWindows(c *Coleta) (ArtefatosWindows, []Achado, []Evento, []string
 	as = append(as, asArq...)
 	linha = append(linha, linhaArq...)
 	avisos = append(avisos, avArq...)
+	asRede, linhaRede, avRede := artefatosSRUM(c, &res)
+	as = append(as, asRede...)
+	linha = append(linha, linhaRede...)
+	avisos = append(avisos, avRede...)
 	return res, as, linha, avisos
 }
 

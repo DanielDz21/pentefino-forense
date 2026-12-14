@@ -131,6 +131,23 @@ func (r *Resultado) ComunicadoANPD(w io.Writer) error {
 			pr("- %s\n", a.Titulo)
 		}
 		pr("\n")
+		var soma int64
+		var n int
+		for _, a := range exfil {
+			if strings.HasPrefix(a.Regra, "win.srum.") && r.Windows != nil && r.Windows.Rede != nil {
+				for _, p := range r.Windows.Rede.Programas {
+					if a.Chave == "srum|"+strings.ToLower(p.Programa) {
+						soma += p.Enviados
+						n++
+					}
+				}
+			}
+		}
+		if n > 0 {
+			u := r.Windows.Rede
+			pr("**Volume enviado pela rede pelos programas apontados acima:** %s, somando %d programa(s), segundo o monitor de uso de recursos do Windows (SRUM, `uso_de_rede.csv`), que cobre de %s a %s UTC. É o teto do que pode ter saído por esses programas neste equipamento, não a medida do que saiu de dados pessoais: o registro não diz o conteúdo nem o destino.\n\n",
+				tamanhoLegivel(soma), n, u.Inicio.Format("2006-01-02 15:04"), u.Fim.Format("2006-01-02 15:04"))
+		}
 	} else {
 		pr("A coleta não trouxe indício direto de retirada de dados. Isso **não descarta** acesso a dados pessoais: verifique logs de aplicação, banco de dados, proxy e firewall.\n\n")
 	}

@@ -184,6 +184,26 @@ Cenario 'W17' "300 arquivos de teste renomeados para .pentefinolab em $pasta\cif
     }
 }
 
+# W18. Envio volumoso por programa em pasta pública (T1041), registrado pelo SRUM. Opcional: precisa de outra
+# máquina do laboratório recebendo, porque o SRUM não conta o tráfego da máquina para ela mesma. Na outra máquina:
+#   python3 -m http.server não aceita envio; use  nc -l 8099 > /dev/null  (Linux) e defina aqui, antes de rodar:
+#   $env:PENTEFINO_LAB_DESTINO = 'http://192.168.56.20:8099/'
+# O arquivo enviado tem só zeros. Cenário ainda não exercitado em VM: confira o resultado antes de contar com ele.
+Cenario 'W18' 'envio de 150 MB por pentefino-lab-envio.exe (SRUM)' {
+    if (-not $env:PENTEFINO_LAB_DESTINO) { throw 'defina PENTEFINO_LAB_DESTINO com o endereço de outra máquina do laboratório (cenário opcional)' }
+    $curl = "$env:SystemRoot\System32\curl.exe"
+    if (-not (Test-Path $curl)) { throw 'curl.exe não encontrado (cenário opcional)' }
+    $exe = "$pasta\pentefino-lab-envio.exe"
+    Copy-Item $curl $exe
+    $carga = "$pasta\carga-lab.bin"
+    $f = [IO.File]::Create($carga); $f.SetLength(150MB); $f.Close()
+    & $exe --silent --max-time 300 --data-binary "@$carga" $env:PENTEFINO_LAB_DESTINO | Out-Null
+    Remove-Item $carga -Force
+    # O SRUM grava no banco de hora em hora; reiniciar o serviço de diagnóstico força a gravação.
+    Restart-Service -Name DPS -Force
+    Start-Sleep -Seconds 5
+}
+
 $estado | ConvertTo-Json | Set-Content -Path $estadoArq -Encoding UTF8
 Write-Host ''
 Write-Host 'Pronto. Agora rode a coleta (perfil completo) e depois: python3 lab\conferir.py <coleta.zip>'

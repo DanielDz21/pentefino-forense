@@ -610,7 +610,7 @@ A CI importa cada formato na ferramenta de destino. Ver
 [EXPORTACAO.md](EXPORTACAO.md).
 
 `pentefino interpretar` lê um artefato solto e escreve JSON, um objeto por
-linha: `.evtx`, Prefetch, hives do registro, `$UsnJrnl:$J`, a `$MFT`, atalhos, Jump
+linha: `.evtx`, Prefetch, hives do registro, `$UsnJrnl:$J`, a `$MFT`, o `SRUDB.dat` (SRUM) e outros bancos ESE, atalhos, Jump
 Lists, bancos SQLite de navegadores, wtmp/btmp e `audit.log`. Os leitores são
 da própria ferramenta e são conferidos com ferramentas de referência (as de
 Eric Zimmerman, python-evtx, Plaso), o que permite analisar a coleta de um

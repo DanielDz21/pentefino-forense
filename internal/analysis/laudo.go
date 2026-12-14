@@ -145,6 +145,10 @@ func (r *Resultado) PDF(w io.Writer, pacote string) error {
 		if len(x.USN) > 0 {
 			d.Item(fmt.Sprintf("Diário de alterações do NTFS ($UsnJrnl): %d criação(ões), exclusão(ões) e renomeação(ões) de interesse.", len(x.Mudancas)))
 		}
+		if x.Rede != nil {
+			d.Item(fmt.Sprintf("Uso de rede por programa (SRUM): %d amostra(s) de %d programa(s) e serviço(s), de %s a %s UTC; %s enviados e %s recebidos no total.",
+				x.Rede.Amostras, x.Rede.Total, x.Rede.Inicio.Format("2006-01-02 15:04"), x.Rede.Fim.Format("2006-01-02 15:04"), x.Rede.EnviadosLegivel(), x.Rede.RecebidosLegivel()))
+		}
 		if len(x.USB) > 0 {
 			d.Item(fmt.Sprintf("Dispositivos USB de armazenamento já conectados: %d.", len(x.USB)))
 		}
