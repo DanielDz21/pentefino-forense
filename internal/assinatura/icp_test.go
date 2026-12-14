@@ -177,7 +177,7 @@ func TestCMSConfereComOpenSSL(t *testing.T) {
 		dir := t.TempDir()
 		conteudo := []byte("pacote conferido pelo openssl\n")
 		resumo := sha256.Sum256(conteudo)
-		cms, err := AssinarCMS(resumo[:], c.titular, OpcoesICP{})
+		cms, err := AssinarCMS(resumo[:], c.titular, OpcoesICP{Politica: PoliticaPadrao(c.titular, false)})
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -246,5 +246,30 @@ func TestCarimboEmbutido(t *testing.T) {
 	}
 	if r, tudo, err := VerificarPDF(assinado, c.pool); err != nil || !r.Valida() || !tudo || r.Carimbo == nil {
 		t.Errorf("PDF com carimbo: %+v %v %v", r, tudo, err)
+	}
+}
+
+func TestRaizesEPoliticasEmbutidas(t *testing.T) {
+	pool, n, err := Raizes("")
+	if err != nil || n != 2 || pool == nil {
+		t.Fatalf("raízes embutidas: %d %v", n, err)
+	}
+	c := novaCadeia(t, false)
+	if p := PoliticaPadrao(c.titular, false); p == nil || p.OID.String() != "2.16.76.1.7.1.1.2.3" || len(p.Hash) != sha256.Size {
+		t.Errorf("política CAdES: %+v", p)
+	}
+	if p := PoliticaPadrao(c.titular, true); p == nil || p.OID.String() != "2.16.76.1.7.1.11.1.1" {
+		t.Errorf("política PAdES: %+v", p)
+	}
+	semICP := *c.titular.Cert
+	semICP.Policies = nil
+	if p := PoliticaPadrao(&Certificado{Cert: &semICP}, false); p != nil {
+		t.Errorf("certificado fora da ICP-Brasil não declara política: %+v", p)
+	}
+	// certificado de teste não chega às raízes de verdade
+	resumo := sha256.Sum256([]byte("x"))
+	cms, _ := AssinarCMS(resumo[:], c.titular, OpcoesICP{})
+	if r, err := VerificarCMS(cms, resumo[:], pool); err != nil || r.CadeiaOK || r.ErroCadeia == "" {
+		t.Errorf("cadeia de teste aceita pelas raízes da ICP-Brasil: %+v %v", r, err)
 	}
 }

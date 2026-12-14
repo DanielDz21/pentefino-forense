@@ -43,7 +43,7 @@ func TestAssinarEVerificarPDF(t *testing.T) {
 		t.Error("a assinatura tem de ser um acréscimo: o PDF original fica intacto no começo")
 	}
 	r, tudo, err := VerificarPDF(assinado, c.pool)
-	if err != nil || !r.Valida() || !tudo || r.Titular != "FULANO DE TESTE:00000000191" {
+	if err != nil || !r.Valida() || !tudo || r.Titular != "FULANO DE TESTE:00000000191" || r.Politica != "2.16.76.1.7.1.11.1.1" {
 		t.Fatalf("PDF assinado: %+v tudo=%v %v", r, tudo, err)
 	}
 	// um byte do texto trocado

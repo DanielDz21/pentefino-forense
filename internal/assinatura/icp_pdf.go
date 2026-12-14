@@ -17,6 +17,9 @@ func AssinarPDF(doc []byte, c *Certificado, motivo string, op OpcoesICP) ([]byte
 		quando = time.Now()
 	}
 	op.Quando, op.SemHorario = quando, true // no PAdES o horário vai no dicionário do PDF
+	if op.Politica == nil {
+		op.Politica = PoliticaPadrao(c, true)
+	}
 	return pdf.Assinar(doc, pdf.OpcoesAssinatura{Nome: c.Titular(), Motivo: motivo, Quando: quando}, func(resumo []byte) ([]byte, error) {
 		return AssinarCMS(resumo, c, op)
 	})

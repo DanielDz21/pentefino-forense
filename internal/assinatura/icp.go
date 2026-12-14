@@ -101,6 +101,47 @@ type Politica struct {
 	URI  string
 }
 
+// Políticas de assinatura AD-RB (referência básica) da ICP-Brasil. O hash é o
+// SHA-256 do arquivo da política; origem e conferência em raizes/LEIAME.md.
+var (
+	politicaCAdES = Politica{OID: asn1.ObjectIdentifier{2, 16, 76, 1, 7, 1, 1, 2, 3}, URI: "http://politicas.icpbrasil.gov.br/PA_AD_RB_v2_3.der",
+		Hash: hexa("e98bc76b0149e632cd639de76682ee72d97f927c255c28b04a3dbcfec632285f")}
+	politicaPAdES = Politica{OID: asn1.ObjectIdentifier{2, 16, 76, 1, 7, 1, 11, 1, 1}, URI: "http://politicas.icpbrasil.gov.br/PA_PAdES_AD_RB_v1_1.der",
+		Hash: hexa("95752d26ca974d46675ae7fb787b606a71ea941f26b59f6b6a321f97d63b9cb1")}
+)
+
+func hexa(s string) []byte {
+	b, err := hex.DecodeString(s)
+	if err != nil {
+		panic(err)
+	}
+	return b
+}
+
+// certICPBrasil diz se o certificado declara política da ICP-Brasil.
+func certICPBrasil(c *x509.Certificate) bool {
+	for _, p := range c.Policies {
+		if strings.HasPrefix(p.String(), prefixoICP) {
+			return true
+		}
+	}
+	return false
+}
+
+// PoliticaPadrao devolve a política AD-RB a declarar com este certificado:
+// a do CAdES ou a do PAdES. Certificado que não é da ICP-Brasil não declara
+// política (devolve nil): a assinatura sai no perfil básico.
+func PoliticaPadrao(c *Certificado, pdf bool) *Politica {
+	if !certICPBrasil(c.Cert) {
+		return nil
+	}
+	p := politicaCAdES
+	if pdf {
+		p = politicaPAdES
+	}
+	return &p
+}
+
 // OpcoesICP controla a montagem da assinatura.
 type OpcoesICP struct {
 	Quando     time.Time // horário declarado; zero = agora
@@ -368,11 +409,7 @@ func VerificarCMS(cms, resumo []byte, raizes *x509.CertPool) (*ResultadoICP, err
 	}
 	r := &ResultadoICP{Titular: cert.Subject.CommonName, Emissor: cert.Issuer.CommonName, Serial: cert.SerialNumber.Text(16),
 		ValidoDe: cert.NotBefore, ValidoAte: cert.NotAfter}
-	for _, p := range cert.Policies {
-		if strings.HasPrefix(p.String(), prefixoICP) {
-			r.ICPBrasil = true
-		}
-	}
+	r.ICPBrasil = certICPBrasil(cert)
 	attrs, err := atributos(si[3].Bytes)
 	if err != nil {
 		return nil, errors.New("atributos assinados inválidos")
@@ -550,6 +587,9 @@ func AssinarPacoteICP(pacote string, c *Certificado, op OpcoesICP) error {
 		return err
 	}
 	resumo, _ := hex.DecodeString(sum)
+	if op.Politica == nil {
+		op.Politica = PoliticaPadrao(c, false)
+	}
 	cms, err := AssinarCMS(resumo, c, op)
 	if err != nil {
 		return err
