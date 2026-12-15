@@ -10,8 +10,10 @@ import (
 )
 
 // bancoReal devolve o SRUDB.dat de testdata (origem em testdata/LEIAME.md).
-func bancoReal(t testing.TB) []byte {
-	f, err := os.Open("testdata/SRUDB_win10.dat.gz")
+func bancoReal(t testing.TB) []byte { return bancoDe(t, "SRUDB_win10.dat.gz") }
+
+func bancoDe(t testing.TB, nome string) []byte {
+	f, err := os.Open("testdata/" + nome)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -65,6 +67,33 @@ func TestLerBancoReal(t *testing.T) {
 	}
 	if a := d.Aplicativos[5]; a.ID != 87 || a.LidosFrente != 281600 || a.GravadosFrente != 4096 || a.TempoEmPrimeiro != 67018 || a.Programa == "" {
 		t.Errorf("amostra de aplicativo: %+v", a)
+	}
+}
+
+// Banco do Windows 11 24H2, com páginas de 4 KiB e a marca 0x1000 no contador
+// de tags, que o leitor recusava. Os números esperados vêm do SrumECmd sobre o
+// mesmo arquivo, dentro da máquina de onde ele saiu.
+func TestLerBancoDoWindows11(t *testing.T) {
+	b := bancoDe(t, "SRUDB_win11.dat.gz")
+	d, err := Ler(bytes.NewReader(b), int64(len(b)))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if d.Identificadores != 192 || len(d.Rede) != 0 || len(d.Aplicativos) != 45 {
+		t.Fatalf("%d identificadores, %d amostras de rede, %d de aplicativo", d.Identificadores, len(d.Rede), len(d.Aplicativos))
+	}
+	var lidos, gravados, gravadosFundo int64
+	for _, x := range d.Aplicativos {
+		lidos += x.LidosFrente
+		gravados += x.GravadosFrente
+		gravadosFundo += x.GravadosFundo
+	}
+	if lidos != 1657765376 || gravados != 722663936 || gravadosFundo != 0 {
+		t.Errorf("totais: %d lidos, %d gravados, %d gravados em segundo plano", lidos, gravados, gravadosFundo)
+	}
+	if a := d.Aplicativos[0]; a.ID != 1 || a.Programa != "System" || a.Usuario != "S-1-5-18" || a.LidosFrente != 158208 ||
+		a.GravadosFrente != 25107456 || !a.Horario.Equal(time.Date(2026, 12, 15, 5, 47, 0, 0, time.UTC)) {
+		t.Errorf("primeira amostra de aplicativo: %+v", a)
 	}
 }
 
