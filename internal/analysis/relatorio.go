@@ -4,10 +4,77 @@ import (
 	"encoding/json"
 	"html/template"
 	"io"
+	"sort"
+	"strings"
 	"time"
 )
 
-const limiteEventosHTML = 20000
+// limiteEventosHTML é uma proteção: a linha do tempo inteira vai embutida no
+// relatório e o navegador a filtra em blocos. Passou de 20 mil para 250 mil
+// quando os dados ganharam o formato compacto de dadosLinhaDoTempo; acima
+// disso ficam os destaques e os eventos mais recentes, e o relatório avisa.
+const limiteEventosHTML = 250000
+
+// dadosLinhaDoTempo é a linha do tempo no formato embutido no HTML: fonte, tipo
+// e arquivo viram índices de uma lista de valores distintos, e cada evento é
+// uma lista curta [segundos desde 1970, fonte, tipo, descrição, arquivo+1,
+// nível+1, destaque], sem os campos vazios do fim.
+type dadosLinhaDoTempo struct {
+	Fontes   []string `json:"f"`
+	Tipos    []string `json:"ti"`
+	Arquivos []string `json:"a"`
+	Niveis   []string `json:"n"`
+	Eventos  [][]any  `json:"e"`
+}
+
+func compactarEventos(ev []Evento) dadosLinhaDoTempo {
+	d := dadosLinhaDoTempo{Fontes: []string{}, Tipos: []string{}, Arquivos: []string{}, Niveis: []string{}, Eventos: make([][]any, 0, len(ev))}
+	indice := func(lista *[]string, onde map[string]int, v string) int {
+		i, ok := onde[v]
+		if !ok {
+			i = len(*lista)
+			onde[v] = i
+			*lista = append(*lista, v)
+		}
+		return i
+	}
+	fontes, tipos, arquivos, niveis := map[string]int{}, map[string]int{}, map[string]int{}, map[string]int{}
+	for _, e := range ev {
+		l := []any{e.Horario.UTC().Unix(), indice(&d.Fontes, fontes, e.Fonte), indice(&d.Tipos, tipos, e.Tipo), e.Descricao}
+		a, n := 0, 0
+		if e.Arquivo != "" {
+			a = indice(&d.Arquivos, arquivos, e.Arquivo) + 1
+		}
+		if e.Nivel != "" {
+			n = indice(&d.Niveis, niveis, e.Nivel) + 1
+		}
+		switch {
+		case e.Destaque:
+			l = append(l, a, n, 1)
+		case n > 0:
+			l = append(l, a, n)
+		case a > 0:
+			l = append(l, a)
+		}
+		d.Eventos = append(d.Eventos, l)
+	}
+	return d
+}
+
+// origemDoAchado diz de onde veio a regra, para o filtro do relatório.
+func origemDoAchado(a Achado) string {
+	switch {
+	case a.Sigma != nil || strings.HasPrefix(a.Regra, "sigma."):
+		return "Sigma"
+	case strings.HasPrefix(a.Regra, "base."):
+		return "linha de base"
+	case strings.HasPrefix(a.Regra, "ioc.") || strings.HasPrefix(a.Regra, "yara."):
+		return "IOC e YARA"
+	case strings.HasPrefix(a.Regra, "equipe."):
+		return "regra da equipe"
+	}
+	return "regra do Pente-fino"
+}
 
 // HTML gera o relatório de triagem autossuficiente (sem recursos externos).
 func (r *Resultado) HTML(w io.Writer) error {
@@ -30,22 +97,9 @@ func (r *Resultado) HTML(w io.Writer) error {
 		cortados = len(outros) - manter
 		outros = outros[len(outros)-manter:]
 		ev = append(dest, outros...)
-		sortEventos(ev)
+		sort.SliceStable(ev, func(i, j int) bool { return ev[i].Horario.Before(ev[j].Horario) })
 	}
-	type evJS struct {
-		T  string `json:"t"`
-		F  string `json:"f"`
-		Ti string `json:"ti"`
-		D  string `json:"d"`
-		A  string `json:"a,omitempty"`
-		N  string `json:"n,omitempty"`
-		X  bool   `json:"x,omitempty"`
-	}
-	lista := make([]evJS, 0, len(ev))
-	for _, e := range ev {
-		lista = append(lista, evJS{e.Horario.UTC().Format("2006-01-02 15:04:05"), e.Fonte, e.Tipo, e.Descricao, e.Arquivo, e.Nivel, e.Destaque})
-	}
-	js, err := json.Marshal(lista) // json.Marshal já escapa <, > e &
+	js, err := json.Marshal(compactarEventos(ev)) // json.Marshal já escapa <, > e &
 	if err != nil {
 		return err
 	}
@@ -54,14 +108,6 @@ func (r *Resultado) HTML(w io.Writer) error {
 		"Sevs": []Severidade{Critica, Alta, Media, Baixa, Info},
 	}
 	return tpl.Execute(w, dados)
-}
-
-func sortEventos(ev []Evento) {
-	for i := 1; i < len(ev); i++ {
-		for j := i; j > 0 && ev[j].Horario.Before(ev[j-1].Horario); j-- {
-			ev[j], ev[j-1] = ev[j-1], ev[j]
-		}
-	}
 }
 
 var tpl = template.Must(template.New("r").Funcs(template.FuncMap{
@@ -78,8 +124,15 @@ var tpl = template.Must(template.New("r").Funcs(template.FuncMap{
 		}
 		return t.UTC().Format("2006-01-02 15:04:05") + " UTC"
 	},
-	"dur": func(a, b time.Time) string { return b.Sub(a).Round(time.Second).String() },
-	"cnt": func(m map[string]int, s Severidade) int { return m[s.String()] },
+	"dur":    func(a, b time.Time) string { return b.Sub(a).Round(time.Second).String() },
+	"cnt":    func(m map[string]int, s Severidade) int { return m[s.String()] },
+	"origem": origemDoAchado,
+	"unix": func(t *time.Time) int64 {
+		if t == nil {
+			return 0
+		}
+		return t.UTC().Unix()
+	},
 	"faixaCls": func(f string) string {
 		return map[string]string{"crítico": "critica", "alto": "alta", "moderado": "media", "baixo": "ok"}[f]
 	},
@@ -125,7 +178,12 @@ main button:not([data-sev]){font:12px var(--mono);border:1px solid var(--tinta);
 .hist div:hover,.hist div.sel{background:var(--tinta)}
 .eixo{display:flex;justify-content:space-between;font:11px var(--mono);color:var(--mut)}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.chips label{border:1px solid var(--regua);background:var(--folha);padding:2px 9px;font:12px var(--mono);cursor:pointer}
-.chips input{margin:0 5px 0 0}td.n span{display:inline-block;width:9px;height:9px}
+.chips input{margin:0 5px 0 0}
+.filtros-ach{display:grid;grid-template-columns:repeat(3,1fr);gap:0 10px;margin:0 0 12px}.filtros-ach input{grid-column:1/-1}
+.filtros-ach select{padding:7px 8px;border:1px solid var(--regua);border-bottom:2px solid var(--tinta);border-radius:0;background:var(--folha);color:var(--tinta);font:13px var(--sans);margin:0 0 10px;min-width:0}
+.filtros-ach>button,.filtros-ach>span{align-self:center;justify-self:start}.filtros-ach[hidden]{display:none}
+button.na-linha{margin-top:10px}mark{background:rgba(194,80,26,.28);color:inherit}
+@media (max-width:640px){.filtros-ach{grid-template-columns:1fr}}td.n span{display:inline-block;width:9px;height:9px}
 .aviso{border-top-color:var(--media)}.ok,.nok{font-weight:600}.ok{color:var(--ok)}.nok{color:var(--critica)}
 .ajuda li{margin:2px 0}
 .longa{content-visibility:auto;contain-intrinsic-size:auto 700px}
@@ -139,7 +197,7 @@ main button:not([data-sev]){font:12px var(--mono);border:1px solid var(--tinta);
 .duas{display:grid;grid-template-columns:1fr 1fr;gap:0 28px}.duas ul{margin:6px 0 0;padding-left:18px}.duas li{margin:5px 0}
 @media (max-width:640px){.duas{grid-template-columns:1fr}}
 @media (max-width:640px){.veredito{grid-template-columns:1fr}.placar{text-align:left}.cont{grid-template-columns:repeat(2,1fr)}h1{font-size:27px}}
-@media print{.cont,input,nav,main button{display:none}details{page-break-inside:avoid}.tabela{max-height:none}.longa{content-visibility:visible}header{background:none;color:#000}.marca{color:#000}}
+@media print{.cont,input,select,nav,main button{display:none}details{page-break-inside:avoid}.tabela{max-height:none}.longa{content-visibility:visible}header{background:none;color:#000}.marca{color:#000}}
 </style></head><body>
 <header><div class="topo">
   <div class="marca">` + marcaSVG + `pentefino-forense</div>
@@ -187,9 +245,15 @@ main button:not([data-sev]){font:12px var(--mono);border:1px solid var(--tinta);
 {{if .R.Avisos}}<details class="card aviso"><summary><b>Avisos sobre a coleta ({{len .R.Avisos}})</b>: artefatos que falharam ou não puderam ser coletados</summary><ul>{{range .R.Avisos}}<li>{{.}}</li>{{end}}</ul></details>{{end}}
 
 <section id="achados"><h2>Achados ({{len .R.Achados}})</h2>
-{{if not .R.Achados}}<div class="card">Nenhum achado.</div>{{end}}
+{{if not .R.Achados}}<div class="card">Nenhum achado.</div>{{else}}<div class="filtros-ach" id="fa" hidden>
+<input type="search" id="fa-busca" placeholder="Buscar nos achados (título, explicação, evidência, técnica)…">
+<select id="fa-tec" data-attr="tec" aria-label="Técnica do ATT&amp;CK"><option value="">todas as técnicas</option></select>
+<select id="fa-cat" data-attr="cat" aria-label="Categoria"><option value="">todas as categorias</option></select>
+<select id="fa-ori" data-attr="ori" aria-label="Origem da regra"><option value="">todas as origens</option></select>
+<button id="fa-abrir">abrir todos</button> <button id="fa-limpa" hidden>limpar filtros</button> <span class="ajuda" id="fa-cont"></span>
+</div>{{end}}
 {{range .R.Achados}}
-<details class="achado" data-sev="{{cls .Severidade}}" style="--c:var(--{{cls .Severidade}})" {{if ge .Severidade 3}}open{{end}}>
+<details class="achado" data-sev="{{cls .Severidade}}" data-tec="{{.Tecnica}}" data-cat="{{.Categoria}}" data-ori="{{origem .}}" style="--c:var(--{{cls .Severidade}})" {{if ge .Severidade 3}}open{{end}}>
   <summary><span class="sev">{{.Severidade}}</span><h3>{{.Titulo}}</h3>
     <span class="tag">{{if .NovoNaBase}}novo desde a linha de base{{if .Tecnica}} · {{end}}{{end}}{{if .NaLinhaBase}}já existia na linha de base{{if .Tecnica}} · {{end}}{{end}}{{if .Tecnica}}<a href="{{.URLTecnica}}" target="_blank" rel="noopener">{{.Tecnica}}</a>{{if .TecnicaNome}} {{.TecnicaNome}}{{end}}{{end}}{{if .Horario}} · {{tp .Horario}}{{end}}</span></summary>
   <div class="corpo">
@@ -199,6 +263,7 @@ main button:not([data-sev]){font:12px var(--mono);border:1px solid var(--tinta);
     <div class="lbl">Evidências</div>
     {{range .Evidencias}}<pre><b>{{.Arquivo}}</b>
 {{.Trecho}}</pre>{{end}}
+    {{if .Horario}}<button class="na-linha" data-t="{{unix .Horario}}" hidden>ver o que aconteceu em volta, na linha do tempo</button>{{end}}
   </div>
 </details>
 {{end}}
@@ -295,11 +360,11 @@ main button:not([data-sev]){font:12px var(--mono);border:1px solid var(--tinta);
 </tbody></table></div>{{end}}</section>
 {{end}}
 <section class="card longa" id="linha"><h2>Linha do tempo (<span id="lt-total">{{len .Eventos}}</span> eventos)</h2>
-<p class="ajuda">Horários em UTC. Reúne processos, eventos do sistema, execuções (Prefetch, BAM, UserAssist, Amcache), detecções Sigma, dispositivos USB, arquivos abertos (atalhos e Jump Lists), criações e exclusões do diário USN, navegação e downloads, arquivos e achados. O gráfico mostra a quantidade de eventos por período (em laranja, os destaques); clique numa barra para ver só aquele período.{{if .Cortados}} {{.Cortados}} eventos mais antigos foram omitidos aqui; a lista completa está em linha_do_tempo.csv.{{end}}</p>
+<p class="ajuda">Horários em UTC. Reúne processos, eventos do sistema, execuções (Prefetch, BAM, UserAssist, Amcache), detecções Sigma, dispositivos USB, arquivos abertos (atalhos e Jump Lists), criações e exclusões do diário USN, navegação e downloads, arquivos e achados. O gráfico mostra a quantidade de eventos por período (em laranja, os destaques). Clique numa barra para ver só aquele período; com Shift, clique em outra para pegar o intervalo entre as duas; "aproximar" redesenha o gráfico só com o período escolhido.{{if .Cortados}} {{.Cortados}} eventos mais antigos foram omitidos aqui; a lista completa está em linha_do_tempo.csv.{{end}}</p>
 <div id="lt-hist" class="hist" title="clique para filtrar o período"></div><div class="eixo"><span id="lt-ini"></span><span id="lt-per"></span><span id="lt-fim"></span></div>
 <div class="chips" id="lt-fontes"></div>
 <input type="search" id="lt-busca" placeholder="Filtrar linha do tempo (ex.: powershell, 4625, mimikatz, nome do usuário)…">
-<label class="ajuda"><input type="checkbox" id="sodest"> só destaques</label> <button id="lt-limpa" style="display:none">limpar período</button> <span class="ajuda" id="lt-cont"></span>
+<label class="ajuda"><input type="checkbox" id="sodest"> só destaques</label> <button id="lt-zoom" style="display:none">aproximar</button> <button id="lt-limpa" style="display:none">limpar período</button> <button id="lt-fontes-tg">marcar ou desmarcar todas as fontes</button> <span class="ajuda" id="lt-cont"></span>
 <div class="tabela"><table id="tlinha"><thead><tr><th style="width:12px"></th><th style="width:150px">Horário (UTC)</th><th>Fonte</th><th>Tipo</th><th>Descrição</th></tr></thead><tbody></tbody></table></div>
 <button id="lt-mais" style="display:none;margin-top:8px">mostrar mais</button>
 <noscript><p>Ative o JavaScript para navegar pela linha do tempo, ou abra linha_do_tempo.csv.</p></noscript>
@@ -324,49 +389,84 @@ main button:not([data-sev]){font:12px var(--mono);border:1px solid var(--tinta);
 <footer>Gerado por {{.R.Ferramenta}} em {{t .R.GeradoEm}} UTC · Análise automática para triagem; confirme os achados antes de tomar decisões definitivas.</footer>
 <script>
 (function(){
-  var ativos={};
-  document.querySelectorAll('#filtros button').forEach(function(b){b.onclick=function(){
-    var s=b.dataset.sev;ativos[s]=!ativos[s];b.classList.toggle('on',ativos[s]);
-    var algum=Object.keys(ativos).some(function(k){return ativos[k]});
-    document.querySelectorAll('details.achado').forEach(function(d){d.style.display=(!algum||ativos[d.dataset.sev])?'':'none'});
-  }});
-  function filtra(inp){var q=inp.value.toLowerCase(),t=document.getElementById(inp.dataset.alvo);
+  var $=function(id){return document.getElementById(id)};
+  function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+  function filtra(inp){var q=inp.value.toLowerCase(),t=$(inp.dataset.alvo);
     t.querySelectorAll('tbody tr').forEach(function(tr){tr.style.display=(!q||tr.textContent.toLowerCase().indexOf(q)>=0)?'':'none'})}
   document.querySelectorAll('input[type=search][data-alvo]').forEach(function(i){i.oninput=function(){filtra(i)}});
-})();
-(function(){
-  var ev=JSON.parse(document.getElementById('lt-dados').textContent||'[]');if(!ev.length)return;
-  var $=function(id){return document.getElementById(id)};
+
+  // ---- achados: severidade, técnica, categoria, origem e busca ----
+  var ach=[].slice.call(document.querySelectorAll('details.achado')),sev={},fa=$('fa');
+  if(fa){fa.hidden=false;
+    var texto=ach.map(function(d){return d.textContent.toLowerCase()}),sels=[].slice.call(fa.querySelectorAll('select'));
+    sels.forEach(function(s){var n={};ach.forEach(function(d){var v=d.dataset[s.dataset.attr];if(v)n[v]=(n[v]||0)+1});
+      Object.keys(n).sort().forEach(function(v){var o=document.createElement('option');o.value=v;
+        var nome=s.dataset.attr==='tec'?(ach.filter(function(d){return d.dataset.tec===v})[0].querySelector('.tag a')||{}).nextSibling:null;
+        o.textContent=v.replace(/_/g,' ')+(nome&&nome.textContent?nome.textContent.split(' · ')[0]:'')+' ('+n[v]+')';s.appendChild(o)});
+      if(s.options.length<3)s.disabled=true;s.onchange=aplica});
+    var tm;$('fa-busca').oninput=function(){clearTimeout(tm);tm=setTimeout(aplica,120)};
+    $('fa-abrir').onclick=function(){var abrir=this.textContent==='abrir todos';
+      ach.forEach(function(d){if(d.style.display!=='none')d.open=abrir});this.textContent=abrir?'fechar todos':'abrir todos'};
+    $('fa-limpa').onclick=function(){$('fa-busca').value='';sels.forEach(function(s){s.value=''});sev={};
+      document.querySelectorAll('#filtros button').forEach(function(b){b.classList.remove('on')});aplica()};
+    function aplica(){var q=$('fa-busca').value.trim().toLowerCase(),algum=Object.keys(sev).some(function(k){return sev[k]}),n=0,
+        filtrado=!!q||algum||sels.some(function(s){return s.value});
+      ach.forEach(function(d,i){var ok=(!algum||sev[d.dataset.sev])&&(!q||texto[i].indexOf(q)>=0)&&
+          sels.every(function(s){return !s.value||d.dataset[s.dataset.attr]===s.value});
+        d.style.display=ok?'':'none';if(ok){n++;if(q)d.open=true}});
+      $('fa-cont').textContent=filtrado?n+' de '+ach.length+' achado(s)':'';$('fa-limpa').hidden=!filtrado}
+    document.querySelectorAll('#filtros button').forEach(function(b){b.onclick=function(){
+      var s=b.dataset.sev;sev[s]=!sev[s];b.classList.toggle('on',sev[s]);aplica()}});
+  }
+
+  // ---- linha do tempo: dados compactos, filtrados e desenhados em blocos ----
+  var bruto=JSON.parse(($('lt-dados')||{}).textContent||'{}'),ev=bruto.e||[];if(!ev.length)return;
+  var F=bruto.f,TI=bruto.ti,A=bruto.a,N=bruto.n,BLOCO=500;
   var cores={'crítica':'var(--critica)','alta':'var(--alta)','média':'var(--media)','baixa':'var(--baixa)','info':'var(--info)'};
-  var ms=ev.map(function(e){return Date.parse(e.t.replace(' ','T')+'Z')});
-  var ini=Math.min.apply(null,ms),fim=Math.max.apply(null,ms),span=Math.max(fim-ini,1);
-  var H=3600e3,D=24*H,passo=span<=3*D?H:(span<=120*D?D:7*D),nb=Math.min(Math.floor(span/passo)+1,400);
-  if(nb===400)passo=Math.ceil(span/399);
-  var fontes={},ativas={},per=null,q='',so=false,lim=500;
-  ev.forEach(function(e){fontes[e.f]=(fontes[e.f]||0)+1});
-  Object.keys(fontes).sort().forEach(function(f){ativas[f]=true;var l=document.createElement('label');
-    l.innerHTML='<input type="checkbox" checked>'+f.replace(/[<&]/g,'')+' ('+fontes[f]+')';l.firstChild.onchange=function(){ativas[f]=this.checked;lim=500;desenha()};$('lt-fontes').appendChild(l)});
-  function passa(e,i,semPer){if(!ativas[e.f])return false;if(so&&!e.x)return false;if(!semPer&&per&&(ms[i]<per[0]||ms[i]>=per[1]))return false;
-    if(q){var s=(e.t+' '+e.f+' '+e.ti+' '+e.d+' '+(e.a||'')).toLowerCase();if(s.indexOf(q)<0)return false}return true}
-  function fmt(t){return new Date(t).toISOString().slice(0,passo<D?16:10).replace('T',' ')}
+  var ini=ev[0][0],fim=ini;ev.forEach(function(e){if(e[0]<ini)ini=e[0];if(e[0]>fim)fim=e[0]});
+  var H=3600,D=24*H,jIni=ini,jFim=fim,passo,nb,ativas=F.map(function(){return true}),per=null,q='',so=false,lim=BLOCO,baixas=null;
+  function escala(){var span=Math.max(jFim-jIni,1),ps=[60,300,900,H,6*H,D,7*D];passo=0;
+    ps.forEach(function(v){if(!passo&&span/v<=240)passo=v});if(!passo)passo=Math.ceil(span/239);nb=Math.floor(span/passo)+1}
+  function hora(t){var d=new Date(t*1000).toISOString();return d.slice(0,10)+' '+d.slice(11,19)}
+  function fmt(t){return hora(t).slice(0,passo<D?16:10)}
+  function busca(i){if(!baixas)baixas=new Array(ev.length);var s=baixas[i];
+    if(s===undefined){var e=ev[i];s=baixas[i]=(hora(e[0])+' '+F[e[1]]+' '+TI[e[2]]+' '+e[3]+' '+(e[4]?A[e[4]-1]:'')).toLowerCase()}return s}
+  function passa(e,i,semPer){if(!ativas[e[1]])return false;if(so&&!e[6])return false;
+    if(e[0]<jIni||e[0]>jFim)return false;if(!semPer&&per&&(e[0]<per[0]||e[0]>=per[1]))return false;
+    return !q||busca(i).indexOf(q)>=0}
+  var chips=[];F.map(function(f,i){return i}).sort(function(a,b){return F[a]<F[b]?-1:1}).forEach(function(i){
+    var n=0;ev.forEach(function(e){if(e[1]===i)n++});var l=document.createElement('label');
+    l.innerHTML='<input type="checkbox" checked>'+esc(F[i])+' ('+n+')';chips.push(l.firstChild);
+    l.firstChild.onchange=function(){ativas[i]=this.checked;lim=BLOCO;desenha()};l.firstChild.dataset.i=i;$('lt-fontes').appendChild(l)});
+  $('lt-fontes-tg').onclick=function(){var todas=ativas.every(function(v){return v});
+    chips.forEach(function(c){c.checked=!todas;ativas[c.dataset.i]=!todas});lim=BLOCO;desenha()};
   function hist(){var tot=new Array(nb).fill(0),dst=new Array(nb).fill(0),mx=1;
-    ev.forEach(function(e,i){if(!passa(e,i,true))return;var b=Math.floor((ms[i]-ini)/passo);tot[b]++;if(e.x)dst[b]++;});
+    ev.forEach(function(e,i){if(!passa(e,i,true))return;var b=Math.floor((e[0]-jIni)/passo);tot[b]++;if(e[6])dst[b]++;});
     tot.forEach(function(v){if(v>mx)mx=v});var h=$('lt-hist');h.innerHTML='';
-    tot.forEach(function(v,b){var d=document.createElement('div'),a=ini+b*passo;d.style.height=(v?Math.max(3,90*v/mx):0)+'px';
+    tot.forEach(function(v,b){var d=document.createElement('div'),a=jIni+b*passo;d.style.height=(v?Math.max(3,90*v/mx):0)+'px';
       d.title=fmt(a)+': '+v+' evento(s)'+(dst[b]?', '+dst[b]+' destaque(s)':'');if(dst[b]){var k=document.createElement('i');k.style.height=(100*dst[b]/v)+'%';d.appendChild(k)}
-      if(per&&per[0]===a)d.className='sel';d.onclick=function(){per=[a,a+passo];lim=500;$('lt-limpa').style.display='';desenha()};h.appendChild(d)});
-    $('lt-ini').textContent=fmt(ini);$('lt-fim').textContent=fmt(fim);$('lt-per').textContent=per?('período: '+fmt(per[0])):''}
-  function desenha(){hist();var tb=document.querySelector('#tlinha tbody'),html=[],n=0,m=0;
-    ev.forEach(function(e,i){if(!passa(e,i))return;m++;if(n>=lim)return;n++;
-      var c=e.n?'<span style="background:'+(cores[e.n]||'var(--info)')+'" title="'+e.n+'"></span>':'';
-      html.push('<tr'+(e.x?' class="dest"':'')+'><td class="n">'+c+'</td><td>'+e.t+'</td><td>'+esc(e.f)+'</td><td>'+esc(e.ti)+'</td><td class="d">'+esc(e.d)+(e.a?'<br><small style="color:var(--mut)">'+esc(e.a)+'</small>':'')+'</td></tr>')});
-    tb.innerHTML=html.join('');$('lt-cont').textContent=m+' evento(s) no filtro'+(m>n?', mostrando '+n:'');$('lt-mais').style.display=m>n?'':'none'}
-  function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
-  var tmr;$('lt-busca').oninput=function(){var v=this.value.toLowerCase();clearTimeout(tmr);tmr=setTimeout(function(){q=v;lim=500;desenha()},150)};
-  $('sodest').onchange=function(){so=this.checked;lim=500;desenha()};
-  $('lt-limpa').onclick=function(){per=null;this.style.display='none';desenha()};
+      if(per&&a<per[1]&&a+passo>per[0])d.className='sel';
+      d.onclick=function(x){per=(x.shiftKey&&per)?[Math.min(per[0],a),Math.max(per[1],a+passo)]:[a,a+passo];lim=BLOCO;desenha()};h.appendChild(d)});
+    $('lt-ini').textContent=fmt(jIni);$('lt-fim').textContent=fmt(jFim);
+    $('lt-per').textContent=per?('período: '+hora(per[0]).slice(0,16)+' a '+hora(per[1]).slice(0,16)):'';
+    $('lt-zoom').style.display=per&&nb>1?'':'none';$('lt-limpa').style.display=per||jIni!==ini||jFim!==fim?'':'none'}
+  function marca(s){s=esc(s);if(!q)return s;var p=s.toLowerCase().indexOf(esc(q));
+    return p<0?s:s.slice(0,p)+'<mark>'+s.slice(p,p+esc(q).length)+'</mark>'+s.slice(p+esc(q).length)}
+  function desenha(){hist();var html=[],n=0,m=0;
+    for(var i=0;i<ev.length;i++){var e=ev[i];if(!passa(e,i))continue;m++;if(n>=lim)continue;n++;
+      var nv=e[5]?N[e[5]-1]:'',c=nv?'<span style="background:'+(cores[nv]||'var(--info)')+'" title="'+esc(nv)+'"></span>':'';
+      html.push('<tr'+(e[6]?' class="dest"':'')+'><td class="n">'+c+'</td><td>'+hora(e[0])+'</td><td>'+esc(F[e[1]])+'</td><td>'+esc(TI[e[2]])+'</td><td class="d">'+marca(e[3])+(e[4]?'<br><small style="color:var(--mut)">'+esc(A[e[4]-1])+'</small>':'')+'</td></tr>')}
+    document.querySelector('#tlinha tbody').innerHTML=html.join('');
+    $('lt-cont').textContent=m+' de '+ev.length+' evento(s) no filtro'+(m>n?', mostrando os primeiros '+n:'');
+    $('lt-mais').style.display=m>n?'':'none';$('lt-mais').textContent='mostrar mais '+Math.min(1000,m-n)}
+  var tmr;$('lt-busca').oninput=function(){var v=this.value.trim().toLowerCase();clearTimeout(tmr);tmr=setTimeout(function(){q=v;lim=BLOCO;desenha()},ev.length>50000?300:150)};
+  $('sodest').onchange=function(){so=this.checked;lim=BLOCO;desenha()};
+  $('lt-zoom').onclick=function(){jIni=per[0];jFim=Math.min(per[1]-1,fim);per=null;escala();lim=BLOCO;desenha()};
+  $('lt-limpa').onclick=function(){per=null;jIni=ini;jFim=fim;escala();lim=BLOCO;desenha()};
   $('lt-mais').onclick=function(){lim+=1000;desenha()};
-  desenha();
+  document.querySelectorAll('button.na-linha').forEach(function(b){var t=+b.dataset.t;if(t<ini||t>fim)return;b.hidden=false;
+    b.onclick=function(){jIni=ini;jFim=fim;escala();per=[t-900,t+900];lim=BLOCO;desenha();$('linha').scrollIntoView()}});
+  escala();desenha();
 })();
 </script>
 </body></html>`

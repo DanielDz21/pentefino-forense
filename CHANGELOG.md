@@ -17,6 +17,7 @@ Fase 4 do plano: interoperabilidade e lançamento.
 - Teste do cache de reputação deixava de passar no Windows (exigia permissão de arquivo do Unix).
 
 ### Adicionado
+- **Relatório interativo:** os achados ganharam busca (inclusive nas evidências) e filtros por técnica do ATT&CK, categoria e origem da regra, somados aos de severidade, e um botão que leva do achado ao que aconteceu em volta dele na linha do tempo. A linha do tempo deixou de parar em 20 mil eventos: vai inteira no relatório (limite de segurança de 250 mil), em formato compacto, com seleção de intervalo (Shift e clique), aproximação e termo buscado realçado. Conferido num navegador com 100 mil eventos: abre em menos de um segundo e a busca responde em menos de meio segundo.
 - **Conferência com as ferramentas de Eric Zimmerman em máquina virtual local** (`lab/vm/tarefas/conferencia.cmd`): o que o workflow `conferencia.yml` faz num runner, agora no Windows 10 e no 11, e com uma comparação nova, SRUM x SrumECmd. As onze comparações batem nos dois sistemas (resultado em lab/ROTEIRO.md). O workflow passa a instalar o .NET 10, que as ferramentas agora exigem.
 - **Laboratório Windows em máquina virtual local (`lab/vm`):** instalação limpa, roteiro do laboratório e testes do Go dentro de Windows 10 e 11 sem rede, para quando a CI não estiver disponível. Resultado em lab/ROTEIRO.md: máquina limpa sem alerta alto e 15 de 18 cenários nos dois sistemas.
 

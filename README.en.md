@@ -44,7 +44,10 @@ act on.
   [Sigma](https://github.com/SigmaHQ/sigma) rules, IOC and YARA matching,
   MITRE ATT&CK mapping, baseline comparison, a 0 to 100 risk score, a unified
   timeline, an HTML report and a PDF technical report organised by the NIST
-  SP 800-86 phases.
+  SP 800-86 phases. The HTML report is a single offline file: findings can be
+  searched and filtered by severity, ATT&CK technique, category and rule
+  origin, and the whole timeline (checked with 100,000 events) can be
+  searched, filtered by source and narrowed to a time range.
 - **Mounted disk and samples.** `-raiz` collects from a mounted disk or image
   (a Windows disk can be read on Linux); `-amostras` copies the suspicious
   files into a separate, always-encrypted package.

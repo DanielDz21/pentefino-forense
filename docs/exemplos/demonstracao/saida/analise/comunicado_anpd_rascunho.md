@@ -1,6 +1,6 @@
 # Rascunho: comunicação de incidente de segurança à ANPD
 
-> **Rascunho gerado automaticamente pelo pentefino-forense v1.0.0-dev em 2026-12-14 14:14 UTC.** Ele reúne os fatos técnicos da coleta forense e organiza os campos da comunicação conforme o art. 6º da Resolução CD/ANPD nº 15/2024. **Não envie sem a revisão do encarregado (DPO) e da área jurídica.** A comunicação oficial é feita pelo formulário eletrônico da ANPD. Os campos marcados **[PREENCHER]** dependem de informações do negócio que a coleta não tem.
+> **Rascunho gerado automaticamente pelo pentefino-forense dev em 2026-12-15 01:53 UTC.** Ele reúne os fatos técnicos da coleta forense e organiza os campos da comunicação conforme o art. 6º da Resolução CD/ANPD nº 15/2024. **Não envie sem a revisão do encarregado (DPO) e da área jurídica.** A comunicação oficial é feita pelo formulário eletrônico da ANPD. Os campos marcados **[PREENCHER]** dependem de informações do negócio que a coleta não tem.
 
 ## Prazos
 
@@ -23,8 +23,8 @@
 | Campo | Conteúdo |
 |---|---|
 | Data e hora do conhecimento do incidente | **[PREENCHER]** |
-| Data provável da ocorrência | A partir de **2026-12-14 14:14 UTC** (indício mais antigo de severidade alta na coleta; confirmar) |
-| Coleta de evidências | 2026-12-14 14:14 a 14:14 UTC, por Ana Souza, ferramenta pentefino-forense v1.0.0-dev |
+| Data provável da ocorrência | A partir de **2026-12-15 01:53 UTC** (indício mais antigo de severidade alta na coleta; confirmar) |
+| Coleta de evidências | 2026-12-15 01:53 a 01:53 UTC, por Ana Souza, ferramenta pentefino-forense dev |
 | Motivo de eventual demora na comunicação | **[PREENCHER]** |
 
 ## 3. Descrição do incidente
@@ -36,7 +36,7 @@
 **Indícios técnicos encontrados (severidade alta ou crítica):**
 
 - Indicador de comprometimento encontrado (ip): 203.0.113.9 (C2 informado pela inteligência de ameaças).
-- Script chamado pelo cron contém comando suspeito: /usr/local/bin/pentefino-lab-atualiza.sh (MITRE ATT&CK T1053.003) em 2026-12-14 14:14 UTC.
+- Script chamado pelo cron contém comando suspeito: /usr/local/bin/pentefino-lab-atualiza.sh (MITRE ATT&CK T1053.003) em 2026-12-15 01:53 UTC.
 - Arquivos de inicialização do shell: 2 itens novos desde a linha de base.
 - Binário SUID/SGID fora dos diretórios do sistema (MITRE ATT&CK T1548.001).
 - Binários SUID/SGID: 1 item novo desde a linha de base.
@@ -97,4 +97,4 @@ Deve conter: natureza e categoria dos dados, medidas de segurança, riscos e imp
 
 ---
 
-Evidências de apoio: pacote `srv-web01_INC-2027-001_20261214T141413Z.zip` (caso INC-2027-001), relatório de triagem e linha do tempo gerados pela mesma análise.
+Evidências de apoio: pacote `srv-web01_INC-2027-001_20261215T015342Z.zip` (caso INC-2027-001), relatório de triagem e linha do tempo gerados pela mesma análise.
