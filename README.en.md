@@ -51,6 +51,13 @@ act on.
 - **Mounted disk and samples.** `-raiz` collects from a mounted disk or image
   (a Windows disk can be read on Linux); `-amostras` copies the suspicious
   files into a separate, always-encrypted package.
+- **Reversible containment.** Once the package is sealed, `pentefino conter`
+  isolates the host from the network while keeping the team's address
+  reachable, locks a local account or suspends a process, on Linux and
+  Windows. It checks the package first, shows what it will do, refuses to cut
+  the operator's own access and writes every measure, with how to undo it, to
+  a hash-chained record next to the package. `-desfazer` restores the previous
+  state. See [docs/CONTER.md](docs/CONTER.md) (in Portuguese).
 - **Optional AI explanation.** `pentefino explicar` asks a language model
   (a local Ollama by default; the Anthropic API only with `-externo` and a
   confirmation) for a plain-language reading of the findings. The model gets

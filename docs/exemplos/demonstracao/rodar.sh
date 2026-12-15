@@ -105,8 +105,13 @@ for l in open('avisos.jsonl'):
     print(json.dumps(json.loads(l), ensure_ascii=False, indent=2)); print()
 \""
 
+# 12. contenção: com o pacote selado, bloqueia a conta criada pelo invasor; depois desfaz
+cap conter           "pentefino conter -pacote $INC -bloquear-conta labpentefino -operador 'Ana Souza' -chave chaves/assinatura/pentefino_chave_privada.pem -sim && echo && pentefino conter -pacote $INC -estado"
+cap conter-desfazer  "pentefino conter -pacote $INC -desfazer -operador 'Ana Souza' -chave chaves/assinatura/pentefino_chave_privada.pem -sim && echo && pentefino verificar -chave-publica chaves/assinatura/pentefino_chave_publica.pem ${INC%.zip}_contencao.jsonl"
+
 # produtos
 mkdir -p /out/produtos
+cp ${INC%.zip}_contencao.jsonl /out/produtos/contencao.jsonl
 cp -r ${DIR}_analise /out/produtos/analise-da-coleta
 cp -r analise-completa /out/produtos/analise-completa
 cp $DIR/coleta.log $DIR/cadeia_de_custodia.txt $DIR/manifesto.json $DIR/SHA256SUMS /out/produtos/

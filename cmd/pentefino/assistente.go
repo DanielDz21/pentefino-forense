@@ -306,6 +306,13 @@ func cmdAssistente(args []string, duploClique bool) error {
 	}
 	fmt.Fprintln(c.out, "\nEnvie o arquivo .zip da coleta à equipe de segurança, sem alterar o conteúdo:")
 	fmt.Fprintln(c.out, "ele está lacrado, e qualquer mudança é detectada.")
+	if pacote := pacoteMaisNovo(r.Saida); pacote != "" {
+		exe, _ := os.Executable()
+		fmt.Fprintln(c.out, "\nSe a equipe de segurança pedir para conter esta máquina (isolar da rede, bloquear uma conta")
+		fmt.Fprintln(c.out, "ou suspender um programa), isso já pode ser feito, e pode ser desfeito depois. Como administrador:")
+		fmt.Fprintf(c.out, "  %s conter -pacote %s -isolar -manter <endereço IP da equipe>\n", aspasSePreciso(exe), aspasSePreciso(pacote))
+		fmt.Fprintln(c.out, "Combine com a equipe antes de aplicar qualquer medida: ela informa o endereço a manter.")
+	}
 	return fim(nil)
 }
 
@@ -352,4 +359,23 @@ func pastaDoExecutavel() string {
 		return d
 	}
 	return "."
+}
+
+// pacoteMaisNovo devolve o .zip mais recente de uma pasta de coleta.
+func pacoteMaisNovo(pasta string) string {
+	zips, _ := filepath.Glob(filepath.Join(pasta, "*.zip"))
+	melhor, quando := "", time.Time{}
+	for _, z := range zips {
+		if info, err := os.Stat(z); err == nil && info.ModTime().After(quando) {
+			melhor, quando = z, info.ModTime()
+		}
+	}
+	return melhor
+}
+
+func aspasSePreciso(s string) string {
+	if strings.ContainsAny(s, " \t") {
+		return `"` + s + `"`
+	}
+	return s
 }

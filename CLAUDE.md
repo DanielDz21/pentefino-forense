@@ -52,7 +52,7 @@ go test ./internal/artefatos/evtx -fuzz FuzzChunk -fuzztime 60s   # fuzzing dos 
 
 Subcomandos: `assistente` (o que abre com duplo clique, sem argumentos; `cmd/pentefino/assistente*.go`), `coletar`, `verificar`, `listar` (`-so windows -markdown` gera a
 tabela de docs/DESENHO.md), `analisar`, `interpretar` (artefato solto para
-JSON lines), `exportar`, `explicar`, `chaves`, `assinar`, `decifrar`, `enviar`, `remoto`, `consolidar`, `central`, `regras`, `excecoes`, `hashes`, `simbolos`, `definicoes`, `perfis`, `versao`.
+JSON lines), `exportar`, `explicar`, `conter`, `chaves`, `assinar`, `decifrar`, `enviar`, `remoto`, `consolidar`, `central`, `regras`, `excecoes`, `hashes`, `simbolos`, `definicoes`, `perfis`, `versao`.
 
 ## Mapa do código
 
@@ -87,6 +87,7 @@ JSON lines), `exportar`, `explicar`, `chaves`, `assinar`, `decifrar`, `enviar`, 
 | `cmd/pentefino/amostras.go` | `coletar -amostras`: pacote cifrado com os arquivos de `Achado.Arquivos` (regra nova que conhece o arquivo suspeito deve chamar `.arq(caminho)`) |
 | `internal/central/` | `pentefino central`: esteira por pacote (`central.go`: hash, decifrar, selo, assinatura, analisar, estado em `estado.jsonl`, quarentena), recebimento por HTTP e painel (`http.go`), webhook (`aviso.go`), índice (`indice.go`), casos (`casos.go`: pacotes agrupados pelo `-caso`, página e consolidado por caso, e o registro de estado, responsável e anotações em `casos.jsonl`, só de acréscimo). Regras: nada recebido é executado, amostras nunca são decifradas, aviso sem evidência, anotação nunca altera evidência, e a única escrita pelo painel é o registro num caso (recusado a token de leitura e a pedido de outra página). docs/CENTRAL.md |
 | `internal/parecer/`, `cmd/pentefino/explicar.go` | `pentefino explicar` (opcional): resumo dos achados lido de `achados.json` (`resumo.go`), troca de máquinas, usuários, endereços, domínios, hashes e caminhos por apelidos, com conferência antes do envio e volta dos nomes na resposta (`apelidos.go`), e os dois destinos por HTTP com a biblioteca padrão (`modelo.go`: Ollama local e API da Anthropic). Regras: nunca roda na coleta nem é chamado por outro comando; nada sai da máquina sem `-externo` (ou Ollama remoto) e confirmação; o que foi enviado fica em `parecer_enviado.txt`; o parecer sai marcado como texto gerado; padrão novo de troca entra com caso em `TestTrocar` e o fuzzing (`FuzzTrocar`) tem de passar. docs/EXPLICAR.md |
+| `internal/contencao/`, `cmd/pentefino/conter.go` | `pentefino conter`: medidas que podem ser desfeitas na máquina coletada (isolar a rede, bloquear conta local, suspender processo). `contencao.go` confere o pacote (`Abrir`), monta o plano sem alterar nada (`Planejar`), aplica, desfaz e grava o registro encadeado `<pacote>_contencao.jsonl`; `medidas_lnx.go` (nftables, `usermod`) e `medidas_win.go` (Firewall e contas por PowerShell) só montam comandos e compilam em qualquer sistema, para os testes; `sistema_*.go` é o que executa de verdade. Regras: só com pacote íntegro desta máquina; toda medida guarda o estado anterior e tem desfazer; nada que corte o acesso de quem opera; nenhuma medida destrutiva (não encerra, não apaga, não exclui); medida nova entra com prova em `lab/contencao` (Linux) e `lab/vm/tarefas/contencao.ps1` (Windows), incluindo o desfazer. docs/CONTER.md |
 | `internal/analysis/excecoes.go`, `hashes.go`, `internal/reputacao/` | Controle de falso positivo: exceções da equipe (`-excecoes`; o achado aceito nunca some, vai para `Resultado.Aceitos`), hashes conhecidos (`-hashes-bons`) e reputação online só com o hash (`-reputacao`, nunca na coleta). docs/REPUTACAO.md |
 | `internal/analysis/regras_equipe.go` | Regras de achado da equipe em YAML (`-regras`, `pentefino regras -validar/-testar`); formato em docs/REGRAS.md, exemplo em docs/exemplos/regras (usado nos testes e no laboratório) |
 | `internal/analysis/historia.go` | História do incidente: achados em ordem de data e por etapa do ataque (técnica ATT&CK → etapa), lacunas e providências. Não cria achado; só reorganiza. Regra: falar em indício, nunca em certeza |
@@ -94,7 +95,7 @@ JSON lines), `exportar`, `explicar`, `chaves`, `assinar`, `decifrar`, `enviar`, 
 | `internal/analysis/alcance_win.go` | Alcance de cifragem em massa medido no diário USN (extensão nova, arquivos, pastas, início e fim, nota de resgate): achado `win.ransomware.cifragem_em_massa`, seção no relatório e no PDF, parágrafo no rascunho da ANPD. Os limites (`minArquivosCifrados` etc.) e as listas de extensões comuns ficam no topo do arquivo |
 | `internal/analysis/consolidar.go` | `pentefino consolidar`: ranking por risco, raridade entre máquinas e IOC por máquina |
 | `internal/analysis/acessos.go`, `mapa.go` | Mapa do incidente: `acessos.go` tira de cada coleta os logons vindos de outro endereço (`Resultado.Acessos`, `acessos.csv`); `mapa.go` cruza os de todas as coletas no `consolidar` (nós, setas, contas em várias máquinas, linha do tempo única) e desenha o SVG. Não cria achado: a seta prova o logon, não a invasão. Prova no laboratório: `lab/remoto/saltar.sh` |
-| `lab/vm/` | Laboratório Windows em máquina virtual local (QEMU em contêiner, sem rede): `rodar.sh` sobe uma máquina instalada com uma pasta de entrada e um volume de saída e roda uma tarefa (`tarefas/laboratorio.cmd`, `tarefas/gotest.cmd`, `tarefas/conferencia.cmd`); `conferir.sh` aprova ou reprova o resultado. A máquina limpa é instalada por `lab/memoria/windows/gerar.sh` com `LIMPA=1` |
+| `lab/vm/` | Laboratório Windows em máquina virtual local (QEMU em contêiner, sem rede): `rodar.sh` sobe uma máquina instalada com uma pasta de entrada e um volume de saída e roda uma tarefa (`tarefas/laboratorio.cmd`, `tarefas/gotest.cmd`, `tarefas/conferencia.cmd`, `tarefas/contencao.cmd`); `conferir.sh` aprova ou reprova o resultado. A máquina limpa é instalada por `lab/memoria/windows/gerar.sh` com `LIMPA=1` |
 | `lab/` | Laboratório: `simular`/`limpar` com 18 cenários Windows e 14 Linux (W14, W18 e L10 a L12 opcionais: pedem Python, uma segunda máquina, Docker ou auditd), `conferir.py`, `conferir_ez.py` (desempata tamanho com o disco e, se ele não servir, com o dado bruto da `$MFT`), `despejar_mft.py` (atributos brutos de um arquivo na `$MFT`), `conferir_auditd.py`, `gerar_historico.py`, ROTEIRO.md |
 | `docs/` | MANUAL (documento completo, com capturas em `docs/img/manual` geradas por `docs/exemplos/demonstracao/rodar.sh`; refazer as capturas quando a saída de um comando ou o relatório mudar), DESENHO (arquitetura), ANALISE, DEFINICOES, ASSINATURA, GUIA_EQUIPES, INICIO_RAPIDO, PLAYBOOKS, EXPORTACAO, RELEASE, PLANO; `README.en.md` na raiz (manter em dia com o README) |
 
@@ -124,7 +125,7 @@ JSON lines), `exportar`, `explicar`, `chaves`, `assinar`, `decifrar`, `enviar`, 
 
 O `ci.yml` também prova o build reproduzível (dois builds em pastas diferentes, Linux x Windows), valida o SBOM e a assinatura do `SHA256SUMS`.
 
-## Onde paramos (2026-12-14)
+## Onde paramos (2026-12-15)
 
 - Releases publicadas: v0.1.0, v0.2.0, v0.3.0 (Fase 1), v0.4.0 (Fase 2, PR #2)
   e v0.5.0 (Fase 3, PR #4: perfis por cenário, pacote cifrado, envio, `remoto`,
@@ -175,7 +176,16 @@ O `ci.yml` também prova o build reproduzível (dois builds em pastas diferentes
   (`PENTEFINO_ANALISES=pasta1:pasta2 go test ./internal/parecer`) e com um
   Ollama de verdade na máquina de desenvolvimento. A API da Anthropic real
   não foi chamada: gasta crédito e manda dado para fora, então fica para o
-  mantenedor decidir. Próxima da etapa 2: `pentefino conter`.
+  mantenedor decidir.
+- `pentefino conter` (quarta e última entrega da etapa 2), em 15/12. Provado
+  de verdade no Linux (`lab/contencao/isolar_linux.sh`, sem root, e
+  `conta_linux.sh`, em contêiner) e no Windows 10 e 11
+  (`lab/vm/tarefas/contencao.cmd`), sempre com o desfazer; tabela em
+  lab/ROTEIRO.md. Ao mexer numa medida, rode os três de novo. Cuidado ao
+  escrever tarefa para a máquina virtual: o `net user` para e faz uma
+  pergunta quando a senha passa de 14 caracteres, e a tarefa fica presa.
+  Com isso a etapa 2 está completa; a próxima é a etapa 3 (memória mais
+  funda).
 - Da assinatura ICP-Brasil, depende do mantenedor: assinar com um e-CPF A1 real
   e validar no validar.iti.gov.br.
 - **Caminho até a v1.0.0 (decidido em 14/12, detalhe em docs/PLANO.md):**

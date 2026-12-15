@@ -451,6 +451,25 @@ o que não pega e os demais limites estão em [EXPLICAR.md](EXPLICAR.md); um
 exemplo real está em
 [exemplos/demonstracao/saida/analise/parecer.md](exemplos/demonstracao/saida/analise/parecer.md).
 
+### 10.2 Contenção depois da coleta
+
+Com o pacote selado, `pentefino conter -pacote <pacote>` segura o incidente na
+própria máquina sem destruir nada: `-isolar -manter <endereço da equipe>` tira
+a máquina da rede deixando a equipe alcançá-la, `-bloquear-conta` trava uma
+conta local e `-suspender` para um processo sem encerrá-lo. O comando confere
+o pacote antes (recusa pacote alterado ou de outra máquina), mostra o que vai
+fazer e como desfazer, pede confirmação e grava cada medida em
+`<pacote>_contencao.jsonl`, ao lado do pacote. `-desfazer` devolve o estado de
+antes; `-estado` lista o que está ativo. Não corta o acesso de quem está
+operando. Regras, registro e limites em [CONTER.md](CONTER.md).
+
+![Conta bloqueada depois da coleta selada](img/manual/terminal-conter.png)
+
+![Medida desfeita e registro assinado conferido](img/manual/terminal-conter-desfazer.png)
+
+O registro desse exemplo está em
+[exemplos/demonstracao/saida/contencao.jsonl](exemplos/demonstracao/saida/contencao.jsonl).
+
 ## 11. Ajuste da análise
 
 A análise pode ser refeita quantas vezes for preciso sobre o mesmo pacote, com
@@ -728,6 +747,7 @@ real a coleta traz mais. Os nomes, o caso e os endereços são fictícios
 | `pentefino analisar [-base] [-ioc] [-yara] [-sigma] [-regras] [-excecoes] [-hashes-bons] [-reputacao] <coleta>` | Gera relatório, PDF, linha do tempo e rascunho da ANPD |
 | `pentefino remoto -caso <id> -responsavel <nome> [-alvos arquivo] [usuario@maquina ...]` | Coleta em várias máquinas por SSH ou WinRM |
 | `pentefino consolidar [-ioc] [-regras] [-saida pasta] <pasta ou pacotes...>` | Cruza várias coletas |
+| `pentefino conter -pacote <pacote> [-isolar -manter ip] [-bloquear-conta nome] [-suspender pid] [-desfazer] [-estado]` | Depois da coleta selada: contenção que pode ser desfeita, com registro |
 | `pentefino explicar [-externo] [-so-mostrar] <pasta da análise>` | Opcional: explicação dos achados por modelo de linguagem, com nomes trocados por apelidos |
 | `pentefino central -pasta <pasta> [-escutar ...]` | Recebe, confere, analisa, consolida e avisa |
 | `pentefino exportar [-formato ...] [-saida pasta] <coleta>` | Timesketch, ECS, l2tcsv e bodyfile |
@@ -760,6 +780,7 @@ Cada comando aceita `-h` e mostra as próprias opções.
 | Regras da equipe | [REGRAS.md](REGRAS.md) |
 | Exceções, hashes conhecidos e reputação | [REPUTACAO.md](REPUTACAO.md) |
 | Disco montado e amostras | [DISCO_E_AMOSTRAS.md](DISCO_E_AMOSTRAS.md) |
+| Contenção depois da coleta | [CONTER.md](CONTER.md) |
 | Coleta remota e disparo em massa | [REMOTO.md](REMOTO.md), [DISPARO.md](DISPARO.md) |
 | Envio do pacote | [ENVIO.md](ENVIO.md) |
 | Central | [CENTRAL.md](CENTRAL.md) |
