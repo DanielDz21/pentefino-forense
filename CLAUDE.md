@@ -158,6 +158,14 @@ O `ci.yml` também prova o build reproduzível (dois builds em pastas diferentes
   o leitor ESE, que recusava o `SRUDB.dat` do Windows 11. Os zips das
   ferramentas e o runtime do .NET 10 ficam em `~/.cache/pentefino-lab/win/ez`.
   Com isso a etapa "fechar e provar" está completa.
+- Relatório interativo (primeira entrega da etapa 2): busca e filtros nos
+  achados e linha do tempo inteira no HTML, em formato compacto
+  (`compactarEventos` em `internal/analysis/relatorio.go`; o JavaScript do
+  relatório lê esse formato). Tela do relatório se confere abrindo num
+  navegador de verdade: `PENTEFINO_RELATORIO_GRANDE=arquivo.html go test
+  ./internal/analysis -run RelatorioComCem` grava um relatório com 100 mil
+  eventos para isso. Próximas da etapa 2: central com casos, `pentefino
+  explicar` e `pentefino conter`.
   Da assinatura ICP-Brasil, depende do mantenedor: assinar com um e-CPF A1 real
   e validar no validar.iti.gov.br.
 - **Caminho até a v1.0.0 (decidido em 14/12, detalhe em docs/PLANO.md):**
@@ -203,7 +211,8 @@ O `ci.yml` também prova o build reproduzível (dois builds em pastas diferentes
   máquina de desenvolvimento.
 - Pendências do mantenedor em VM: rodar o roteiro `lab/ROTEIRO.md` num Windows
   10/11 (WinPmem, conferência do NTFS com FTK Imager, Sigma ligado, linha do
-  tempo com 100 mil eventos; hoje o HTML para em 20 mil); repetir a Fase 3 fora
+  tempo com 100 mil eventos de máquina real; com dados de teste o relatório
+  já abre com 100 mil); repetir a Fase 3 fora
   da CI: `pentefino remoto` em 4 a 5 VMs (SSH e WinRM, inclusive conta de
   domínio), envio a um armazenamento S3 real e as receitas de PsExec, GPO e
   Intune de docs/DISPARO.md (o MinIO comunitário deixou de distribuir binários;

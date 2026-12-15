@@ -349,6 +349,13 @@ significa, o que fazer e as evidências, com o arquivo do pacote de onde cada
 linha saiu. Achados que vieram da comparação com a linha de base são marcados
 como "novo desde a linha de base".
 
+Acima da lista há uma busca, que procura em tudo o que o achado mostra
+(inclusive nas evidências), e três filtros: técnica do ATT&CK, categoria e
+origem da regra (regra do Pente-fino, Sigma, linha de base, IOC e YARA, regra
+da equipe). Eles se somam aos botões de severidade do topo. Em achado que tem
+data, o botão "ver o que aconteceu em volta, na linha do tempo" leva à linha
+do tempo já filtrada nos 15 minutos antes e depois.
+
 As severidades são crítica, alta, média, baixa e info. Os achados vêm de cinco
 fontes: regras próprias da ferramenta para Windows e Linux, regras Sigma do
 SigmaHQ sobre os registros de eventos, indicadores informados pela equipe,
@@ -378,7 +385,12 @@ recentemente e o diário USN.
 ![Linha do tempo](img/manual/relatorio-6-linha-do-tempo.png)
 
 Todos os eventos com data, de todas as fontes, numa única linha do tempo em
-UTC, com histograma e filtro por texto e por fonte. O mesmo conteúdo sai em
+UTC, com histograma e filtro por texto e por fonte. Um clique numa barra do
+histograma mostra só aquele período; com Shift, um clique em outra barra pega
+o intervalo entre as duas, e "aproximar" redesenha o gráfico só com o período
+escolhido. A linha do tempo inteira vai dentro do relatório (até 250 mil
+eventos; um relatório com 100 mil ocupa uns 11 MB) e a tabela é desenhada em
+blocos de 500 linhas, para o navegador não travar. O mesmo conteúdo sai em
 `linha_do_tempo.csv`.
 
 ### 9.7 Dados da coleta
