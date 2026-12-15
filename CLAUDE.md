@@ -52,7 +52,7 @@ go test ./internal/artefatos/evtx -fuzz FuzzChunk -fuzztime 60s   # fuzzing dos 
 
 Subcomandos: `assistente` (o que abre com duplo clique, sem argumentos; `cmd/pentefino/assistente*.go`), `coletar`, `verificar`, `listar` (`-so windows -markdown` gera a
 tabela de docs/DESENHO.md), `analisar`, `interpretar` (artefato solto para
-JSON lines), `exportar`, `chaves`, `assinar`, `decifrar`, `enviar`, `remoto`, `consolidar`, `central`, `regras`, `excecoes`, `hashes`, `simbolos`, `definicoes`, `perfis`, `versao`.
+JSON lines), `exportar`, `explicar`, `chaves`, `assinar`, `decifrar`, `enviar`, `remoto`, `consolidar`, `central`, `regras`, `excecoes`, `hashes`, `simbolos`, `definicoes`, `perfis`, `versao`.
 
 ## Mapa do código
 
@@ -86,6 +86,7 @@ JSON lines), `exportar`, `chaves`, `assinar`, `decifrar`, `enviar`, `remoto`, `c
 | `internal/collector/raiz.go` | `coletar -raiz`: coleta de disco montado. Todo caminho passa por `resolverNaRaiz` (link absoluto ou `..` nunca sai do disco); `Env.Globs`/`Env.NoDisco` são o que os coletores nativos de arquivo usam. docs/DISCO_E_AMOSTRAS.md |
 | `cmd/pentefino/amostras.go` | `coletar -amostras`: pacote cifrado com os arquivos de `Achado.Arquivos` (regra nova que conhece o arquivo suspeito deve chamar `.arq(caminho)`) |
 | `internal/central/` | `pentefino central`: esteira por pacote (`central.go`: hash, decifrar, selo, assinatura, analisar, estado em `estado.jsonl`, quarentena), recebimento por HTTP e painel (`http.go`), webhook (`aviso.go`), índice (`indice.go`), casos (`casos.go`: pacotes agrupados pelo `-caso`, página e consolidado por caso, e o registro de estado, responsável e anotações em `casos.jsonl`, só de acréscimo). Regras: nada recebido é executado, amostras nunca são decifradas, aviso sem evidência, anotação nunca altera evidência, e a única escrita pelo painel é o registro num caso (recusado a token de leitura e a pedido de outra página). docs/CENTRAL.md |
+| `internal/parecer/`, `cmd/pentefino/explicar.go` | `pentefino explicar` (opcional): resumo dos achados lido de `achados.json` (`resumo.go`), troca de máquinas, usuários, endereços, domínios, hashes e caminhos por apelidos, com conferência antes do envio e volta dos nomes na resposta (`apelidos.go`), e os dois destinos por HTTP com a biblioteca padrão (`modelo.go`: Ollama local e API da Anthropic). Regras: nunca roda na coleta nem é chamado por outro comando; nada sai da máquina sem `-externo` (ou Ollama remoto) e confirmação; o que foi enviado fica em `parecer_enviado.txt`; o parecer sai marcado como texto gerado; padrão novo de troca entra com caso em `TestTrocar` e o fuzzing (`FuzzTrocar`) tem de passar. docs/EXPLICAR.md |
 | `internal/analysis/excecoes.go`, `hashes.go`, `internal/reputacao/` | Controle de falso positivo: exceções da equipe (`-excecoes`; o achado aceito nunca some, vai para `Resultado.Aceitos`), hashes conhecidos (`-hashes-bons`) e reputação online só com o hash (`-reputacao`, nunca na coleta). docs/REPUTACAO.md |
 | `internal/analysis/regras_equipe.go` | Regras de achado da equipe em YAML (`-regras`, `pentefino regras -validar/-testar`); formato em docs/REGRAS.md, exemplo em docs/exemplos/regras (usado nos testes e no laboratório) |
 | `internal/analysis/historia.go` | História do incidente: achados em ordem de data e por etapa do ataque (técnica ATT&CK → etapa), lacunas e providências. Não cria achado; só reorganiza. Regra: falar em indício, nunca em certeza |
@@ -169,8 +170,13 @@ O `ci.yml` também prova o build reproduzível (dois builds em pastas diferentes
   navegador: `PENTEFINO_CENTRAL_DE_TESTE=pasta go test ./internal/central
   -run 'TestCasos$'` deixa uma central montada, e `pentefino central -pasta
   pasta -escutar 127.0.0.1:18443 -painel -token-arquivo ...` a serve.
-  Próximas da etapa 2: `pentefino explicar` e `pentefino conter`.
-  Da assinatura ICP-Brasil, depende do mantenedor: assinar com um e-CPF A1 real
+- `pentefino explicar` (terceira entrega da etapa 2), em 15/12. Conferido
+  com servidores de teste, com as análises do laboratório
+  (`PENTEFINO_ANALISES=pasta1:pasta2 go test ./internal/parecer`) e com um
+  Ollama de verdade na máquina de desenvolvimento. A API da Anthropic real
+  não foi chamada: gasta crédito e manda dado para fora, então fica para o
+  mantenedor decidir. Próxima da etapa 2: `pentefino conter`.
+- Da assinatura ICP-Brasil, depende do mantenedor: assinar com um e-CPF A1 real
   e validar no validar.iti.gov.br.
 - **Caminho até a v1.0.0 (decidido em 14/12, detalhe em docs/PLANO.md):**
   primeiro fechar e provar o que existe em máquinas virtuais Windows criadas
