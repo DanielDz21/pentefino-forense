@@ -6,7 +6,7 @@ Material usado nas capturas do [manual](../../MANUAL.md).
 |---|---|
 | `rodar.sh` | Roteiro que roda a ferramenta inteira num contêiner Ubuntu descartável e grava a saída de cada comando |
 | `terminal/` | Saída de cada comando, em texto, na ordem em que rodou |
-| `saida/` | Produtos da execução: `coleta.log`, cadeia de custódia, manifesto, relatório, PDF, CSVs, rascunho da ANPD, consolidado e índice da central |
+| `saida/` | Produtos da execução: `coleta.log`, cadeia de custódia, manifesto, relatório, PDF, CSVs, rascunho da ANPD, consolidado, índice da central e registro de contenção (`contencao.jsonl`) |
 | `tela.py`, `imagens.py` | Geram as imagens de `docs/img/manual` a partir da saída do roteiro (pedem Google Chrome, `pdftoppm` e Pillow) |
 
 Os nomes, o caso e os endereços são fictícios. Os cenários de ataque são os

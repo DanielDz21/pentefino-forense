@@ -203,6 +203,25 @@ A conferência achou um defeito: o leitor ESE recusava o `SRUDB.dat` do Windows 
 
 O que as máquinas virtuais mostraram e foi corrigido: o coletor acusava como suspeito o PowerShell que ele mesmo abre; contas e serviços criados pelo instalador do Windows viravam alerta alto; no Windows 11 o pacote era reprovado no `verificar` fora do Windows, por a pasta do sistema aparecer com duas grafias (`C:\WINDOWS` e `C:\Windows`); e um teste do cache de reputação exigia permissão de arquivo que o Windows não tem.
 
+### Contenção (`pentefino conter`)
+
+A contenção é provada à parte, porque mexe na máquina: no Linux por `lab/contencao` (um espaço de rede separado e um contêiner sem rede; ver [contencao/LEIAME.md](contencao/LEIAME.md)) e no Windows por `lab/vm/tarefas/contencao.cmd`, na máquina virtual descartável. Cada roteiro aplica as medidas, confere o efeito no próprio sistema, desfaz e confere de novo. Resultado em 15/12/2026:
+
+| | Linux (kernel 7.2, nftables) | Windows 10 22H2 | Windows 11 24H2 |
+|---|---|---|---|
+| Rede isolada: o endereço mantido continua respondendo | sim, nos dois sentidos | sim (saída) | sim (saída) |
+| Rede isolada: outro endereço deixa de responder | sim, nos dois sentidos | sim (saída) | sim (saída) |
+| Isolar sem endereço mantido | recusado; com `-sem-acesso`, nada passa | não rodado | não rodado |
+| Conta bloqueada | senha travada e conta expirada | conta desativada | conta desativada |
+| Processo suspenso | estado `T` no `/proc` | todas as linhas de execução suspensas | todas as linhas de execução suspensas |
+| Recusas (isolar de novo, a própria conta, a própria sessão) | recusadas | recusadas | recusadas |
+| Desfazer: rede | os dois endereços voltam; tabela removida | os dois voltam; regras removidas; perfil que estava desligado volta a ficar desligado | idem |
+| Desfazer: conta | destravada, com a expiração original; a que já estava travada continua | ativa de novo | ativa de novo |
+| Desfazer: processo | volta a rodar | volta a rodar | volta a rodar |
+| Pacote depois de tudo | íntegro | íntegro | íntegro |
+
+Não ficou provado: no Windows, tráfego de entrada vindo de outra máquina (a placa da máquina virtual só permite medir a saída), conta de domínio, máquina com política de grupo sobre o Firewall e janela elevada pelo UAC (a conta do laboratório tem o UAC desligado); no Linux, sessão SSH de verdade mantida durante o isolamento (o endereço da sessão é lido de `SSH_CONNECTION`, coberto só por teste com máquina simulada), máquina com firewalld ou ufw ativos e reinicialização com a rede isolada.
+
 ## 9. Movimento entre máquinas (mapa do incidente)
 
 O mapa do `pentefino consolidar` é provado nas máquinas de `lab/remoto`, que são contêineres Linux com SSH:
