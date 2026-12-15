@@ -4,23 +4,24 @@ import (
 	"html/template"
 	"os"
 	"path/filepath"
-	"time"
 
 	"github.com/DanielDz21/pentefino-forense/internal/analysis"
 )
 
 const maxLinhasIndice = 500
 
-// gravarIndice escreve saida/index.html: a fila, do mais recente ao mais antigo.
-func (c *Central) gravarIndice() error {
+// gravarIndice escreve saida/index.html: os casos e a fila de pacotes, do mais
+// recente ao mais antigo. Quem chama é gravarPaginas, com pagMu.
+func (c *Central) gravarIndice(casos []Caso) error {
 	type linha struct {
 		Registro
 		Classe string
 	}
 	var linhas []linha
 	contagem := map[string]int{}
-	for i := len(c.registros) - 1; i >= 0; i-- {
-		r := c.registros[i]
+	registros := c.registrosCopia()
+	for i := len(registros) - 1; i >= 0; i-- {
+		r := registros[i]
 		contagem[r.Resultado]++
 		if len(linhas) < maxLinhasIndice && r.Resultado != ResRepetido {
 			cl := map[string]string{"crítica": "critica", "alta": "alta", "média": "media", "baixa": "baixa", "info": "info"}[r.Nivel]
@@ -37,7 +38,7 @@ func (c *Central) gravarIndice() error {
 		return err
 	}
 	err = tplIndice.Execute(f, map[string]any{
-		"Linhas": linhas, "Contagem": contagem, "Consolidado": errCons == nil,
+		"Linhas": linhas, "Contagem": contagem, "Consolidado": errCons == nil, "Casos": casos,
 		"Gerado": c.cfg.Agora().UTC(), "Versao": c.cfg.Versao,
 		"Estilo": template.HTML(analysis.EstiloHTML()), "Marca": template.HTML(analysis.MarcaHTML()),
 	})
@@ -51,14 +52,7 @@ func (c *Central) gravarIndice() error {
 	return os.Rename(tmp, filepath.Join(c.Saida(), "index.html"))
 }
 
-var tplIndice = template.Must(template.New("indice").Funcs(template.FuncMap{
-	"data": func(t time.Time) string {
-		if t.IsZero() {
-			return ""
-		}
-		return t.UTC().Format("02/01/2006 15:04") + " UTC"
-	},
-}).Parse(`<!doctype html>
+var tplIndice = template.Must(template.New("indice").Funcs(funcsPaginas).Parse(`<!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Central de triagem</title>{{.Estilo}}
 <style>.card{overflow-x:auto}td a{color:inherit}</style></head><body>
@@ -68,6 +62,13 @@ var tplIndice = template.Must(template.New("indice").Funcs(template.FuncMap{
   {{if .Consolidado}}<nav><a href="consolidado/consolidado.html">Consolidado entre máquinas</a></nav>{{end}}
 </div></header><div class="escala"></div>
 <main>
+{{if .Casos}}<section class="card"><h2>Casos ({{len .Casos}})</h2>
+<p class="ajuda">Um caso reúne os pacotes coletados com o mesmo <code>-caso</code>. A página de cada um mostra as máquinas, o histórico da equipe e, com duas máquinas ou mais, o mapa do incidente.</p>
+<table><thead><tr><th>Caso</th><th>Estado</th><th>Responsável</th><th>Máquinas</th><th>Maior risco</th><th>Último pacote</th></tr></thead><tbody>
+{{range .Casos}}<tr><td><a href="casos/{{.Slug}}/index.html">{{.Nome}}</a></td><td>{{.Estado}}</td><td>{{if .Responsavel}}{{.Responsavel}}{{else}}<span class="mut">ninguém ainda</span>{{end}}</td>
+<td>{{len .Maquinas}}</td><td><span class="sev {{cls .Nivel}}">{{.Nivel}}</span> {{.Risco}}</td><td>{{data .Ultimo}}</td></tr>{{end}}
+</tbody></table>
+</section>{{end}}
 <section class="card"><h2>Pacotes recebidos</h2>
 <p class="ajuda">Do mais recente para o mais antigo. Pacote em quarentena falhou na conferência (hash, selo ou assinatura) e não foi analisado: o motivo está na linha e na pasta <code>quarentena/</code>.</p>
 {{if not .Linhas}}<p>Nenhum pacote ainda.</p>{{else}}

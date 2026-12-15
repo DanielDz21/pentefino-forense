@@ -96,6 +96,61 @@ func (s *Servidor) quem(token string) (string, bool) {
 	return rotulo, ok
 }
 
+// PrefixoLeitura marca, no arquivo de tokens, o token que só abre o painel:
+// "TOKEN leitura:Auditoria". Ele não envia pacote nem registra nada nos casos.
+const PrefixoLeitura = "leitura:"
+
+func soLeitura(rotulo string) bool { return strings.HasPrefix(rotulo, PrefixoLeitura) }
+
+var reCaminhoCaso = regexp.MustCompile(`^/painel/casos/([A-Za-z0-9._-]{1,100})/(index\.html)?$`)
+
+// mesmaOrigem recusa o POST que um navegador mandaria a pedido de outra
+// página: como o painel usa autenticação básica, o navegador reenviaria a
+// senha sozinho. Navegador atual informa Sec-Fetch-Site; os outros, Origin.
+// Cliente que não é navegador (curl, script) não manda nenhum dos dois.
+func mesmaOrigem(r *http.Request) bool {
+	if v := r.Header.Get("Sec-Fetch-Site"); v != "" {
+		return v == "same-origin"
+	}
+	if o := r.Header.Get("Origin"); o != "" {
+		return o == "http://"+r.Host || o == "https://"+r.Host
+	}
+	return true
+}
+
+// anotar trata o formulário da página de um caso.
+func (s *Servidor) anotar(w http.ResponseWriter, r *http.Request, slug, rotulo string) {
+	if soLeitura(rotulo) {
+		http.Error(w, "este token é só de leitura", http.StatusForbidden)
+		return
+	}
+	if !mesmaOrigem(r) {
+		http.Error(w, "pedido vindo de outra página: recusado", http.StatusForbidden)
+		return
+	}
+	caso, ok := s.C.casoPeloSlug(slug)
+	if !ok {
+		http.NotFound(w, r)
+		return
+	}
+	r.Body = http.MaxBytesReader(w, r.Body, 64<<10)
+	if err := r.ParseForm(); err != nil {
+		http.Error(w, "formulário inválido ou grande demais", http.StatusBadRequest)
+		return
+	}
+	err := s.C.AnotarCaso(caso.Nome, rotulo, r.PostForm.Get("acao"), r.PostForm.Get("valor"))
+	var entrada ErroDeEntrada
+	switch {
+	case errors.As(err, &entrada):
+		http.Error(w, entrada.Error(), http.StatusBadRequest)
+	case err != nil:
+		s.C.cfg.Log("caso %s: registro falhou: %v", caso.Nome, err)
+		http.Error(w, "falha ao registrar", http.StatusInternalServerError)
+	default:
+		http.Redirect(w, r, "/painel/casos/"+slug+"/", http.StatusSeeOther)
+	}
+}
+
 // Handler monta as rotas.
 func (s *Servidor) Handler() http.Handler {
 	mux := http.NewServeMux()
@@ -107,9 +162,15 @@ func (s *Servidor) Handler() http.Handler {
 		arquivos := http.StripPrefix("/painel/", http.FileServer(http.Dir(s.C.Saida())))
 		mux.HandleFunc("/painel/", func(w http.ResponseWriter, r *http.Request) {
 			_, senha, _ := r.BasicAuth()
-			if _, ok := s.quem(senha); !ok {
+			rotulo, ok := s.quem(senha)
+			if !ok {
 				w.Header().Set("WWW-Authenticate", `Basic realm="central de triagem", charset="UTF-8"`)
 				http.Error(w, "autenticação necessária", http.StatusUnauthorized)
+				return
+			}
+			caso := reCaminhoCaso.FindStringSubmatch(r.URL.Path)
+			if r.Method == http.MethodPost && caso != nil {
+				s.anotar(w, r, caso[1], rotulo)
 				return
 			}
 			if r.Method != http.MethodGet && r.Method != http.MethodHead {
@@ -118,8 +179,13 @@ func (s *Servidor) Handler() http.Handler {
 			}
 			// Os relatórios mostram texto vindo das máquinas coletadas: nada de
 			// carregar recurso de fora nem de ser embutido em outra página.
+			// Formulário só existe na página de um caso, e só para ela mesma.
+			formularios := "'none'"
+			if caso != nil {
+				formularios = "'self'"
+			}
 			h := w.Header()
-			h.Set("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; frame-ancestors 'none'; base-uri 'none'; form-action 'none'")
+			h.Set("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; frame-ancestors 'none'; base-uri 'none'; form-action "+formularios)
 			h.Set("X-Content-Type-Options", "nosniff")
 			h.Set("Referrer-Policy", "no-referrer")
 			h.Set("Cache-Control", "no-store")
@@ -138,6 +204,10 @@ func (s *Servidor) receber(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		// Mesma resposta de rota inexistente: não confirma que o serviço está aqui.
 		http.NotFound(w, r)
+		return
+	}
+	if soLeitura(rotulo) {
+		http.Error(w, "este token é só de leitura", http.StatusForbidden)
 		return
 	}
 	if r.Method != http.MethodPut {

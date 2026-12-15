@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Caso INC-2027-001 · central de triagem</title><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 26'%3E%3Cpath fill='%230e4a47' d='M0 3h26v4H0zM0 11h17v4H0zM0 19h8v4H0z'/%3E%3C/svg%3E"><style>
+:root{--papel:#f3f0e8;--folha:#fbfaf6;--tinta:#15191c;--mut:#5d645e;--regua:#d6d1c3;--marca:#0e4a47;--topo:#10201f;--menta:#8fdcc0;
+--critica:#a3211b;--alta:#c2501a;--media:#96700a;--baixa:#2c6590;--info:#666d67;--ok:#1b7446;
+--sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+--mono:ui-monospace,"Cascadia Mono",Consolas,"DejaVu Sans Mono","Liberation Mono",Menlo,monospace;
+--serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,"DejaVu Serif",serif}
+@media (prefers-color-scheme:dark){:root{--papel:#0f1413;--folha:#161c1b;--tinta:#e3e6e0;--mut:#8f9791;--regua:#2b3432;--marca:#8fdcc0;
+--critica:#ea6a61;--alta:#f08d52;--media:#d8b040;--baixa:#72abd6;--info:#8d958f;--ok:#5cc08d}}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.55 var(--sans);background:var(--papel);color:var(--tinta)}
+a{color:var(--marca)}
+header{background:var(--topo);color:#eef0ea}
+.topo,main{max-width:1120px;margin:0 auto;padding:0 24px}
+.topo{padding-top:22px;padding-bottom:18px}
+.marca{display:flex;align-items:center;gap:10px;color:var(--menta);font:600 13px var(--mono);letter-spacing:.04em}
+h1{font:600 34px/1.15 var(--serif);margin:14px 0 16px;letter-spacing:-.01em}
+.ficha{display:flex;flex-wrap:wrap;margin:0;border-top:1px solid rgba(255,255,255,.22)}
+.ficha div{padding:9px 22px 2px 0;margin-right:22px;border-right:1px solid rgba(255,255,255,.22)}
+.ficha div:last-child{border:0}
+.ficha dt,.rot,.lbl,th,.grid span{font:600 11px var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--mut)}
+.ficha dt{color:#9fb0aa}.ficha dd{margin:1px 0 0;font:15px var(--mono)}
+nav{margin-top:14px;font:12.5px var(--mono)}nav a{color:#eef0ea;margin-right:18px;text-underline-offset:3px}
+.escala{height:8px;background:repeating-linear-gradient(90deg,var(--tinta) 0 14px,var(--papel) 14px 28px);border-bottom:1px solid var(--tinta)}
+main{padding-bottom:24px}
+.card{border-top:2px solid var(--tinta);padding:14px 0 4px;margin:30px 0 0}
+h2{font:600 22px/1.25 var(--serif);margin:0 0 10px}
+h3{font:600 15.5px/1.35 var(--sans);margin:0}
+.sev{font:700 11px var(--mono);text-transform:uppercase;letter-spacing:.07em;color:var(--c);white-space:nowrap;margin-right:10px}
+.sev::before{content:"";display:inline-block;width:8px;height:8px;background:currentColor;margin-right:6px}
+.critica{--c:var(--critica)}.alta{--c:var(--alta)}.media{--c:var(--media)}.baixa{--c:var(--baixa)}.info{--c:var(--info)}.ok{--c:var(--ok)}
+table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:6px 10px;border-bottom:1px solid var(--regua);vertical-align:top}
+th{border-bottom:1px solid var(--tinta);white-space:nowrap;background:var(--folha)}
+code,pre,small{font-family:var(--mono)}code{font-size:12.5px;word-break:break-all}
+.ajuda,.mut{color:var(--mut);font-size:13.5px}
+ul{margin:4px 0;padding-left:20px}
+footer{max-width:1120px;margin:0 auto;padding:10px 24px 28px;color:var(--mut);font:11.5px var(--mono)}
+</style>
+<style>.card{overflow-x:auto}td a{color:inherit}
+form{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;margin:10px 0 0}
+label{font:600 11px var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--mut);display:block}
+select,input[type=text],textarea{display:block;padding:7px 9px;border:1px solid var(--regua);border-bottom:2px solid var(--tinta);border-radius:0;background:var(--folha);color:var(--tinta);font:14px var(--sans);margin-top:3px}
+textarea{width:100%;min-height:90px;resize:vertical}form .larga{flex:1 1 100%}
+button{font:12px var(--mono);border:1px solid var(--tinta);background:none;color:var(--tinta);padding:7px 12px;cursor:pointer}
+.nota{border-left:3px solid var(--regua);padding:2px 0 2px 12px;margin:12px 0}.nota p{margin:3px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.nota .qd{font:12px var(--mono);color:var(--mut)}
+@media print{form{display:none}}</style></head><body>
+<header><div class="topo"><div class="marca"><svg viewBox="0 0 26 20" width="26" height="20" aria-hidden="true"><path fill="currentColor" d="M0 0h26v4H0zM0 8h17v4H0zM0 16h8v4H0z"/></svg>pentefino-forense</div>
+  <h1>Caso INC-2027-001</h1>
+  <dl class="ficha"><div><dt>Estado</dt><dd>em análise</dd></div><div><dt>Responsável</dt><dd>Ana Souza</dd></div><div><dt>Máquinas</dt><dd>1</dd></div><div><dt>Maior risco</dt><dd>74</dd></div><div><dt>Último pacote</dt><dd>15/12/2026 02:30 UTC</dd></div></dl>
+  <nav><a href="../../index.html">Todos os casos e pacotes</a></nav>
+</div></header><div class="escala"></div>
+<main>
+<section class="card"><h2>Máquinas do caso</h2>
+<p class="ajuda">O pacote mais recente de cada máquina, da de maior risco para a de menor. Com duas máquinas ou mais, a central gera o consolidado do caso (mapa do incidente e linha do tempo única).</p>
+<table><thead><tr><th>Máquina</th><th>Sistema</th><th>Coletado em</th><th>Recebido em</th><th>Situação</th><th>Risco</th><th>Conclusão</th><th>Pacotes</th></tr></thead><tbody>
+<tr><td>srv-web01</td><td>linux</td><td>15/12/2026 02:30 UTC</td><td>15/12/2026 02:30 UTC</td>
+<td><span class="sev critica">crítica</span></td><td>74</td>
+<td><a href="../../srv-web01_INC-2027-001_20261215T023003Z_analise/relatorio.html">Comprometimento provável: isole o equipamento da rede e acione o plano de resposta a incidentes.</a></td><td>1</td></tr>
+</tbody></table>
+</section>
+<section class="card"><h2>Condução do caso</h2>
+<p class="ajuda">O que a equipe decide fica registrado com data e autor (o rótulo do token usado) em <code>casos.jsonl</code>, na pasta da central. Os registros só são acrescentados, nunca editados, e não alteram os pacotes nem os relatórios. Os formulários funcionam quando esta página é aberta pelo painel da central, com um token que não seja só de leitura.</p>
+<form method="post" action=""><input type="hidden" name="acao" value="estado">
+  <label>Estado<select name="valor"><option>novo</option><option selected>em análise</option><option>encerrado</option></select></label><button>mudar estado</button></form>
+<form method="post" action=""><input type="hidden" name="acao" value="responsavel">
+  <label>Responsável<input type="text" name="valor" maxlength="100" value="Ana Souza"></label><button>definir responsável</button></form>
+<form method="post" action=""><input type="hidden" name="acao" value="anotacao">
+  <label class="larga">Anotação<textarea name="valor" maxlength="4000" required></textarea></label><button>anotar</button></form>
+</section>
+<section class="card"><h2>Histórico (3)</h2>
+
+<div class="nota"><div class="qd">15/12/2026 02:30 UTC · matriz anotou:</div><p>Servidor isolado da rede às 10h40. Conta labpentefino bloqueada; falta conferir o agendamento do cron com a equipe de sistemas.</p></div><div class="nota"><div class="qd">15/12/2026 02:30 UTC · matriz definiu o responsável:</div><p>Ana Souza</p></div><div class="nota"><div class="qd">15/12/2026 02:30 UTC · matriz mudou o estado para</div><p>em análise</p></div>
+</section>
+</main>
+<footer>pentefino-forense dev · central · página gerada em 15/12/2026 02:30 UTC</footer>
+</body></html>

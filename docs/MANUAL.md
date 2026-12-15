@@ -589,9 +589,17 @@ As pastas que ela mantém, com o pacote recusado na quarentena e o motivo:
 
 ![Pastas da central](img/manual/terminal-central-pastas.png)
 
-O índice, que o painel serve só para leitura:
+O índice, que o painel serve, com os casos e os pacotes:
 
 ![Índice da central](img/manual/central-indice.png)
+
+Cada caso (os pacotes coletados com o mesmo `-caso`) tem a sua página: as
+máquinas, o consolidado do caso quando há duas ou mais, e a condução pela
+equipe. Estado, responsável e anotações são registrados pelos formulários,
+com data e autor (o rótulo do token), num arquivo só de acréscimo
+(`casos.jsonl`). Anotar não altera pacote nem relatório.
+
+![Página de um caso](img/manual/central-caso.png)
 
 O aviso enviado ao webhook. O campo `text` é o que Teams, Slack e Mattermost
 mostram; os demais campos servem a quem for integrar. O aviso não leva
@@ -603,8 +611,8 @@ Cuidados e limites, que estão detalhados em [CENTRAL.md](CENTRAL.md):
 
 - sem TLS, a central só escuta na própria máquina, a não ser que fique atrás
   de um proxy (`-sem-tls`). A demonstração usou HTTP local por isso;
-- um token dá acesso a tudo: enviar pacotes e ler todos os relatórios. Não há
-  usuários nem papéis;
+- há dois perfis de token: o comum envia pacotes, lê os relatórios e registra
+  nos casos; o de rótulo `leitura:` só lê. Não há usuários nem acesso por caso;
 - nada do que chega é executado, e o pacote de amostras nunca é decifrado;
 - o webhook real de Teams ou Slack e a central atrás de proxy ainda não foram
   exercitados.

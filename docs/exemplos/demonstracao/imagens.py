@@ -49,7 +49,8 @@ if "html" in sys.argv:
     corte(r, "relatorio-6-linha-do-tempo.png", sec["linha"][0] - 10, sec["linha"][1] + 13)
     corte(r, "relatorio-7-dados-da-coleta.png", sec["coleta"][0] - 10, fim + 10)
     c, i = tela.pagina(P + "/consolidado/consolidado.html"); corte(c, "consolidado.png", 0, i["h"])
-    c, i = tela.pagina(P + "/central-saida/index.html"); corte(c, "central-indice.png", 0, 625)
+    c, i = tela.pagina(P + "/central-saida/index.html"); corte(c, "central-indice.png", 0, i["h"])
+    c, i = tela.pagina(P + "/central-saida/casos/INC-2027-001/index.html"); corte(c, "central-caso.png", 0, i["h"])
     c, i = tela.pagina(P + "/analise-completa/comunicado_anpd_rascunho.html"); corte(c, "anpd-rascunho.png", 0, 1600)
 if "pdf" in sys.argv:
     subprocess.run(["pdftoppm", "-r", "80", "-png", P + "/analise-completa/relatorio_tecnico.pdf", S + "/tela/pdf"], check=True)
