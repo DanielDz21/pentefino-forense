@@ -42,7 +42,8 @@ def csv_com(coluna, padrao="*.csv"):
 
 def ts(s):
     """Normaliza horários para segundos UTC (os formatos variam entre ferramentas)."""
-    if not s:
+    # data zerada: as ferramentas de referência deixam em branco, nós gravamos o ano 1
+    if not s or s.startswith("0001-01-01"):
         return None
     s = s.strip().replace("T", " ").replace("Z", "")
     for corte in (19,):
@@ -74,7 +75,10 @@ else:
             divergentes.append(n + " ausente no PECmd")
             continue
         ult = max((ts(x) for x in p["ultimas_execucoes_utc"]), default=None)
-        if int(r["RunCount"]) != p["execucoes"] or ts(r["LastRun"]) != ult or r["ExecutableName"].upper() != p["executavel"].upper():
+        # a mais recente de todas: o primeiro horário guardado no arquivo nem sempre é o
+        # maior (execuções quase simultâneas ficam fora de ordem por frações de segundo)
+        dele_ult = max((t for t in (ts(v) for k, v in r.items() if k == "LastRun" or k.startswith("PreviousRun")) if t), default=None)
+        if int(r["RunCount"]) != p["execucoes"] or dele_ult != ult or r["ExecutableName"].upper() != p["executavel"].upper():
             divergentes.append(f"{n}: nós {p['executavel']} {p['execucoes']} {ult} | PECmd {r['ExecutableName']} {r['RunCount']} {r['LastRun']}")
     confere("Prefetch x PECmd", not divergentes and len(pf) == len(deles),
             f"{len(pf)} arquivos nossos, {len(deles)} do PECmd" + ("; " + "; ".join(divergentes[:5]) if divergentes else ""))
@@ -203,6 +207,25 @@ if nj or mj:
 else:
     print("AVISO Jump Lists: o usuário da CI não tem Jump Lists automáticas")
 
+# ---- SRUM: SrumECmd ----
+ns = jsonl("srum.jsonl")
+sa, sr = csv_com("ForegroundBytesRead", "*AppResourceUseInfo*"), csv_com("BytesSent", "*NetworkUsages*")
+if os.path.exists(os.path.join(nosso, "srum.jsonl")) and glob.glob(os.path.join(ez, "**", "*SrumECmd*.csv"), recursive=True):
+    dif = []
+    nossos = {x["id"]: (ts(x["horario_utc"]), x["usuario_sid"], x["bytes_lidos_primeiro_plano"], x["bytes_gravados_primeiro_plano"],
+                        x["bytes_lidos_segundo_plano"], x["bytes_gravados_segundo_plano"]) for x in ns if x["artefato"] == "srum_aplicativo"}
+    deles = {int(r["Id"]): (ts(r["Timestamp"]), r["Sid"], int(r["ForegroundBytesRead"]), int(r["ForegroundBytesWritten"]),
+                            int(r["BackgroundBytesRead"]), int(r["BackgroundBytesWritten"])) for r in sa}
+    dif += [f"aplicativo {k}: nós {nossos.get(k)} | SrumECmd {deles.get(k)}" for k in sorted(set(nossos) | set(deles)) if nossos.get(k) != deles.get(k)]
+    rn = {x["id"]: (ts(x["horario_utc"]), x["usuario_sid"], x["bytes_enviados"], x["bytes_recebidos"]) for x in ns if x["artefato"] == "srum_rede"}
+    rd = {int(r["Id"]): (ts(r["Timestamp"]), r["Sid"], int(r["BytesSent"]), int(r["BytesReceived"])) for r in sr}
+    dif += [f"rede {k}: nós {rn.get(k)} | SrumECmd {rd.get(k)}" for k in sorted(set(rn) | set(rd)) if rn.get(k) != rd.get(k)]
+    confere("SRUM x SrumECmd", not dif,
+            f"{len(nossos)} amostras de aplicativo nossas, {len(deles)} do SrumECmd; {len(rn)} de rede nossas, {len(rd)} do SrumECmd"
+            + ("; " + "; ".join(str(d) for d in dif[:5]) + f" ({len(dif)} divergências)" if dif else ""))
+else:
+    print("AVISO SRUM: SRUDB.dat não coletado ou SrumECmd sem saída")
+
 # ---- Bodyfile exportado da $MFT: MFTECmd ----
 corpo = os.path.join(nosso, "bodyfile.txt")
 mm = [r for r in csv_com("LastRecordChange0x10") if r.get("IsAds", "False") != "True"]
@@ -261,7 +284,8 @@ if os.path.exists(corpo) and mm:
                     # crescendo. O desempate passa a ser o dado bruto da $MFT, lido por um
                     # terceiro código: o tamanho real do fluxo $DATA sem nome, no trecho de VCN 0,
                     # esteja ele no registro base ou num de extensão.
-                    origem = candidatos[0].get("SourceFile", "")
+                    # PENTEFINO_MFT: a $MFT trazida da máquina, quando a comparação roda fora dela
+                    origem = os.environ.get("PENTEFINO_MFT") or candidatos[0].get("SourceFile", "")
                     if bruto is None and os.path.exists(origem):
                         bruto = Bruto(origem)
                     lido = bruto.tamanho(ent) if bruto else None
@@ -291,7 +315,14 @@ if nm and mm:
     deles = {}
     for r in mm:
         deles.setdefault((int(r["EntryNumber"]), int(r["SequenceNumber"])), []).append(r)
-    dif, comparados, diferentes = [], 0, 0
+    # Quando o registro base só tem o nome curto (8.3) e o longo está num registro de
+    # extensão, cada $FILE_NAME tem as suas datas. O MFTECmd mostra as do nome longo;
+    # nós gravamos uma linha para cada nome, então a do nome longo também vale.
+    do_longo = {}
+    for x in nm:
+        if x.get("nome_em_registro_de_extensao"):
+            do_longo.setdefault((x["entrada"], x["sequencia"]), []).append((ts(x["criacao_nome_utc"]), ts(x["modificacao_nome_utc"])))
+    dif, comparados, diferentes, pelo_longo = [], 0, 0, 0
     for x in nm:
         if x.get("nome_em_registro_de_extensao"):
             continue
@@ -308,12 +339,17 @@ if nm and mm:
             if dele == nosso_reg:
                 ok = True
                 break
+            if dele[0] == nosso_reg[0] and dele[1:] in do_longo.get((x["entrada"], x["sequencia"]), []):
+                ok = True
+                pelo_longo += 1
+                break
         if not ok:
             r = candidatos[0]
             dif.append(f"{x['entrada']}-{x['sequencia']} {x['nome']}: nós {x['criacao_utc']} / {x['criacao_nome_utc']} / {x['modificacao_nome_utc']} | "
                        f"MFTECmd {r['Created0x10']} / {r['Created0x30']} / {r['LastModified0x30']}")
     confere("Datas do $FILE_NAME x MFTECmd", comparados > 0 and not dif,
             f"{comparados} registros comparados, {diferentes} com criação diferente entre $STANDARD_INFORMATION e $FILE_NAME"
+            + (f"; {pelo_longo} conferido(s) pelas datas do nome longo, que está num registro de extensão" if pelo_longo else "")
             + ("; " + "; ".join(dif[:5]) + f" ({len(dif)} divergências)" if dif else ""))
 else:
     print("AVISO Datas do $FILE_NAME: mft.jsonl ausente ou MFTECmd sem saída")

@@ -170,6 +170,12 @@ func (b *Banco) pagina(n uint32) (*pagina, error) {
 	}
 	le := binary.LittleEndian
 	p := &pagina{dados: d, flags: le.Uint32(d[36:]), tags: int(le.Uint16(d[34:])), cab: b.cab, longa: b.tamPagina > 8192}
+	if b.tamPagina <= 8192 {
+		// Em página de 4 e 8 KiB o contador de tags só usa os 12 bits de baixo; os de
+		// cima são marcas. O SRUDB.dat do Windows 11 24H2 (páginas de 4 KiB) traz a
+		// marca 0x1000 ligada, e sem o corte a página era recusada.
+		p.tags &= 0x0FFF
+	}
 	if p.tags > (b.tamPagina-b.cab)/4 {
 		return nil, fmt.Errorf("ESE: página %d com número de tags inválido", n)
 	}

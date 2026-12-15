@@ -93,7 +93,7 @@ JSON lines), `exportar`, `chaves`, `assinar`, `decifrar`, `enviar`, `remoto`, `c
 | `internal/analysis/alcance_win.go` | Alcance de cifragem em massa medido no diário USN (extensão nova, arquivos, pastas, início e fim, nota de resgate): achado `win.ransomware.cifragem_em_massa`, seção no relatório e no PDF, parágrafo no rascunho da ANPD. Os limites (`minArquivosCifrados` etc.) e as listas de extensões comuns ficam no topo do arquivo |
 | `internal/analysis/consolidar.go` | `pentefino consolidar`: ranking por risco, raridade entre máquinas e IOC por máquina |
 | `internal/analysis/acessos.go`, `mapa.go` | Mapa do incidente: `acessos.go` tira de cada coleta os logons vindos de outro endereço (`Resultado.Acessos`, `acessos.csv`); `mapa.go` cruza os de todas as coletas no `consolidar` (nós, setas, contas em várias máquinas, linha do tempo única) e desenha o SVG. Não cria achado: a seta prova o logon, não a invasão. Prova no laboratório: `lab/remoto/saltar.sh` |
-| `lab/vm/` | Laboratório Windows em máquina virtual local (QEMU em contêiner, sem rede): `rodar.sh` sobe uma máquina instalada com uma pasta de entrada e um volume de saída e roda uma tarefa (`tarefas/laboratorio.cmd`, `tarefas/gotest.cmd`); `conferir.sh` aprova ou reprova o resultado. A máquina limpa é instalada por `lab/memoria/windows/gerar.sh` com `LIMPA=1` |
+| `lab/vm/` | Laboratório Windows em máquina virtual local (QEMU em contêiner, sem rede): `rodar.sh` sobe uma máquina instalada com uma pasta de entrada e um volume de saída e roda uma tarefa (`tarefas/laboratorio.cmd`, `tarefas/gotest.cmd`, `tarefas/conferencia.cmd`); `conferir.sh` aprova ou reprova o resultado. A máquina limpa é instalada por `lab/memoria/windows/gerar.sh` com `LIMPA=1` |
 | `lab/` | Laboratório: `simular`/`limpar` com 18 cenários Windows e 14 Linux (W14, W18 e L10 a L12 opcionais: pedem Python, uma segunda máquina, Docker ou auditd), `conferir.py`, `conferir_ez.py` (desempata tamanho com o disco e, se ele não servir, com o dado bruto da `$MFT`), `despejar_mft.py` (atributos brutos de um arquivo na `$MFT`), `conferir_auditd.py`, `gerar_historico.py`, ROTEIRO.md |
 | `docs/` | MANUAL (documento completo, com capturas em `docs/img/manual` geradas por `docs/exemplos/demonstracao/rodar.sh`; refazer as capturas quando a saída de um comando ou o relatório mudar), DESENHO (arquitetura), ANALISE, DEFINICOES, ASSINATURA, GUIA_EQUIPES, INICIO_RAPIDO, PLAYBOOKS, EXPORTACAO, RELEASE, PLANO; `README.en.md` na raiz (manter em dia com o README) |
 
@@ -151,8 +151,13 @@ O `ci.yml` também prova o build reproduzível (dois builds em pastas diferentes
   `go test ./...` passaram dentro dos dois. Antes de mexer em coleta ou em
   regra do Windows, rode de novo. Os discos das máquinas limpas ficam em
   `~/.cache/pentefino-lab/win` (`limpa10`, `limpa11`) na máquina de
-  desenvolvimento. Falta nessa etapa: conferir os leitores com as ferramentas
-  do Eric Zimmerman dentro da máquina virtual.
+  desenvolvimento. A conferência dos leitores com as ferramentas do Eric
+  Zimmerman também roda lá (`lab/vm/preparar_conferencia.sh`,
+  `tarefas/conferencia.cmd`, depois `lab/conferir_ez.py` com `PENTEFINO_MFT`):
+  em 14/12 as onze comparações bateram nos dois sistemas, depois de corrigido
+  o leitor ESE, que recusava o `SRUDB.dat` do Windows 11. Os zips das
+  ferramentas e o runtime do .NET 10 ficam em `~/.cache/pentefino-lab/win/ez`.
+  Com isso a etapa "fechar e provar" está completa.
   Da assinatura ICP-Brasil, depende do mantenedor: assinar com um e-CPF A1 real
   e validar no validar.iti.gov.br.
 - **Caminho até a v1.0.0 (decidido em 14/12, detalhe em docs/PLANO.md):**

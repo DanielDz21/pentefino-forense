@@ -14,6 +14,7 @@ rede: no máximo uma placa isolada, que não alcança nada fora delas.
 | `tarefas/laboratorio.cmd` | Coleta de base, simulação dos cenários, coleta rápida e completa |
 | `conferir.sh` | Fora da máquina: integridade dos pacotes, cenários vistos, máquina limpa sem alerta alto, regras esperadas |
 | `preparar_gotest.sh`, `tarefas/gotest.cmd` | `go vet` e `go test ./...` dentro do Windows, com as dependências em `vendor/` |
+| `preparar_conferencia.sh`, `tarefas/conferencia.cmd`, `tarefas/conferencia.ps1` | Conferência dos leitores com as ferramentas de Eric Zimmerman dentro do Windows; a comparação é feita fora, por `lab/conferir_ez.py` |
 | `tarefas/laboratorio.ps1`, `tarefas/gancho.ps1` | Variante para a máquina do laboratório de memória, que tem roteiro de logon em PowerShell. Não serve de máquina limpa: o roteiro fica nos logs dela |
 
 ## Do zero
@@ -35,6 +36,13 @@ lab/vm/conferir.sh /tmp/pentefino /tmp/lab10
 lab/vm/preparar_gotest.sh go1.26.12.windows-amd64.zip /tmp/entgo
 DESCARTAR=1 TECLAS=1 REDE=isolada MEM_MB=4096 SAIDA_MB=200 lab/vm/rodar.sh $W/limpa10 /tmp/entgo /tmp/go10
 cat /tmp/go10/gotest.txt
+
+# 4. conferência com as ferramentas de Eric Zimmerman (uns 10 minutos)
+#    a pasta dos zips tem as oito ferramentas (download.ericzimmermanstools.com/net9)
+#    e dotnet-runtime-win-x64.zip (runtime do .NET 10 para Windows x64)
+lab/vm/preparar_conferencia.sh $W/ez /tmp/entez
+DESCARTAR=1 TECLAS=1 REDE=isolada MEM_MB=4096 lab/vm/rodar.sh $W/limpa10 /tmp/entez /tmp/ez10
+PENTEFINO_MFT=/tmp/ez10/MFT python3 lab/conferir_ez.py /tmp/ez10/ezout /tmp/ez10/nosso
 ```
 
 `DESCARTAR=1` faz o disco voltar ao que era quando a máquina desliga: é o

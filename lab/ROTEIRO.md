@@ -184,6 +184,23 @@ Os dois achados médios da máquina limpa do Windows 10 são "Serviço instalado
 
 Os três cenários que faltam não chegam a acontecer nessas máquinas: W10 (a consulta DNS não fica no cache sem um servidor que responda), W14 (pede Python) e W18 (pede uma segunda máquina). Os cenários W12, W16 e W17 e as regras `win.usn.executado_apagado`, `win.evasao.datas_adulteradas` e `win.ransomware.cifragem_em_massa` foram vistos aqui pela primeira vez num Windows de verdade.
 
+Conferência dos leitores com as ferramentas de Eric Zimmerman, sobre os arquivos coletados da própria máquina (`lab/vm/tarefas/conferencia.cmd` e, fora dela, `lab/conferir_ez.py`), em 14/12/2026:
+
+| Comparação | Windows 10 22H2 | Windows 11 24H2 |
+|---|---|---|
+| Prefetch x PECmd | 82 arquivos, iguais | 93 arquivos, iguais |
+| Shimcache x AppCompatCacheParser | 80 entradas, iguais | 140 entradas, iguais |
+| Amcache x AmcacheParser | 22 arquivos, iguais | 38 arquivos, iguais |
+| EVTX Security e System x EvtxECmd | 732 e 273 eventos, iguais | 932 e 367 eventos, iguais |
+| Diário USN x MFTECmd | 67.827 registros, iguais | 133.665 registros, iguais |
+| Atalhos x LECmd | 37, iguais | 28, iguais |
+| Jump Lists x JLECmd | 6 itens, iguais | 6 itens, iguais |
+| SRUM x SrumECmd | banco sem amostras nos dois lados | 45 amostras de aplicativo, iguais; nenhuma de rede |
+| Bodyfile da `$MFT` x MFTECmd | 104.369 registros, iguais | 117.339 registros, iguais |
+| Datas do `$FILE_NAME` x MFTECmd | 104.336 registros, iguais | 117.111 registros, iguais |
+
+A conferência achou um defeito: o leitor ESE recusava o `SRUDB.dat` do Windows 11, e o SRUM saía vazio lá (corrigido). Não ficou provado: SRUM com amostras de rede (as máquinas não têm rede) e Jump Lists e atalhos de uso real (a máquina limpa só tem os de fábrica).
+
 O que as máquinas virtuais mostraram e foi corrigido: o coletor acusava como suspeito o PowerShell que ele mesmo abre; contas e serviços criados pelo instalador do Windows viravam alerta alto; no Windows 11 o pacote era reprovado no `verificar` fora do Windows, por a pasta do sistema aparecer com duas grafias (`C:\WINDOWS` e `C:\Windows`); e um teste do cache de reputação exigia permissão de arquivo que o Windows não tem.
 
 ## 9. Movimento entre máquinas (mapa do incidente)
