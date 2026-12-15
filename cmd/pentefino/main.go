@@ -73,6 +73,8 @@ func main() {
 		err = cmdConsolidar(os.Args[2:])
 	case "central":
 		err = cmdCentral(os.Args[2:])
+	case "explicar":
+		err = cmdExplicar(os.Args[2:], os.Stdin)
 	case "exportar":
 		err = cmdExportar(os.Args[2:])
 	case "enviar":
@@ -119,6 +121,7 @@ Comandos:
   analisar    gera relatório de triagem, linha do tempo e rascunho ANPD de uma coleta
   remoto      coleta em várias máquinas por SSH ou WinRM, em paralelo, sem deixar o binário nelas
   consolidar  cruza as coletas de várias máquinas: ordem de risco, itens raros e indicadores por máquina
+  explicar    opcional: pede a um modelo de linguagem (local, por padrão) uma explicação dos achados, com os nomes trocados por apelidos
   exportar    grava a linha do tempo para Timesketch, Elastic/OpenSearch/Wazuh (ECS), l2tcsv e bodyfile
   enviar      manda um pacote para uma URL pré-assinada (S3, MinIO, Azure, GCS) ou pasta de rede
   decifrar    abre um pacote cifrado (.zip.age) com a chave privada da equipe

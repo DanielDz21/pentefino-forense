@@ -51,6 +51,12 @@ act on.
 - **Mounted disk and samples.** `-raiz` collects from a mounted disk or image
   (a Windows disk can be read on Linux); `-amostras` copies the suspicious
   files into a separate, always-encrypted package.
+- **Optional AI explanation.** `pentefino explicar` asks a language model
+  (a local Ollama by default; the Anthropic API only with `-externo` and a
+  confirmation) for a plain-language reading of the findings. The model gets
+  only a summary with hosts, users, addresses and paths replaced by aliases;
+  what was sent is saved next to the result, and the text is marked as
+  generated. It never runs during collection.
 - **Automatic hub.** `pentefino central` runs on the machine of the team: it
   receives packages from collectors (watched folder or HTTPS PUT with token),
   verifies the seal, decrypts, analyzes, updates the fleet view and notifies a

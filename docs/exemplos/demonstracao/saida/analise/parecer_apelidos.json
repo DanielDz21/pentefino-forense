@@ -1,0 +1,11 @@
+{
+  "ARQ_1": "pentefino-lab-atualiza.sh",
+  "ARQ_2": "pentefino-lab-script",
+  "ARQ_3": ".pentefino-lab/payload.sh",
+  "ARQ_4": "pentefino-lab-suid",
+  "ARQ_5": ".ssh/authorized_keys",
+  "HASH_1": "2750c4b7f09f3110e0d4d6e42ff0ec466c8cbecc8fe402b55bded4b622129a69",
+  "IP_EXTERNO_1": "203.0.113.9",
+  "MAQUINA_1": "srv-web01",
+  "USUARIO_1": "labpentefino"
+}

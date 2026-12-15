@@ -413,6 +413,7 @@ do executável, responsável, privilégio e contagem de artefatos por estado.
 | `execucoes.csv`, `arquivos_recentes.csv`, `usn.csv` | Windows |
 | `sessoes.csv`, `auditd_execucoes.csv` | Linux |
 | `comunicado_anpd_rascunho.html` e `.md` | Rascunho do comunicado |
+| `parecer.md`, `parecer_enviado.txt`, `parecer_apelidos.json` | Só depois de `pentefino explicar` (seção 10.1) |
 
 O funcionamento da análise, regra a regra, está em [ANALISE.md](ANALISE.md).
 
@@ -436,6 +437,19 @@ informar, como a natureza dos dados pessoais e o número de titulares. É um
 rascunho: a decisão de comunicar e o texto final são do encarregado.
 
 ![Rascunho do comunicado à ANPD](img/manual/anpd-rascunho.png)
+
+### 10.1 Explicação por modelo de linguagem (opcional)
+
+`pentefino explicar <pasta da análise>` pede a um modelo de linguagem um texto
+em linguagem comum sobre os achados e grava `parecer.md`, marcado como texto
+gerado. Por padrão usa um Ollama na própria máquina, e nada sai dela. O modelo
+recebe só um resumo, com máquinas, usuários, endereços e caminhos trocados por
+apelidos; o texto enviado fica em `parecer_enviado.txt`, e `-so-mostrar` para
+antes de enviar. Com `-externo` o destino é a API da Anthropic, depois de um
+aviso e de uma confirmação. O comando nunca roda na coleta. O que a troca pega,
+o que não pega e os demais limites estão em [EXPLICAR.md](EXPLICAR.md); um
+exemplo real está em
+[exemplos/demonstracao/saida/analise/parecer.md](exemplos/demonstracao/saida/analise/parecer.md).
 
 ## 11. Ajuste da análise
 
@@ -714,6 +728,7 @@ real a coleta traz mais. Os nomes, o caso e os endereços são fictícios
 | `pentefino analisar [-base] [-ioc] [-yara] [-sigma] [-regras] [-excecoes] [-hashes-bons] [-reputacao] <coleta>` | Gera relatório, PDF, linha do tempo e rascunho da ANPD |
 | `pentefino remoto -caso <id> -responsavel <nome> [-alvos arquivo] [usuario@maquina ...]` | Coleta em várias máquinas por SSH ou WinRM |
 | `pentefino consolidar [-ioc] [-regras] [-saida pasta] <pasta ou pacotes...>` | Cruza várias coletas |
+| `pentefino explicar [-externo] [-so-mostrar] <pasta da análise>` | Opcional: explicação dos achados por modelo de linguagem, com nomes trocados por apelidos |
 | `pentefino central -pasta <pasta> [-escutar ...]` | Recebe, confere, analisa, consolida e avisa |
 | `pentefino exportar [-formato ...] [-saida pasta] <coleta>` | Timesketch, ECS, l2tcsv e bodyfile |
 | `pentefino enviar [-tentativas N] <URL ou pasta> <pacote>` | Envia um pacote já coletado e grava o recibo |
