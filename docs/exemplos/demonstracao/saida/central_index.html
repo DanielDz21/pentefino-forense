@@ -41,26 +41,34 @@ footer{max-width:1120px;margin:0 auto;padding:10px 24px 28px;color:var(--mut);fo
 <style>.card{overflow-x:auto}td a{color:inherit}</style></head><body>
 <header><div class="topo"><div class="marca"><svg viewBox="0 0 26 20" width="26" height="20" aria-hidden="true"><path fill="currentColor" d="M0 0h26v4H0zM0 8h17v4H0zM0 16h8v4H0z"/></svg>pentefino-forense</div>
   <h1>Central de triagem</h1>
-  <dl class="ficha"><div><dt>Analisados</dt><dd>2</dd></div><div><dt>Em quarentena</dt><dd>1</dd></div><div><dt>Com erro</dt><dd>0</dd></div><div><dt>Atualizado em</dt><dd>14/12/2026 14:14 UTC</dd></div></dl>
+  <dl class="ficha"><div><dt>Analisados</dt><dd>2</dd></div><div><dt>Em quarentena</dt><dd>1</dd></div><div><dt>Com erro</dt><dd>0</dd></div><div><dt>Atualizado em</dt><dd>15/12/2026 02:30 UTC</dd></div></dl>
   <nav><a href="consolidado/consolidado.html">Consolidado entre máquinas</a></nav>
 </div></header><div class="escala"></div>
 <main>
+<section class="card"><h2>Casos (2)</h2>
+<p class="ajuda">Um caso reúne os pacotes coletados com o mesmo <code>-caso</code>. A página de cada um mostra as máquinas, o histórico da equipe e, com duas máquinas ou mais, o mapa do incidente.</p>
+<table><thead><tr><th>Caso</th><th>Estado</th><th>Responsável</th><th>Máquinas</th><th>Maior risco</th><th>Último pacote</th></tr></thead><tbody>
+<tr><td><a href="casos/INC-2027-001/index.html">INC-2027-001</a></td><td>em análise</td><td>Ana Souza</td>
+<td>1</td><td><span class="sev critica">crítica</span> 74</td><td>15/12/2026 02:30 UTC</td></tr><tr><td><a href="casos/INC-2027-003/index.html">INC-2027-003</a></td><td>novo</td><td><span class="mut">ninguém ainda</span></td>
+<td>1</td><td><span class="sev critica">crítica</span> 70</td><td>15/12/2026 02:30 UTC</td></tr>
+</tbody></table>
+</section>
 <section class="card"><h2>Pacotes recebidos</h2>
 <p class="ajuda">Do mais recente para o mais antigo. Pacote em quarentena falhou na conferência (hash, selo ou assinatura) e não foi analisado: o motivo está na linha e na pasta <code>quarentena/</code>.</p>
 
 <table><thead><tr><th>Recebido</th><th>Máquina</th><th>Caso</th><th>Situação</th><th>Risco</th><th>Resultado</th></tr></thead><tbody>
 <tr>
-<td>14/12/2026 14:14 UTC</td><td>srv-web01</td><td>INC-2027-001</td>
+<td>15/12/2026 02:30 UTC</td><td>srv-web01</td><td>INC-2027-001</td>
 <td><span class="sev critica">crítica</span></td>
 <td>74</td>
-<td><a href="srv-web01_INC-2027-001_20261214T141413Z_analise/relatorio.html">Comprometimento provável: isole o equipamento da rede e acione o plano de resposta a incidentes.</a></td>
+<td><a href="srv-web01_INC-2027-001_20261215T023003Z_analise/relatorio.html">Comprometimento provável: isole o equipamento da rede e acione o plano de resposta a incidentes.</a></td>
 </tr><tr>
-<td>14/12/2026 14:14 UTC</td><td>srv-banco01</td><td>INC-2027-003</td>
+<td>15/12/2026 02:30 UTC</td><td>srv-banco01</td><td>INC-2027-003</td>
 <td><span class="sev critica">crítica</span></td>
 <td>70</td>
-<td><a href="srv-banco01_INC-2027-003_20261214T141413Z_analise/relatorio.html">Comprometimento provável: isole o equipamento da rede e acione o plano de resposta a incidentes.</a></td>
+<td><a href="srv-banco01_INC-2027-003_20261215T023003Z_analise/relatorio.html">Comprometimento provável: isole o equipamento da rede e acione o plano de resposta a incidentes.</a></td>
 </tr><tr>
-<td>14/12/2026 14:14 UTC</td><td>srv-arquivos01</td><td>INC-2027-002</td>
+<td>15/12/2026 02:30 UTC</td><td>srv-arquivos01</td><td>INC-2027-002</td>
 <td><span class="sev critica">quarentena</span></td>
 <td></td>
 <td>pacote sem assinatura, e a central exige a da equipe (-chave-publica)</td>
@@ -68,5 +76,5 @@ footer{max-width:1120px;margin:0 auto;padding:10px 24px 28px;color:var(--mut);fo
 </tbody></table>
 </section>
 </main>
-<footer>pentefino-forense v1.0.0-dev · central</footer>
+<footer>pentefino-forense dev · central</footer>
 </body></html>

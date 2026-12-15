@@ -78,9 +78,14 @@ const (
 type Central struct {
 	cfg Config
 
-	mu        sync.Mutex // um pacote por vez
-	entradaMu sync.Mutex // protege a pasta de entrada: quem recebe por HTTP não troca arquivo enquanto a esteira lista ou retira um conjunto
+	mu        sync.Mutex   // um pacote por vez
+	entradaMu sync.Mutex   // protege a pasta de entrada: quem recebe por HTTP não troca arquivo enquanto a esteira lista ou retira um conjunto
+	regMu     sync.RWMutex // protege registros: as páginas dos casos são refeitas fora da esteira
 	registros []Registro
+	casosMu   sync.Mutex // protege eventos e o arquivo casos.jsonl
+	eventos   []EventoCaso
+	pagMu     sync.Mutex      // um por vez escrevendo o índice e as páginas dos casos
+	sujos     map[string]bool // casos que receberam pacote nesta rodada
 	vistos    map[string]bool // sha256 dos pacotes já tratados
 	acorda    chan struct{}
 	pendentes []Registro // avisos de quarentena a enviar depois de soltar a entrada
@@ -115,7 +120,7 @@ func Nova(cfg Config) (*Central, error) {
 	if cfg.Agora == nil {
 		cfg.Agora = time.Now
 	}
-	c := &Central{cfg: cfg, vistos: map[string]bool{}, acorda: make(chan struct{}, 1)}
+	c := &Central{cfg: cfg, vistos: map[string]bool{}, acorda: make(chan struct{}, 1), sujos: map[string]bool{}}
 	for _, d := range []string{c.Entrada(), c.dir("pacotes"), c.Saida(), c.dir("quarentena"), c.dir("bases")} {
 		if err := os.MkdirAll(d, 0o750); err != nil {
 			return nil, err
@@ -123,6 +128,9 @@ func Nova(cfg Config) (*Central, error) {
 	}
 	if err := c.lerEstado(); err != nil {
 		return nil, fmt.Errorf("lendo %s: %w", c.arqEstado(), err)
+	}
+	if err := c.lerCasos(); err != nil {
+		return nil, fmt.Errorf("lendo %s: %w", c.arqCasos(), err)
 	}
 	return c, nil
 }
@@ -161,7 +169,12 @@ func (c *Central) lerEstado() error {
 
 func (c *Central) registrar(r Registro) {
 	r.Quando = c.cfg.Agora().UTC()
+	c.regMu.Lock()
 	c.registros = append(c.registros, r)
+	c.regMu.Unlock()
+	if r.Resultado == ResAnalisado && r.Caso != "" {
+		c.sujos[r.Caso] = true
+	}
 	if r.Resultado == ResAnalisado || r.Resultado == ResAmostras {
 		c.vistos[r.SHA256] = true
 	}
@@ -177,11 +190,7 @@ func (c *Central) registrar(r Registro) {
 }
 
 // Registros devolve uma cópia do histórico, do mais antigo ao mais novo.
-func (c *Central) Registros() []Registro {
-	c.mu.Lock()
-	defer c.mu.Unlock()
-	return append([]Registro(nil), c.registros...)
-}
+func (c *Central) Registros() []Registro { return c.registrosCopia() }
 
 // Acordar pede uma varredura logo, sem esperar o intervalo.
 func (c *Central) Acordar() {
@@ -195,6 +204,10 @@ func (c *Central) Acordar() {
 func (c *Central) Rodar(ctx context.Context) {
 	t := time.NewTicker(c.cfg.Intervalo)
 	defer t.Stop()
+	// central que já tinha pacotes de uma versão sem casos ganha as páginas ao subir
+	if err := c.gravarPaginas(); err != nil {
+		c.cfg.Log("índice ou página de caso não gravados: %v", err)
+	}
 	for {
 		c.Varrer(ctx)
 		select {
@@ -523,8 +536,14 @@ func (c *Central) posTratamento() {
 	if !c.cfg.SemConsolidar {
 		c.consolidar()
 	}
-	if err := c.gravarIndice(); err != nil {
-		c.cfg.Log("índice não gravado: %v", err)
+	if !c.cfg.SemConsolidar {
+		for caso := range c.sujos {
+			c.consolidarCaso(caso)
+		}
+	}
+	c.sujos = map[string]bool{}
+	if err := c.gravarPaginas(); err != nil {
+		c.cfg.Log("índice ou página de caso não gravados: %v", err)
 	}
 }
 

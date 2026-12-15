@@ -90,6 +90,11 @@ pentefino coletar -caso INC-2027-003 -responsavel 'Ana Souza' -saida coletas -ra
 # pacote sem assinatura: a central exige a da equipe
 pentefino enviar -http "$DEST" "$DISCO" > /dev/null 2>&1
 for i in $(seq 90); do [ "$(grep -c . central/estado.jsonl 2>/dev/null)" = 3 ] && [ -f central/saida/consolidado/consolidado.html ] && break; sleep 2; done
+# a equipe conduz o caso pelo painel: estado, responsável e anotação (o autor é o rótulo do token)
+anotar() { curl -s -o /dev/null -u "equipe:$TOKEN" --data-urlencode "acao=$1" --data-urlencode "valor=$2" http://127.0.0.1:8443/painel/casos/INC-2027-001/; }
+anotar estado 'em análise'
+anotar responsavel 'Ana Souza'
+anotar anotacao 'Servidor isolado da rede às 10h40. Conta labpentefino bloqueada; falta conferir o agendamento do cron com a equipe de sistemas.'
 kill $CENTRAL; wait $CENTRAL 2>/dev/null; kill $HOOK 2>/dev/null
 sed -i "s/$TOKEN/<token>/g" central.log
 cap central-log      "cat central.log"

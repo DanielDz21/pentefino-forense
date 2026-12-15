@@ -37,8 +37,14 @@ var (
 // pacote monta uma coleta selada (.zip e .sha256) em dir e devolve o .zip.
 func pacote(t *testing.T, dir, host string, arquivos map[string]string) string {
 	t.Helper()
+	return pacoteDoCaso(t, dir, host, "CASO-"+host, arquivos)
+}
+
+// pacoteDoCaso é o pacote com o identificador de caso escolhido.
+func pacoteDoCaso(t *testing.T, dir, host, caso string, arquivos map[string]string) string {
+	t.Helper()
 	pasta := filepath.Join(dir, host+"_CASO_20270102T100000Z")
-	m := &evidence.Manifest{OS: "linux", Hostname: host, CaseID: "CASO-" + host, Privileged: true, Started: time.Now().UTC(), Finished: time.Now().UTC()}
+	m := &evidence.Manifest{OS: "linux", Hostname: host, CaseID: caso, Privileged: true, Started: time.Now().UTC(), Finished: time.Now().UTC()}
 	for rel, conteudo := range arquivos {
 		p := filepath.Join(pasta, filepath.FromSlash(rel))
 		os.MkdirAll(filepath.Dir(p), 0o755)
