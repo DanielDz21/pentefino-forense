@@ -44,9 +44,13 @@ type ExecAuditada struct {
 	Arquivo   string    `json:"arquivo"`
 }
 
-// Conteiner resume um contêiner do Docker a partir do "docker inspect".
+// Conteiner resume um contêiner a partir do "inspect" do runtime (Docker,
+// Podman, ou containerd e CRI-O pelo crictl).
 type Conteiner struct {
 	ID           string    `json:"id"`
+	Origem       string    `json:"runtime,omitempty"`
+	Pod          string    `json:"pod,omitempty"`
+	EspacoK8s    string    `json:"espaco_k8s,omitempty"`
 	Nome         string    `json:"nome"`
 	Imagem       string    `json:"imagem"`
 	Comando      string    `json:"comando"`
@@ -58,6 +62,11 @@ type Conteiner struct {
 	PID          string    `json:"espaco_de_pid,omitempty"`
 	Montagens    []string  `json:"montagens,omitempty"`
 	Capacidades  []string  `json:"capacidades,omitempty"`
+
+	idCompleto string // identificação inteira, como aparece no cgroup e nas montagens
+	camada     string // pasta da camada gravável, quando o inspect informa
+	raiz       string // ponto de montagem da raiz do contêiner, quando o inspect informa
+	arquivo    string // artefato da coleta de onde veio
 }
 
 // ArtefatosLinux reúne o que a análise interpretou dos registros do Linux.
@@ -68,7 +77,11 @@ type ArtefatosLinux struct {
 	Execucoes    []ExecAuditada `json:"-"` // auditd_execucoes.csv
 	EventosAudit int            `json:"eventos_de_auditoria"`
 	Conteineres  []Conteiner    `json:"conteineres,omitempty"`
-	TemBodyfile  bool           `json:"bodyfile"`
+	// camadas graváveis de contêiner examinadas e arquivos achados nelas
+	K8s                *ResumoK8s `json:"kubernetes,omitempty"`
+	CamadasGravaveis   int        `json:"camadas_gravaveis,omitempty"`
+	ArquivosNasCamadas int        `json:"arquivos_nas_camadas,omitempty"`
+	TemBodyfile        bool       `json:"bodyfile"`
 }
 
 const (
@@ -76,6 +89,7 @@ const (
 	maxExecAuditadas  = 500000
 	arqBodyfile       = "arquivos/bodyfile.txt"
 	arqDockerInspect  = "docker/inspecao.json"
+	arqPodmanInspect  = "podman/inspecao.json"
 )
 
 // abrirTalvezGz abre um arquivo da coleta e descompacta os .gz do logrotate.
@@ -222,42 +236,55 @@ func artefatosLinux(c *Coleta) (*ArtefatosLinux, []Achado, []Evento, []string) {
 	}
 	sort.SliceStable(al.Execucoes, func(i, j int) bool { return al.Execucoes[i].Horario.Before(al.Execucoes[j].Horario) })
 
-	// Docker.
-	cs, err := conteineresDocker(c.Ler(arqDockerInspect))
-	if err != nil {
-		avisos = append(avisos, "Inventário do Docker não pôde ser interpretado: "+err.Error())
+	// Contêineres: Docker, Podman e o runtime do Kubernetes.
+	var cs []Conteiner
+	for _, fonte := range []struct{ arq, origem string }{{arqDockerInspect, "docker"}, {arqPodmanInspect, "podman"}} {
+		lidos, err := conteineresDocker(c.Ler(fonte.arq))
+		if err != nil {
+			avisos = append(avisos, "Inventário de contêineres ("+fonte.arq+") não pôde ser interpretado por inteiro: "+err.Error())
+		}
+		for i := range lidos {
+			lidos[i].Origem, lidos[i].arquivo = fonte.origem, fonte.arq
+		}
+		cs = append(cs, lidos...)
 	}
+	cri, err := conteineresCRI(c.Ler(arqCRIInspecao))
+	if err != nil {
+		avisos = append(avisos, "Inventário de contêineres do runtime ("+arqCRIInspecao+") não pôde ser interpretado por inteiro: "+err.Error())
+	}
+	cs = append(cs, cri...)
 	al.Conteineres = cs
+	k8s, asK8s, linhaK8s, avisosK8s := auditoriaK8s(c)
+	k8s.ConteineresDoNo = len(cri)
+	nEstaticos, asEstaticos, avisosEstaticos := manifestosEstaticos(c)
+	k8s.PodsEstaticos = nEstaticos
+	as = append(append(append(as, asK8s...), asEstaticos...), kubeletAberto(c)...)
+	linha = append(linha, linhaK8s...)
+	avisos = append(append(avisos, avisosK8s...), avisosEstaticos...)
+	if k8s != (ResumoK8s{}) {
+		al.K8s = &k8s
+	}
 	for _, k := range cs {
 		if !k.Criado.IsZero() {
-			linha = append(linha, Evento{Horario: k.Criado, Fonte: "docker", Tipo: "contêiner criado", Descricao: resumir(k.Nome+" ("+k.Imagem+") "+k.Comando, 300), Arquivo: arqDockerInspect})
-		}
-		trecho := fmt.Sprintf("%s %s imagem %s estado %s comando %q montagens %v", k.ID, k.Nome, k.Imagem, k.Estado, k.Comando, k.Montagens)
-		raiz, soquete := false, false
-		for _, m := range k.Montagens {
-			origem := strings.SplitN(m, " -> ", 2)[0]
-			raiz = raiz || origem == "/"
-			soquete = soquete || strings.HasSuffix(origem, "docker.sock")
-		}
-		switch {
-		case raiz:
-			as = append(as, novo("lnx.docker.raiz_montada", Alta, "privilegios", "T1611", "Contêiner com a raiz da máquina montada: "+k.Nome,
-				"O contêiner enxerga todo o sistema de arquivos da máquina hospedeira. Quem controla o contêiner pode ler e alterar qualquer arquivo dela; é uma técnica conhecida de escape e de persistência.",
-				"Confirme com o responsável se o contêiner é conhecido. Se não for, preserve a imagem e o contêiner (docker export) antes de removê-lo.").
-				com(arqDockerInspect, trecho).em(k.Criado).chave("docker.raiz|"+k.Nome+"|"+k.Imagem))
-		case k.Privilegiado:
-			as = append(as, novo("lnx.docker.privilegiado", Media, "privilegios", "T1611", "Contêiner em modo privilegiado: "+k.Nome,
-				"O modo privilegiado dá ao contêiner acesso aos dispositivos e às capacidades do kernel da máquina hospedeira, o que permite escapar do isolamento. Alguns agentes de monitoramento e de rede usam esse modo de forma legítima.",
-				"Confirme a origem da imagem e quem criou o contêiner.").
-				com(arqDockerInspect, trecho).em(k.Criado).chave("docker.priv|"+k.Nome+"|"+k.Imagem))
-		case soquete:
-			as = append(as, novo("lnx.docker.soquete", Baixa, "privilegios", "T1610", "Contêiner com acesso ao soquete do Docker: "+k.Nome,
-				"Com o docker.sock montado, o contêiner pode criar outros contêineres, inclusive privilegiados. É comum em ferramentas de administração e de CI.",
-				"Confirme se o contêiner é uma ferramenta de administração conhecida.").
-				com(arqDockerInspect, trecho).em(k.Criado).chave("docker.sock|"+k.Nome+"|"+k.Imagem))
+			linha = append(linha, Evento{Horario: k.Criado, Fonte: "docker", Tipo: "contêiner criado", Descricao: resumir(k.Nome+" ("+k.Imagem+") "+k.Comando, 300), Arquivo: k.arquivo})
 		}
 	}
-	if len(al.Sessoes) == 0 && al.EventosAudit == 0 && len(al.Conteineres) == 0 && !al.TemBodyfile {
+	as = append(as, regrasDeConfiguracao(cs)...)
+	camadas, nCamadas, cortada, err := lerCamadas(c)
+	if err != nil {
+		avisos = append(avisos, "Camada gravável dos contêineres lida só em parte: "+err.Error())
+	}
+	if cortada {
+		avisos = append(avisos, "Camada gravável dos contêineres: a listagem de pelo menos um contêiner passou do limite e foi cortada; pode haver arquivo novo que não foi examinado.")
+	}
+	al.CamadasGravaveis, al.ArquivosNasCamadas = nCamadas, len(camadas)
+	as = append(as, regrasDeCamada(camadas, cs)...)
+	iso, err := lerIsolamento(c)
+	if err != nil {
+		avisos = append(avisos, "Isolamento dos processos não pôde ser lido: "+err.Error())
+	}
+	as = append(as, regrasDeIsolamento(iso, processosDaColeta(c), cs)...)
+	if len(al.Sessoes) == 0 && al.EventosAudit == 0 && len(al.Conteineres) == 0 && !al.TemBodyfile && al.K8s == nil && al.CamadasGravaveis == 0 {
 		return nil, as, linha, avisos
 	}
 	return al, as, linha, avisos
@@ -282,6 +309,13 @@ func conteineresDocker(dados []byte) ([]Conteiner, error) {
 		Config struct {
 			Image string `json:"Image"`
 		} `json:"Config"`
+		ImageName   string `json:"ImageName"` // Podman
+		GraphDriver struct {
+			Data struct {
+				UpperDir  string `json:"UpperDir"`
+				MergedDir string `json:"MergedDir"`
+			} `json:"Data"`
+		} `json:"GraphDriver"`
 		HostConfig struct {
 			Privileged  bool     `json:"Privileged"`
 			NetworkMode string   `json:"NetworkMode"`
@@ -306,7 +340,11 @@ func conteineresDocker(dados []byte) ([]Conteiner, error) {
 		}
 		for _, b := range lista {
 			k := Conteiner{ID: resumirID(b.ID), Nome: strings.TrimPrefix(b.Name, "/"), Imagem: b.Config.Image, Comando: strings.TrimSpace(b.Path + " " + strings.Join(b.Args, " ")),
-				Estado: b.State.Status, Privilegiado: b.HostConfig.Privileged, Rede: b.HostConfig.NetworkMode, PID: b.HostConfig.PidMode, Capacidades: b.HostConfig.CapAdd}
+				Estado: b.State.Status, Privilegiado: b.HostConfig.Privileged, Rede: b.HostConfig.NetworkMode, PID: b.HostConfig.PidMode, Capacidades: b.HostConfig.CapAdd,
+				idCompleto: b.ID, camada: b.GraphDriver.Data.UpperDir, raiz: b.GraphDriver.Data.MergedDir}
+			if k.Imagem == "" {
+				k.Imagem = b.ImageName
+			}
 			k.Criado, _ = time.Parse(time.RFC3339Nano, b.Created)
 			k.Iniciado, _ = time.Parse(time.RFC3339Nano, b.State.StartedAt)
 			if k.Iniciado.Year() < 1971 {

@@ -1,0 +1,19 @@
+# Política de auditoria do laboratório: corpo do pedido só no que as regras
+# olham (criação de pod e de vínculo de papel), metadados no resto. Segredos
+# nunca têm o conteúdo gravado.
+apiVersion: audit.k8s.io/v1
+kind: Policy
+omitStages: ["RequestReceived"]
+rules:
+  - level: None
+    nonResourceURLs: ["/healthz*", "/livez*", "/readyz*", "/version", "/metrics"]
+  - level: None
+    verbs: ["watch"]
+  - level: Request
+    verbs: ["create", "update", "patch"]
+    resources:
+      - group: ""
+        resources: ["pods"]
+      - group: "rbac.authorization.k8s.io"
+        resources: ["clusterrolebindings", "rolebindings"]
+  - level: Metadata

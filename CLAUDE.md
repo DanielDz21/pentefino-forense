@@ -59,7 +59,7 @@ JSON lines), `exportar`, `explicar`, `conter`, `chaves`, `assinar`, `decifrar`, 
 | Caminho | Papel |
 |---|---|
 | `cmd/pentefino/` | CLI (`main.go`, `interpretar.go`) |
-| `definicoes/perfis.yaml` | Perfis de coleta por cenário (ransomware, vazamento, conta-comprometida, servidor-web, volateis), com perguntas e cenários do lab; `internal/collector/perfis.go`; docs/PERFIS.md é gerado por `pentefino perfis -markdown` |
+| `definicoes/perfis.yaml` | Perfis de coleta por cenário (ransomware, vazamento, conta-comprometida, servidor-web, conteineres, volateis), com perguntas e cenários do lab; `internal/collector/perfis.go`; docs/PERFIS.md é gerado por `pentefino perfis -markdown` |
 | `definicoes/{windows,linux}/N-fase.yaml` | Artefatos coletados, um arquivo por fase de volatilidade; embutidos no binário (`embed.go`), sobrescrevíveis com `-definicoes`. Formato em docs/DEFINICOES.md |
 | `internal/collector/` | Execução da coleta, leitor NTFS bruto (`ntfs*.go`), VSS, limites |
 | `internal/evidence/` | Manifesto, hashes, cadeia de custódia, pacote .zip |
@@ -77,6 +77,7 @@ JSON lines), `exportar`, `explicar`, `conter`, `chaves`, `assinar`, `decifrar`, 
 | `internal/artefatos/lnk/`, `jumplist/` | Atalhos (MS-SHLLINK) e Jump Lists (CFB + DestList; customDestinations) |
 | `internal/artefatos/sqlite/` | Leitor próprio de SQLite, só leitura, com `-wal` (histórico de navegadores); sem dependência externa |
 | `internal/artefatos/utmp/`, `auditd/` | wtmp/btmp/utmp e log do auditd (Linux) |
+| `internal/collector/isolamento.go`, `camadas.go`, `internal/analysis/conteineres_lnx.go`, `k8s_lnx.go` | Contêineres e Kubernetes (Linux). Coletores nativos `isolamento_proc` (cgroup e espaços de nomes de cada processo) e `camadas_gravaveis` (camada de cima de cada montagem overlay, sem seguir link, com limites). Na análise, `conteineres_lnx.go` junta os contêineres de Docker, Podman e `crictl` e aplica as regras `lnx.conteiner.*` (um achado de configuração por contêiner, o mais grave; `kube-system` em baixa; fuga = cgroup de contêiner no espaço de montagem do PID 1); `k8s_lnx.go` lê o `crictl inspect`, os manifestos de pods estáticos, a configuração do kubelet e o log de auditoria do servidor da API (`lnx.k8s.*`). Regras: nada de chave ou credencial do cluster na coleta (`admin.conf`, `pki/`); o que os componentes do próprio cluster fazem não vira achado; log de auditoria ausente vira frase no relatório, nunca silêncio. Prova em `lab/conteineres` (Docker isolado e cluster `kind`), com `conferir.py` próprio; regra nova entra lá com cenário e a máquina limpa continua sem alerta alto |
 | `internal/artefatos/cron/` | Linhas de crontab e anacrontab: separa o agendamento do comando e aponta os arquivos executados. Usado pelo coletor nativo `alvos_cron` (`persistencia/cron_alvos.jsonl`) e pelas regras `lnx.persistencia.cron_caminho` e `cron_script` |
 | `internal/sigma/` | Motor Sigma; `regras/sigmahq.zip` embutido (2.080 regras, DRL 1.1; `gerar_pacote.go` regenera; o zip tem exceção no .gitignore) |
 | `internal/analysis/` | Análise do pacote: regras próprias Win/Linux, Sigma, IOC/YARA, linha de base, linha do tempo, risco, relatório HTML, rascunho ANPD |
@@ -204,6 +205,14 @@ O `ci.yml` também prova o build reproduzível (dois builds em pastas diferentes
   kernel (1 a 2 GB cada) e o Ubuntu não publica os das versões exatas do
   laboratório (5.15.0-208, 6.8.0-155, 7.0.0-48), então as imagens teriam
   de ser refeitas com um kernel que tenha o pacote.
+- Contêineres e Kubernetes (segunda entrega da etapa 3), em 16/12: provado
+  num Docker isolado (5 cenários) e num cluster `kind` de um nó com a
+  auditoria ligada (8 cenários), máquina limpa sem alerta alto, com o perfil
+  `completo` e com o `conteineres` (lab/ROTEIRO.md, seção 11). O `kind`
+  (v0.33.0) fica em `~/.cache/pentefino-lab/kind` e as imagens no Docker
+  local. Ao mexer em regra `lnx.conteiner.*` ou `lnx.k8s.*`, rode os dois de
+  novo. Sem laboratório: Podman, CRI-O, k3s, rke2, cgroup v1 e cluster
+  gerenciado. Próxima entrega: nuvem e identidade.
 - Da assinatura ICP-Brasil, depende do mantenedor: assinar com um e-CPF A1 real
   e validar no validar.iti.gov.br.
 - **Caminho até a v1.0.0 (decidido em 14/12, detalhe em docs/PLANO.md):**

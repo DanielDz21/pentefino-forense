@@ -44,7 +44,9 @@ A análise não depende do Windows nem de ferramentas externas: os artefatos bin
 | `History` e `places.sqlite` (perfil completo) | Visitas e downloads de Chrome, Edge, Brave e Firefox; o `-wal` é aplicado, como o SQLite faria | SQLite (módulo `sqlite3` do Python, nos testes) |
 | `wtmp`, `btmp`, `utmp` (Linux) | Logins, logouts, inicializações e falhas de login, com terminal e endereço de origem | `utmpdump` |
 | `audit.log` (Linux) | Eventos agrupados pelo serial; linha de comando do `EXECVE` (argumentos em hexadecimal e partidos), autenticações e mudanças de conta | `ausearch` (no laboratório) |
-| `docker inspect` (Linux) | Imagem, comando, estado, montagens e privilégios de cada contêiner | |
+| `docker inspect`, `podman inspect` e `crictl inspect` (Linux) | Imagem, comando, estado, montagens e privilégios de cada contêiner; no Kubernetes, também o pod e o espaço de nomes | saída do próprio runtime, no laboratório |
+| `conteineres/camadas.jsonl` e `processos/isolamento.csv` (Linux) | O que mudou em cada contêiner depois da imagem; grupo de controle e espaços de nomes de cada processo | `docker diff` e `/proc` da própria máquina, no laboratório |
+| Manifestos de pods estáticos, configuração do kubelet e log de auditoria do servidor da API (Linux) | Pods que o kubelet executa sem passar pela API; autenticação do kubelet; quem criou pod, executou comando em pod, concedeu papel ou leu segredos | cluster de laboratório (`kind`) |
 
 Hives lidos com o sistema ligado costumam estar "sujos" (com alterações ainda nos arquivos `.LOG1` e `.LOG2`). A ferramenta aplica esses logs antes de ler, como o Windows faria; sem isso, entradas recentes se perdem. As conferências com as ferramentas de Eric Zimmerman rodam a cada alteração no workflow [`conferencia.yml`](../.github/workflows/conferencia.yml), e o comando `pentefino interpretar <arquivo>` expõe esses leitores para uso avulso (saída em JSON, um objeto por linha).
 
@@ -73,13 +75,51 @@ Duas coisas que a análise do Windows deixa de fora de propósito, para a máqui
 
 Em pacote de Windows, a análise procura os arquivos sem distinguir maiúsculas de minúsculas: a pasta do sistema vem como `C:\Windows` numa máquina e `C:\WINDOWS` em outra (Windows 11).
 
-**Linux**: processos com executável apagado ou rodando da memória (memfd); processos em /tmp e /dev/shm; disfarce de thread do kernel; shell reverso; ld.so.preload; contas com UID 0; cron, systemd e arquivos de shell com comandos maliciosos; cron que executa arquivo de pasta temporária e **script chamado pelo cron com comando malicioso** (a linha do agendamento pode ser inocente: a análise lê o conteúdo do script, que a coleta guarda em `persistencia/cron_alvos.jsonl`); comandos suspeitos nos históricos; SUID fora do sistema; força bruta de SSH e **força bruta seguida de login bem-sucedido**; comandos suspeitos registrados pelo auditd; contêiner com a raiz da máquina montada, em modo privilegiado ou com o soquete do Docker.
+**Linux**: processos com executável apagado ou rodando da memória (memfd); processos em /tmp e /dev/shm; disfarce de thread do kernel; shell reverso; ld.so.preload; contas com UID 0; cron, systemd e arquivos de shell com comandos maliciosos; cron que executa arquivo de pasta temporária e **script chamado pelo cron com comando malicioso** (a linha do agendamento pode ser inocente: a análise lê o conteúdo do script, que a coleta guarda em `persistencia/cron_alvos.jsonl`); comandos suspeitos nos históricos; SUID fora do sistema; força bruta de SSH e **força bruta seguida de login bem-sucedido**; comandos suspeitos registrados pelo auditd; contêiner com a raiz da máquina montada, em modo privilegiado, com capacidade perigosa do kernel ou com o soquete do runtime; programa que não veio da imagem; processo de contêiner fora do isolamento; e, no nó de Kubernetes, pod estático estranho, kubelet aberto e o que o log de auditoria registra (seção "Contêineres e Kubernetes").
 
 **Navegadores** (os dois sistemas): programa, script ou imagem de disco baixado; download que o navegador marcou como perigoso; programa baixado e depois executado.
 
 **Servidor web** (os dois sistemas): scripts (PHP, ASP.NET, JSP e semelhantes) criados ou alterados na pasta do site nos 7 dias anteriores à coleta.
 
 **Comuns**: indicadores de comprometimento (hashes MD5, SHA-1 ou SHA-256, IPs e domínios) e regras YARA.
+
+## Contêineres e Kubernetes (Linux)
+
+A coleta feita no servidor de contêineres ou no nó do cluster traz quatro coisas que a análise cruza:
+
+- **Inventário do runtime:** `docker inspect`, `podman inspect` e `crictl inspect` (containerd ou CRI-O). O `crictl` é procurado por caminho fixo (`/usr/bin`, `/usr/local/bin`, pasta do rke2, `k3s crictl`), nunca pelo `PATH` da máquina.
+- **Camada gravável** (`conteineres/camadas.jsonl`): o coletor acha as montagens overlay em `/proc/self/mountinfo` e lista o que existe na camada de cima de cada uma, isto é, o que foi criado, alterado ou apagado depois da imagem. Vale para qualquer runtime e não depende de `docker diff`.
+- **Isolamento dos processos** (`processos/isolamento.csv`): grupo de controle e espaços de nomes de cada processo.
+- **Nó de Kubernetes:** manifestos de pods estáticos, configuração do kubelet e, quando está ligado e fica neste nó, o log de auditoria do servidor da API. Chaves, certificados e arquivos de credencial (`admin.conf`, `pki/`) nunca são copiados.
+
+| Regra | Gravidade | O que acusa |
+|---|---|---|
+| `lnx.conteiner.fuga` | crítica | Processo cujo grupo de controle é de um contêiner, mas que roda no espaço de montagem da máquina (o do PID 1): é o que sobra de um `nsenter` ou de uma fuga. Não dispara quando a coleta é feita de dentro de um contêiner |
+| `lnx.conteiner.raiz_montada` | alta | Contêiner com `/` da máquina montada |
+| `lnx.conteiner.binario_novo` | média; alta em pasta temporária ou oculta | Executável (ELF ou script com permissão de execução) que está na camada gravável, ou seja, não veio da imagem. O arquivo entra no pacote de amostras |
+| `lnx.conteiner.privilegiado` | média | Contêiner em modo privilegiado |
+| `lnx.conteiner.caminho_sensivel` | média | Pasta sensível da máquina montada (`/etc`, `/root`, `/var/lib/kubelet`, `/proc` e outras) |
+| `lnx.conteiner.capacidade_perigosa` | média | Capacidade do kernel que permite sair do isolamento (`SYS_ADMIN`, `SYS_MODULE`, `SYS_PTRACE` e outras) |
+| `lnx.conteiner.processos_da_maquina`, `lnx.conteiner.soquete` | baixa | Contêiner que enxerga os processos da máquina; contêiner com o soquete do runtime |
+| `lnx.k8s.pod_estatico` | média; alta se pede acesso à máquina | Manifesto na pasta de pods estáticos que não é componente do plano de controle |
+| `lnx.k8s.kubelet_aberto` | alta, média ou baixa | Kubelet com acesso anônimo e `AlwaysAllow` (alta), só um dos dois (média) ou só a porta de leitura ligada (baixa) |
+| `lnx.k8s.pod_perigoso_criado` | alta | Criação, registrada na auditoria, de pod privilegiado, com `hostPID`, capacidade perigosa ou pasta sensível da máquina |
+| `lnx.k8s.admin_concedido` | alta | Vínculo que dá `cluster-admin` a alguém, ou qualquer papel a usuário não autenticado |
+| `lnx.k8s.acesso_anonimo` | alta | Pedido de usuário anônimo aceito sobre um recurso do cluster |
+| `lnx.k8s.exec_em_pod` | média | `kubectl exec` ou `attach` em pod, com o comando, o usuário e o endereço de origem; também vai para a linha do tempo |
+| `lnx.k8s.segredos_lidos` | média | Segredos listados, ou dez ou mais lidos, por quem não é componente do cluster |
+| `lnx.k8s.negado_em_serie` | média | Vinte ou mais pedidos negados ao mesmo usuário |
+
+Cada contêiner recebe um achado de configuração só, o mais grave. Contêineres do espaço `kube-system` ficam em baixa nas regras de configuração: o `kube-proxy` é privilegiado e o `etcd` monta pasta da máquina em qualquer cluster. As regras da auditoria ignoram o que os componentes do próprio cluster fazem (contas `system:node:`, `system:kube-` e as contas de serviço do `kube-system`) e a instalação pelo `kubeadm`.
+
+Limites:
+
+- As regras `lnx.k8s.*` da auditoria só existem se o log de auditoria estiver ligado no servidor da API e ficar no nó coletado. Em cluster gerenciado (EKS, GKE, AKS) esse log fica no provedor, não no nó. Quando ele não vem, o relatório diz que essas perguntas ficaram sem exame.
+- O corpo do pedido (o manifesto do pod criado, o vínculo de papel) só está no log se a política de auditoria gravar no nível `Request` para esses recursos; em `Metadata`, as regras de pod perigoso e de papel concedido não têm o que ler. A política usada no laboratório está em `lab/conteineres/k8s/auditoria.yaml`.
+- A camada gravável só é lida de contêiner em execução, com armazenamento overlay. Arquivo maior que 64 MiB entra sem hash.
+- Coleta de dentro de um contêiner não vê os grupos de controle da máquina: a regra de fuga não se aplica.
+- O estado do cluster (objetos no etcd, papéis, pods de outros nós) não é consultado: a coleta não fala com o servidor da API.
+- Provado com Docker 29, containerd e Kubernetes 1.37 (`kind`). Podman, CRI-O, k3s e rke2 têm os caminhos previstos, mas não foram exercitados em laboratório.
 
 ## Linha de base
 

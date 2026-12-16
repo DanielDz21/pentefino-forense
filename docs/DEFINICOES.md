@@ -73,6 +73,8 @@ Campos desconhecidos são rejeitados, para que um erro de digitação não vire 
 | `conexoes_proc` | Conexões lidas de `/proc/net`, com o processo dono | |
 | `mft` | `$MFT` do volume do sistema, lida do disco em modo bruto | |
 | `varrer_pastas` | Lista arquivos com tamanho, data e SHA-256, sem copiá-los | `pastas: [...]`, `profundidade: N` |
+| `isolamento_proc` | Linux: para cada processo, o grupo de controle (cgroup) e os espaços de nomes (`mnt`, `pid`, `net`, `user`, `uts`, `ipc`, `cgroup`), em CSV. O cgroup diz a que contêiner o processo pertence; o espaço de montagem diz se ele continua isolado | |
+| `camadas_gravaveis` | Linux: acha em `/proc/self/mountinfo` as montagens overlay (qualquer runtime) e lista a camada gravável de cada uma, uma linha JSON por arquivo: caminho, tipo (arquivo, link, apagado), modo, tamanho, data, se é executável, ELF ou script e o SHA-256 (até 64 MiB). Nunca segue link; para em 20 mil entradas por camada e 200 mil no total, e diz quando cortou | |
 | `alvos_cron` | Linux: lê as tabelas de agendamento do cron e registra cada arquivo que elas executam, uma linha JSON por arquivo: caminho, onde é citado, modo, tamanho, data, SHA-256 e, se for um script de texto de até 256 KiB, o conteúdo. Não segue os scripts de `/etc/cron.daily` e semelhantes, que já são copiados inteiros | `pastas: [...]` (os arquivos de agendamento a ler) |
 | `bodyfile` | Linux: grava inode, modo, dono, tamanho e as quatro datas (acesso, modificação, mudança e criação) de cada arquivo no formato body 3.x do Sleuth Kit, para o `mactime`. Não lê o conteúdo nem desce em outros sistemas de arquivos montados | `pastas: [...]`, `profundidade: N` |
 

@@ -86,6 +86,7 @@ Gerado por `pentefino listar -markdown`. A coluna Fase segue a ordem de volatili
 |---|---|---|---|---|
 | 1. Memória e processos | `sistema.host` | Identificação do host, relógio e interfaces | rapido |  |
 | 1. Memória e processos | `processos.proc` | Processos lidos de /proc, com hash do executável | rapido |  |
+| 1. Memória e processos | `processos.isolamento` | Grupo de controle (cgroup) e espaços de nomes de cada processo: diz a que contêiner o processo pertence e se continua isolado | rapido |  |
 | 1. Memória e processos | `processos.ps` | Árvore de processos (ps) | rapido |  |
 | 1. Memória e processos | `rede.conexoes_proc` | Conexões lidas de /proc/net, com processo dono | rapido |  |
 | 1. Memória e processos | `rede.conexoes` | Conexões e sockets em escuta, com processo (ss) | rapido |  |
@@ -115,6 +116,18 @@ Gerado por `pentefino listar -markdown`. A coluna Fase segue a ordem de volatili
 | 3. Sistema e contas | `docker.imagens` | Imagens do Docker, com identificador completo | rapido | sim |
 | 3. Sistema e contas | `docker.redes` | Redes do Docker | rapido | sim |
 | 3. Sistema e contas | `docker.volumes` | Volumes do Docker | rapido | sim |
+| 3. Sistema e contas | `docker.alteracoes` | O que mudou na camada gravável de cada contêiner em relação à imagem (docker diff): arquivo novo, alterado ou apagado | rapido | sim |
+| 3. Sistema e contas | `conteineres.camadas` | Camada gravável de cada contêiner em execução, de qualquer runtime: o que foi criado, alterado ou apagado depois da imagem, com modo, data e SHA-256 do que pode ser executado | rapido | sim |
+| 3. Sistema e contas | `docker.processos` | Processos de cada contêiner em execução, com o PID na máquina (docker top) | rapido | sim |
+| 3. Sistema e contas | `docker.eventos` | Eventos do Docker que o serviço ainda guarda (criação, início, exec, parada), em JSON | rapido | sim |
+| 3. Sistema e contas | `podman.inspecao` | Configuração completa de cada contêiner do Podman (podman inspect) | rapido | sim |
+| 3. Sistema e contas | `cri.pods` | Pods do nó vistos pelo runtime (containerd ou CRI-O), em JSON (crictl pods) | rapido | sim |
+| 3. Sistema e contas | `cri.conteineres` | Contêineres do nó vistos pelo runtime, inclusive os parados, em JSON (crictl ps) | rapido | sim |
+| 3. Sistema e contas | `cri.inspecao` | Configuração completa de cada contêiner do runtime (crictl inspect): imagem, comando, montagens, privilégios | rapido | sim |
+| 3. Sistema e contas | `cri.inspecao_pods` | Configuração de cada pod no runtime (crictl inspectp): espaços de nomes da máquina, rótulos e anotações | rapido | sim |
+| 3. Sistema e contas | `cri.imagens` | Imagens guardadas no runtime do nó (crictl images) | rapido | sim |
+| 3. Sistema e contas | `k8s.manifestos_estaticos` | Manifestos de pods estáticos do nó: o kubelet executa o que estiver nesta pasta, sem passar pelo servidor da API | rapido |  |
+| 3. Sistema e contas | `k8s.kubelet` | Configuração do kubelet (autenticação anônima, porta de leitura, pasta de pods estáticos). Não copia chaves nem credenciais | rapido |  |
 | 4. Persistência | `persistencia.cron` | Crontabs do sistema e de usuários | rapido |  |
 | 4. Persistência | `persistencia.cron_alvos` | Arquivos executados pelos agendamentos do cron: data, hash e, nos scripts, o conteúdo | rapido |  |
 | 4. Persistência | `persistencia.systemd_units` | Unidades systemd ativas | rapido |  |
@@ -130,6 +143,8 @@ Gerado por `pentefino listar -markdown`. A coluna Fase segue a ordem de volatili
 | 5. Logs e execução | `logs.web` | Logs de servidores web | completo |  |
 | 5. Logs e execução | `logs.journal_recente` | Journal dos últimos 7 dias | rapido |  |
 | 5. Logs e execução | `logs.dmesg` | Mensagens do kernel | rapido |  |
+| 5. Logs e execução | `logs.k8s_auditoria` | Log de auditoria do servidor da API do Kubernetes, quando o nó é do plano de controle e a auditoria está ligada | rapido | sim |
+| 5. Logs e execução | `logs.kubelet` | Registro do kubelet e do runtime de contêineres nos últimos 7 dias (journal) | rapido | sim |
 | 6. Arquivos e registro | `arquivos.temporarios` | Arquivos em /tmp, /var/tmp e /dev/shm, com hash | rapido |  |
 | 6. Arquivos e registro | `arquivos.web` | Arquivos das pastas de sites (Apache, Nginx), com data e hash, para achar webshell e página alterada | completo |  |
 | 6. Arquivos e registro | `arquivos.suid` | Binários SUID/SGID | completo |  |

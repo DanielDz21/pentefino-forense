@@ -158,6 +158,7 @@ O perfil define o que é coletado. Há dois gerais e cinco por tipo de incidente
 | `vazamento` | Suspeita de cópia ou envio de dados |
 | `conta-comprometida` | Login estranho ou conta criada sem autorização |
 | `servidor-web` | Site invadido |
+| `conteineres` | Servidor de contêineres ou nó de Kubernetes |
 
 Cada perfil por cenário registra no relatório as perguntas que a investigação
 precisa responder:
@@ -374,7 +375,9 @@ coleta da máquina saudável. A mesma tabela sai em
 ![Sessões, contêineres e downloads](img/manual/relatorio-5-navegadores.png)
 
 No Linux, a seção de sessões mostra logins, falhas de login, execuções
-registradas pelo auditd e contêineres do Docker, quando existem na coleta. No
+registradas pelo auditd e os contêineres (Docker, Podman e runtime do
+Kubernetes), quando existem na coleta; num nó de Kubernetes, diz também
+quantos eventos do log de auditoria do servidor da API foram examinados. No
 perfil completo, o relatório lista os downloads e as visitas dos navegadores,
 com URL, arquivo gravado e horário. No Windows, as seções equivalentes mostram
 programas executados (Prefetch, BAM, UserAssist, Amcache), arquivos abertos

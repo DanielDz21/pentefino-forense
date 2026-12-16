@@ -83,3 +83,21 @@ perfis:
     cenarios:
       windows: [W1, W4, W7, W15]
       linux: [L1, L4, L5, L7, L8, L13, L14]
+
+  - id: conteineres
+    descricao: 'Servidor de contêineres ou nó de Kubernetes: contêiner com acesso à máquina, programa que não veio da imagem, processo que saiu do isolamento e o que foi feito pelo servidor da API'
+    perguntas:
+      - 'Algum contêiner tem acesso à máquina hospedeira (privilegiado, raiz ou soquete do runtime montados, capacidades do kernel)?'
+      - 'O que foi criado ou alterado dentro dos contêineres depois da imagem, e há programa novo em pasta temporária ou oculta?'
+      - 'Algum processo de contêiner está rodando fora do isolamento, no espaço da máquina?'
+      - 'No Kubernetes: quem criou pod com acesso ao nó, executou comando em pod, concedeu papel de administrador ou leu segredos?'
+      - 'Há manifesto de pod estático plantado no nó, ou o kubelet aceita pedido sem autenticação?'
+    categorias: [sistema, processos, rede, sessoes, contas, persistencia, logs, conteineres]
+    incluir: ['arquivos.temporarios', 'arquivos.bodyfile']
+    excluir: ['rede.firewall_regras', 'logs.web', 'logs.iis']
+    # Os cenários próprios deste perfil (D1 a D5 e K1 a K8) rodam em
+    # lab/conteineres, com conferidor próprio; aqui ficam os do roteiro geral
+    # que o perfil também revela.
+    cenarios:
+      windows: [W7, W10]
+      linux: [L4, L5, L11]
