@@ -161,7 +161,17 @@ func (r *Resultado) PDF(w io.Writer, pacote string) error {
 			d.Item(fmt.Sprintf("Log de auditoria do kernel (auditd): %d evento(s), %d execução(ões) de programa.", x.EventosAudit, len(x.Execucoes)))
 		}
 		if len(x.Conteineres) > 0 {
-			d.Item(fmt.Sprintf("Contêineres Docker inventariados: %d.", len(x.Conteineres)))
+			d.Item(fmt.Sprintf("Contêineres inventariados (Docker, Podman e runtime do Kubernetes): %d.", len(x.Conteineres)))
+		}
+		if x.CamadasGravaveis > 0 {
+			d.Item(fmt.Sprintf("Camada gravável de %d contêiner(es): %d arquivo(s) criados ou alterados depois da imagem.", x.CamadasGravaveis, x.ArquivosNasCamadas))
+		}
+		if k := x.K8s; k != nil {
+			if k.AuditoriaPresente {
+				d.Item(fmt.Sprintf("Nó de Kubernetes: %d manifesto(s) de pod estático; log de auditoria do servidor da API com %d evento(s) e %d execução(ões) de comando em pod.", k.PodsEstaticos, k.EventosAuditoria, k.ExecucoesEmPod))
+			} else {
+				d.Item(fmt.Sprintf("Nó de Kubernetes: %d manifesto(s) de pod estático; o log de auditoria do servidor da API não veio na coleta.", k.PodsEstaticos))
+			}
 		}
 	}
 	if n := r.Navegadores; n != nil {

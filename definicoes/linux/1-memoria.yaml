@@ -17,6 +17,13 @@ artefatos:
     nativo: processos_proc
     saida: processos/processos_proc.csv
 
+  - id: processos.isolamento
+    descricao: 'Grupo de controle (cgroup) e espaços de nomes de cada processo: diz a que contêiner o processo pertence e se continua isolado'
+    categoria: processos
+    fase: memoria
+    nativo: isolamento_proc
+    saida: processos/isolamento.csv
+
   - id: processos.ps
     descricao: 'Árvore de processos (ps)'
     categoria: processos

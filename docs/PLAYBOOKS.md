@@ -17,6 +17,7 @@ ou pasta de rede (`-saida`).
 | Suspeita de cópia ou envio de dados | `vazamento` | [Vazamento de dados](#vazamento-de-dados) |
 | Login estranho, conta criada sem autorização | `conta-comprometida` | [Conta comprometida](#conta-comprometida) |
 | Site invadido ou desfigurado | `servidor-web` | [Servidor web invadido](#servidor-web-invadido) |
+| Contêiner ou cluster Kubernetes comprometido | `conteineres` | Sem playbook próprio ainda: colete em cada nó suspeito e veja a seção "Contêineres e Kubernetes" de [ANALISE.md](ANALISE.md) |
 | O mesmo alerta em várias máquinas | qualquer um, com `remoto` | [Várias máquinas](#várias-máquinas) |
 
 ## Primeira resposta

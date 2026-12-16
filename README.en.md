@@ -89,6 +89,17 @@ act on.
   an incident map: which machine logged on to which, with which account and in
   what order, a single timeline for all machines, and the internal machines
   that still need to be collected).
+- **Containers and Kubernetes (Linux).** Inventory from Docker, Podman and the
+  node runtime (`crictl`, containerd or CRI-O), the writable layer of every
+  running container (what was created or changed after the image, with
+  SHA-256), the cgroup and namespaces of every process, static pod manifests,
+  the kubelet configuration and the API server audit log. Findings: program
+  that did not come from the image, container process running outside the
+  isolation, privileged pod or pod with the host root mounted, command run
+  inside a pod, cluster-admin granted, secrets listed, static pod planted on
+  the node, kubelet open to unauthenticated requests. Proven in an isolated
+  Docker and in a one-node `kind` cluster (13 scenarios, clean node with no
+  high alert).
 - **Interoperability.** Exports to Timesketch, Elastic Common Schema
   (Elasticsearch, OpenSearch, Wazuh), log2timeline CSV and Sleuth Kit bodyfile.
 
@@ -179,6 +190,7 @@ Every command accepts `-h`.
 | `vazamento` | Data leak: opened files, removable media, browser, connections |
 | `conta-comprometida` | Compromised account: logins, brute force, access left behind |
 | `servidor-web` | Compromised web server: webshells, commands spawned by the web server |
+| `conteineres` | Container host or Kubernetes node: containers with access to the host, programs that did not come from the image, processes outside the isolation, and what was done through the API server |
 
 Artifacts are declared in YAML files embedded in the binary; a team can add its
 own with `-definicoes` without recompiling.

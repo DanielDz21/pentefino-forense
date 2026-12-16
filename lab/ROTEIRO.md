@@ -341,3 +341,45 @@ Critério: `windows.pslist` igual à nossa lista em PID, pai, nome, hora de cria
 Nas varreduras, que não precisam bater: o `psscan` não achou nenhum processo que a nossa varredura não tenha; a nossa achou a mais quatro processos já terminados no Windows 10, um no 11, e o System no 11. O `modscan` trouxe de um a oito registros sem nome e com endereço impossível (lixo) e não achou o registro de módulo descarregado que a nossa acha (`WdBoot.sys` ou `EhStorClass.sys`, sempre "carregado: não"). O `vadyarascan` achou a regra no processo injetado, dentro da região extraída, e no PowerShell da tarefa, que guarda o texto para injetar.
 
 O driver tirado da lista também não tem cenário na máquina (pediria carregar driver sem assinatura): é provado trocando na imagem os dois ponteiros (`TestModuloTiradoDaLista`, `TestMemoriaWindowsModuloEscondido`).
+
+## 11. Contêineres e Kubernetes
+
+Os cenários de contêiner ficam em `lab/conteineres`, fora do `simular.sh`, porque pedem um Docker e um cluster descartáveis. Nada é exposto para fora da máquina: o Docker isolado roda sem rede e o servidor da API do cluster escuta só em `127.0.0.1`. As imagens (`docker:29-dind`, `kindest/node:v1.37.0`, `nginx:1.29-alpine`, `alpine:3.22`) têm de estar no Docker local, e o `kind` (v0.33.0) é um binário à parte.
+
+```sh
+CGO_ENABLED=0 go build -o /tmp/pentefino ./cmd/pentefino
+
+# Docker isolado: coleta limpa, cenários D1 a D5, coleta de novo
+lab/conteineres/docker.sh /tmp/pentefino /tmp/dk
+python3 lab/conteineres/conferir.py /tmp/dk/limpo /tmp/dk/ataque docker
+
+# Cluster de um nó, com o log de auditoria ligado
+lab/conteineres/k8s/criar.sh ~/kind
+lab/conteineres/k8s/coletar.sh /tmp/pentefino LAB-K8S-LIMPO /tmp/k8s/limpo
+lab/conteineres/k8s/simular.sh
+lab/conteineres/k8s/coletar.sh /tmp/pentefino LAB-K8S-ATAQUE /tmp/k8s/ataque
+python3 lab/conteineres/conferir.py /tmp/k8s/limpo /tmp/k8s/ataque k8s
+lab/conteineres/k8s/apagar.sh ~/kind
+```
+
+A coleta roda de verdade, como root, dentro do Docker isolado e dentro do nó. `PERFIL=conteineres` na frente do `docker.sh` ou do `coletar.sh` troca o perfil `completo` pelo `conteineres`. O conferidor reprova se a máquina limpa tiver achado alto ou crítico, ou se um cenário não virar o achado esperado com a gravidade esperada.
+
+| Cenário | Técnica | O que faz | Achado |
+|---|---|---|---|
+| D1 | T1611 | Contêiner privilegiado, com `--pid host` e `/` montada | `lnx.conteiner.raiz_montada` (alta) |
+| D2 | T1611 | De dentro do D1, `nsenter -t 1 -m` deixa um processo no espaço de montagem da máquina | `lnx.conteiner.fuga` (crítica) |
+| D3 | T1105 | Cópia do busybox em `/tmp/.cache/kworker` num contêiner nginx comum | `lnx.conteiner.binario_novo` (alta) |
+| D4 | T1610 | Contêiner com o soquete do Docker montado | `lnx.conteiner.soquete` (baixa) |
+| D5 | T1611 | Contêiner com a capacidade `SYS_ADMIN` | `lnx.conteiner.capacidade_perigosa` (média) |
+| K1 | T1610 | Pod privilegiado, com `hostPID` e a raiz do nó em `hostPath` | `lnx.conteiner.raiz_montada` e `lnx.k8s.pod_perigoso_criado` (altas) |
+| K2 | T1611 | De dentro do K1, `nsenter -t 1 -m` | `lnx.conteiner.fuga` (crítica) |
+| K3 | T1105 | Programa novo em pasta oculta do pod `loja/site` | `lnx.conteiner.binario_novo` (alta) |
+| K4 | T1543 | Manifesto plantado em `/etc/kubernetes/manifests` | `lnx.k8s.pod_estatico` (alta) |
+| K5 | T1609 | `kubectl exec` num pod | `lnx.k8s.exec_em_pod` (média) |
+| K6 | T1098 | Vínculo de `cluster-admin` para uma conta de serviço | `lnx.k8s.admin_concedido` (alta) |
+| K7 | T1552.007 | Segredos de todos os espaços listados com o token dessa conta | `lnx.k8s.segredos_lidos` (média) |
+| K8 | T1609 | Configuração do kubelet com acesso anônimo e `AlwaysAllow` (só o arquivo; o kubelet não é reiniciado) | `lnx.k8s.kubelet_aberto` (alta) |
+
+Em 16/12/2026, com o perfil `completo` e com o perfil `conteineres`: no Docker isolado, máquina limpa sem achado e os cinco cenários aprovados; no cluster, máquina limpa com dois achados baixos (o `kube-proxy` privilegiado e o `etcd` com pasta da máquina, que existem em todo cluster) e os oito cenários aprovados, com o cluster criado do zero pelos roteiros.
+
+O que esta prova não cobre: Podman, CRI-O, k3s, rke2 e cgroup v1 (os caminhos estão previstos, sem laboratório); cluster de vários nós e cluster gerenciado, onde o log de auditoria não fica no nó; acesso anônimo aceito pelo servidor da API e pedidos negados em série, que só têm teste de unidade. Na imagem `docker:dind` o cliente `docker` fica em `/usr/local/bin`, fora das pastas de onde o coletor aceita chamar programas, e o roteiro cria um atalho em `/usr/bin`; numa instalação comum ele já está lá. Os dados de teste de `internal/analysis/testdata/k8s` saíram da coleta do cenário no cluster.

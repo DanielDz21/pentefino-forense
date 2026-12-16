@@ -59,3 +59,25 @@ artefatos:
     fase: logs
     comando: ['dmesg', '-T']
     saida: logs/dmesg.txt
+
+  - id: logs.k8s_auditoria
+    descricao: 'Log de auditoria do servidor da API do Kubernetes, quando o nó é do plano de controle e a auditoria está ligada'
+    categoria: conteineres
+    fase: logs
+    admin: true
+    max_arquivo_mb: 512
+    arquivos:
+      - '/var/log/kubernetes/audit/*.log*'
+      - '/var/log/kubernetes/audit.log*'
+      - '/var/log/kube-apiserver/audit*.log*'
+      - '/var/lib/rancher/k3s/server/logs/audit*.log*'
+      - '/var/lib/rancher/rke2/server/logs/audit*.log*'
+
+  - id: logs.kubelet
+    descricao: 'Registro do kubelet e do runtime de contêineres nos últimos 7 dias (journal)'
+    categoria: conteineres
+    fase: logs
+    admin: true
+    tempo_limite: 5m
+    shell: 'command -v journalctl >/dev/null 2>&1 || exit 0; journalctl --no-pager -o short-iso-precise --since -7d -u kubelet -u containerd -u crio -u docker -u k3s -u rke2-server -u rke2-agent 2>/dev/null | tail -n 200000'
+    saida: logs/kubelet_e_runtime.txt

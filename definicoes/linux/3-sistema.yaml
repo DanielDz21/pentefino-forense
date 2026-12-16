@@ -131,3 +131,109 @@ artefatos:
     admin: true
     comando: ['docker', 'volume', 'ls']
     saida: docker/volumes.txt
+
+  - id: docker.alteracoes
+    descricao: 'O que mudou na camada gravável de cada contêiner em relação à imagem (docker diff): arquivo novo, alterado ou apagado'
+    categoria: conteineres
+    fase: sistema
+    admin: true
+    tempo_limite: 5m
+    shell: 'command -v docker >/dev/null 2>&1 || exit 0; for id in $(docker ps --all --quiet --no-trunc 2>/dev/null); do echo "== $id"; docker diff "$id" 2>&1 | head -n 20000; done'
+    saida: docker/alteracoes.txt
+
+  - id: conteineres.camadas
+    descricao: 'Camada gravável de cada contêiner em execução, de qualquer runtime: o que foi criado, alterado ou apagado depois da imagem, com modo, data e SHA-256 do que pode ser executado'
+    categoria: conteineres
+    fase: sistema
+    admin: true
+    tempo_limite: 10m
+    nativo: camadas_gravaveis
+    saida: conteineres/camadas.jsonl
+
+  - id: docker.processos
+    descricao: 'Processos de cada contêiner em execução, com o PID na máquina (docker top)'
+    categoria: conteineres
+    fase: sistema
+    admin: true
+    shell: 'command -v docker >/dev/null 2>&1 || exit 0; for id in $(docker ps --quiet --no-trunc 2>/dev/null); do echo "== $id"; docker top "$id" -eo pid,ppid,user,lstart,args 2>&1; done'
+    saida: docker/processos.txt
+
+  - id: docker.eventos
+    descricao: 'Eventos do Docker que o serviço ainda guarda (criação, início, exec, parada), em JSON'
+    categoria: conteineres
+    fase: sistema
+    admin: true
+    shell: 'command -v docker >/dev/null 2>&1 || exit 0; docker events --since 720h --until "$(date +%s)" --format ''{{json .}}'' 2>/dev/null | tail -n 50000'
+    saida: docker/eventos.jsonl
+
+  - id: podman.inspecao
+    descricao: 'Configuração completa de cada contêiner do Podman (podman inspect)'
+    categoria: conteineres
+    fase: sistema
+    admin: true
+    shell: 'command -v podman >/dev/null 2>&1 || exit 0; ids=$(podman ps --all --quiet 2>/dev/null); [ -z "$ids" ] || podman inspect $ids'
+    saida: podman/inspecao.json
+
+  # O crictl costuma ficar fora das pastas do sistema (/usr/local/bin no kubeadm,
+  # no kind e no k3s; pasta própria no rke2): por isso é procurado por caminho
+  # fixo, nunca pelo PATH da máquina.
+  - id: cri.pods
+    descricao: 'Pods do nó vistos pelo runtime (containerd ou CRI-O), em JSON (crictl pods)'
+    categoria: conteineres
+    fase: sistema
+    admin: true
+    shell: 'c=; for p in /usr/bin/crictl /usr/local/bin/crictl /var/lib/rancher/rke2/bin/crictl /usr/local/bin/k3s; do [ -x "$p" ] && c=$p && break; done; [ -n "$c" ] || exit 0; [ "${c##*/}" = k3s ] && c="$c crictl"; $c pods -o json 2>/dev/null'
+    saida: cri/pods.json
+
+  - id: cri.conteineres
+    descricao: 'Contêineres do nó vistos pelo runtime, inclusive os parados, em JSON (crictl ps)'
+    categoria: conteineres
+    fase: sistema
+    admin: true
+    shell: 'c=; for p in /usr/bin/crictl /usr/local/bin/crictl /var/lib/rancher/rke2/bin/crictl /usr/local/bin/k3s; do [ -x "$p" ] && c=$p && break; done; [ -n "$c" ] || exit 0; [ "${c##*/}" = k3s ] && c="$c crictl"; $c ps --all -o json 2>/dev/null'
+    saida: cri/conteineres.json
+
+  - id: cri.inspecao
+    descricao: 'Configuração completa de cada contêiner do runtime (crictl inspect): imagem, comando, montagens, privilégios'
+    categoria: conteineres
+    fase: sistema
+    admin: true
+    tempo_limite: 5m
+    shell: 'c=; for p in /usr/bin/crictl /usr/local/bin/crictl /var/lib/rancher/rke2/bin/crictl /usr/local/bin/k3s; do [ -x "$p" ] && c=$p && break; done; [ -n "$c" ] || exit 0; [ "${c##*/}" = k3s ] && c="$c crictl"; for id in $($c ps --all --quiet 2>/dev/null); do $c inspect "$id" 2>/dev/null; done'
+    saida: cri/inspecao.json
+
+  - id: cri.inspecao_pods
+    descricao: 'Configuração de cada pod no runtime (crictl inspectp): espaços de nomes da máquina, rótulos e anotações'
+    categoria: conteineres
+    fase: sistema
+    admin: true
+    tempo_limite: 5m
+    shell: 'c=; for p in /usr/bin/crictl /usr/local/bin/crictl /var/lib/rancher/rke2/bin/crictl /usr/local/bin/k3s; do [ -x "$p" ] && c=$p && break; done; [ -n "$c" ] || exit 0; [ "${c##*/}" = k3s ] && c="$c crictl"; for id in $($c pods --quiet 2>/dev/null); do $c inspectp "$id" 2>/dev/null; done'
+    saida: cri/inspecao_pods.json
+
+  - id: cri.imagens
+    descricao: 'Imagens guardadas no runtime do nó (crictl images)'
+    categoria: conteineres
+    fase: sistema
+    admin: true
+    shell: 'c=; for p in /usr/bin/crictl /usr/local/bin/crictl /var/lib/rancher/rke2/bin/crictl /usr/local/bin/k3s; do [ -x "$p" ] && c=$p && break; done; [ -n "$c" ] || exit 0; [ "${c##*/}" = k3s ] && c="$c crictl"; $c images --digests --no-trunc 2>/dev/null'
+    saida: cri/imagens.txt
+
+  - id: k8s.manifestos_estaticos
+    descricao: 'Manifestos de pods estáticos do nó: o kubelet executa o que estiver nesta pasta, sem passar pelo servidor da API'
+    categoria: conteineres
+    fase: sistema
+    arquivos:
+      - '/etc/kubernetes/manifests/*'
+      - '/var/lib/rancher/k3s/agent/pod-manifests/*'
+      - '/var/lib/rancher/rke2/agent/pod-manifests/*'
+
+  - id: k8s.kubelet
+    descricao: 'Configuração do kubelet (autenticação anônima, porta de leitura, pasta de pods estáticos). Não copia chaves nem credenciais'
+    categoria: conteineres
+    fase: sistema
+    arquivos:
+      - '/var/lib/kubelet/config.yaml'
+      - '/var/lib/kubelet/kubeadm-flags.env'
+      - '/etc/default/kubelet'
+      - '/etc/sysconfig/kubelet'

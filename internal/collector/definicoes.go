@@ -69,6 +69,12 @@ var nativos = map[string]func(d definicao) (FuncCollector, error){
 	"host":           func(definicao) (FuncCollector, error) { return hostInfo, nil },
 	"processos_proc": func(definicao) (FuncCollector, error) { return linuxProcesses, nil },
 	"conexoes_proc":  func(definicao) (FuncCollector, error) { return linuxConnections, nil },
+	"camadas_gravaveis": func(definicao) (FuncCollector, error) {
+		return camadasGravaveis, nil
+	},
+	"isolamento_proc": func(definicao) (FuncCollector, error) {
+		return isolamentoDosProcessos, nil
+	},
 	"mft":            func(definicao) (FuncCollector, error) { return copiarMFT, nil },
 	"modulos_kernel": func(definicao) (FuncCollector, error) { return modulosDoKernel, nil },
 	"varrer_pastas": func(d definicao) (FuncCollector, error) {

@@ -24,6 +24,17 @@
   {
     "admin": false,
     "categoria": "processos",
+    "descricao": "Grupo de controle (cgroup) e espaços de nomes de cada processo: diz a que contêiner o processo pertence e se continua isolado",
+    "id": "processos.isolamento",
+    "nativo": "isolamento_proc",
+    "ordem": 10,
+    "perfil": "rapido",
+    "saida": "processos/isolamento.csv",
+    "tempo_limite": "0s"
+  },
+  {
+    "admin": false,
+    "categoria": "processos",
     "comando": "ps -eo pid,ppid,user,lstart,etime,stat,cmd --forest",
     "descricao": "Árvore de processos (ps)",
     "id": "processos.ps",
@@ -357,6 +368,147 @@
     "tempo_limite": "0s"
   },
   {
+    "admin": true,
+    "categoria": "conteineres",
+    "comando": "sh -c command -v docker \u003e/dev/null 2\u003e\u00261 || exit 0; for id in $(docker ps --all --quiet --no-trunc 2\u003e/dev/null); do echo \"== $id\"; docker diff \"$id\" 2\u003e\u00261 | head -n 20000; done",
+    "descricao": "O que mudou na camada gravável de cada contêiner em relação à imagem (docker diff): arquivo novo, alterado ou apagado",
+    "id": "docker.alteracoes",
+    "ordem": 30,
+    "perfil": "rapido",
+    "saida": "docker/alteracoes.txt",
+    "tempo_limite": "5m0s"
+  },
+  {
+    "admin": true,
+    "categoria": "conteineres",
+    "descricao": "Camada gravável de cada contêiner em execução, de qualquer runtime: o que foi criado, alterado ou apagado depois da imagem, com modo, data e SHA-256 do que pode ser executado",
+    "id": "conteineres.camadas",
+    "nativo": "camadas_gravaveis",
+    "ordem": 30,
+    "perfil": "rapido",
+    "saida": "conteineres/camadas.jsonl",
+    "tempo_limite": "10m0s"
+  },
+  {
+    "admin": true,
+    "categoria": "conteineres",
+    "comando": "sh -c command -v docker \u003e/dev/null 2\u003e\u00261 || exit 0; for id in $(docker ps --quiet --no-trunc 2\u003e/dev/null); do echo \"== $id\"; docker top \"$id\" -eo pid,ppid,user,lstart,args 2\u003e\u00261; done",
+    "descricao": "Processos de cada contêiner em execução, com o PID na máquina (docker top)",
+    "id": "docker.processos",
+    "ordem": 30,
+    "perfil": "rapido",
+    "saida": "docker/processos.txt",
+    "tempo_limite": "0s"
+  },
+  {
+    "admin": true,
+    "categoria": "conteineres",
+    "comando": "sh -c command -v docker \u003e/dev/null 2\u003e\u00261 || exit 0; docker events --since 720h --until \"$(date +%s)\" --format '{{json .}}' 2\u003e/dev/null | tail -n 50000",
+    "descricao": "Eventos do Docker que o serviço ainda guarda (criação, início, exec, parada), em JSON",
+    "id": "docker.eventos",
+    "ordem": 30,
+    "perfil": "rapido",
+    "saida": "docker/eventos.jsonl",
+    "tempo_limite": "0s"
+  },
+  {
+    "admin": true,
+    "categoria": "conteineres",
+    "comando": "sh -c command -v podman \u003e/dev/null 2\u003e\u00261 || exit 0; ids=$(podman ps --all --quiet 2\u003e/dev/null); [ -z \"$ids\" ] || podman inspect $ids",
+    "descricao": "Configuração completa de cada contêiner do Podman (podman inspect)",
+    "id": "podman.inspecao",
+    "ordem": 30,
+    "perfil": "rapido",
+    "saida": "podman/inspecao.json",
+    "tempo_limite": "0s"
+  },
+  {
+    "admin": true,
+    "categoria": "conteineres",
+    "comando": "sh -c c=; for p in /usr/bin/crictl /usr/local/bin/crictl /var/lib/rancher/rke2/bin/crictl /usr/local/bin/k3s; do [ -x \"$p\" ] \u0026\u0026 c=$p \u0026\u0026 break; done; [ -n \"$c\" ] || exit 0; [ \"${c##*/}\" = k3s ] \u0026\u0026 c=\"$c crictl\"; $c pods -o json 2\u003e/dev/null",
+    "descricao": "Pods do nó vistos pelo runtime (containerd ou CRI-O), em JSON (crictl pods)",
+    "id": "cri.pods",
+    "ordem": 30,
+    "perfil": "rapido",
+    "saida": "cri/pods.json",
+    "tempo_limite": "0s"
+  },
+  {
+    "admin": true,
+    "categoria": "conteineres",
+    "comando": "sh -c c=; for p in /usr/bin/crictl /usr/local/bin/crictl /var/lib/rancher/rke2/bin/crictl /usr/local/bin/k3s; do [ -x \"$p\" ] \u0026\u0026 c=$p \u0026\u0026 break; done; [ -n \"$c\" ] || exit 0; [ \"${c##*/}\" = k3s ] \u0026\u0026 c=\"$c crictl\"; $c ps --all -o json 2\u003e/dev/null",
+    "descricao": "Contêineres do nó vistos pelo runtime, inclusive os parados, em JSON (crictl ps)",
+    "id": "cri.conteineres",
+    "ordem": 30,
+    "perfil": "rapido",
+    "saida": "cri/conteineres.json",
+    "tempo_limite": "0s"
+  },
+  {
+    "admin": true,
+    "categoria": "conteineres",
+    "comando": "sh -c c=; for p in /usr/bin/crictl /usr/local/bin/crictl /var/lib/rancher/rke2/bin/crictl /usr/local/bin/k3s; do [ -x \"$p\" ] \u0026\u0026 c=$p \u0026\u0026 break; done; [ -n \"$c\" ] || exit 0; [ \"${c##*/}\" = k3s ] \u0026\u0026 c=\"$c crictl\"; for id in $($c ps --all --quiet 2\u003e/dev/null); do $c inspect \"$id\" 2\u003e/dev/null; done",
+    "descricao": "Configuração completa de cada contêiner do runtime (crictl inspect): imagem, comando, montagens, privilégios",
+    "id": "cri.inspecao",
+    "ordem": 30,
+    "perfil": "rapido",
+    "saida": "cri/inspecao.json",
+    "tempo_limite": "5m0s"
+  },
+  {
+    "admin": true,
+    "categoria": "conteineres",
+    "comando": "sh -c c=; for p in /usr/bin/crictl /usr/local/bin/crictl /var/lib/rancher/rke2/bin/crictl /usr/local/bin/k3s; do [ -x \"$p\" ] \u0026\u0026 c=$p \u0026\u0026 break; done; [ -n \"$c\" ] || exit 0; [ \"${c##*/}\" = k3s ] \u0026\u0026 c=\"$c crictl\"; for id in $($c pods --quiet 2\u003e/dev/null); do $c inspectp \"$id\" 2\u003e/dev/null; done",
+    "descricao": "Configuração de cada pod no runtime (crictl inspectp): espaços de nomes da máquina, rótulos e anotações",
+    "id": "cri.inspecao_pods",
+    "ordem": 30,
+    "perfil": "rapido",
+    "saida": "cri/inspecao_pods.json",
+    "tempo_limite": "5m0s"
+  },
+  {
+    "admin": true,
+    "categoria": "conteineres",
+    "comando": "sh -c c=; for p in /usr/bin/crictl /usr/local/bin/crictl /var/lib/rancher/rke2/bin/crictl /usr/local/bin/k3s; do [ -x \"$p\" ] \u0026\u0026 c=$p \u0026\u0026 break; done; [ -n \"$c\" ] || exit 0; [ \"${c##*/}\" = k3s ] \u0026\u0026 c=\"$c crictl\"; $c images --digests --no-trunc 2\u003e/dev/null",
+    "descricao": "Imagens guardadas no runtime do nó (crictl images)",
+    "id": "cri.imagens",
+    "ordem": 30,
+    "perfil": "rapido",
+    "saida": "cri/imagens.txt",
+    "tempo_limite": "0s"
+  },
+  {
+    "admin": false,
+    "arquivos": [
+      "/etc/kubernetes/manifests/*",
+      "/var/lib/rancher/k3s/agent/pod-manifests/*",
+      "/var/lib/rancher/rke2/agent/pod-manifests/*"
+    ],
+    "categoria": "conteineres",
+    "descricao": "Manifestos de pods estáticos do nó: o kubelet executa o que estiver nesta pasta, sem passar pelo servidor da API",
+    "id": "k8s.manifestos_estaticos",
+    "ordem": 30,
+    "perfil": "rapido",
+    "saida": "",
+    "tempo_limite": "0s"
+  },
+  {
+    "admin": false,
+    "arquivos": [
+      "/var/lib/kubelet/config.yaml",
+      "/var/lib/kubelet/kubeadm-flags.env",
+      "/etc/default/kubelet",
+      "/etc/sysconfig/kubelet"
+    ],
+    "categoria": "conteineres",
+    "descricao": "Configuração do kubelet (autenticação anônima, porta de leitura, pasta de pods estáticos). Não copia chaves nem credenciais",
+    "id": "k8s.kubelet",
+    "ordem": 30,
+    "perfil": "rapido",
+    "saida": "",
+    "tempo_limite": "0s"
+  },
+  {
     "admin": false,
     "arquivos": [
       "/etc/crontab",
@@ -575,6 +727,35 @@
     "perfil": "rapido",
     "saida": "logs/dmesg.txt",
     "tempo_limite": "0s"
+  },
+  {
+    "admin": true,
+    "arquivos": [
+      "/var/log/kubernetes/audit/*.log*",
+      "/var/log/kubernetes/audit.log*",
+      "/var/log/kube-apiserver/audit*.log*",
+      "/var/lib/rancher/k3s/server/logs/audit*.log*",
+      "/var/lib/rancher/rke2/server/logs/audit*.log*"
+    ],
+    "categoria": "conteineres",
+    "descricao": "Log de auditoria do servidor da API do Kubernetes, quando o nó é do plano de controle e a auditoria está ligada",
+    "id": "logs.k8s_auditoria",
+    "max_arquivo": 536870912,
+    "ordem": 50,
+    "perfil": "rapido",
+    "saida": "",
+    "tempo_limite": "0s"
+  },
+  {
+    "admin": true,
+    "categoria": "conteineres",
+    "comando": "sh -c command -v journalctl \u003e/dev/null 2\u003e\u00261 || exit 0; journalctl --no-pager -o short-iso-precise --since -7d -u kubelet -u containerd -u crio -u docker -u k3s -u rke2-server -u rke2-agent 2\u003e/dev/null | tail -n 200000",
+    "descricao": "Registro do kubelet e do runtime de contêineres nos últimos 7 dias (journal)",
+    "id": "logs.kubelet",
+    "ordem": 50,
+    "perfil": "rapido",
+    "saida": "logs/kubelet_e_runtime.txt",
+    "tempo_limite": "5m0s"
   },
   {
     "admin": false,

@@ -1,0 +1,28 @@
+# Cluster de laboratório: um nó só, com o log de auditoria do servidor da API
+# ligado e gravado em /var/log/kubernetes/audit dentro do nó.
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+networking:
+  apiServerAddress: "127.0.0.1"
+nodes:
+  - role: control-plane
+    extraMounts:
+      - hostPath: AUDITORIA
+        containerPath: /etc/kubernetes/auditoria/politica.yaml
+        readOnly: true
+    kubeadmConfigPatches:
+      - |
+        kind: ClusterConfiguration
+        apiServer:
+          extraArgs:
+            audit-policy-file: /etc/kubernetes/auditoria/politica.yaml
+            audit-log-path: /var/log/kubernetes/audit/audit.log
+            audit-log-maxsize: "50"
+          extraVolumes:
+            - name: auditoria-politica
+              hostPath: /etc/kubernetes/auditoria
+              mountPath: /etc/kubernetes/auditoria
+              readOnly: true
+            - name: auditoria-log
+              hostPath: /var/log/kubernetes/audit
+              mountPath: /var/log/kubernetes/audit
