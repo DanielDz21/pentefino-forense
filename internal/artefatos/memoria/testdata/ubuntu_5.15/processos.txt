@@ -11,6 +11,8 @@
 125|1|apagado|/tmp/apagado (deleted)|0
 128|1|sleep|/bin/busybox|0
 13|2|ksoftirqd/0||0
+130|1|alvo|/bin/alvo|0
+132|1|alvo|/bin/alvo|0
 14|2|rcu_sched||0
 15|2|migration/0||0
 16|2|idle_inject/0||0
@@ -40,7 +42,7 @@
 79|2|devfreq_wq||0
 8|2|kworker/0:0H-events_highpri||0
 80|2|watchdogd||0
-81|2|kworker/u2:1-events_freezable_power_||0
+81|2|kworker/u2:1-events_unbound||0
 82|2|kworker/0:1H-kblockd||0
 84|2|kswapd0||0
 85|2|ecryptfs-kthrea||0

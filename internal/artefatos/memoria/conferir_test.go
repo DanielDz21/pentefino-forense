@@ -33,6 +33,7 @@ func TestConferirComAMaquina(t *testing.T) {
 	k, ps := abrirDoLab(t, img, dir)
 	t.Logf("%s (paginação de %d níveis)", k.Versao, k.niveis)
 	conferirComReferencia(t, ps, dir)
+	conferirFundo(t, k, ps, dir)
 }
 
 func abrirDoLab(t testing.TB, img *Imagem, dir string) (*Kernel, []Processo) {

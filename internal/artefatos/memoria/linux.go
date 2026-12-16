@@ -46,6 +46,8 @@ type Processo struct {
 	LinhaDeComando    string
 	Regioes           []Regiao
 	Avisos            []string // o que não pôde ser lido deste processo
+	tarefa            uint64   // endereço do task_struct, para as leituras seguintes
+	pgd               uint64   // endereço físico da tabela de páginas do processo
 }
 
 // Kernel é um kernel Linux localizado dentro de uma imagem.
@@ -277,7 +279,7 @@ func (k *Kernel) Processos(comRegioes bool) ([]Processo, error) {
 		}
 		visto[cur] = true
 		t := cur - d.tasks
-		var p Processo
+		p := Processo{tarefa: t}
 		pid, e1 := k.u32(t + d.tgid)
 		flags, _ := k.u32(t + d.flags)
 		saida, _ := k.u32(t + d.saida)
@@ -323,7 +325,10 @@ func (k *Kernel) memoriaDoProcesso(p *Processo, mm uint64, comRegioes bool) {
 		pgdV, _ := k.u64(mm + oPgd)
 		ini, _ := k.u64(mm + oIni)
 		fim, _ := k.u64(mm + oFim)
-		if pgd, err := k.traduzir(k.pgd, pgdV); err == nil && doKernel(pgdV) && fim > ini && !doKernel(fim) {
+		if pgd, err := k.traduzir(k.pgd, pgdV); err == nil && doKernel(pgdV) {
+			p.pgd = pgd
+		}
+		if pgd := p.pgd; pgd != 0 && fim > ini && !doKernel(fim) {
 			b := make([]byte, min(fim-ini, maxLinhaDeComando))
 			if k.ler(pgd, ini, b) == nil {
 				p.LinhaDeComando = strings.ToValidUTF8(strings.TrimSpace(string(bytes.ReplaceAll(bytes.TrimRight(b, "\x00"), []byte{0}, []byte{' '}))), "?")
@@ -560,4 +565,23 @@ func (k *Kernel) caminho(arq uint64) (string, bool) {
 		partes[i], partes[j] = partes[j], partes[i]
 	}
 	return "/" + strings.Join(partes, "/"), apagado
+}
+
+// LerRegiao copia o conteúdo de uma região de memória de um processo, até
+// "max" bytes. Página que não está na memória (nunca tocada ou trocada para o
+// disco) vem zerada; o segundo valor é quantas páginas foram lidas de fato.
+func (k *Kernel) LerRegiao(p Processo, r Regiao, max uint64) ([]byte, int) {
+	if p.pgd == 0 || r.Fim <= r.Inicio || doKernel(r.Fim) {
+		return nil, 0
+	}
+	n := min(r.Fim-r.Inicio, max)
+	b := make([]byte, n)
+	lidas := 0
+	for o := uint64(0); o < n; o += TamPagina {
+		fim := min(o+TamPagina, n)
+		if k.ler(p.pgd, r.Inicio+o, b[o:fim]) == nil {
+			lidas++
+		}
+	}
+	return b, lidas
 }

@@ -5,5 +5,5 @@
 ARG BASE=ubuntu:24.04
 FROM ${BASE}
 RUN apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends \
-      qemu-system-x86 linux-image-virtual busybox-static cpio gcc libc6-dev python3 >/dev/null \
+      qemu-system-x86 linux-image-virtual linux-headers-virtual busybox-static cpio gcc libc6-dev make zstd xz-utils python3 >/dev/null \
  && rm -rf /var/lib/apt/lists/*

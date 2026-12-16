@@ -79,6 +79,12 @@ executável apagado (copiado de `/proc/<pid>/exe`), executáveis em pasta
 temporária, SUID fora do padrão, script chamado pelo cron, item na pasta de
 inicialização do Windows. Funciona também com `-raiz`.
 
+Quando a coleta captura a memória de um Linux (`-memoria`) e a análise acha
+região anônima com escrita e execução, o conteúdo dessas regiões também entra
+no pacote, como `amostras/memoria_NNN.bin`: é o trecho injetado, que pode não
+existir em arquivo nenhum do disco. No manifesto, o "caminho" dessas amostras
+é o processo e a faixa de endereços.
+
 **Limites.** O arquivo é copiado depois da coleta, então pode ter mudado ou
 sumido nesse intervalo (fica registrado como ausente). Regras Sigma, IOC e
 regras da equipe ainda não apontam arquivo. Copiar a amostra lê o arquivo e

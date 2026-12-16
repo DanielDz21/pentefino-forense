@@ -196,7 +196,7 @@ func Analisar(caminho string, op Opcoes, versao string) (*Resultado, error) {
 		r.Achados = append(r.Achados, regrasIOC(c, iocs)...)
 	}
 	if op.YARA != "" {
-		ys, err := regrasYARA(c, op.YARA)
+		ys, err := regrasYARA(c, op.YARA, r.Memoria)
 		if err != nil {
 			r.Avisos = append(r.Avisos, "YARA não executado: "+err.Error())
 		}
@@ -395,6 +395,60 @@ func (r *Resultado) Gravar(dir string, coleta string) ([]string, error) {
 				_ = w.Write([]string{fmt.Sprint(p.PID), fmt.Sprint(p.PPID), fmt.Sprint(p.UID), p.Nome, fmt.Sprint(p.DoKernel), fmt.Sprint(p.Encerrando),
 					fmt.Sprintf("%.3f", float64(p.InicioNs)/1e9), p.Executavel, fmt.Sprint(p.ExecutavelApagado), p.LinhaDeComando, fmt.Sprint(len(p.Regioes)),
 					fmt.Sprint(p.RegioesRWX), fmt.Sprint(p.ForaDaLista), strings.Join(p.Avisos, "; ")})
+			}
+			w.Flush()
+			return w.Error()
+		}); err != nil {
+			return gerados, err
+		}
+	}
+	if r.Memoria != nil && len(r.Memoria.Modulos) > 0 {
+		if err := grava("memoria_modulos.csv", func(f *os.File) error {
+			w := csv.NewWriter(f)
+			_ = w.Write([]string{"nome", "base", "bytes", "estado", "fora_da_arvore_do_kernel", "sem_assinatura", "carga_forcada", "na_lista_do_kernel", "em_sys_module", "escondido"})
+			for _, m := range r.Memoria.Modulos {
+				_ = w.Write([]string{m.Nome, fmt.Sprintf("%#x", m.Base), fmt.Sprint(m.Tamanho), m.Estado, fmt.Sprint(m.ForaDaArvore), fmt.Sprint(m.SemAssinatura), fmt.Sprint(m.Forcado),
+					fmt.Sprint(m.NaLista), fmt.Sprint(m.NoSysfs), fmt.Sprint(m.Escondido())})
+			}
+			w.Flush()
+			return w.Error()
+		}); err != nil {
+			return gerados, err
+		}
+	}
+	if r.Memoria != nil && len(r.Memoria.Soquetes) > 0 {
+		if err := grava("memoria_soquetes.csv", func(f *os.File) error {
+			w := csv.NewWriter(f)
+			_ = w.Write([]string{"pid", "processo", "descritor", "familia", "tipo", "estado", "endereco_local", "porta_local", "endereco_remoto", "porta_remota", "inode", "rede_principal"})
+			for _, s := range r.Memoria.Soquetes {
+				rede := ""
+				if s.RedeConhecida {
+					rede = fmt.Sprint(s.RedePrincipal)
+				}
+				_ = w.Write([]string{fmt.Sprint(s.PID), s.Processo, fmt.Sprint(s.Descritor), s.Familia, s.Tipo, s.Estado, s.Local, fmt.Sprint(s.PortaLocal), s.Remoto, fmt.Sprint(s.PortaRem), fmt.Sprint(s.Inode), rede})
+			}
+			w.Flush()
+			return w.Error()
+		}); err != nil {
+			return gerados, err
+		}
+	}
+	if r.Memoria != nil && len(r.Memoria.Regioes) > 0 {
+		if err := os.MkdirAll(filepath.Join(dir, pastaRegioes), 0o700); err != nil {
+			return gerados, err
+		}
+		for _, reg := range r.Memoria.Regioes {
+			// conteúdo possivelmente malicioso: só o dono lê, e sem permissão de execução
+			if err := os.WriteFile(filepath.Join(dir, filepath.FromSlash(reg.Arquivo)), reg.Conteudo, 0o600); err != nil {
+				return gerados, err
+			}
+		}
+		if err := grava("memoria_regioes.csv", func(f *os.File) error {
+			w := csv.NewWriter(f)
+			_ = w.Write([]string{"pid", "processo", "inicio", "fim", "protecao", "motivo", "arquivo", "sha256", "bytes", "paginas_lidas", "cortada"})
+			for _, reg := range r.Memoria.Regioes {
+				_ = w.Write([]string{fmt.Sprint(reg.PID), reg.Processo, fmt.Sprintf("%x", reg.Inicio), fmt.Sprintf("%x", reg.Fim), reg.Protecao, reg.Motivo, reg.Arquivo, reg.SHA256,
+					fmt.Sprint(reg.Bytes), fmt.Sprint(reg.Paginas), fmt.Sprint(reg.Cortada)})
 			}
 			w.Flush()
 			return w.Error()

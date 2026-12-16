@@ -11,6 +11,7 @@
 | `linha_do_tempo.csv` | Todos os eventos com horário em UTC (abre no Excel ou no Timeline Explorer) |
 | `execucoes.csv` | Vestígios de execução do Windows: Prefetch, Amcache, Shimcache, BAM e UserAssist (com o significado de cada horário) |
 | `arquivos_recentes.csv` | Arquivos e pastas abertos pelos usuários do Windows (atalhos da pasta Recent e Jump Lists) |
+| `memoria_modulos.csv`, `memoria_soquetes.csv`, `memoria_regioes.csv`, `memoria_regioes/` | Da imagem de memória do Linux (experimental): módulos do kernel pelos dois caminhos de leitura, soquetes de cada processo e o conteúdo das regiões injetadas, com SHA-256 (seção "Memória RAM do Linux") |
 | `memoria_processos.csv` | Processos lidos da imagem de memória (experimental). No Linux: PID, pai, usuário, nome, executável, se foi apagado, linha de comando, número de regiões, regiões anônimas com escrita e execução e se o processo está fora da lista que a coleta fez por /proc. No Windows: PID, pai, nome, criação, saída, threads, executável, linha de comando, regiões, regiões privadas com escrita e execução, se está na lista do kernel e se está fora da listagem da coleta |
 | `acessos.csv` | Logons vindos de outros endereços (e, no Windows, uso de credenciais para chegar a outra máquina): horário, sentido, outra ponta, conta, protocolo, sucesso ou falha e fonte. É o que o `consolidar` cruza para montar o mapa do incidente |
 | `uso_de_rede.csv` | Amostras do SRUM: quanto cada programa enviou e recebeu pela rede, por usuário, de hora em hora |
@@ -97,7 +98,7 @@ hxxp://atualizacao-segura[.]example/x   # URL de download
 
 ## YARA
 
-`-yara regras.yar` executa o `yara` instalado na estação do analista sobre os arquivos copiados na coleta (incluindo a memória, se houver). O binário não é embutido para manter o triagem sem dependências.
+`-yara regras.yar` executa o `yara` instalado na estação do analista sobre os arquivos copiados na coleta (incluindo a memória, se houver). Quando a imagem de memória do Linux pôde ser lida, o `yara` examina também as regiões de cada processo, e o achado `yara.memoria` diz em qual processo a regra casou. O binário não é embutido para manter o triagem sem dependências.
 
 ## Limites
 
@@ -209,18 +210,34 @@ Achados:
 | `lnx.memoria.processo_oculto` | alta | O processo está na lista do kernel e não na que a coleta fez por `/proc` (`processos/processos_proc.csv`), existia havia mais de 10 minutos quando a memória foi capturada e não estava encerrando. É o sinal de rootkit que esconde processo das ferramentas do sistema |
 | `lnx.memoria.regiao_rwx_anonima` | média (baixa em programas que geram código, como Java, Node e navegadores) | Região sem arquivo por trás, com leitura, escrita e execução ao mesmo tempo: onde fica código injetado ou desempacotado |
 | `lnx.memoria.exe_apagado` | alta | O executável está apagado segundo a memória, e a listagem por `/proc` não mostrou isso |
+| `lnx.memoria.modulo_escondido` | crítica | O módulo do kernel tem registro em `/sys/module` (lido da memória, pelo `module_kset`) e não está na lista de módulos, a que o `lsmod` e o `/proc/modules` mostram. Um módulo só sai dessa lista se ele mesmo se tirar: é o que faz um rootkit de kernel |
+| `lnx.memoria.modulo_fora_da_listagem` | alta | O módulo está na lista do kernel, na memória, e não no `/proc/modules` que a coleta guardou (`sistema/modules.txt`). O módulo do LiME, carregado pela própria captura, não conta |
+| `lnx.memoria.escuta_oculta` | alta | Um processo com mais de 10 minutos tem uma porta TCP em escuta, no espaço de rede principal da máquina, e a porta não está em `rede/conexoes_proc.csv` |
+| `lnx.memoria.soquete_bruto` | média | Soquete bruto ou de pacote (o que um capturador de tráfego usa) aberto por um programa que não está na lista dos que fazem isso no uso normal (DHCP, NetworkManager, tcpdump e outros) |
+| `yara.memoria` | alta | Com `-yara`, a regra casou numa região de memória de um processo. O título diz o processo, a faixa de endereços e a proteção |
+
+**Módulos do kernel.** A leitura segue dois caminhos dentro da memória: a lista `modules` (a do `lsmod`) e os objetos de `/sys/module`. O `memoria_modulos.csv` traz cada módulo com endereço, tamanho, estado, se é de fora da árvore do kernel, se não tem assinatura e em qual dos dois caminhos apareceu. Um módulo que apague também o registro em `/sys/module` não é achado por aqui (o Volatility tem `linux.check_modules` e a varredura da área de módulos).
+
+**Soquetes.** Para cada processo, a análise percorre a tabela de arquivos abertos e fica com os que são soquete: família, tipo, estado do TCP, endereços, portas, o número do inode (o mesmo de `/proc/PID/fd` e de `/proc/net/tcp`) e se o soquete é do espaço de rede principal da máquina ou de um contêiner. Vai tudo para o `memoria_soquetes.csv`. Porta em escuta de contêiner não vira achado: o `/proc/net` da coleta não a mostraria de qualquer jeito.
+
+**Trecho injetado.** O conteúdo de cada região anônima com escrita e execução (de programa que não gera código no uso normal) é copiado da imagem para a pasta `memoria_regioes` da análise, um arquivo por região, com SHA-256 em `memoria_regioes.csv`. Limites: 4 MiB por região, 64 regiões, 64 MiB por análise. Página que não estava na memória vem zerada, e a coluna `paginas_lidas` diz quantas vieram de fato. Na coleta com `-amostras`, esses trechos entram no pacote de amostras cifrado. O conteúdo pode ser malicioso: os arquivos são gravados sem permissão de execução, e a pasta da análise deve ser tratada como o pacote de amostras.
+
+**YARA por processo.** Com `-yara`, além dos arquivos da coleta, o `yara` examina as regiões anônimas e as executáveis de cada processo (até 8 MiB por região, 64 MiB por processo, 1 GiB no total), e o achado diz em qual processo e em qual região a regra casou. Sem isso, uma regra que casa na imagem bruta diz só que o texto está em algum lugar da RAM.
 
 Regra de qualidade: **memória não analisada nunca vira "nada encontrado"**. Se faltar o BTF ou o kallsyms, se o kallsyms vier zerado (coleta sem root), se os símbolos forem de outra inicialização ou se a imagem não for LiME, o relatório traz o aviso "Memória RAM capturada, mas NÃO analisada", com o motivo, e a imagem continua no pacote para o Volatility.
 
 Limites, por ser experimental:
 
-- só x86-64, só Linux com BTF (`CONFIG_DEBUG_INFO_BTF`, padrão nas distribuições atuais); Windows ainda não;
+- só x86-64, só Linux com BTF (`CONFIG_DEBUG_INFO_BTF`, padrão nas distribuições atuais);
+- módulos, soquetes, trecho injetado e YARA por processo valem, por enquanto, só para a imagem do Linux;
+- as regras que comparam com a listagem da coleta (`modulo_fora_da_listagem`, `escuta_oculta`) dependem de a listagem e a imagem serem do mesmo momento: com mais de 5 diferenças sai um aviso, não achados;
+- soquete de processo que divide a tabela de arquivos com outro aparece uma vez, no primeiro; conexão que não pertence a processo nenhum (do próprio kernel) não aparece;
 - imagem compactada do AVML (`--compress`) não é lida;
 - a lista vem de `init_task.tasks`: um rootkit que tira o processo também dessa lista não é visto aqui (o Volatility tem `linux.psscan` para isso);
 - mais de 5 processos antigos fora da lista viram um aviso, não achados: é o desenho de coleta feita dentro de contêiner, onde os PIDs são outros;
 - página que estava no disco de troca não está na imagem: a linha de comando desse processo fica vazia;
 - pacote `.zip`: a imagem é extraída para um arquivo temporário do tamanho da RAM durante a análise;
-- conferência: comparado com o `/proc` da própria máquina, no mesmo instante, em máquinas virtuais de laboratório com os kernels 5.15, 6.8 e 7.0 do Ubuntu (`lab/memoria`); a comparação com o Volatility 3 e a leitura de uma imagem feita pelo AVML ficam no workflow `memoria.yml`.
+- conferência: comparado com o `/proc` da própria máquina, no mesmo instante, em máquinas virtuais de laboratório com os kernels 5.15, 6.8 e 7.0 do Ubuntu (`lab/memoria`): processos, regiões, módulos (`/proc/modules` e `/sys/module`), soquetes (`/proc/PID/fd` e `/proc/net/tcp`) e o conteúdo da região injetada; os módulos, os soquetes e o YARA por processo ainda não foram comparados com o Volatility 3; a comparação com o Volatility 3 e a leitura de uma imagem feita pelo AVML ficam no workflow `memoria.yml`.
 
 ## Memória RAM do Windows (experimental)
 

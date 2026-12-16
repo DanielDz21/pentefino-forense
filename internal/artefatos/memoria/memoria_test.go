@@ -81,6 +81,7 @@ func TestImagensReais(t *testing.T) {
 				t.Fatal(err)
 			}
 			conferirComReferencia(t, ps, filepath.Join("testdata", am.nome))
+			conferirFundo(t, k, ps, filepath.Join("testdata", am.nome))
 			var rwx, apagado, comLinha int
 			for _, p := range ps {
 				if p.ExecutavelApagado && p.Executavel == "/tmp/apagado" {
@@ -183,7 +184,16 @@ func FuzzImagem(f *testing.F) {
 		}
 		am.lime = lime
 		if k, err := am.abrir(); err == nil {
-			_, _ = k.Processos(true)
+			ps, _ := k.Processos(true)
+			_, _ = k.Modulos()
+			_, _ = k.Soquetes(ps)
+			for _, p := range ps {
+				for _, r := range p.Regioes {
+					if r.Arquivo == "" && r.Execucao {
+						_, _ = k.LerRegiao(p, r, 1<<16)
+					}
+				}
+			}
 		}
 	})
 }
@@ -197,7 +207,7 @@ func FuzzBTF(f *testing.F) {
 			return
 		}
 		for _, e := range estruturasUsadas {
-			for _, c := range []string{"comm", "tasks", "f_path.dentry", "d_name.name", "slot", "mm_mt", "vm_flags"} {
+			for _, c := range []string{"comm", "tasks", "f_path.dentry", "d_name.name", "slot", "mm_mt", "vm_flags", "mem", "core_layout.base", "__sk_common.skc_net.net", "__sk_common.skc_v6_daddr", "fdt", "list"} {
 				_, _ = tp.Campo(e, c)
 			}
 		}

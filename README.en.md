@@ -51,6 +51,11 @@ act on.
 - **Mounted disk and samples.** `-raiz` collects from a mounted disk or image
   (a Windows disk can be read on Linux); `-amostras` copies the suspicious
   files into a separate, always-encrypted package.
+- **Deeper Linux memory analysis (experimental).** From the RAM image, with
+  no symbol package: kernel modules read two ways (a module that removed
+  itself from the list is reported as hidden), sockets per process, the
+  content of injected regions copied out for malware analysis, and YARA
+  matches attributed to the process and region.
 - **Reversible containment.** Once the package is sealed, `pentefino conter`
   isolates the host from the network while keeping the team's address
   reachable, locks a local account or suspends a process, on Linux and

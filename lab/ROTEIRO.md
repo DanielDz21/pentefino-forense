@@ -250,14 +250,25 @@ tar -xf /tmp/mem/ref.tar -C /tmp/mem
 PENTEFINO_MEMORIA_LAB=/tmp/mem go test ./internal/artefatos/memoria -run ConferirComAMaquina -v
 ```
 
-Critério: todos os processos da referência aparecem na leitura com o mesmo nome, pai, usuário e executável, e as regiões dos processos de teste são iguais às do `/proc/PID/maps`, linha por linha. Resultado em 14/12/2026:
+A máquina também carrega três módulos do kernel (o `dummy`, da distribuição, e dois compilados de `lab/memoria/modulo`: um comum e um que se tira da lista de módulos, como um rootkit simples) e abre uma porta TCP em escuta, uma conexão estabelecida e uma porta UDP.
 
-| Kernel | Processos (memória / referência) | Linhas de mapas conferidas | Diferenças |
-|---|---|---|---|
-| 5.15.0-208 (Ubuntu 22.04) | 59 / 58 | 31 | 0 |
-| 6.8.0-155 (Ubuntu 24.04) | 61 / 61 | 31 | 0 |
-| 6.8.0-155, paginação de 5 níveis | 62 / 62 | 31 | 0 |
-| 7.0.0-48 (Ubuntu 26.04) | 68 / 67 | 34 | 0 |
+Critério: todos os processos da referência aparecem na leitura com o mesmo nome, pai, usuário e executável; as regiões dos processos de teste são iguais às do `/proc/PID/maps`, linha por linha; os módulos da lista são os do `/proc/modules`, com o mesmo endereço e tamanho, e o único fora da lista é o `pentefino_lab_oculto` (que o `/sys/module` da máquina confirma); os soquetes são os de `/proc/PID/fd`, com o mesmo inode, e os de TCP têm endereços, portas e estado iguais aos do `/proc/net/tcp`; a região injetada tem o conteúdo que o programa de teste gravou. Resultado em 15/12/2026:
+
+| Kernel | Processos (memória / referência) | Linhas de mapas conferidas | Módulos (lista / escondido) | Soquetes (todos / TCP) | Diferenças |
+|---|---|---|---|---|---|
+| 5.15.0-208 (Ubuntu 22.04) | 61 / 60 | 51 | 2 / 1 | 4 / 3 | 0 |
+| 6.8.0-155 (Ubuntu 24.04) | 63 / 63 | 51 | 2 / 1 | 4 / 3 | 0 |
+| 6.8.0-155, paginação de 5 níveis | 64 / 64 | 51 | 2 / 1 | 4 / 3 | 0 |
+| 7.0.0-48 (Ubuntu 26.04) | 70 / 69 | 56 | 2 / 1 | 4 / 3 | 0 |
+
+Análise de ponta a ponta sobre a imagem inteira, com o `yara` de verdade (4.5.0, num contêiner):
+
+```sh
+PENTEFINO_MEMORIA_LAB=/tmp/mem PENTEFINO_MEMORIA_COLETA=/tmp/coleta-mem go test ./internal/analysis -run MontarColetaDoLab -v
+pentefino analisar -yara regras.yar /tmp/coleta-mem      # regra de teste: o texto PENTEFINO-LAB-MEMORIA-INJETADA
+```
+
+Em 15/12/2026, com a imagem do kernel 7.0: "Módulo do kernel escondido: pentefino_lab_oculto" (crítica), "Regra YARA casou na memória: ..., processo alvo (PID 82), região ... rwx (anônima)" (alta) e a região de 8.192 bytes copiada para `memoria_regioes`, com o SHA-256 no CSV. Não ficou provado: máquina de uso real (com contêineres, dezenas de módulos e centenas de soquetes), imagem feita pelo AVML com estas leituras novas, rootkit que apaga também o registro em `/sys/module`, e a comparação com o Volatility 3.
 
 O processo a mais na memória, em dois casos, nasceu depois que a máquina listou os processos. Numa máquina real, o caminho é `pentefino coletar -memoria auto` como root e a análise normal; o workflow `memoria.yml` faz isso com o AVML e compara com a lista de processos da coleta.
 

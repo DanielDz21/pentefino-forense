@@ -1,12 +1,12 @@
 1|0|init|/bin/busybox|0
-10|2|kworker/0:1-pm||0
-11|2|kworker/u2:0-events_unbound||0
-12|2|kworker/R-mm_pe||0
-13|2|rcu_tasks_kthread||0
-14|2|rcu_tasks_rude_kthread||0
-15|2|rcu_tasks_trace_kthread||0
-16|2|ksoftirqd/0||0
-17|2|rcu_preempt||0
+10|2|kworker/u2:0-events_unbound||0
+11|2|kworker/R-mm_pe||0
+12|2|rcu_tasks_kthread||0
+13|2|rcu_tasks_rude_kthread||0
+14|2|rcu_tasks_trace_kthread||0
+15|2|ksoftirqd/0||0
+16|2|rcu_preempt||0
+17|2|kworker/0:1-events||0
 18|2|migration/0||0
 19|2|idle_inject/0||0
 2|0|kthreadd||0
@@ -35,7 +35,7 @@
 40|2|kworker/R-devfr||0
 41|2|watchdogd||0
 42|2|kworker/R-quota||0
-43|2|kworker/0:1H||0
+43|2|kworker/0:1H-kblockd||0
 44|2|kswapd0||0
 45|2|ecryptfs-kthread||0
 46|2|kworker/R-kthro||0
@@ -58,4 +58,6 @@
 84|1|alvo|/bin/alvo|0
 86|1|apagado|/tmp/apagado (deleted)|0
 88|1|init|/bin/busybox|0
-9|2|kworker/0:0H-kblockd||0
+9|2|kworker/0:0H-events_highpri||0
+90|1|alvo|/bin/alvo|0
+91|1|alvo|/bin/alvo|0

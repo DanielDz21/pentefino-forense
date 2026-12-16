@@ -38,8 +38,12 @@
 000000000001e140 A xen_clock_events
 000000000001e280 A spec_ctrl
 000000000001e290 A xenpmu_shared
-ffffffffb1800000 T _stext
-ffffffffb1800000 T _text
-ffffffffb2a00200 D linux_banner
-ffffffffb3610000 D init_top_pgt
-ffffffffb361b4c0 D init_task
+ffffffffb9600000 T _stext
+ffffffffb9600000 T _text
+ffffffffba800200 D linux_banner
+ffffffffba933fe0 d socket_file_ops
+ffffffffbb410000 D init_top_pgt
+ffffffffbb41b4c0 D init_task
+ffffffffbb5ced80 d modules
+ffffffffbc8228e8 B module_kset
+ffffffffbca2bc40 B init_net
