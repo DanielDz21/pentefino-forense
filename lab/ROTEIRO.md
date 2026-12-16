@@ -322,4 +322,22 @@ Ponta a ponta, no Windows 10 limpo: a tarefa fez uma coleta de verdade (`pentefi
 
 Nessa prova apareceram e foram corrigidos dois defeitos: um processo pego no meio da criação (o atualizador do Edge) saía como processo oculto, e o YARA por processo parava no limite de tamanho antes de chegar ao processo injetado.
 
+**Comparação com o Volatility 3 (16/12/2026).** Nas mesmas três imagens inteiras, com o Volatility 3 2.28.2 em contêiner (`lab/memoria/windows/volatility.sh` baixa e instala; os símbolos ele mesmo busca na Microsoft):
+
+```sh
+lab/memoria/windows/volatility.sh ~/.cache/pentefino-lab/vol3 /tmp/win/ram.bruta /tmp/vol regras.yar
+pentefino analisar -saida /tmp/nosso <pacote com a mesma imagem>     # TestMontarColetaDoLabWindows monta o pacote
+python3 lab/conferir_volatility.py /tmp/vol /tmp/nosso
+```
+
+Critério: `windows.pslist` igual à nossa lista em PID, pai, nome, hora de criação e threads; `windows.modules` igual em endereço, tamanho, nome e caminho; `windows.vadinfo` com o mesmo número de regiões, e de regiões privadas com escrita e execução, em cada processo vivo; todo processo apontado pelo `windows.malfind` tem região assim na nossa leitura; o começo da região que extraímos é o que o `malfind` mostra; e o `windows.vadyarascan` acha a regra do laboratório dentro da região extraída.
+
+| Sistema | Processos na lista (Volatility / nosso / diferenças) | Módulos na lista | Processos com regiões comparadas (regiões) | Diferentes | `malfind` sem par | Conteúdo |
+|---|---|---|---|---|---|---|
+| Windows Server 2022 | 44 / 44 / 0 | 123 / 123 / 0 | 44 (4.816) | 0 | 0 | igual |
+| Windows 10 Enterprise 22H2 | 95 / 95 / 0 | 153 / 153 / 0 | 90 (12.237) | 0 | 0 | igual |
+| Windows 11 Enterprise 24H2 | 129 / 129 / 0 | 162 / 162 / 0 | 125 (14.406) | 0 | 0 | igual |
+
+Nas varreduras, que não precisam bater: o `psscan` não achou nenhum processo que a nossa varredura não tenha; a nossa achou a mais quatro processos já terminados no Windows 10, um no 11, e o System no 11. O `modscan` trouxe de um a oito registros sem nome e com endereço impossível (lixo) e não achou o registro de módulo descarregado que a nossa acha (`WdBoot.sys` ou `EhStorClass.sys`, sempre "carregado: não"). O `vadyarascan` achou a regra no processo injetado, dentro da região extraída, e no PowerShell da tarefa, que guarda o texto para injetar.
+
 O driver tirado da lista também não tem cenário na máquina (pediria carregar driver sem assinatura): é provado trocando na imagem os dois ponteiros (`TestModuloTiradoDaLista`, `TestMemoriaWindowsModuloEscondido`).

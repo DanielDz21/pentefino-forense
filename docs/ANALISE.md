@@ -287,6 +287,6 @@ Limites, por ser experimental:
 - os módulos do espaço de sessão (`win32k.sys`, `win32kbase.sys`, `win32kfull.sys`, `cdd.dll`) aparecem na lista com "carregado: não": a memória deles só é visível de dentro de um processo com sessão, e a leitura usa as tabelas do System. Não afeta os achados, que só olham "carregado" em módulo fora da lista;
 - um driver que se esconde de verdade não foi usado na prova: exigiria carregar código sem assinatura no kernel. O teste tira um driver da lista direto na imagem (`TestModuloTiradoDaLista`). Driver que também apaga o próprio registro e o cabeçalho escapa da varredura;
 - processo escondido que quase não tenha regiões de memória (menos de cinco) é tratado como processo incompleto e não gera achado;
-- os módulos, o conteúdo das regiões e o YARA por processo ainda não foram comparados com o Volatility 3;
+- comparado com o Volatility 3 (2.28.2) nas três imagens inteiras do laboratório: lista de processos, lista de módulos do kernel e regiões de cada processo sem nenhuma diferença (resultado em lab/ROTEIRO.md, seção 10). As varreduras usam heurísticas diferentes: a nossa acha processos já terminados e um registro de módulo descarregado que a dele não acha, e a dele traz registros de módulo sem nome que são lixo;
 - máquina com proteção por virtualização (VBS) pode não ter o kernel localizado; nesse caso sai o aviso de memória não analisada;
 - pacote `.zip`: a imagem é extraída para um arquivo temporário do tamanho da RAM durante a análise, e é lida duas vezes.
