@@ -96,7 +96,7 @@ JSON lines), `exportar`, `explicar`, `conter`, `chaves`, `assinar`, `decifrar`, 
 | `internal/analysis/consolidar.go` | `pentefino consolidar`: ranking por risco, raridade entre máquinas e IOC por máquina |
 | `internal/analysis/acessos.go`, `mapa.go` | Mapa do incidente: `acessos.go` tira de cada coleta os logons vindos de outro endereço (`Resultado.Acessos`, `acessos.csv`); `mapa.go` cruza os de todas as coletas no `consolidar` (nós, setas, contas em várias máquinas, linha do tempo única) e desenha o SVG. Não cria achado: a seta prova o logon, não a invasão. Prova no laboratório: `lab/remoto/saltar.sh` |
 | `lab/vm/` | Laboratório Windows em máquina virtual local (QEMU em contêiner, sem rede): `rodar.sh` sobe uma máquina instalada com uma pasta de entrada e um volume de saída e roda uma tarefa (`tarefas/laboratorio.cmd`, `tarefas/gotest.cmd`, `tarefas/conferencia.cmd`, `tarefas/contencao.cmd`); `conferir.sh` aprova ou reprova o resultado. A máquina limpa é instalada por `lab/memoria/windows/gerar.sh` com `LIMPA=1` |
-| `lab/` | Laboratório: `simular`/`limpar` com 18 cenários Windows e 14 Linux (W14, W18 e L10 a L12 opcionais: pedem Python, uma segunda máquina, Docker ou auditd), `conferir.py`, `conferir_ez.py` (desempata tamanho com o disco e, se ele não servir, com o dado bruto da `$MFT`), `despejar_mft.py` (atributos brutos de um arquivo na `$MFT`), `conferir_auditd.py`, `gerar_historico.py`, ROTEIRO.md |
+| `lab/` | Laboratório: `simular`/`limpar` com 18 cenários Windows e 14 Linux (W14, W18 e L10 a L12 opcionais: pedem Python, uma segunda máquina, Docker ou auditd), `conferir.py`, `conferir_ez.py` (desempata tamanho com o disco e, se ele não servir, com o dado bruto da `$MFT`), `despejar_mft.py` (atributos brutos de um arquivo na `$MFT`), `conferir_volatility.py` (memória do Windows x Volatility 3), `conferir_auditd.py`, `gerar_historico.py`, ROTEIRO.md |
 | `docs/` | MANUAL (documento completo, com capturas em `docs/img/manual` geradas por `docs/exemplos/demonstracao/rodar.sh`; refazer as capturas quando a saída de um comando ou o relatório mudar), DESENHO (arquitetura), ANALISE, DEFINICOES, ASSINATURA, GUIA_EQUIPES, INICIO_RAPIDO, PLAYBOOKS, EXPORTACAO, RELEASE, PLANO; `README.en.md` na raiz (manter em dia com o README) |
 
 ## Regras de qualidade
@@ -195,8 +195,15 @@ O `ci.yml` também prova o build reproduzível (dois builds em pastas diferentes
   pastas `mem2022`, `mem10`, `mem11` e `mem10e`, esta com uma coleta de
   verdade ao lado; PDBs em `saida`, `saida10` e `saida11`). O Server 2022
   de `trabalho` não tem área de trabalho: a tarefa é disparada com
-  `TECLAS=core`. Falta a comparação com o Volatility 3, que pede baixar a
-  ferramenta e os símbolos.
+  `TECLAS=core`. Em 16/12 a leitura do Windows foi comparada com o
+  Volatility 3 nas três imagens, sem diferença em processos, módulos e
+  regiões (`lab/memoria/windows/volatility.sh` e
+  `lab/conferir_volatility.py`; o Volatility instalado fica em
+  `~/.cache/pentefino-lab/vol3`). Ao mexer no leitor do Windows, rode de
+  novo. Falta a mesma comparação no Linux: pede o pacote de depuração do
+  kernel (1 a 2 GB cada) e o Ubuntu não publica os das versões exatas do
+  laboratório (5.15.0-208, 6.8.0-155, 7.0.0-48), então as imagens teriam
+  de ser refeitas com um kernel que tenha o pacote.
 - Da assinatura ICP-Brasil, depende do mantenedor: assinar com um e-CPF A1 real
   e validar no validar.iti.gov.br.
 - **Caminho até a v1.0.0 (decidido em 14/12, detalhe em docs/PLANO.md):**
