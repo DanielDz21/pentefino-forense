@@ -105,6 +105,13 @@ act on.
 
 ## Quick start
 
+Each release carries the standalone binaries plus `.deb` and `.rpm` packages, an
+OCI container image of the hub (`pentefino central`) and manifests for winget,
+Scoop and Homebrew, all listed in the signed `SHA256SUMS` and built
+reproducibly (see [docs/RELEASE.md](docs/RELEASE.md), in Portuguese). On a
+machine under investigation, always run the standalone binary from external
+media.
+
 No terminal needed: double-click the executable and a wizard (in Portuguese)
 asks what happened, picks the collection profile, requests administrator
 rights, collects, and opens the report. The commands below do the same from

@@ -383,3 +383,16 @@ A coleta roda de verdade, como root, dentro do Docker isolado e dentro do nó. `
 Em 16/12/2026, com o perfil `completo` e com o perfil `conteineres`: no Docker isolado, máquina limpa sem achado e os cinco cenários aprovados; no cluster, máquina limpa com dois achados baixos (o `kube-proxy` privilegiado e o `etcd` com pasta da máquina, que existem em todo cluster) e os oito cenários aprovados, com o cluster criado do zero pelos roteiros.
 
 O que esta prova não cobre: Podman, CRI-O, k3s, rke2 e cgroup v1 (os caminhos estão previstos, sem laboratório); cluster de vários nós e cluster gerenciado, onde o log de auditoria não fica no nó; acesso anônimo aceito pelo servidor da API e pedidos negados em série, que só têm teste de unidade. Na imagem `docker:dind` o cliente `docker` fica em `/usr/local/bin`, fora das pastas de onde o coletor aceita chamar programas, e o roteiro cria um atalho em `/usr/bin`; numa instalação comum ele já está lá. Os dados de teste de `internal/analysis/testdata/k8s` saíram da coleta do cenário no cluster.
+
+## 12. Pacotes de instalação
+
+Os pacotes da release (`cmd/pacotes`, chamado pelo `build.sh`) são conferidos com as ferramentas de verdade, em contêineres sem rede:
+
+```sh
+SAIDA=/tmp/dist ./build.sh v1.0.0
+lab/pacotes/conferir.sh /tmp/dist v1.0.0
+```
+
+O roteiro confere o `SHA256SUMS`, instala, executa e remove o `.deb` num Ubuntu 24.04 e o `.rpm` num Rocky Linux 9 (com `rpm -K` nos dois `.rpm` e `rpm -V` depois de instalar), compara o binário instalado com o da release e carrega e executa a imagem da central. Em 16/12/2026: aprovado, e dois builds em pastas diferentes deram `SHA256SUMS` idênticos.
+
+Não coberto: os pacotes arm64 só têm a estrutura conferida (não foram instalados numa máquina arm64); os manifestos do winget, do Scoop e do Homebrew não passaram pelas ferramentas de verdade (a fórmula passa no `ruby -c`, o JSON e os YAML são lidos nos testes).
