@@ -55,6 +55,7 @@ var paginas = []pagina{
 	{"docs/DEFINICOES.md", "definicoes.html", "Definições de artefatos", "Referência"},
 	{"docs/DESENHO.md", "desenho.html", "Arquitetura", "Referência"},
 	{"docs/RELEASE.md", "release.html", "Releases e pacotes", "Referência"},
+	{"docs/COMPARATIVO.md", "comparativo.html", "Comparativo medido", "Referência"},
 	{"README.en.md", "en/index.html", "English", "Referência"},
 }
 

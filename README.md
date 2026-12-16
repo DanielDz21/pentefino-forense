@@ -48,7 +48,7 @@ O **Pente-fino Forense** automatiza essa primeira etapa da resposta a incidentes
 
 ## O que o torna diferente
 
-KAPE, Velociraptor, CyLR e UAC resolvem bem a coleta. Transformar a coleta em decisão costuma exigir um especialista e outras ferramentas. O Pente-fino Forense foi feito para equipes brasileiras pequenas e médias, que nem sempre têm esse especialista:
+KAPE, Velociraptor, CyLR e UAC resolvem bem a coleta. Transformar a coleta em decisão costuma exigir um especialista e outras ferramentas. O [comparativo medido](docs/COMPARATIVO.md) mostra o que o Pente-fino, o UAC, o Velociraptor e o CyLR trazem nos mesmos cenários, com os limites da medição. O Pente-fino Forense foi feito para equipes brasileiras pequenas e médias, que nem sempre têm esse especialista:
 
 | Diferencial | O que entrega |
 |---|---|
@@ -653,6 +653,7 @@ A pasta [`lab/`](lab/) traz um laboratório completo para provar que a coleta re
 - Scripts para **simular** e para **desfazer** cada cenário (`simular.ps1`/`limpar.ps1` e `simular.sh`/`limpar.sh`).
 - O [`conferir.py`](lab/conferir.py), que lê uma coleta e mostra quais cenários aparecem e em qual arquivo está a evidência.
 - O [roteiro passo a passo](lab/ROTEIRO.md), com o ambiente, os critérios de aceitação e a planilha de métricas.
+- O [comparativo](lab/comparativo/LEIAME.md) com UAC, Velociraptor e CyLR nos mesmos cenários; resultado em [docs/COMPARATIVO.md](docs/COMPARATIVO.md).
 
 O workflow [`laboratorio.yml`](.github/workflows/laboratorio.yml) executa o roteiro inteiro em Windows Server e Ubuntu reais a cada mudança no código. Resultado atual:
 
