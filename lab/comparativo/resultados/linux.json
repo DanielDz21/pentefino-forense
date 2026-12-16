@@ -1,0 +1,336 @@
+{
+ "cylr": {
+  "analise_base_s": null,
+  "analise_s": null,
+  "apontados": null,
+  "arquivos_no_produto": 71,
+  "coleta_cpu_s": 0.69,
+  "coleta_s": 0.69,
+  "coleta_s_todas": [
+   0.82,
+   0.67,
+   0.69
+  ],
+  "coletados": [
+   "L3",
+   "L6",
+   "L9",
+   "L10"
+  ],
+  "memoria_mb": 44.34,
+  "onde": {
+   "L10": "srv-comparativo.zip!home/labpentefino/.mozilla/firefox/pentefino-lab.default/places.sqlite-wal",
+   "L3": "srv-comparativo.zip!root/.ssh/authorized_keys",
+   "L6": "srv-comparativo.zip!etc/group",
+   "L9": "srv-comparativo.zip!var/log/auth.log"
+  },
+  "pacote_mb": 0.08,
+  "produto_mb": 0.08,
+  "repeticoes": 3,
+  "simulados": [
+   "L1",
+   "L3",
+   "L4",
+   "L5",
+   "L6",
+   "L7",
+   "L8",
+   "L9",
+   "L10",
+   "L13",
+   "L14"
+  ]
+ },
+ "pentefino-completo": {
+  "analise_base_s": 0.03,
+  "analise_s": 0.02,
+  "apontados": {
+   "analise": [
+    "L4",
+    "L7",
+    "L8",
+    "L10",
+    "L13",
+    "L14"
+   ],
+   "analise-base": [
+    "L1",
+    "L3",
+    "L4",
+    "L5",
+    "L6",
+    "L7",
+    "L8",
+    "L10",
+    "L13",
+    "L14"
+   ]
+  },
+  "arquivos_no_produto": 81,
+  "coleta_cpu_s": 0.28,
+  "coleta_s": 0.26,
+  "coleta_s_todas": [
+   0.26,
+   0.26,
+   0.24
+  ],
+  "coletados": [
+   "L1",
+   "L3",
+   "L4",
+   "L5",
+   "L6",
+   "L7",
+   "L8",
+   "L9",
+   "L10",
+   "L13",
+   "L14"
+  ],
+  "memoria_mb": 22.5,
+  "onde": {
+   "L1": "srv-comparativo_COMPARATIVO_20261216T201112Z.zip!srv-comparativo_COMPARATIVO_20261216T201112Z/arquivos/etc/cron.d/pentefino-lab",
+   "L10": "srv-comparativo_COMPARATIVO_20261216T201112Z.zip!srv-comparativo_COMPARATIVO_20261216T201112Z/arquivos/home/labpentefino/.mozilla/firefox/pentefino-lab.default/places.sqlite-wal",
+   "L13": "srv-comparativo_COMPARATIVO_20261216T201112Z.zip!srv-comparativo_COMPARATIVO_20261216T201112Z/arquivos/bodyfile_usuarios.txt",
+   "L14": "srv-comparativo_COMPARATIVO_20261216T201112Z.zip!srv-comparativo_COMPARATIVO_20261216T201112Z/persistencia/cron_alvos.jsonl",
+   "L3": "srv-comparativo_COMPARATIVO_20261216T201112Z.zip!srv-comparativo_COMPARATIVO_20261216T201112Z/arquivos/root/.ssh/authorized_keys",
+   "L4": "srv-comparativo_COMPARATIVO_20261216T201112Z.zip!srv-comparativo_COMPARATIVO_20261216T201112Z/processos/processos_proc.csv",
+   "L5": "srv-comparativo_COMPARATIVO_20261216T201112Z.zip!srv-comparativo_COMPARATIVO_20261216T201112Z/rede/conexoes_proc.csv",
+   "L6": "srv-comparativo_COMPARATIVO_20261216T201112Z.zip!srv-comparativo_COMPARATIVO_20261216T201112Z/arquivos/etc/group",
+   "L7": "srv-comparativo_COMPARATIVO_20261216T201112Z.zip!srv-comparativo_COMPARATIVO_20261216T201112Z/arquivos/bodyfile.txt",
+   "L8": "srv-comparativo_COMPARATIVO_20261216T201112Z.zip!srv-comparativo_COMPARATIVO_20261216T201112Z/arquivos/bodyfile.txt",
+   "L9": "srv-comparativo_COMPARATIVO_20261216T201112Z.zip!srv-comparativo_COMPARATIVO_20261216T201112Z/arquivos/var/log/auth.log"
+  },
+  "pacote_mb": 0.09,
+  "produto_mb": 0.48,
+  "repeticoes": 3,
+  "simulados": [
+   "L1",
+   "L3",
+   "L4",
+   "L5",
+   "L6",
+   "L7",
+   "L8",
+   "L9",
+   "L10",
+   "L13",
+   "L14"
+  ]
+ },
+ "pentefino-rapido": {
+  "analise_base_s": 0.02,
+  "analise_s": 0.02,
+  "apontados": {
+   "analise": [
+    "L4",
+    "L7",
+    "L14"
+   ],
+   "analise-base": [
+    "L1",
+    "L3",
+    "L4",
+    "L5",
+    "L6",
+    "L7",
+    "L14"
+   ]
+  },
+  "arquivos_no_produto": 75,
+  "coleta_cpu_s": 0.22,
+  "coleta_s": 0.22,
+  "coleta_s_todas": [
+   0.21,
+   0.22,
+   0.22
+  ],
+  "coletados": [
+   "L1",
+   "L3",
+   "L4",
+   "L5",
+   "L6",
+   "L7",
+   "L8",
+   "L9",
+   "L14"
+  ],
+  "memoria_mb": 20.59,
+  "onde": {
+   "L1": "srv-comparativo_COMPARATIVO_20261216T201057Z.zip!srv-comparativo_COMPARATIVO_20261216T201057Z/arquivos/etc/cron.d/pentefino-lab",
+   "L14": "srv-comparativo_COMPARATIVO_20261216T201057Z.zip!srv-comparativo_COMPARATIVO_20261216T201057Z/persistencia/cron_alvos.jsonl",
+   "L3": "srv-comparativo_COMPARATIVO_20261216T201057Z.zip!srv-comparativo_COMPARATIVO_20261216T201057Z/arquivos/root/.ssh/authorized_keys",
+   "L4": "srv-comparativo_COMPARATIVO_20261216T201057Z.zip!srv-comparativo_COMPARATIVO_20261216T201057Z/processos/processos_proc.csv",
+   "L5": "srv-comparativo_COMPARATIVO_20261216T201057Z.zip!srv-comparativo_COMPARATIVO_20261216T201057Z/rede/conexoes_proc.csv",
+   "L6": "srv-comparativo_COMPARATIVO_20261216T201057Z.zip!srv-comparativo_COMPARATIVO_20261216T201057Z/arquivos/etc/group",
+   "L7": "srv-comparativo_COMPARATIVO_20261216T201057Z.zip!srv-comparativo_COMPARATIVO_20261216T201057Z/arquivos/bodyfile.txt",
+   "L8": "srv-comparativo_COMPARATIVO_20261216T201057Z.zip!srv-comparativo_COMPARATIVO_20261216T201057Z/arquivos/bodyfile.txt",
+   "L9": "srv-comparativo_COMPARATIVO_20261216T201057Z.zip!srv-comparativo_COMPARATIVO_20261216T201057Z/arquivos/var/log/auth.log"
+  },
+  "pacote_mb": 0.08,
+  "produto_mb": 0.41,
+  "repeticoes": 3,
+  "simulados": [
+   "L1",
+   "L3",
+   "L4",
+   "L5",
+   "L6",
+   "L7",
+   "L8",
+   "L9",
+   "L10",
+   "L13",
+   "L14"
+  ]
+ },
+ "uac-completo": {
+  "analise_base_s": null,
+  "analise_s": null,
+  "apontados": null,
+  "arquivos_no_produto": 963,
+  "coleta_cpu_s": 60.2,
+  "coleta_s": 52.14,
+  "coleta_s_todas": [
+   51.47,
+   52.14,
+   53.42
+  ],
+  "coletados": [
+   "L1",
+   "L3",
+   "L4",
+   "L5",
+   "L6",
+   "L7",
+   "L8",
+   "L9",
+   "L10",
+   "L13"
+  ],
+  "memoria_mb": 12.91,
+  "onde": {
+   "L1": "uac-srv-comparativo-linux-20261216201340.tar.gz!gz![root]/etc/cron.d/pentefino-lab",
+   "L10": "uac-srv-comparativo-linux-20261216201340.tar.gz!gz![root]/home/labpentefino/.mozilla/firefox/pentefino-lab.default/places.sqlite-wal",
+   "L13": "uac-srv-comparativo-linux-20261216201340.tar.gz!gz!bodyfile/bodyfile.txt",
+   "L3": "uac-srv-comparativo-linux-20261216201340.tar.gz!gz![root]/root/.ssh/authorized_keys",
+   "L4": "uac-srv-comparativo-linux-20261216201340.tar.gz!gz!live_response/process/ls_-l_proc.txt",
+   "L5": "uac-srv-comparativo-linux-20261216201340.tar.gz!gz!live_response/network/ss_-anp.txt",
+   "L6": "uac-srv-comparativo-linux-20261216201340.tar.gz!gz!live_response/system/getent_group.txt",
+   "L7": "uac-srv-comparativo-linux-20261216201340.tar.gz!gz!bodyfile/bodyfile.txt",
+   "L8": "uac-srv-comparativo-linux-20261216201340.tar.gz!gz!bodyfile/bodyfile.txt",
+   "L9": "uac-srv-comparativo-linux-20261216201340.tar.gz!gz![root]/var/log/auth.log"
+  },
+  "pacote_mb": 2.82,
+  "produto_mb": 2.82,
+  "repeticoes": 3,
+  "simulados": [
+   "L1",
+   "L3",
+   "L4",
+   "L5",
+   "L6",
+   "L7",
+   "L8",
+   "L9",
+   "L10",
+   "L13",
+   "L14"
+  ]
+ },
+ "uac-triagem": {
+  "analise_base_s": null,
+  "analise_s": null,
+  "apontados": null,
+  "arquivos_no_produto": 961,
+  "coleta_cpu_s": 45.34,
+  "coleta_s": 39.19,
+  "coleta_s_todas": [
+   42.19,
+   39.19,
+   38.45
+  ],
+  "coletados": [
+   "L1",
+   "L3",
+   "L4",
+   "L5",
+   "L6",
+   "L7",
+   "L8",
+   "L9",
+   "L13"
+  ],
+  "memoria_mb": 11.33,
+  "onde": {
+   "L1": "uac-srv-comparativo-linux-20261216201127.tar.gz!gz![root]/etc/cron.d/pentefino-lab",
+   "L13": "uac-srv-comparativo-linux-20261216201127.tar.gz!gz!bodyfile/bodyfile.txt",
+   "L3": "uac-srv-comparativo-linux-20261216201127.tar.gz!gz![root]/root/.ssh/authorized_keys",
+   "L4": "uac-srv-comparativo-linux-20261216201127.tar.gz!gz!live_response/process/ls_-l_proc.txt",
+   "L5": "uac-srv-comparativo-linux-20261216201127.tar.gz!gz!live_response/network/ss_-anp.txt",
+   "L6": "uac-srv-comparativo-linux-20261216201127.tar.gz!gz!live_response/system/getent_group.txt",
+   "L7": "uac-srv-comparativo-linux-20261216201127.tar.gz!gz!bodyfile/bodyfile.txt",
+   "L8": "uac-srv-comparativo-linux-20261216201127.tar.gz!gz!bodyfile/bodyfile.txt",
+   "L9": "uac-srv-comparativo-linux-20261216201127.tar.gz!gz![root]/var/log/auth.log"
+  },
+  "pacote_mb": 2.79,
+  "produto_mb": 2.79,
+  "repeticoes": 3,
+  "simulados": [
+   "L1",
+   "L3",
+   "L4",
+   "L5",
+   "L6",
+   "L7",
+   "L8",
+   "L9",
+   "L10",
+   "L13",
+   "L14"
+  ]
+ },
+ "velociraptor": {
+  "analise_base_s": null,
+  "analise_s": null,
+  "apontados": null,
+  "arquivos_no_produto": 56,
+  "coleta_cpu_s": 2.52,
+  "coleta_s": 0.89,
+  "coleta_s_todas": [
+   0.9,
+   0.89,
+   0.86
+  ],
+  "coletados": [
+   "L1",
+   "L4",
+   "L5",
+   "L6"
+  ],
+  "memoria_mb": 221.34,
+  "onde": {
+   "L1": "coleta.zip!results/Linux.Sys.Crontab%2FCronTabs.json",
+   "L4": "coleta.zip!results/Linux.Sys.Pslist.json",
+   "L5": "coleta.zip!results/Linux.Network.Netstat%2FTCP4.json",
+   "L6": "coleta.zip!results/Linux.Sys.Users.json"
+  },
+  "pacote_mb": 0.05,
+  "produto_mb": 0.05,
+  "repeticoes": 3,
+  "simulados": [
+   "L1",
+   "L3",
+   "L4",
+   "L5",
+   "L6",
+   "L7",
+   "L8",
+   "L9",
+   "L10",
+   "L13",
+   "L14"
+  ]
+ }
+}

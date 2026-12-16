@@ -277,6 +277,7 @@ The [manual](docs/MANUAL.md) covers the whole tool, with screenshots from a real
 [Upload](docs/ENVIO.md) ·
 [Export](docs/EXPORTACAO.md) ·
 [Releases](docs/RELEASE.md) ·
+[Measured comparison with UAC, Velociraptor and CyLR](docs/COMPARATIVO.md) ·
 [Design](docs/DESENHO.md)
 
 ## License

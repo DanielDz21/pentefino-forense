@@ -396,3 +396,18 @@ lab/pacotes/conferir.sh /tmp/dist v1.0.0
 O roteiro confere o `SHA256SUMS`, instala, executa e remove o `.deb` num Ubuntu 24.04 e o `.rpm` num Rocky Linux 9 (com `rpm -K` nos dois `.rpm` e `rpm -V` depois de instalar), compara o binário instalado com o da release e carrega e executa a imagem da central. Em 16/12/2026: aprovado, e dois builds em pastas diferentes deram `SHA256SUMS` idênticos.
 
 Não coberto: os pacotes arm64 só têm a estrutura conferida (não foram instalados numa máquina arm64); os manifestos do winget, do Scoop e do Homebrew não passaram pelas ferramentas de verdade (a fórmula passa no `ruby -c`, o JSON e os YAML são lidos nos testes).
+
+## 13. Comparativo com outras ferramentas
+
+O Pente-fino, o UAC, o Velociraptor e o CyLR rodam nos mesmos cenários, uma ferramenta por máquina nova e sem rede, três vezes cada. O passo a passo, as versões e as somas dos arquivos baixados estão em [comparativo/LEIAME.md](comparativo/LEIAME.md); o resultado comentado, em [docs/COMPARATIVO.md](../docs/COMPARATIVO.md).
+
+```sh
+lab/comparativo/linux.sh ferramentas saida/linux
+python3 lab/comparativo/conferir.py linux saida/linux --markdown
+lab/comparativo/windows.sh ~/.cache/pentefino-lab/win/limpa10 ferramentas-win saida/windows
+python3 lab/comparativo/conferir.py windows saida/windows --markdown
+```
+
+Em 16/12/2026: no contêiner Ubuntu 24.04 (11 cenários), Pente-fino completo 11, UAC `full` 10, UAC `ir_triage` e Pente-fino rápido 9, Velociraptor e CyLR 4. Na máquina virtual com Windows 10 (16 cenários), Pente-fino completo e Velociraptor 15, CyLR 14, Pente-fino rápido 13. A bateria do Windows leva cerca de duas horas e a pasta de saída passa de 2 GB.
+
+Não coberto: KAPE, Windows 11, Linux com systemd, Docker e auditd (L2, L11 e L12), e o Velociraptor com servidor ou coletor offline montado. Ao mudar o `simular` ou um marcador de cenário, confira o `conferir.py` do comparativo: ele tem a própria lista de marcadores.
