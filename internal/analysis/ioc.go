@@ -128,19 +128,19 @@ func regrasIOC(c *Coleta, iocs *IOCs) []Achado {
 
 // regrasYARA executa o binário yara (instalado na máquina do analista) sobre
 // os arquivos coletados. A coleta é extraída para uma pasta temporária se for .zip.
-func regrasYARA(c *Coleta, regras string, mem *ResumoMemoria) ([]Achado, error) {
+func regrasYARA(c *Coleta, regras string, mem *ResumoMemoria) (as []Achado, avisos []string, err error) {
 	if regras == "" {
-		return nil, nil
+		return nil, nil, nil
 	}
 	bin, err := exec.LookPath("yara")
 	if err != nil {
 		if bin, err = exec.LookPath("yara64"); err != nil {
-			return nil, fmt.Errorf("binário yara não encontrado no PATH (instale em https://virustotal.github.io/yara/)")
+			return nil, nil, fmt.Errorf("binário yara não encontrado no PATH (instale em https://virustotal.github.io/yara/)")
 		}
 	}
 	dir, err := os.MkdirTemp("", "pentefino-yara-")
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 	defer os.RemoveAll(dir)
 	for _, e := range c.Manifest.Entries {
@@ -163,8 +163,19 @@ func regrasYARA(c *Coleta, regras string, mem *ResumoMemoria) ([]Achado, error) 
 	// Com a imagem de memória legível, o YARA examina também as regiões de
 	// cada processo: o resultado diz em qual processo a regra casou.
 	var daMemoria map[string]string
+	arqMem := arqRAM
+	if mem != nil && mem.Sistema == "windows" {
+		arqMem = arqRAMWin
+	}
 	if mem != nil && mem.despejar != nil {
-		daMemoria, _ = mem.despejar(dir)
+		var erroDespejo error
+		var cortado bool
+		if daMemoria, cortado, erroDespejo = mem.despejar(dir); cortado {
+			avisos = append(avisos, fmt.Sprintf("YARA: a memória dos processos passou do limite de %d GiB; as regiões dos últimos processos da lista não foram examinadas uma a uma (a imagem bruta foi).", maxDespejoTotal>>30))
+		}
+		if erroDespejo != nil {
+			avisos = append(avisos, "YARA: as regiões de memória dos processos não foram examinadas ("+erroDespejo.Error()+"); as regras rodaram só sobre os arquivos da coleta e a imagem bruta.")
+		}
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Minute)
 	defer cancel()
@@ -172,9 +183,8 @@ func regrasYARA(c *Coleta, regras string, mem *ResumoMemoria) ([]Achado, error) 
 	var outb, errb bytes.Buffer
 	cmd.Stdout, cmd.Stderr = &outb, &errb
 	if err := cmd.Run(); err != nil && outb.Len() == 0 {
-		return nil, fmt.Errorf("yara: %v %s", err, strings.TrimSpace(errb.String()))
+		return nil, avisos, fmt.Errorf("yara: %v %s", err, strings.TrimSpace(errb.String()))
 	}
-	var as []Achado
 	var atual *Achado
 	for _, l := range strings.Split(outb.String(), "\n") {
 		l = strings.TrimRight(l, "\r")
@@ -188,7 +198,7 @@ func regrasYARA(c *Coleta, regras string, mem *ResumoMemoria) ([]Achado, error) 
 				as = append(as, novo("yara.memoria", Alta, "malware", "", "Regra YARA casou na memória: "+regra+", "+onde,
 					"Uma das regras YARA informadas reconheceu o conteúdo de uma região de memória deste processo, lida da imagem de memória. O que casa na memória pode não existir em arquivo nenhum do disco.",
 					"Analise o processo e a regra; confirme se não é falso positivo. A região pode ser extraída da imagem com o Volatility (linux.proc.Maps --dump ou windows.vadinfo --dump).").
-					com(arqRAM, "regra "+regra+" em "+onde).chave(regra+"|"+onde))
+					com(arqMem, "regra "+regra+" em "+onde).chave(regra+"|"+onde))
 				atual = &as[len(as)-1]
 				continue
 			}
@@ -201,10 +211,37 @@ func regrasYARA(c *Coleta, regras string, mem *ResumoMemoria) ([]Achado, error) 
 			*atual = atual.com(atual.Evidencias[0].Arquivo, l)
 		}
 	}
-	return as, nil
+	return as, avisos, nil
 }
 
 // gravarArquivo grava um arquivo dentro de uma pasta, criando as subpastas.
+// gravarComBuracos grava b pulando as páginas zeradas (arquivo esparso): o
+// arquivo tem o tamanho e as posições da região, mas só o conteúdo ocupa
+// disco. Devolve os bytes de conteúdo gravados.
+func gravarComBuracos(dir, rel string, b []byte) (int, error) {
+	dst := filepath.Join(dir, filepath.FromSlash(rel))
+	if err := os.MkdirAll(filepath.Dir(dst), 0o700); err != nil {
+		return 0, err
+	}
+	f, err := os.OpenFile(dst, os.O_CREATE|os.O_WRONLY|os.O_TRUNC, 0o600)
+	if err != nil {
+		return 0, err
+	}
+	defer f.Close()
+	n := 0
+	for i := 0; i < len(b); i += 4096 {
+		pg := b[i:min(i+4096, len(b))]
+		if len(bytes.TrimRight(pg, "\x00")) == 0 {
+			continue
+		}
+		if _, err := f.WriteAt(pg, int64(i)); err != nil {
+			return n, err
+		}
+		n += len(pg)
+	}
+	return n, f.Truncate(int64(len(b)))
+}
+
 func gravarArquivo(dir, rel string, b []byte) error {
 	dst := filepath.Join(dir, filepath.FromSlash(rel))
 	if err := os.MkdirAll(filepath.Dir(dst), 0o700); err != nil {

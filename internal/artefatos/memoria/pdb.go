@@ -73,11 +73,13 @@ var camposDoPerfil = []string{
 	"_MMVAD.Subsection", "_SUBSECTION.ControlArea", "_CONTROL_AREA.FilePointer", "_FILE_OBJECT.FileName",
 	"_RTL_BALANCED_NODE.Left", "_RTL_BALANCED_NODE.Right",
 	"_PEB.ProcessParameters", "_RTL_USER_PROCESS_PARAMETERS.CommandLine", "_RTL_USER_PROCESS_PARAMETERS.ImagePathName",
+	"_KLDR_DATA_TABLE_ENTRY.InLoadOrderLinks", "_KLDR_DATA_TABLE_ENTRY.DllBase", "_KLDR_DATA_TABLE_ENTRY.SizeOfImage",
+	"_KLDR_DATA_TABLE_ENTRY.FullDllName", "_KLDR_DATA_TABLE_ENTRY.BaseDllName",
 }
 
-var simbolosDoPerfil = []string{"PsActiveProcessHead", "PsInitialSystemProcess"}
+var simbolosDoPerfil = []string{"PsActiveProcessHead", "PsInitialSystemProcess", "PsLoadedModuleList"}
 
-var estruturasDoPerfil = []string{"_EPROCESS", "_KPROCESS", "_MMVAD_SHORT", "_MMVAD"}
+var estruturasDoPerfil = []string{"_EPROCESS", "_KPROCESS", "_MMVAD_SHORT", "_MMVAD", "_KLDR_DATA_TABLE_ENTRY"}
 
 // LerPDB abre um PDB (formato MSF 7.00).
 func LerPDB(b []byte) (*PDB, error) {

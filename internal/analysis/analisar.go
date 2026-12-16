@@ -196,7 +196,8 @@ func Analisar(caminho string, op Opcoes, versao string) (*Resultado, error) {
 		r.Achados = append(r.Achados, regrasIOC(c, iocs)...)
 	}
 	if op.YARA != "" {
-		ys, err := regrasYARA(c, op.YARA, r.Memoria)
+		ys, avisosYARA, err := regrasYARA(c, op.YARA, r.Memoria)
+		r.Avisos = append(r.Avisos, avisosYARA...)
 		if err != nil {
 			r.Avisos = append(r.Avisos, "YARA não executado: "+err.Error())
 		}
@@ -409,6 +410,19 @@ func (r *Resultado) Gravar(dir string, coleta string) ([]string, error) {
 			for _, m := range r.Memoria.Modulos {
 				_ = w.Write([]string{m.Nome, fmt.Sprintf("%#x", m.Base), fmt.Sprint(m.Tamanho), m.Estado, fmt.Sprint(m.ForaDaArvore), fmt.Sprint(m.SemAssinatura), fmt.Sprint(m.Forcado),
 					fmt.Sprint(m.NaLista), fmt.Sprint(m.NoSysfs), fmt.Sprint(m.Escondido())})
+			}
+			w.Flush()
+			return w.Error()
+		}); err != nil {
+			return gerados, err
+		}
+	}
+	if r.Memoria != nil && len(r.Memoria.ModulosWin) > 0 {
+		if err := grava("memoria_modulos.csv", func(f *os.File) error {
+			w := csv.NewWriter(f)
+			_ = w.Write([]string{"nome", "caminho", "base", "bytes", "na_lista_do_kernel", "carregado", "escondido", "fora_da_relacao_da_coleta"})
+			for _, m := range r.Memoria.ModulosWin {
+				_ = w.Write([]string{m.Nome, m.Caminho, fmt.Sprintf("%#x", m.Base), fmt.Sprint(m.Tamanho), fmt.Sprint(m.NaLista), fmt.Sprint(m.Carregado), fmt.Sprint(m.Escondido()), fmt.Sprint(m.ForaDaColeta)})
 			}
 			w.Flush()
 			return w.Error()

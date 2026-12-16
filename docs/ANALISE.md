@@ -98,7 +98,7 @@ hxxp://atualizacao-segura[.]example/x   # URL de download
 
 ## YARA
 
-`-yara regras.yar` executa o `yara` instalado na estação do analista sobre os arquivos copiados na coleta (incluindo a memória, se houver). Quando a imagem de memória do Linux pôde ser lida, o `yara` examina também as regiões de cada processo, e o achado `yara.memoria` diz em qual processo a regra casou. O binário não é embutido para manter o triagem sem dependências.
+`-yara regras.yar` executa o `yara` instalado na estação do analista sobre os arquivos copiados na coleta (incluindo a memória, se houver). Quando a imagem de memória (Linux ou Windows) pôde ser lida, o `yara` examina também as regiões de cada processo, e o achado `yara.memoria` diz em qual processo a regra casou. Até 4 GiB de regiões são examinados (páginas vazias do fim de cada região não contam); passando disso, ou se as regiões não puderem ser lidas, o relatório avisa. O binário não é embutido para manter o triagem sem dependências.
 
 ## Limites
 
@@ -222,7 +222,7 @@ Achados:
 
 **Trecho injetado.** O conteúdo de cada região anônima com escrita e execução (de programa que não gera código no uso normal) é copiado da imagem para a pasta `memoria_regioes` da análise, um arquivo por região, com SHA-256 em `memoria_regioes.csv`. Limites: 4 MiB por região, 64 regiões, 64 MiB por análise. Página que não estava na memória vem zerada, e a coluna `paginas_lidas` diz quantas vieram de fato. Na coleta com `-amostras`, esses trechos entram no pacote de amostras cifrado. O conteúdo pode ser malicioso: os arquivos são gravados sem permissão de execução, e a pasta da análise deve ser tratada como o pacote de amostras.
 
-**YARA por processo.** Com `-yara`, além dos arquivos da coleta, o `yara` examina as regiões anônimas e as executáveis de cada processo (até 8 MiB por região, 64 MiB por processo, 1 GiB no total), e o achado diz em qual processo e em qual região a regra casou. Sem isso, uma regra que casa na imagem bruta diz só que o texto está em algum lugar da RAM.
+**YARA por processo.** Com `-yara`, além dos arquivos da coleta, o `yara` examina as regiões anônimas e as executáveis de cada processo (até 8 MiB por região, 64 MiB por processo, 4 GiB no total, sem contar as páginas vazias do fim de cada região), e o achado diz em qual processo e em qual região a regra casou. Sem isso, uma regra que casa na imagem bruta diz só que o texto está em algum lugar da RAM.
 
 Regra de qualidade: **memória não analisada nunca vira "nada encontrado"**. Se faltar o BTF ou o kallsyms, se o kallsyms vier zerado (coleta sem root), se os símbolos forem de outra inicialização ou se a imagem não for LiME, o relatório traz o aviso "Memória RAM capturada, mas NÃO analisada", com o motivo, e a imagem continua no pacote para o Volatility.
 
@@ -243,7 +243,7 @@ Limites, por ser experimental:
 
 Quando a coleta foi feita com `-memoria` num Windows, a análise lê a imagem bruta do WinPmem (`memoria/ram.raw`, em que a posição no arquivo é o endereço físico).
 
-No Windows a posição dos campos das estruturas do kernel muda a cada atualização, e a máquina não guarda essa informação como o Linux guarda o BTF. Ela vem do PDB público do kernel, que a Microsoft distribui no servidor de símbolos. O Pente-fino guarda só o necessário, num **perfil de símbolos**: dois endereços e a posição de 26 campos, num JSON de 2 KB com o nome da identificação do kernel.
+No Windows a posição dos campos das estruturas do kernel muda a cada atualização, e a máquina não guarda essa informação como o Linux guarda o BTF. Ela vem do PDB público do kernel, que a Microsoft distribui no servidor de símbolos. O Pente-fino guarda só o necessário, num **perfil de símbolos**: três endereços e a posição de 31 campos, num JSON de 2 KB com o nome da identificação do kernel.
 
 - O binário já traz os perfis conferidos (`internal/artefatos/memoria/perfis`; hoje, três: Windows Server 2022, kernel 10.0.20348.587; Windows 10 22H2, kernel 10.0.19041.2006; Windows 11 24H2, kernel 10.0.26100.1742). O perfil vale para aquela compilação exata do kernel: máquina com outra atualização pede o passo abaixo.
 - Para outra compilação, na **máquina de análise** (nunca na suspeita):
@@ -253,9 +253,15 @@ pentefino simbolos -saida simbolos coleta.zip     # acha o kernel na imagem, bai
 pentefino analisar -simbolos simbolos coleta.zip
 ```
 
+A imagem pode trazer a identificação de mais de um kernel (o da instalação, ou um arquivo de kernel lido do disco), e nem sempre a mais frequente é a do que estava em execução: o `simbolos` busca uma por vez (até quatro) e para na que localiza o kernel em execução.
+
 O `simbolos` é o único passo da análise que usa a rede. Ele envia ao servidor da Microsoft só a identificação do kernel, que é a mesma para todas as máquinas com aquela atualização do Windows. Sem internet: `pentefino simbolos -listar coleta.zip` mostra a identificação, o PDB é baixado em outra máquina e entra com `pentefino simbolos -pdb ntkrnlmp.pdb`. `-servidor` aponta para um espelho interno.
 
 Como a leitura funciona: uma passada pela imagem acha as tabelas de páginas (pela entrada que aponta para a própria tabela) e a identificação do PDB do kernel. Com o perfil daquela identificação, o kernel é localizado na memória virtual e conferido: o processo inicial tem de ser o System, PID 4. Daí saem a lista de processos ativos (`PsActiveProcessHead`) e, de cada processo, o executável, a linha de comando e as regiões de memória (árvore de VADs, com o arquivo mapeado quando há). Uma segunda passada procura estruturas de processo em toda a memória física, sem depender da lista.
+
+Os módulos do kernel (drivers) são lidos por dois caminhos: a lista de módulos carregados (`PsLoadedModuleList`) e uma varredura da memória física atrás de registros de módulo, sem depender da lista. Registro achado só na varredura quase sempre é resto de módulo já descarregado; ele só conta como escondido se o módulo ainda estiver carregado, isto é, se houver memória mapeada no endereço dele (o cabeçalho do executável com o mesmo tamanho, ou, com o cabeçalho fora da memória, alguma página da faixa). A lista é comparada com a relação que a coleta pediu ao Windows (`sistema/modulos_kernel.csv`, de `NtQuerySystemInformation`). Tudo vai para `memoria_modulos.csv`.
+
+O conteúdo de cada região privada com escrita e execução (fora dos programas que geram código) é copiado da imagem para `memoria_regioes/`, com o SHA-256 em `memoria_regioes.csv`, e entra no pacote de amostras. A leitura segue as entradas de tabela de páginas em transição e as que apontam para uma página compartilhada (entrada protótipo).
 
 Achados:
 
@@ -263,9 +269,11 @@ Achados:
 |---|---|---|
 | `win.memoria.processo_oculto` | alta | A varredura achou um processo que não terminou e tem threads, mas não está na lista de processos ativos do kernel. É a técnica de rootkit de tirar o processo da lista (DKOM) |
 | `win.memoria.processo_fora_da_listagem` | alta | O processo está na lista do kernel e não na listagem que a coleta pediu ao Windows (`processos/processos.csv`), e existia havia mais de 10 minutos |
+| `win.memoria.modulo_escondido` | crítica | A varredura achou o registro de um módulo do kernel que não está na lista de módulos carregados, e o módulo ainda está na memória. É a técnica de rootkit de tirar o driver da lista |
+| `win.memoria.modulo_fora_da_listagem` | alta | O módulo está na lista do kernel e não na relação que a coleta pediu ao Windows: quem filtra a resposta do sistema esconde o driver das ferramentas, mas não da memória. O driver de captura de memória fica de fora |
 | `win.memoria.regiao_rwx_privada` | média (baixa em programas que geram código: .NET, Java, navegadores, e no antivírus da Microsoft) | Região privada do processo reservada com escrita e execução ao mesmo tempo: onde fica código injetado ou desempacotado |
 
-Processos já terminados cuja estrutura ainda está na memória aparecem no `memoria_processos.csv` (com a hora de saída) e não geram achado.
+Processos já terminados cuja estrutura ainda está na memória aparecem no `memoria_processos.csv` (com a hora de saída) e não geram achado. O mesmo vale para o processo pego nascendo ou terminando no instante da captura: o Windows só o põe na lista no fim da criação, então ele está fora da lista, tem threads e quase nenhuma região de memória (menos de cinco). Fica no CSV com o aviso de estrutura incompleta. Isso apareceu numa máquina limpa do laboratório (o atualizador do Edge, criado no mesmo segundo da captura).
 
 Regra de qualidade: se não houver perfil para o kernel da imagem, se o perfil for de outra compilação ou se o kernel não for localizado, o relatório traz "Memória RAM capturada, mas NÃO analisada", com o motivo e o comando a rodar. A leitura nunca segue com os números de outro kernel.
 
@@ -276,5 +284,9 @@ Limites, por ser experimental:
 - a proteção de uma região é a da reserva: memória reservada como leitura e escrita e depois trocada para execução (`VirtualProtect`) não aparece como `rwx`. O `windows.malfind` do Volatility tem o mesmo limite;
 - a varredura só acha a estrutura de processo que está em páginas físicas vizinhas; a que estiver partida entre páginas distantes escapa;
 - página que foi para o arquivo de paginação não está na imagem: a linha de comando desse processo fica vazia;
+- os módulos do espaço de sessão (`win32k.sys`, `win32kbase.sys`, `win32kfull.sys`, `cdd.dll`) aparecem na lista com "carregado: não": a memória deles só é visível de dentro de um processo com sessão, e a leitura usa as tabelas do System. Não afeta os achados, que só olham "carregado" em módulo fora da lista;
+- um driver que se esconde de verdade não foi usado na prova: exigiria carregar código sem assinatura no kernel. O teste tira um driver da lista direto na imagem (`TestModuloTiradoDaLista`). Driver que também apaga o próprio registro e o cabeçalho escapa da varredura;
+- processo escondido que quase não tenha regiões de memória (menos de cinco) é tratado como processo incompleto e não gera achado;
+- os módulos, o conteúdo das regiões e o YARA por processo ainda não foram comparados com o Volatility 3;
 - máquina com proteção por virtualização (VBS) pode não ter o kernel localizado; nesse caso sai o aviso de memória não analisada;
 - pacote `.zip`: a imagem é extraída para um arquivo temporário do tamanho da RAM durante a análise, e é lida duas vezes.

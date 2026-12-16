@@ -70,6 +70,7 @@ var nativos = map[string]func(d definicao) (FuncCollector, error){
 	"processos_proc": func(definicao) (FuncCollector, error) { return linuxProcesses, nil },
 	"conexoes_proc":  func(definicao) (FuncCollector, error) { return linuxConnections, nil },
 	"mft":            func(definicao) (FuncCollector, error) { return copiarMFT, nil },
+	"modulos_kernel": func(definicao) (FuncCollector, error) { return modulosDoKernel, nil },
 	"varrer_pastas": func(d definicao) (FuncCollector, error) {
 		if len(d.Pastas) == 0 || d.Profundidade <= 0 {
 			return nil, fmt.Errorf("varrer_pastas exige pastas e profundidade > 0")

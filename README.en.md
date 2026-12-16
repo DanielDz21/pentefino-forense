@@ -51,11 +51,11 @@ act on.
 - **Mounted disk and samples.** `-raiz` collects from a mounted disk or image
   (a Windows disk can be read on Linux); `-amostras` copies the suspicious
   files into a separate, always-encrypted package.
-- **Deeper Linux memory analysis (experimental).** From the RAM image, with
-  no symbol package: kernel modules read two ways (a module that removed
-  itself from the list is reported as hidden), sockets per process, the
-  content of injected regions copied out for malware analysis, and YARA
-  matches attributed to the process and region.
+- **Deeper memory analysis, Linux and Windows (experimental).** From the RAM
+  image: kernel modules read two ways (a module or driver removed from the
+  list but still loaded is reported as hidden), the content of injected
+  regions copied out for malware analysis, and YARA matches attributed to
+  the process and region. On Linux, also the sockets of each process.
 - **Reversible containment.** Once the package is sealed, `pentefino conter`
   isolates the host from the network while keeping the team's address
   reachable, locks a local account or suspends a process, on Linux and
@@ -154,7 +154,7 @@ pentefino verificar SRV-WEB01_INC-2027-001_20270115T120000Z.zip
 
 | Command | What it does |
 |---|---|
-| `coletar` | Collect on the current machine. Main options: `-caso`, `-responsavel`, `-saida` (output folder), `-perfil` (profile), `-memoria auto` (RAM capture with AVML/WinPmem; the analysis reads the image itself, experimental: processes, memory regions, hidden process. On Linux the kernel types and symbols are saved alongside; on Windows they come from `pentefino simbolos`, run on the analysis machine), `-base` (baseline package), `-chave` (sign), `-tsa padrao` (timestamp), `-cifrar` (encrypt), `-enviar` (upload) |
+| `coletar` | Collect on the current machine. Main options: `-caso`, `-responsavel`, `-saida` (output folder), `-perfil` (profile), `-memoria auto` (RAM capture with AVML/WinPmem; the analysis reads the image itself, experimental: processes, memory regions, hidden process, kernel modules, injected content and YARA per process. On Linux the kernel types and symbols are saved alongside; on Windows they come from `pentefino simbolos`, run on the analysis machine), `-base` (baseline package), `-chave` (sign), `-tsa padrao` (timestamp), `-cifrar` (encrypt), `-enviar` (upload) |
 | `verificar` | Verify a package: hashes, signature and timestamp |
 | `analisar` | Analyse a package again (`-ioc`, `-yara`, `-sigma`, `-base`, `-simbolos`) |
 | `simbolos` | Prepare the Windows kernel symbols for reading the memory image (run on the analysis machine; downloads the public kernel PDB) |

@@ -212,7 +212,7 @@ erro: RESULTADO: 2 divergência(s) encontrada(s)
 | `-sem-zip` | desligado | Não empacota a coleta em `.zip` |
 | `-analisar` | ligado | Gera o relatório de triagem ao final, numa pasta `_analise` ao lado do pacote (use `-analisar=false` para desligar) |
 | `-base` | | Coleta de linha de base para o relatório mostrar o que mudou |
-| `-memoria` | | Captura a RAM antes de tudo: caminho do AVML/WinPmem, ou `auto` para procurar ao lado do executável. A análise lê a imagem (experimental): no Linux também módulos do kernel (inclusive o que se esconde), soquetes, trecho injetado e YARA por processo; processos, regiões de memória e processo escondido. No Linux, a coleta guarda junto os tipos e os símbolos do kernel; no Windows, os símbolos vêm do `pentefino simbolos` |
+| `-memoria` | | Captura a RAM antes de tudo: caminho do AVML/WinPmem, ou `auto` para procurar ao lado do executável. A análise lê a imagem (experimental): processos, regiões de memória, processo escondido, módulos do kernel (inclusive o que se esconde), trecho injetado e YARA por processo; no Linux também os soquetes. No Linux, a coleta guarda junto os tipos e os símbolos do kernel; no Windows, os símbolos vêm do `pentefino simbolos` |
 | `-chave` | | Chave privada da equipe para assinar o pacote ao final |
 | `-tsa` | | URL de carimbo do tempo RFC 3161 (`padrao` = DigiCert). Requer internet |
 | `-definicoes` | | Pasta com definições de artefatos da equipe (`*.yaml`), somadas às embutidas. Veja [docs/DEFINICOES.md](docs/DEFINICOES.md) |
@@ -266,6 +266,7 @@ flowchart LR
 |---|---|---|---|---|
 | 1. Memória e processos | `sistema.host` | Identificação do host, relógio e interfaces | rapido |  |
 | 1. Memória e processos | `processos.cim` | Processos com linha de comando, pai e hash do executável | rapido |  |
+| 1. Memória e processos | `sistema.modulos_kernel` | Módulos do kernel carregados (kernel, HAL e drivers), com base e tamanho | rapido |  |
 | 1. Memória e processos | `processos.tasklist` | Processos com usuário e janela (tasklist /v) | rapido |  |
 | 1. Memória e processos | `processos.servicos` | Serviços hospedados por processo (tasklist /svc) | rapido |  |
 | 1. Memória e processos | `rede.conexoes` | Conexões de rede com PID | rapido |  |

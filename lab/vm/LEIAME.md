@@ -16,6 +16,7 @@ rede: no máximo uma placa isolada, que não alcança nada fora delas.
 | `preparar_gotest.sh`, `tarefas/gotest.cmd` | `go vet` e `go test ./...` dentro do Windows, com as dependências em `vendor/` |
 | `preparar_conferencia.sh`, `tarefas/conferencia.cmd`, `tarefas/conferencia.ps1` | Conferência dos leitores com as ferramentas de Eric Zimmerman dentro do Windows; a comparação é feita fora, por `lab/conferir_ez.py` |
 | `tarefas/contencao.cmd`, `tarefas/contencao.ps1` | Prova do `pentefino conter`: isola a rede, bloqueia uma conta, suspende um processo, confere cada efeito e desfaz. A pasta de entrada leva `pentefino.exe`, `contencao.ps1` e `contencao.cmd` com o nome `tarefa.cmd`; o resultado sai em `contencao.txt`. Rode com `DESCARTAR=1 REDE=isolada` |
+| `tarefas/memoria.cmd`, `tarefas/memoria.ps1` | Imagem de memória para o leitor próprio (`internal/artefatos/memoria`): cria os cenários (processo com região injetada de conteúdo conhecido, processo limpo), manda pela serial o que o Windows informa (processos, módulos do processo de teste, módulos do kernel) e avisa; com `MEMORIA=1` o `vm.py` para a máquina e copia a memória (`ram.bruta`, com `referencia.txt`). Com o `pentefino.exe` na pasta de entrada, faz antes uma coleta de verdade, para comparar o que a coleta listou com a memória. No Server sem área de trabalho use `TECLAS=core` |
 | `tarefas/laboratorio.ps1`, `tarefas/gancho.ps1` | Variante para a máquina do laboratório de memória, que tem roteiro de logon em PowerShell. Não serve de máquina limpa: o roteiro fica nos logs dela |
 
 ## Do zero

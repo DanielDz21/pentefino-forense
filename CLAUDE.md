@@ -72,7 +72,7 @@ JSON lines), `exportar`, `explicar`, `conter`, `chaves`, `assinar`, `decifrar`, 
 | `internal/artefatos/registro/` | Leitor regf com replay de .LOG1/.LOG2; Shimcache, Amcache, UserAssist, BAM, serviços, autoexecução, USB |
 | `internal/artefatos/usn/`, `mft/` | Diário USN (`$UsnJrnl:$J`); `$MFT`: árvore de diretórios, datas (as do `$STANDARD_INFORMATION` e as do `$FILE_NAME`, base da regra de datas adulteradas em `internal/analysis/datas_win.go`) e tamanho, juntando nome longo e conteúdo de registros de extensão |
 | `internal/artefatos/ese/`, `srum/` | Leitor próprio de bancos ESE (páginas, árvores B+, catálogo, colunas fixas, variáveis e marcadas, valores longos, compactação de 7 bits; não aplica os logs de transação nem expande LZXPRESS) e, sobre ele, o SRUM (`SRUDB.dat`): uso de rede e de disco por programa. Conferido com a dissect.esedb pelo `lab/conferir_ese.py`. A análise fica em `internal/analysis/srum_win.go` (`uso_de_rede.csv`, seção no relatório, achados `win.srum.*`) |
-| `internal/artefatos/memoria/` (Windows) | `pdb.go` lê o PDB do kernel e extrai o `PerfilWindows` (dois símbolos e 26 campos); `perfis/` tem os perfis embutidos (um por compilação do kernel, só depois de conferido com imagem real; LEIAME lá); `windows.go` faz a varredura (tabelas de páginas, identificação do PDB), localiza o kernel, lê a lista de processos, os VADs e varre atrás de processo fora da lista. `cmd/pentefino/simbolos.go` é o `pentefino simbolos` (único passo da análise que usa a rede; só envia a identificação do kernel). Regras em `internal/analysis/memoria_win.go`. Máquina de laboratório em `lab/memoria/windows` |
+| `internal/artefatos/memoria/` (Windows) | `pdb.go` lê o PDB do kernel e extrai o `PerfilWindows` (três símbolos e 31 campos); `perfis/` tem os perfis embutidos (um por compilação do kernel, só depois de conferido com imagem real; LEIAME lá); `windows.go` faz a varredura (tabelas de páginas, identificação do PDB), localiza o kernel, lê a lista de processos, os VADs e varre atrás de processo fora da lista. `cmd/pentefino/simbolos.go` é o `pentefino simbolos` (único passo da análise que usa a rede; só envia a identificação do kernel). `windows_modulos.go` lê os módulos do kernel (lista `PsLoadedModuleList` e varredura da memória física; registro fora da lista só conta como escondido se o módulo ainda estiver carregado) e `LerRegiao` copia o conteúdo de uma região. Regras em `internal/analysis/memoria_win.go` e `memoria_fundo_win.go` (módulos, extração do trecho injetado, despejo para o YARA). A relação de módulos da coleta viva vem do coletor nativo `modulos_kernel` (`internal/collector/modulos_kernel*.go`). As imagens de teste se refazem com `lab/vm/tarefas/memoria.cmd` (`MEMORIA=1`); leitura nova entra em `conferirFundoWindows` e os três recortes de `testdata/` são regravados. Instalação da máquina em `lab/memoria/windows` |
 | `internal/artefatos/memoria/` | Leitura própria da imagem de memória do Linux (experimental, x86-64): LiME (`lime.go`), BTF (`btf.go`), kallsyms, e em `linux.go` a localização do kernel, a tradução de endereços (4 e 5 níveis), a lista de processos, as regiões (árvore maple ou lista antiga) e os caminhos de arquivo. Os testes usam recortes de imagens reais (`testdata/`, gerados por `gerar_test.go` a partir de `lab/memoria/gerar.sh`). `linux_modulos.go` lê os módulos do kernel por dois caminhos (lista `modules` e objetos de `/sys/module`; quem está só no segundo se escondeu), `linux_rede.go` lê os soquetes da tabela de arquivos de cada processo, e `LerRegiao` copia o conteúdo de uma região. A máquina de `lab/memoria` carrega um módulo que se esconde (`lab/memoria/modulo`) e abre conexões de teste. Regras em `internal/analysis/memoria_lnx.go` e `memoria_fundo.go` (módulos, soquetes, extração do trecho injetado e o despejo das regiões para o YARA); memória que não pôde ser lida vira aviso, nunca silêncio. Leitura nova entra em `conferirFundo` (comparação com o `/proc` da máquina) e os quatro recortes de `testdata/` são regravados |
 | `internal/artefatos/lnk/`, `jumplist/` | Atalhos (MS-SHLLINK) e Jump Lists (CFB + DestList; customDestinations) |
 | `internal/artefatos/sqlite/` | Leitor próprio de SQLite, só leitura, com `-wal` (histórico de navegadores); sem dependência externa |
@@ -125,7 +125,7 @@ JSON lines), `exportar`, `explicar`, `conter`, `chaves`, `assinar`, `decifrar`, 
 
 O `ci.yml` também prova o build reproduzível (dois builds em pastas diferentes, Linux x Windows), valida o SBOM e a assinatura do `SHA256SUMS`.
 
-## Onde paramos (2026-12-15)
+## Onde paramos (2026-12-16)
 
 - Releases publicadas: v0.1.0, v0.2.0, v0.3.0 (Fase 1), v0.4.0 (Fase 2, PR #2)
   e v0.5.0 (Fase 3, PR #4: perfis por cenário, pacote cifrado, envio, `remoto`,
@@ -189,11 +189,14 @@ O `ci.yml` também prova o build reproduzível (dois builds em pastas diferentes
   15/12: módulos do kernel, soquetes, YARA por processo e trecho injetado.
   As imagens inteiras se refazem com `lab/memoria/gerar.sh` (uns 2 minutos
   cada, com Docker) e a prova de ponta a ponta com o `yara` de verdade está
-  em lab/ROTEIRO.md, seção 10. Falta a parte do Windows (módulos carregados
-  e conteúdo de região: pede regravar os três recortes, e só o disco da
-  máquina do Server 2022 está guardado, em `~/.cache/pentefino-lab/win/trabalho`;
-  os PDBs dos três kernels estão em `saida`, `saida10` e `saida11`) e a
-  comparação com o Volatility 3, que pede baixar a ferramenta e os símbolos.
+  em lab/ROTEIRO.md, seção 10. A parte do Windows entrou em 16/12: módulos
+  do kernel, trecho injetado e YARA por processo, conferidos no Server 2022,
+  no Windows 10 e no 11 (imagens inteiras em `~/.cache/pentefino-lab/win`,
+  pastas `mem2022`, `mem10`, `mem11` e `mem10e`, esta com uma coleta de
+  verdade ao lado; PDBs em `saida`, `saida10` e `saida11`). O Server 2022
+  de `trabalho` não tem área de trabalho: a tarefa é disparada com
+  `TECLAS=core`. Falta a comparação com o Volatility 3, que pede baixar a
+  ferramenta e os símbolos.
 - Da assinatura ICP-Brasil, depende do mantenedor: assinar com um e-CPF A1 real
   e validar no validar.iti.gov.br.
 - **Caminho até a v1.0.0 (decidido em 14/12, detalhe em docs/PLANO.md):**

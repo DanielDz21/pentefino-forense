@@ -21,6 +21,13 @@ artefatos:
     formato: csv
     saida: processos/processos.csv
 
+  - id: sistema.modulos_kernel
+    descricao: 'Módulos do kernel carregados (kernel, HAL e drivers), com base e tamanho'
+    categoria: sistema
+    fase: memoria
+    nativo: modulos_kernel
+    saida: sistema/modulos_kernel.csv
+
   - id: processos.tasklist
     descricao: 'Processos com usuário e janela (tasklist /v)'
     categoria: processos

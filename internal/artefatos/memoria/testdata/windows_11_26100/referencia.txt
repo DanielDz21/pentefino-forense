@@ -1,145 +1,304 @@
-LAB-INICIO
+TAREFA-INICIO|D:\memoria.ps1
 SO|Microsoft Windows 11 Enterprise Evaluation|10.0.26100|10.0.26100.1742
-RWX|6872|1ae4cfa0000
-LIMPO|6512
-MODULO|6872|7ff6ac3f0000|C:\WINDOWS\System32\ping.exe
-MODULO|6872|7ff948380000|C:\WINDOWS\SYSTEM32\ntdll.dll
-MODULO|6872|7ff9478c0000|C:\WINDOWS\System32\KERNEL32.DLL
-MODULO|6872|7ff945d10000|C:\WINDOWS\System32\KERNELBASE.dll
-MODULO|6872|7ff947990000|C:\WINDOWS\System32\msvcrt.dll
-MODULO|6872|7ff946210000|C:\WINDOWS\System32\WS2_32.dll
-MODULO|6872|7ff946430000|C:\WINDOWS\System32\RPCRT4.dll
-MODULO|6872|7ff9441e0000|C:\WINDOWS\System32\IPHLPAPI.DLL
-MODULO|6872|7ff942bb0000|C:\WINDOWS\SYSTEM32\WINNSI.DLL
-MODULO|6872|7ff947490000|C:\WINDOWS\System32\NSI.dll
-MODULO|6872|7ff944b60000|C:\WINDOWS\system32\mswsock.dll
+RWX|7308|23c1ed90000|True|8192
+LIMPO|2660
+MODULO|7308|7ff71f330000|C:\WINDOWS\System32\ping.exe
+MODULO|7308|7ffaec440000|C:\WINDOWS\SYSTEM32\ntdll.dll
+MODULO|7308|7ffaeb0b0000|C:\WINDOWS\System32\KERNEL32.DLL
+MODULO|7308|7ffae9980000|C:\WINDOWS\System32\KERNELBASE.dll
+MODULO|7308|7ffaec1c0000|C:\WINDOWS\System32\msvcrt.dll
+MODULO|7308|7ffaeb030000|C:\WINDOWS\System32\WS2_32.dll
+MODULO|7308|7ffaec2e0000|C:\WINDOWS\System32\RPCRT4.dll
+MODULO|7308|7ffae80f0000|C:\WINDOWS\System32\IPHLPAPI.DLL
+MODULO|7308|7ffae6c70000|C:\WINDOWS\SYSTEM32\WINNSI.DLL
+MODULO|7308|7ffaea730000|C:\WINDOWS\System32\NSI.dll
+MODULO|7308|7ffae8bb0000|C:\WINDOWS\system32\mswsock.dll
 PROC|0|0|System Idle Process||
 PROC|4|0|System||
 PROC|96|4|Registry||
-PROC|392|4|smss.exe||
-PROC|520|512|csrss.exe||
-PROC|592|512|wininit.exe||
-PROC|600|584|csrss.exe||
-PROC|672|584|winlogon.exe|C:\WINDOWS\system32\winlogon.exe|winlogon.exe
-PROC|728|592|services.exe||
-PROC|736|592|lsass.exe||
-PROC|828|672|fontdrvhost.exe|C:\WINDOWS\system32\fontdrvhost.exe|"fontdrvhost.exe"
-PROC|836|592|fontdrvhost.exe|C:\WINDOWS\system32\fontdrvhost.exe|"fontdrvhost.exe"
-PROC|904|728|svchost.exe|C:\WINDOWS\system32\svchost.exe|C:\WINDOWS\system32\svchost.exe -k DcomLaunch -p
-PROC|972|728|svchost.exe|C:\WINDOWS\system32\svchost.exe|C:\WINDOWS\system32\svchost.exe -k RPCSS -p
-PROC|1020|728|svchost.exe|C:\WINDOWS\system32\svchost.exe|C:\WINDOWS\system32\svchost.exe -k DcomLaunch -p -s LSM
-PROC|368|728|svchost.exe||
-PROC|476|728|svchost.exe|C:\WINDOWS\system32\svchost.exe|C:\WINDOWS\system32\svchost.exe -k NetworkService -p
-PROC|604|728|svchost.exe|C:\WINDOWS\system32\svchost.exe|C:\WINDOWS\system32\svchost.exe -k netsvcs -p -s wlidsvc
-PROC|1032|672|dwm.exe|C:\WINDOWS\system32\dwm.exe|"dwm.exe"
-PROC|1132|728|svchost.exe||
-PROC|1140|728|svchost.exe|C:\WINDOWS\System32\svchost.exe|C:\WINDOWS\System32\svchost.exe -k LocalSystemNetworkRestricted -p -s NcbService
-PROC|1152|728|svchost.exe|C:\WINDOWS\system32\svchost.exe|C:\WINDOWS\system32\svchost.exe -k LocalServiceNetworkRestricted -p -s TimeBrokerSvc
-PROC|1184|728|svchost.exe|C:\WINDOWS\system32\svchost.exe|C:\WINDOWS\system32\svchost.exe -k LocalServiceNoNetwork -p
-PROC|1340|728|svchost.exe|C:\WINDOWS\system32\svchost.exe|C:\WINDOWS\system32\svchost.exe -k LocalService -p -s nsi
-PROC|1348|728|svchost.exe|C:\WINDOWS\system32\svchost.exe|C:\WINDOWS\system32\svchost.exe -k UserProfileService -p -s ProfSvc
-PROC|1364|728|svchost.exe|C:\WINDOWS\system32\svchost.exe|C:\WINDOWS\system32\svchost.exe -k LocalService -p -s DispBrokerDesktopSvc
-PROC|1420|728|svchost.exe|C:\WINDOWS\System32\svchost.exe|C:\WINDOWS\System32\svchost.exe -k netprofm -p -s netprofm
-PROC|1480|728|svchost.exe|C:\WINDOWS\system32\svchost.exe|C:\WINDOWS\system32\svchost.exe -k netsvcs -p -s UserManager
-PROC|1516|728|svchost.exe|C:\WINDOWS\System32\svchost.exe|C:\WINDOWS\System32\svchost.exe -k LocalSystemNetworkRestricted -p -s PrintDeviceConfigurationService
-PROC|1528|728|svchost.exe|C:\WINDOWS\system32\svchost.exe|C:\WINDOWS\system32\svchost.exe -k netsvcs -p -s DsmSvc
-PROC|1620|728|svchost.exe|C:\WINDOWS\system32\svchost.exe|C:\WINDOWS\system32\svchost.exe -k LocalSystemNetworkRestricted -s WPDBusEnum
-PROC|1744|728|svchost.exe|C:\WINDOWS\System32\svchost.exe|C:\WINDOWS\System32\svchost.exe -k LocalServiceNetworkRestricted -p -s EventLog
-PROC|1756|728|svchost.exe|C:\WINDOWS\system32\svchost.exe|C:\WINDOWS\system32\svchost.exe -k NetworkService -p
-PROC|1800|728|svchost.exe|C:\WINDOWS\system32\svchost.exe|C:\WINDOWS\system32\svchost.exe -k GPSvcGroup
-PROC|1808|728|svchost.exe|C:\WINDOWS\system32\svchost.exe|C:\WINDOWS\system32\svchost.exe -k LocalService -p -s EventSystem
-PROC|1828|728|svchost.exe|C:\WINDOWS\system32\svchost.exe|C:\WINDOWS\system32\svchost.exe -k LocalSystemNetworkRestricted -p -s SysMain
-PROC|1848|728|svchost.exe|C:\WINDOWS\System32\svchost.exe|C:\WINDOWS\System32\svchost.exe -k netsvcs -p -s Themes
-PROC|1880|728|TrustedInstaller.exe|C:\WINDOWS\servicing\TrustedInstaller.exe|C:\WINDOWS\servicing\TrustedInstaller.exe
-PROC|2028|728|svchost.exe|C:\WINDOWS\system32\svchost.exe|C:\WINDOWS\system32\svchost.exe -k netsvcs -p -s SENS
-PROC|2036|4|Memory Compression||
-PROC|1220|728|svchost.exe|C:\WINDOWS\system32\svchost.exe|C:\WINDOWS\system32\svchost.exe -k netsvcs -p -s Schedule
-PROC|632|728|svchost.exe|C:\WINDOWS\System32\svchost.exe|C:\WINDOWS\System32\svchost.exe -k LocalSystemNetworkRestricted -p -s AudioEndpointBuilder
-PROC|1972|728|svchost.exe|C:\WINDOWS\system32\svchost.exe|C:\WINDOWS\system32\svchost.exe -k LocalService -p -s FontCache
-PROC|2116|904|dllhost.exe|C:\WINDOWS\system32\DllHost.exe|C:\WINDOWS\system32\DllHost.exe /Processid:{6C752774-29FB-4E50-8BB1-97098425A77C}
-PROC|2220|728|svchost.exe|C:\WINDOWS\System32\svchost.exe|C:\WINDOWS\System32\svchost.exe -k LocalServiceNetworkRestricted -p
-PROC|2264|728|svchost.exe|C:\WINDOWS\System32\svchost.exe|C:\WINDOWS\System32\svchost.exe -k LocalSystemNetworkRestricted -p -s TextInputManagementService
-PROC|2344|728|svchost.exe|C:\WINDOWS\system32\svchost.exe|C:\WINDOWS\system32\svchost.exe -k LocalServiceNetworkRestricted -p -s Dhcp
-PROC|2352|728|svchost.exe|C:\WINDOWS\System32\svchost.exe|C:\WINDOWS\System32\svchost.exe -k LocalServiceNetworkRestricted -p -s DusmSvc
-PROC|2444|728|svchost.exe|C:\WINDOWS\system32\svchost.exe|C:\WINDOWS\system32\svchost.exe -k LocalServiceNetworkRestricted -p -s WinHttpAutoProxySvc
-PROC|2492|728|svchost.exe|C:\WINDOWS\system32\svchost.exe|C:\WINDOWS\system32\svchost.exe -k LocalServiceNetworkRestricted -p -s Wcmsvc
-PROC|2520|728|svchost.exe|C:\WINDOWS\System32\svchost.exe|C:\WINDOWS\System32\svchost.exe -k netsvcs -p -s ShellHWDetection
-PROC|2628|728|spoolsv.exe|C:\WINDOWS\System32\spoolsv.exe|C:\WINDOWS\System32\spoolsv.exe
-PROC|2668|728|svchost.exe|C:\WINDOWS\system32\svchost.exe|C:\WINDOWS\system32\svchost.exe -k LocalServiceNoNetworkFirewall -p
-PROC|2680|728|svchost.exe|C:\WINDOWS\System32\svchost.exe|C:\WINDOWS\System32\svchost.exe -k NetworkService -p -s LanmanWorkstation
-PROC|2772|728|svchost.exe|C:\WINDOWS\System32\svchost.exe|C:\WINDOWS\System32\svchost.exe -k utcsvc -p
-PROC|2780|728|svchost.exe|C:\WINDOWS\System32\svchost.exe|C:\WINDOWS\System32\svchost.exe -k LocalServiceNoNetwork -p -s DPS
-PROC|2792|728|svchost.exe|C:\WINDOWS\System32\svchost.exe|C:\WINDOWS\System32\svchost.exe -k NetSvcs -p -s iphlpsvc
-PROC|2804|728|svchost.exe|C:\WINDOWS\system32\svchost.exe|C:\WINDOWS\system32\svchost.exe -k netsvcs -p -s LanmanServer
-PROC|2868|728|svchost.exe|C:\WINDOWS\system32\svchost.exe|C:\WINDOWS\system32\svchost.exe -k appmodel -p -s StateRepository
-PROC|2880|728|svchost.exe|C:\WINDOWS\System32\svchost.exe|C:\WINDOWS\System32\svchost.exe -k LocalSystemNetworkRestricted -p -s TrkWks
-PROC|2904|728|MsMpEng.exe||
-PROC|2916|728|svchost.exe|C:\WINDOWS\system32\svchost.exe|C:\WINDOWS\system32\svchost.exe -k netsvcs -p -s Winmgmt
-PROC|2928|728|wlms.exe|C:\WINDOWS\system32\wlms\wlms.exe|C:\WINDOWS\system32\wlms\wlms.exe
-PROC|2988|728|svchost.exe|C:\WINDOWS\system32\svchost.exe|C:\WINDOWS\system32\svchost.exe -k netsvcs -p -s WpnService
-PROC|3228|728|sppsvc.exe||
-PROC|3528|2772|AggregatorHost.exe|C:\WINDOWS\System32\AggregatorHost.exe|AggregatorHost.exe
-PROC|3596|728|svchost.exe|C:\WINDOWS\System32\svchost.exe|C:\WINDOWS\System32\svchost.exe -k LocalServiceNetworkRestricted -s RmSvc
-PROC|3684|728|svchost.exe|C:\WINDOWS\system32\svchost.exe|C:\WINDOWS\system32\svchost.exe -k LocalSystemNetworkRestricted -p -s NgcSvc
-PROC|3908|1480|sihost.exe|C:\WINDOWS\system32\sihost.exe|sihost.exe
-PROC|3916|728|svchost.exe|C:\WINDOWS\system32\svchost.exe|C:\WINDOWS\system32\svchost.exe -k UnistackSvcGroup -s CDPUserSvc
-PROC|3972|728|svchost.exe|C:\WINDOWS\system32\svchost.exe|C:\WINDOWS\system32\svchost.exe -k LocalSystemNetworkRestricted -p -s webthreatdefusersvc
-PROC|4024|728|svchost.exe|C:\WINDOWS\system32\svchost.exe|C:\WINDOWS\system32\svchost.exe -k UnistackSvcGroup -s WpnUserService
-PROC|4040|728|svchost.exe|C:\WINDOWS\system32\svchost.exe|C:\WINDOWS\system32\svchost.exe -k netsvcs -p -s TokenBroker
-PROC|524|1220|taskhostw.exe|C:\WINDOWS\system32\taskhostw.exe|taskhostw.exe {222A245B-E637-4AE9-A93F-A59CA119A75E}
-PROC|3464|728|svchost.exe||
-PROC|2160|3908|ShellHost.exe|C:\Windows\System32\ShellHost.exe|"C:\Windows\System32\ShellHost.exe"
-PROC|3736|2148|explorer.exe|C:\WINDOWS\Explorer.EXE|C:\WINDOWS\Explorer.EXE
-PROC|2064|728|svchost.exe|C:\WINDOWS\system32\svchost.exe|C:\WINDOWS\system32\svchost.exe -k LocalService -p -s CDPSvc
-PROC|4188|728|svchost.exe|C:\WINDOWS\System32\svchost.exe|C:\WINDOWS\System32\svchost.exe -k AppReadiness -p -s AppReadiness
-PROC|4436|728|svchost.exe|C:\WINDOWS\system32\svchost.exe|C:\WINDOWS\system32\svchost.exe -k DcomLaunch -p -s DeviceInstall
-PROC|4624|904|SppExtComObj.Exe|C:\WINDOWS\system32\SppExtComObj.exe|C:\WINDOWS\system32\SppExtComObj.exe -Embedding
-PROC|4644|728|svchost.exe|C:\WINDOWS\system32\svchost.exe|C:\WINDOWS\system32\svchost.exe -k netsvcs -p -s Appinfo
-PROC|4700|728|svchost.exe|C:\WINDOWS\system32\svchost.exe|C:\WINDOWS\system32\svchost.exe -k osprivacy -p -s camsvc
-PROC|4792|728|svchost.exe|C:\WINDOWS\System32\svchost.exe|C:\WINDOWS\System32\svchost.exe -k LocalSystemNetworkRestricted -p -s WdiSystemHost
-PROC|4816|728|svchost.exe|C:\WINDOWS\system32\svchost.exe|C:\WINDOWS\system32\svchost.exe -k LocalSystemNetworkRestricted -p -s PcaSvc
-PROC|4864|728|svchost.exe|C:\WINDOWS\system32\svchost.exe|C:\WINDOWS\system32\svchost.exe -k ClipboardSvcGroup -p -s cbdhsvc
-PROC|4460|904|SearchHost.exe|C:\Windows\SystemApps\MicrosoftWindows.Client.CBS_cw5n1h2txyewy\SearchHost.exe|"C:\Windows\SystemApps\MicrosoftWindows.Client.CBS_cw5n1h2txyewy\SearchHost.exe" -ServerName:CortanaUI.AppXstmwaab17q5s3y22tp6apqz7a45vwv65.mca
-PROC|4512|904|StartMenuExperienceHost.exe|C:\Windows\SystemApps\Microsoft.Windows.StartMenuExperienceHost_cw5n1h2txyewy\StartMenuExperienceHost.exe|"C:\Windows\SystemApps\Microsoft.Windows.StartMenuExperienceHost_cw5n1h2txyewy\StartMenuExperienceHost.exe" -ServerName:App.AppXywbrabmsek0gm3tkwpr5kwzbs55tkqay.mca
-PROC|2420|904|Widgets.exe|C:\Program Files\WindowsApps\MicrosoftWindows.Client.WebExperience_424.1301.270.9_x64__cw5n1h2txyewy\Dashboard\Widgets.exe|"C:\Program Files\WindowsApps\MicrosoftWindows.Client.WebExperience_424.1301.270.9_x64__cw5n1h2txyewy\Dashboard\Widgets.exe" -ServerName:Microsoft.Windows.DashboardServer
-PROC|4944|904|RuntimeBroker.exe|C:\Windows\System32\RuntimeBroker.exe|C:\Windows\System32\RuntimeBroker.exe -Embedding
-PROC|5192|904|RuntimeBroker.exe|C:\Windows\System32\RuntimeBroker.exe|C:\Windows\System32\RuntimeBroker.exe -Embedding
-PROC|5292|728|svchost.exe|C:\WINDOWS\system32\svchost.exe|C:\WINDOWS\system32\svchost.exe -k UdkSvcGroup -s UdkUserSvc
-PROC|5560|904|dllhost.exe|C:\WINDOWS\system32\DllHost.exe|C:\WINDOWS\system32\DllHost.exe /Processid:{973D20D7-562D-44B9-B70B-5A0F49CCDF3F}
-PROC|6044|728|SearchIndexer.exe|C:\WINDOWS\system32\SearchIndexer.exe|C:\WINDOWS\system32\SearchIndexer.exe /Embedding
-PROC|6052|904|smartscreen.exe|C:\Windows\System32\smartscreen.exe|C:\Windows\System32\smartscreen.exe -Embedding
-PROC|3968|2264|ctfmon.exe|C:\WINDOWS\system32\ctfmon.exe|/QuitInfo:0000000000000270;0000000000000274; 
-PROC|6568|728|NisSrv.exe||
-PROC|6660|6044|SearchProtocolHost.exe|C:\WINDOWS\System32\SearchProtocolHost.exe|"C:\WINDOWS\System32\SearchProtocolHost.exe" Global\UsGthrFltPipeMssGthrPipe1_ Global\UsGthrCtrlFltPipeMssGthrPipe1 1 -2147483646 "Software\Microsoft\Windows Search" "Mozilla/4.0 (compatible; MSIE 6.0; Windows NT; MS Search 4.0 Robot)" "C:\ProgramData\Microsoft\Search\Data\Temp\usgthrsvc" "DownLevelDaemon" 
-PROC|6704|6044|SearchProtocolHost.exe|C:\WINDOWS\System32\SearchProtocolHost.exe|"C:\WINDOWS\System32\SearchProtocolHost.exe" Global\UsGthrFltPipeMssGthrPipe_S-1-5-21-420374661-291431129-2877605618-10002_ Global\UsGthrCtrlFltPipeMssGthrPipe_S-1-5-21-420374661-291431129-2877605618-10002 1 -2147483646 "Software\Microsoft\Windows Search" "Mozilla/4.0 (compatible; MSIE 6.0; Windows NT; MS Search 4.0 Robot)" "C:\ProgramData\Microsoft\Search\Data\Temp\usgthrsvc" "DownLevelDaemon"  "1"
-PROC|7016|904|TiWorker.exe|C:\WINDOWS\winsxs\amd64_microsoft-windows-servicingstack_31bf3856ad364e35_10.0.26100.1738_none_a5031b637767a4e7\TiWorker.exe|C:\WINDOWS\winsxs\amd64_microsoft-windows-servicingstack_31bf3856ad364e35_10.0.26100.1738_none_a5031b637767a4e7\TiWorker.exe -Embedding
-PROC|7148|6044|SearchFilterHost.exe|C:\WINDOWS\System32\SearchFilterHost.exe|"C:\WINDOWS\System32\SearchFilterHost.exe" 844 3040 2988 820 {7FC3863B-7471-4B10-84E3-A5C2E0330618}
-PROC|6312|6044|SearchFilterHost.exe|C:\WINDOWS\System32\SearchFilterHost.exe|"C:\WINDOWS\System32\SearchFilterHost.exe" 844 2948 2816 820 {06DC0F6A-A3E7-4365-A8E8-F674FE2E6361}
-PROC|3352|904|backgroundTaskHost.exe|C:\WINDOWS\system32\backgroundTaskHost.exe|"C:\WINDOWS\system32\backgroundTaskHost.exe" -ServerName:App.AppXe9cvj1thv1hmcw0cs98xm3r97tyzy2xs.mca
-PROC|6204|904|RuntimeBroker.exe|C:\Windows\System32\RuntimeBroker.exe|C:\Windows\System32\RuntimeBroker.exe -Embedding
-PROC|5544|3736|SecurityHealthSystray.exe|C:\Windows\System32\SecurityHealthSystray.exe|"C:\Windows\System32\SecurityHealthSystray.exe" 
-PROC|5504|728|SecurityHealthService.exe||
-PROC|5960|3736|powershell.exe|C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe|"C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -ExecutionPolicy Bypass -File C:\lab\preparar.ps1
-PROC|5844|5960|conhost.exe|C:\WINDOWS\system32\conhost.exe|\??\C:\WINDOWS\system32\conhost.exe 0x4
-PROC|3792|904|OpenConsole.exe|C:\Program Files\WindowsApps\Microsoft.WindowsTerminal_1.18.10301.0_x64__8wekyb3d8bbwe\OpenConsole.exe|"C:\Program Files\WindowsApps\Microsoft.WindowsTerminal_1.18.10301.0_x64__8wekyb3d8bbwe\OpenConsole.exe" -Embedding
-PROC|6104|904|WindowsTerminal.exe|C:\Program Files\WindowsApps\Microsoft.WindowsTerminal_1.18.10301.0_x64__8wekyb3d8bbwe\WindowsTerminal.exe|"C:\Program Files\WindowsApps\Microsoft.WindowsTerminal_1.18.10301.0_x64__8wekyb3d8bbwe\WindowsTerminal.exe" -Embedding
-PROC|6248|904|WmiPrvSE.exe|C:\WINDOWS\system32\wbem\wmiprvse.exe|C:\WINDOWS\system32\wbem\wmiprvse.exe
-PROC|7084|728|svchost.exe|C:\WINDOWS\system32\svchost.exe|C:\WINDOWS\system32\svchost.exe -k WebThreatDefense -p -s webthreatdefsvc
-PROC|3832|904|RuntimeBroker.exe|C:\Windows\System32\RuntimeBroker.exe|C:\Windows\System32\RuntimeBroker.exe -Embedding
-PROC|6872|5960|PING.EXE|C:\WINDOWS\System32\ping.exe|"C:\WINDOWS\System32\ping.exe" -n 100000 127.0.0.1 
-PROC|6764|6872|conhost.exe|C:\WINDOWS\system32\conhost.exe|\??\C:\WINDOWS\system32\conhost.exe 0x4
-PROC|6512|5960|PING.EXE|C:\WINDOWS\System32\ping.exe|"C:\WINDOWS\System32\ping.exe" -n 100001 127.0.0.1 
-PROC|808|6512|conhost.exe|C:\WINDOWS\system32\conhost.exe|\??\C:\WINDOWS\system32\conhost.exe 0x4
-PROC|872|904|backgroundTaskHost.exe|C:\WINDOWS\system32\backgroundTaskHost.exe|"C:\WINDOWS\system32\backgroundTaskHost.exe" -ServerName:SettingsUXHostApp.AppXbcemfss8fnwzwnsjec8qzh0c3jnkn6x0.mca
-PROC|4656|904|RuntimeBroker.exe|C:\Windows\System32\RuntimeBroker.exe|C:\Windows\System32\RuntimeBroker.exe -Embedding
-PROC|6408|904|backgroundTaskHost.exe|C:\WINDOWS\system32\backgroundTaskHost.exe|"C:\WINDOWS\system32\backgroundTaskHost.exe" -ServerName:App.AppXfkd8mejksk4ancwf4vtyhmkvtzn1jcbs.mca
-PROC|5392|904|RuntimeBroker.exe|C:\Windows\System32\RuntimeBroker.exe|C:\Windows\System32\RuntimeBroker.exe -Embedding
-PROC|6908|728|svchost.exe|C:\WINDOWS\system32\svchost.exe|C:\WINDOWS\system32\svchost.exe -k netsvcs -p -s lfsvc
-PROC|6828|728|svchost.exe|C:\WINDOWS\System32\svchost.exe|C:\WINDOWS\System32\svchost.exe -k netsvcs -p -s BDESVC
-PROC|7232|904|backgroundTaskHost.exe|C:\WINDOWS\system32\backgroundTaskHost.exe|"C:\WINDOWS\system32\backgroundTaskHost.exe" -ServerName:Microsoft.MicrosoftOfficeHub.AppX54h2e8jwdm50fj5ha8987vz1etpx7czd.mca
-PROC|7260|904|RuntimeBroker.exe|C:\Windows\System32\RuntimeBroker.exe|C:\Windows\System32\RuntimeBroker.exe -Embedding
-PROC|7344|3736|OneDriveSetup.exe|C:\Windows\System32\OneDriveSetup.exe|"C:\Windows\System32\OneDriveSetup.exe" /thfirstsetup
-PROC|7372|728|svchost.exe|C:\WINDOWS\System32\svchost.exe|C:\WINDOWS\System32\svchost.exe -k netsvcs -p -s BITS
-PROC|7408|728|svchost.exe|C:\WINDOWS\system32\svchost.exe|C:\WINDOWS\system32\svchost.exe -k LocalServiceAndNoImpersonation -p -s SSDPSRV
-PROC|7676|1220|taskhostw.exe|C:\WINDOWS\system32\taskhostw.exe|taskhostw.exe $(Arg0)
-PRONTO-PARA-COPIAR-A-MEMORIA
+PROC|400|4|smss.exe||
+PROC|548|520|csrss.exe||
+PROC|628|620|csrss.exe||
+PROC|636|520|wininit.exe||
+PROC|704|620|winlogon.exe|C:\WINDOWS\system32\winlogon.exe|winlogon.exe
+PROC|772|636|services.exe||
+PROC|792|636|lsass.exe||
+PROC|904|772|svchost.exe|C:\WINDOWS\system32\svchost.exe|C:\WINDOWS\system32\svchost.exe -k DcomLaunch -p
+PROC|936|704|fontdrvhost.exe|C:\WINDOWS\system32\fontdrvhost.exe|"fontdrvhost.exe"
+PROC|944|636|fontdrvhost.exe|C:\WINDOWS\system32\fontdrvhost.exe|"fontdrvhost.exe"
+PROC|444|772|svchost.exe|C:\WINDOWS\system32\svchost.exe|C:\WINDOWS\system32\svchost.exe -k RPCSS -p
+PROC|492|772|svchost.exe|C:\WINDOWS\system32\svchost.exe|C:\WINDOWS\system32\svchost.exe -k DcomLaunch -p -s LSM
+PROC|744|772|svchost.exe|C:\WINDOWS\System32\svchost.exe|C:\WINDOWS\System32\svchost.exe -k LocalSystemNetworkRestricted -p -s NcbService
+PROC|1044|704|dwm.exe|C:\WINDOWS\system32\dwm.exe|"dwm.exe"
+PROC|1076|772|svchost.exe|C:\WINDOWS\system32\svchost.exe|C:\WINDOWS\system32\svchost.exe -k GPSvcGroup
+PROC|1096|772|svchost.exe|C:\WINDOWS\system32\svchost.exe|C:\WINDOWS\system32\svchost.exe -k LocalServiceNetworkRestricted -p -s TimeBrokerSvc
+PROC|1132|772|svchost.exe|C:\WINDOWS\system32\svchost.exe|C:\WINDOWS\system32\svchost.exe -k LocalService -p -s nsi
+PROC|1176|772|svchost.exe|C:\WINDOWS\System32\svchost.exe|C:\WINDOWS\System32\svchost.exe -k netprofm -p -s netprofm
+PROC|1184|772|upfc.exe||
+PROC|1292|772|svchost.exe|C:\WINDOWS\system32\svchost.exe|C:\WINDOWS\system32\svchost.exe -k netsvcs -p -s Schedule
+PROC|1300|772|svchost.exe|C:\WINDOWS\system32\svchost.exe|C:\WINDOWS\system32\svchost.exe -k UserProfileService -p -s ProfSvc
+PROC|1320|772|svchost.exe|C:\WINDOWS\System32\svchost.exe|C:\WINDOWS\System32\svchost.exe -k LocalServiceNetworkRestricted -p -s EventLog
+PROC|1384|772|svchost.exe|C:\WINDOWS\system32\svchost.exe|C:\WINDOWS\system32\svchost.exe -k DcomLaunch -p -s DeviceInstall
+PROC|1404|772|svchost.exe|C:\WINDOWS\system32\svchost.exe|C:\WINDOWS\system32\svchost.exe -k LocalService -p -s EventSystem
+PROC|1412|772|svchost.exe|C:\WINDOWS\system32\svchost.exe|C:\WINDOWS\system32\svchost.exe -k LocalSystemNetworkRestricted -p -s SysMain
+PROC|1432|772|svchost.exe|C:\WINDOWS\System32\svchost.exe|C:\WINDOWS\System32\svchost.exe -k netsvcs -p -s Themes
+PROC|1516|772|svchost.exe|C:\WINDOWS\system32\svchost.exe|C:\WINDOWS\system32\svchost.exe -k netsvcs -p -s DsmSvc
+PROC|1556|772|svchost.exe|C:\WINDOWS\system32\svchost.exe|C:\WINDOWS\system32\svchost.exe -k NetworkService -p
+PROC|1600|772|svchost.exe|C:\WINDOWS\system32\svchost.exe|C:\WINDOWS\system32\svchost.exe -k netsvcs -p -s wlidsvc
+PROC|1608|772|svchost.exe||
+PROC|1668|772|svchost.exe|C:\WINDOWS\system32\svchost.exe|C:\WINDOWS\system32\svchost.exe -k netsvcs -p -s UserManager
+PROC|1772|772|svchost.exe|C:\WINDOWS\system32\svchost.exe|C:\WINDOWS\system32\svchost.exe -k netsvcs -p -s SENS
+PROC|1808|4|Memory Compression||
+PROC|1860|772|svchost.exe|C:\WINDOWS\System32\svchost.exe|C:\WINDOWS\System32\svchost.exe -k LocalSystemNetworkRestricted -p -s AudioEndpointBuilder
+PROC|1868|772|svchost.exe|C:\WINDOWS\system32\svchost.exe|C:\WINDOWS\system32\svchost.exe -k LocalService -p -s FontCache
+PROC|2000|772|svchost.exe|C:\WINDOWS\system32\svchost.exe|C:\WINDOWS\system32\svchost.exe -k NetworkService -p
+PROC|2008|772|svchost.exe||
+PROC|1040|772|svchost.exe|C:\WINDOWS\system32\svchost.exe|C:\WINDOWS\system32\svchost.exe -k LocalServiceNoNetwork -p
+PROC|2108|772|svchost.exe|C:\WINDOWS\System32\svchost.exe|C:\WINDOWS\System32\svchost.exe -k LocalServiceNetworkRestricted -p
+PROC|2200|772|svchost.exe|C:\WINDOWS\System32\svchost.exe|C:\WINDOWS\System32\svchost.exe -k LocalSystemNetworkRestricted -p -s TextInputManagementService
+PROC|2260|772|svchost.exe|C:\WINDOWS\system32\svchost.exe|C:\WINDOWS\system32\svchost.exe -k LocalServiceNetworkRestricted -p -s Dhcp
+PROC|2272|772|svchost.exe|C:\WINDOWS\System32\svchost.exe|C:\WINDOWS\System32\svchost.exe -k LocalServiceNetworkRestricted -p -s DusmSvc
+PROC|2472|772|svchost.exe|C:\WINDOWS\system32\svchost.exe|C:\WINDOWS\system32\svchost.exe -k LocalServiceNetworkRestricted -p -s WinHttpAutoProxySvc
+PROC|2492|904|dllhost.exe|C:\WINDOWS\system32\DllHost.exe|C:\WINDOWS\system32\DllHost.exe /Processid:{6C752774-29FB-4E50-8BB1-97098425A77C}
+PROC|2524|772|svchost.exe|C:\WINDOWS\system32\svchost.exe|C:\WINDOWS\system32\svchost.exe -k LocalService -p -s DispBrokerDesktopSvc
+PROC|2592|772|svchost.exe|C:\WINDOWS\system32\svchost.exe|C:\WINDOWS\system32\svchost.exe -k LocalServiceNetworkRestricted -p -s Wcmsvc
+PROC|2652|772|svchost.exe|C:\WINDOWS\System32\svchost.exe|C:\WINDOWS\System32\svchost.exe -k netsvcs -p -s ShellHWDetection
+PROC|2700|772|spoolsv.exe|C:\WINDOWS\System32\spoolsv.exe|C:\WINDOWS\System32\spoolsv.exe
+PROC|2788|772|svchost.exe|C:\WINDOWS\system32\svchost.exe|C:\WINDOWS\system32\svchost.exe -k LocalServiceNoNetworkFirewall -p
+PROC|2828|772|svchost.exe|C:\WINDOWS\System32\svchost.exe|C:\WINDOWS\System32\svchost.exe -k NetworkService -p -s LanmanWorkstation
+PROC|2976|772|svchost.exe|C:\WINDOWS\System32\svchost.exe|C:\WINDOWS\System32\svchost.exe -k LocalServiceNoNetwork -p -s DPS
+PROC|2984|772|svchost.exe|C:\WINDOWS\System32\svchost.exe|C:\WINDOWS\System32\svchost.exe -k utcsvc -p
+PROC|2992|772|svchost.exe|C:\WINDOWS\System32\svchost.exe|C:\WINDOWS\System32\svchost.exe -k NetSvcs -p -s iphlpsvc
+PROC|3052|772|svchost.exe|C:\WINDOWS\system32\svchost.exe|C:\WINDOWS\system32\svchost.exe -k netsvcs -p -s LanmanServer
+PROC|3068|772|svchost.exe|C:\WINDOWS\system32\svchost.exe|C:\WINDOWS\system32\svchost.exe -k appmodel -p -s StateRepository
+PROC|428|772|svchost.exe|C:\WINDOWS\System32\svchost.exe|C:\WINDOWS\System32\svchost.exe -k LocalSystemNetworkRestricted -p -s TrkWks
+PROC|2196|772|svchost.exe|C:\WINDOWS\system32\svchost.exe|C:\WINDOWS\system32\svchost.exe -k netsvcs -p -s Winmgmt
+PROC|2588|772|wlms.exe|C:\WINDOWS\system32\wlms\wlms.exe|C:\WINDOWS\system32\wlms\wlms.exe
+PROC|1032|772|svchost.exe|C:\WINDOWS\system32\svchost.exe|C:\WINDOWS\system32\svchost.exe -k netsvcs -p -s WpnService
+PROC|2848|772|MsMpEng.exe||
+PROC|3236|772|sppsvc.exe||
+PROC|3652|772|WUDFHost.exe|C:\Windows\System32\WUDFHost.exe|"C:\Windows\System32\WUDFHost.exe" -HostGUID:{193a1820-d9ac-4997-8c55-be817523f6aa} -IoEventPortName:\UMDFCommunicationPorts\WUDF\HostProcess-2c8fbb39-0d95-4369-a638-bf07f36141d3 -SystemEventPortName:\UMDFCommunicationPorts\WUDF\HostProcess-e6823e1c-9cb9-4a28-af60-9d13d8cc1c3a -IoCancelEventPortName:\UMDFCommunicationPorts\WUDF\HostProcess-06455856-e8b6-4592-a50c-d87047c30c52 -NonStateChangingEventPortName:\UMDFCommunicationPorts\WUDF\HostProcess-ff1f37c2-51b2-4281-85bf-4e07409e3c2e -LifetimeId:e17e0e5f-bd90-48e3-8098-9b01d2f44fd1 -DeviceGroupId:WpdFsGroup -HostArg:0
+PROC|3684|904|SppExtComObj.Exe|C:\WINDOWS\system32\SppExtComObj.exe|C:\WINDOWS\system32\SppExtComObj.exe -Embedding
+PROC|3840|772|svchost.exe|C:\WINDOWS\System32\svchost.exe|C:\WINDOWS\System32\svchost.exe -k LocalService -p -s LicenseManager
+PROC|3908|772|svchost.exe|C:\WINDOWS\system32\svchost.exe|C:\WINDOWS\system32\svchost.exe -k netsvcs -p -s wuauserv
+PROC|3960|2984|AggregatorHost.exe|C:\WINDOWS\System32\AggregatorHost.exe|AggregatorHost.exe
+PROC|4080|772|svchost.exe|C:\WINDOWS\System32\svchost.exe|C:\WINDOWS\System32\svchost.exe -k LocalServiceNetworkRestricted -s RmSvc
+PROC|884|1668|sihost.exe|C:\WINDOWS\system32\sihost.exe|sihost.exe
+PROC|2444|772|svchost.exe|C:\WINDOWS\system32\svchost.exe|C:\WINDOWS\system32\svchost.exe -k UnistackSvcGroup -s CDPUserSvc
+PROC|4120|772|svchost.exe|C:\WINDOWS\system32\svchost.exe|C:\WINDOWS\system32\svchost.exe -k LocalSystemNetworkRestricted -p -s webthreatdefusersvc
+PROC|4168|772|svchost.exe|C:\WINDOWS\system32\svchost.exe|C:\WINDOWS\system32\svchost.exe -k UnistackSvcGroup -s WpnUserService
+PROC|4216|772|svchost.exe|C:\WINDOWS\system32\svchost.exe|C:\WINDOWS\system32\svchost.exe -k netsvcs -p -s TokenBroker
+PROC|4248|1292|taskhostw.exe|C:\WINDOWS\system32\taskhostw.exe|taskhostw.exe {222A245B-E637-4AE9-A93F-A59CA119A75E}
+PROC|4284|1292|MicrosoftEdgeUpdate.exe|C:\Program Files (x86)\Microsoft\EdgeUpdate\MicrosoftEdgeUpdate.exe|"C:\Program Files (x86)\Microsoft\EdgeUpdate\MicrosoftEdgeUpdate.exe" /c
+PROC|4448|772|svchost.exe||
+PROC|4528|904|WmiPrvSE.exe|C:\WINDOWS\system32\wbem\wmiprvse.exe|C:\WINDOWS\system32\wbem\wmiprvse.exe
+PROC|4588|772|svchost.exe|C:\WINDOWS\system32\svchost.exe|C:\WINDOWS\system32\svchost.exe -k LocalService -p -s CDPSvc
+PROC|4680|884|ShellHost.exe|C:\Windows\System32\ShellHost.exe|"C:\Windows\System32\ShellHost.exe"
+PROC|4688|4632|explorer.exe|C:\WINDOWS\Explorer.EXE|C:\WINDOWS\Explorer.EXE
+PROC|4816|772|svchost.exe|C:\WINDOWS\System32\svchost.exe|C:\WINDOWS\System32\svchost.exe -k AppReadiness -p -s AppReadiness
+PROC|4264|772|svchost.exe|C:\WINDOWS\system32\svchost.exe|C:\WINDOWS\system32\svchost.exe -k ClipboardSvcGroup -p -s cbdhsvc
+PROC|5032|772|svchost.exe|C:\WINDOWS\System32\svchost.exe|C:\WINDOWS\System32\svchost.exe -k LocalSystemNetworkRestricted -p -s WdiSystemHost
+PROC|5168|772|svchost.exe|C:\WINDOWS\system32\svchost.exe|C:\WINDOWS\system32\svchost.exe -k LocalSystemNetworkRestricted -p -s PcaSvc
+PROC|5192|772|svchost.exe|C:\WINDOWS\system32\svchost.exe|C:\WINDOWS\system32\svchost.exe -k netsvcs -p -s Appinfo
+PROC|5452|904|SearchHost.exe|C:\Windows\SystemApps\MicrosoftWindows.Client.CBS_cw5n1h2txyewy\SearchHost.exe|"C:\Windows\SystemApps\MicrosoftWindows.Client.CBS_cw5n1h2txyewy\SearchHost.exe" -ServerName:CortanaUI.AppXstmwaab17q5s3y22tp6apqz7a45vwv65.mca
+PROC|5464|904|StartMenuExperienceHost.exe|C:\Windows\SystemApps\Microsoft.Windows.StartMenuExperienceHost_cw5n1h2txyewy\StartMenuExperienceHost.exe|"C:\Windows\SystemApps\Microsoft.Windows.StartMenuExperienceHost_cw5n1h2txyewy\StartMenuExperienceHost.exe" -ServerName:App.AppXywbrabmsek0gm3tkwpr5kwzbs55tkqay.mca
+PROC|5520|904|Widgets.exe|C:\Program Files\WindowsApps\MicrosoftWindows.Client.WebExperience_424.1301.270.9_x64__cw5n1h2txyewy\Dashboard\Widgets.exe|"C:\Program Files\WindowsApps\MicrosoftWindows.Client.WebExperience_424.1301.270.9_x64__cw5n1h2txyewy\Dashboard\Widgets.exe" -ServerName:Microsoft.Windows.DashboardServer
+PROC|5608|904|RuntimeBroker.exe|C:\Windows\System32\RuntimeBroker.exe|C:\Windows\System32\RuntimeBroker.exe -Embedding
+PROC|5644|772|svchost.exe|C:\WINDOWS\system32\svchost.exe|C:\WINDOWS\system32\svchost.exe -k osprivacy -p -s camsvc
+PROC|5728|904|RuntimeBroker.exe|C:\Windows\System32\RuntimeBroker.exe|C:\Windows\System32\RuntimeBroker.exe -Embedding
+PROC|5844|772|svchost.exe|C:\WINDOWS\system32\svchost.exe|C:\WINDOWS\system32\svchost.exe -k UdkSvcGroup -s UdkUserSvc
+PROC|6112|904|dllhost.exe|C:\WINDOWS\system32\DllHost.exe|C:\WINDOWS\system32\DllHost.exe /Processid:{973D20D7-562D-44B9-B70B-5A0F49CCDF3F}
+PROC|6708|2200|ctfmon.exe|C:\WINDOWS\system32\ctfmon.exe|/QuitInfo:0000000000000270;0000000000000274; 
+PROC|7068|772|NisSrv.exe||
+PROC|5488|772|SearchIndexer.exe|C:\WINDOWS\system32\SearchIndexer.exe|C:\WINDOWS\system32\SearchIndexer.exe /Embedding
+PROC|3180|904|smartscreen.exe|C:\Windows\System32\smartscreen.exe|C:\Windows\System32\smartscreen.exe -Embedding
+PROC|5912|4688|SecurityHealthSystray.exe|C:\Windows\System32\SecurityHealthSystray.exe|"C:\Windows\System32\SecurityHealthSystray.exe" 
+PROC|6828|772|SecurityHealthService.exe||
+PROC|1476|772|svchost.exe|C:\WINDOWS\System32\svchost.exe|C:\WINDOWS\System32\svchost.exe -k netsvcs -p -s BITS
+PROC|7128|772|svchost.exe|C:\WINDOWS\system32\svchost.exe|C:\WINDOWS\system32\svchost.exe -k LocalServiceAndNoImpersonation -p -s SSDPSRV
+PROC|7176|772|svchost.exe|C:\WINDOWS\system32\svchost.exe|C:\WINDOWS\system32\svchost.exe -k netsvcs -p -s lfsvc
+PROC|7240|772|svchost.exe|C:\WINDOWS\System32\svchost.exe|C:\WINDOWS\System32\svchost.exe -k netsvcs -p -s BDESVC
+PROC|7556|772|svchost.exe|C:\WINDOWS\system32\svchost.exe|C:\WINDOWS\system32\svchost.exe -k netsvcs -p -s seclogon
+PROC|7664|1292|taskhostw.exe|C:\WINDOWS\system32\taskhostw.exe|taskhostw.exe $(Arg0)
+PROC|7780|7584|OneDrive.exe|C:\Users\lab\AppData\Local\Microsoft\OneDrive\OneDrive.exe| /setautostart /background
+PROC|7924|7584|Microsoft.SharePoint.exe|C:\Users\lab\AppData\Local\Microsoft\OneDrive\23.081.0416.0001\Microsoft.SharePoint.exe|/silentConfig
+PROC|8136|4688|cmd.exe|C:\WINDOWS\system32\cmd.exe|"C:\WINDOWS\system32\cmd.exe" /c for %d in (d e f g) do if exist %d:\tarefa.cmd %d:\tarefa.cmd
+PROC|8156|8136|conhost.exe|C:\WINDOWS\system32\conhost.exe|\??\C:\WINDOWS\system32\conhost.exe 0x4
+PROC|7196|904|OpenConsole.exe|C:\Program Files\WindowsApps\Microsoft.WindowsTerminal_1.18.10301.0_x64__8wekyb3d8bbwe\OpenConsole.exe|"C:\Program Files\WindowsApps\Microsoft.WindowsTerminal_1.18.10301.0_x64__8wekyb3d8bbwe\OpenConsole.exe" -Embedding
+PROC|4092|904|WindowsTerminal.exe|C:\Program Files\WindowsApps\Microsoft.WindowsTerminal_1.18.10301.0_x64__8wekyb3d8bbwe\WindowsTerminal.exe|"C:\Program Files\WindowsApps\Microsoft.WindowsTerminal_1.18.10301.0_x64__8wekyb3d8bbwe\WindowsTerminal.exe" -Embedding
+PROC|5304|904|RuntimeBroker.exe|C:\Windows\System32\RuntimeBroker.exe|C:\Windows\System32\RuntimeBroker.exe -Embedding
+PROC|656|8136|powershell.exe|C:\WINDOWS\System32\WindowsPowerShell\v1.0\powershell.exe|powershell  -NoProfile -ExecutionPolicy Bypass -File "d:\memoria.ps1"
+PROC|7308|656|PING.EXE|C:\WINDOWS\System32\ping.exe|"C:\WINDOWS\System32\ping.exe" -n 100000 127.0.0.1 
+PROC|7296|7308|conhost.exe|C:\WINDOWS\system32\conhost.exe|\??\C:\WINDOWS\system32\conhost.exe 0x4
+PROC|2660|656|PING.EXE|C:\WINDOWS\System32\ping.exe|"C:\WINDOWS\System32\ping.exe" -n 100001 127.0.0.1 
+PROC|2756|2660|conhost.exe|C:\WINDOWS\system32\conhost.exe|\??\C:\WINDOWS\system32\conhost.exe 0x4
+PROC|4192|772|svchost.exe||
+PROC|4552|772|svchost.exe||
+PROC|5700|772|svchost.exe|C:\WINDOWS\System32\svchost.exe|C:\WINDOWS\System32\svchost.exe -k LocalSystemNetworkRestricted -p -s StorSvc
+PROC|4984|772|svchost.exe|C:\WINDOWS\system32\svchost.exe|C:\WINDOWS\system32\svchost.exe -k netsvcs -p -s UsoSvc
+PROC|6932|4984|MoUsoCoreWorker.exe|C:\WINDOWS\uus\AMD64\MoUsoCoreWorker.exe|"C:\WINDOWS\uus\AMD64\MoUsoCoreWorker.exe" useprivatenamespaces
+PROC|6912|772|svchost.exe||
+PROC|7724|772|svchost.exe|C:\WINDOWS\system32\svchost.exe|C:\WINDOWS\system32\svchost.exe -k UnistackSvcGroup
+DRIVER|fffff8049a200000|144f000|\SystemRoot\system32\ntoskrnl.exe
+DRIVER|fffff8049ba00000|6000|\SystemRoot\system32\hal.dll
+DRIVER|fffff8042bae0000|b000|\SystemRoot\system32\kd.dll
+DRIVER|fffff8042a2b0000|27000|\SystemRoot\system32\mcupdate_AuthenticAMD.dll
+DRIVER|fffff8042baf0000|b000|\SystemRoot\system32\symcryptk.dll
+DRIVER|fffff8042bbc0000|d3000|\SystemRoot\System32\drivers\cng.sys
+DRIVER|fffff8042bb30000|86000|\SystemRoot\System32\drivers\CLFS.SYS
+DRIVER|fffff8042bb00000|2b000|\SystemRoot\System32\drivers\tm.sys
+DRIVER|fffff8042bca0000|15000|\SystemRoot\System32\drivers\winaccel.sys
+DRIVER|fffff8042bcc0000|1b000|\SystemRoot\system32\PSHED.dll
+DRIVER|fffff8042bce0000|d000|\SystemRoot\system32\BOOTVID.dll
+DRIVER|fffff8042be00000|99000|\SystemRoot\System32\drivers\FLTMGR.SYS
+DRIVER|fffff8042bed0000|62000|\SystemRoot\System32\drivers\msrpc.sys
+DRIVER|fffff8042bea0000|2c000|\SystemRoot\System32\drivers\ksecdd.sys
+DRIVER|fffff8042bcf0000|103000|\SystemRoot\System32\drivers\clipsp.sys
+DRIVER|fffff8042bf40000|f000|\SystemRoot\System32\drivers\cmimcext.sys
+DRIVER|fffff8042bf60000|16000|\SystemRoot\System32\drivers\werkernel.sys
+DRIVER|fffff8042bf80000|d000|\SystemRoot\System32\drivers\ntosext.sys
+DRIVER|fffff8042bf90000|104000|\SystemRoot\system32\CI.dll
+DRIVER|fffff8042c0a0000|1f000|\SystemRoot\System32\drivers\globmerger.sys
+DRIVER|fffff8042c0d0000|ef000|\SystemRoot\system32\drivers\Wdf01000.sys
+DRIVER|fffff8042c1f0000|13000|\SystemRoot\system32\drivers\WppRecorder.sys
+DRIVER|fffff8042c1d0000|17000|\SystemRoot\system32\drivers\WDFLDR.SYS
+DRIVER|fffff8042c210000|f000|\SystemRoot\System32\DriverStore\FileRepository\prm.inf_amd64_7c38475757a1f016\PRM.sys
+DRIVER|fffff8042c230000|2a000|\SystemRoot\System32\Drivers\acpiex.sys
+DRIVER|fffff8042c260000|f000|\SystemRoot\system32\drivers\msseccore.sys
+DRIVER|fffff8042c280000|d5000|\SystemRoot\System32\drivers\ACPI.sys
+DRIVER|fffff8042c360000|d000|\SystemRoot\System32\drivers\WMILIB.SYS
+DRIVER|fffff8042c390000|e000|\SystemRoot\System32\drivers\amdwps.sys
+DRIVER|fffff8042c3b0000|18000|\SystemRoot\system32\drivers\WindowsTrustedRT.sys
+DRIVER|fffff8042c3d0000|93000|\SystemRoot\System32\drivers\intelpep.sys
+DRIVER|fffff8042c470000|c000|\SystemRoot\System32\drivers\WindowsTrustedRTProxy.sys
+DRIVER|fffff8042c480000|13000|\SystemRoot\System32\drivers\IntelPMT.sys
+DRIVER|fffff8042c4a0000|16000|\SystemRoot\System32\drivers\pcw.sys
+DRIVER|fffff8042c4c0000|c000|\SystemRoot\System32\drivers\msisadrv.sys
+DRIVER|fffff8042c4d0000|8f000|\SystemRoot\System32\drivers\pci.sys
+DRIVER|fffff8042c570000|1c000|\SystemRoot\System32\drivers\vdrvroot.sys
+DRIVER|fffff8042c590000|36000|\SystemRoot\system32\drivers\pdc.sys
+DRIVER|fffff8042c5d0000|18000|\SystemRoot\system32\drivers\CEA.sys
+DRIVER|fffff8042c5f0000|33000|\SystemRoot\System32\drivers\partmgr.sys
+DRIVER|fffff8042c630000|f2000|\SystemRoot\System32\drivers\spaceport.sys
+DRIVER|fffff8042c730000|1d000|\SystemRoot\System32\drivers\volmgr.sys
+DRIVER|fffff8042c750000|c000|\SystemRoot\System32\drivers\intelide.sys
+DRIVER|fffff8042c760000|14000|\SystemRoot\System32\drivers\PCIIDEX.SYS
+DRIVER|fffff8042c780000|64000|\SystemRoot\System32\drivers\volmgrx.sys
+DRIVER|fffff8042c7f0000|1f000|\SystemRoot\System32\drivers\mountmgr.sys
+DRIVER|fffff8042c820000|e000|\SystemRoot\System32\drivers\atapi.sys
+DRIVER|fffff8042c840000|42000|\SystemRoot\System32\drivers\ataport.SYS
+DRIVER|fffff8042c8c0000|1d000|\SystemRoot\System32\drivers\fileinfo.sys
+DRIVER|fffff8042c8e0000|47000|\SystemRoot\System32\Drivers\Wof.sys
+DRIVER|fffff8042c930000|94000|\SystemRoot\system32\drivers\WdFilter.sys
+DRIVER|fffff8042c9d0000|38a000|\SystemRoot\System32\Drivers\Ntfs.sys
+DRIVER|fffff8042cd60000|4e7000|\SystemRoot\System32\drivers\dxgkrnl.sys
+DRIVER|fffff8042d250000|20000|\SystemRoot\System32\drivers\watchdog.sys
+DRIVER|fffff8042d280000|f000|\SystemRoot\System32\Drivers\Fs_Rec.sys
+DRIVER|fffff8042d2a0000|1c3000|\SystemRoot\system32\drivers\ndis.sys
+DRIVER|fffff8042d470000|b0000|\SystemRoot\system32\drivers\NETIO.SYS
+DRIVER|fffff8042d530000|3a000|\SystemRoot\System32\Drivers\ksecpkg.sys
+DRIVER|fffff8042d570000|1d000|\SystemRoot\System32\Drivers\Kerb3961Kernel.sys
+DRIVER|fffff8042d590000|352000|\SystemRoot\System32\drivers\tcpip.sys
+DRIVER|fffff8042d8f0000|8a000|\SystemRoot\System32\drivers\fwpkclnt.sys
+DRIVER|fffff8042d980000|38000|\SystemRoot\System32\drivers\wfplwfs.sys
+DRIVER|fffff8042d9c0000|e1000|\SystemRoot\System32\DRIVERS\fvevol.sys
+DRIVER|fffff8042dab0000|b000|\SystemRoot\System32\drivers\volume.sys
+DRIVER|fffff8042dac0000|7b000|\SystemRoot\System32\drivers\volsnap.sys
+DRIVER|fffff8042db40000|4d000|\SystemRoot\System32\drivers\rdyboost.sys
+DRIVER|fffff8042db90000|29000|\SystemRoot\System32\Drivers\mup.sys
+DRIVER|fffff8042dbc0000|15000|\SystemRoot\system32\drivers\iorate.sys
+DRIVER|fffff8042dc00000|1e000|\SystemRoot\System32\drivers\disk.sys
+DRIVER|fffff8042dc30000|7a000|\SystemRoot\System32\drivers\CLASSPNP.SYS
+DRIVER|fffff8042e3e0000|27000|\SystemRoot\System32\Drivers\crashdmp.sys
+DRIVER|fffff8042e4f0000|36000|\SystemRoot\System32\drivers\cdrom.sys
+DRIVER|fffff8042e530000|17000|\SystemRoot\system32\drivers\filecrypt.sys
+DRIVER|fffff8042e550000|f000|\SystemRoot\system32\drivers\tbs.sys
+DRIVER|fffff8042e570000|b000|\SystemRoot\System32\Drivers\Null.SYS
+DRIVER|fffff8042e580000|a000|\SystemRoot\System32\Drivers\Beep.SYS
+DRIVER|fffff8042e5b0000|1a000|\SystemRoot\System32\DriverStore\FileRepository\basicdisplay.inf_amd64_a0afd1c1603bc477\BasicDisplay.sys
+DRIVER|fffff8042e5d0000|12000|\SystemRoot\System32\DriverStore\FileRepository\basicrender.inf_amd64_5a35c75db01c44c7\BasicRender.sys
+DRIVER|fffff8042e200000|1c000|\SystemRoot\System32\Drivers\Npfs.SYS
+DRIVER|fffff8042e220000|12000|\SystemRoot\System32\Drivers\Msfs.SYS
+DRIVER|fffff8042e240000|42000|\SystemRoot\System32\Drivers\CimFS.SYS
+DRIVER|fffff8042e290000|2b000|\SystemRoot\system32\DRIVERS\tdx.sys
+DRIVER|fffff8042e2c0000|11000|\SystemRoot\system32\DRIVERS\TDI.SYS
+DRIVER|fffff8042e2e0000|56000|\SystemRoot\System32\DRIVERS\netbt.sys
+DRIVER|fffff8042e340000|14000|\SystemRoot\system32\drivers\afunix.sys
+DRIVER|fffff8042e860000|ae000|\SystemRoot\system32\drivers\afd.sys
+DRIVER|fffff8042e920000|1e000|\SystemRoot\System32\drivers\vwififlt.sys
+DRIVER|fffff8042e950000|30000|\SystemRoot\System32\drivers\pacer.sys
+DRIVER|fffff8042e990000|15000|\SystemRoot\System32\drivers\ndiscap.sys
+DRIVER|fffff8042e9b0000|16000|\SystemRoot\system32\drivers\netbios.sys
+DRIVER|fffff8042e600000|db000|\SystemRoot\System32\drivers\Vid.sys
+DRIVER|fffff8042e6e0000|29000|\SystemRoot\System32\drivers\winhvr.sys
+DRIVER|fffff8042e710000|8e000|\SystemRoot\system32\DRIVERS\rdbss.sys
+DRIVER|fffff8042e7b0000|99000|\SystemRoot\system32\drivers\csc.sys
+DRIVER|fffff8042e9d0000|13000|\SystemRoot\system32\drivers\nsiproxy.sys
+DRIVER|fffff8042e360000|f000|\SystemRoot\System32\drivers\npsvctrig.sys
+DRIVER|fffff8042e380000|11000|\SystemRoot\System32\drivers\mssmbios.sys
+DRIVER|fffff8042e3a0000|31000|\SystemRoot\System32\Drivers\dfsc.sys
+DRIVER|fffff8042e590000|1b000|\SystemRoot\system32\drivers\bam.sys
+DRIVER|fffff8042efb0000|59000|\SystemRoot\system32\DRIVERS\ahcache.sys
+DRIVER|fffff8042f010000|14000|\SystemRoot\System32\DriverStore\FileRepository\compositebus.inf_amd64_8cf6fa9d3afdfa25\CompositeBus.sys
+DRIVER|fffff8042f030000|11000|\SystemRoot\System32\drivers\kdnic.sys
+DRIVER|fffff8042f050000|16000|\SystemRoot\System32\DriverStore\FileRepository\umbus.inf_amd64_914dd46b4b013b1b\umbus.sys
+DRIVER|fffff8042f070000|26000|\SystemRoot\System32\drivers\i8042prt.sys
+DRIVER|fffff8042f0a0000|15000|\SystemRoot\System32\drivers\kbdclass.sys
+DRIVER|fffff8042f0c0000|15000|\SystemRoot\System32\drivers\mouclass.sys
+DRIVER|fffff8042f0e0000|11000|\SystemRoot\System32\drivers\fdc.sys
+DRIVER|fffff8042f100000|21000|\SystemRoot\System32\drivers\parport.sys
+DRIVER|fffff8042f130000|1e000|\SystemRoot\System32\drivers\serial.sys
+DRIVER|fffff8042f160000|10000|\SystemRoot\System32\drivers\serenum.sys
+DRIVER|fffff8042f180000|12000|\SystemRoot\System32\drivers\usbuhci.sys
+DRIVER|fffff8042ea00000|7a000|\SystemRoot\System32\drivers\USBPORT.SYS
+DRIVER|fffff8042ea80000|49000|\SystemRoot\System32\drivers\amdppm.sys
+DRIVER|fffff8042ead0000|e000|\SystemRoot\System32\drivers\NdisVirtualBus.sys
+DRIVER|fffff8042eaf0000|c000|\SystemRoot\System32\DriverStore\FileRepository\swenum.inf_amd64_7e69a3e94e38c7ba\swenum.sys
+DRIVER|fffff8042eb00000|85000|\SystemRoot\System32\drivers\ks.sys
+DRIVER|fffff8042eb90000|e000|\SystemRoot\System32\drivers\rdpbus.sys
+DRIVER|fffff8042ebb0000|10000|\SystemRoot\System32\drivers\flpydisk.sys
+DRIVER|fffff8042ebd0000|89000|\SystemRoot\System32\drivers\usbhub.sys
+DRIVER|fffff8042ec60000|10000|\SystemRoot\System32\drivers\USBD.SYS
+DRIVER|fffff8042ec80000|c1000|\SystemRoot\System32\win32k.sys
+DRIVER|fffff8042ed50000|20000|\SystemRoot\system32\DRIVERS\cdfs.sys
+DRIVER|fffff8042eda0000|11000|\SystemRoot\System32\Drivers\dump_dumpata.sys
+DRIVER|fffff8042ede0000|e000|\SystemRoot\System32\Drivers\dump_atapi.sys
+DRIVER|fffff8042ee30000|22000|\SystemRoot\System32\Drivers\dump_dumpfve.sys
+DRIVER|fffff8042fdb0000|343000|\SystemRoot\System32\win32kbase.sys
+DRIVER|fffff80430100000|14000|\SystemRoot\System32\drivers\HIDPARSE.SYS
+DRIVER|fffff8042f200000|402000|\SystemRoot\System32\win32kfull.sys
+DRIVER|fffff8042f610000|30000|\SystemRoot\System32\drivers\USBSTOR.SYS
+DRIVER|fffff8042f650000|25000|\SystemRoot\System32\win32kbase_rs.sys
+DRIVER|fffff8042f680000|129000|\SystemRoot\System32\drivers\dxgmms2.sys
+DRIVER|fffff8042f7b0000|51000|\SystemRoot\System32\cdd.dll
+DRIVER|fffff8042f810000|1e000|\SystemRoot\System32\drivers\monitor.sys
+DRIVER|fffff8042f840000|1c000|\SystemRoot\system32\drivers\bfs.sys
+DRIVER|fffff8042f8a0000|3c000|\SystemRoot\system32\drivers\wcifs.sys
+DRIVER|fffff8042f8e0000|90000|\SystemRoot\system32\drivers\cldflt.sys
+DRIVER|fffff8042f980000|78000|\SystemRoot\system32\drivers\UnionFS.sys
+DRIVER|fffff8042fa00000|1b000|\SystemRoot\system32\drivers\storqosflt.sys
+DRIVER|fffff8042fa20000|15000|\SystemRoot\system32\drivers\UCPD.sys
+DRIVER|fffff8042fa40000|2c000|\SystemRoot\system32\drivers\bindflt.sys
+DRIVER|fffff8042fa70000|3b000|\SystemRoot\system32\drivers\appid.sys
+DRIVER|fffff8042fab0000|c000|\SystemRoot\system32\drivers\applockerfltr.sys
+DRIVER|fffff8042fac0000|19000|\SystemRoot\system32\drivers\lltdio.sys
+DRIVER|fffff8042fae0000|1a000|\SystemRoot\system32\drivers\mslldp.sys
+DRIVER|fffff8042fb00000|1c000|\SystemRoot\system32\drivers\rspndr.sys
+DRIVER|fffff8042fb20000|1e3000|\SystemRoot\system32\drivers\HTTP.sys
+DRIVER|fffff8042fd10000|1c000|\SystemRoot\System32\drivers\mpsdrv.sys
+DRIVER|fffff8042fd30000|2a000|\SystemRoot\system32\DRIVERS\bowser.sys
+DRIVER|fffff8042ee60000|df000|\SystemRoot\system32\DRIVERS\mrxsmb.sys
+DRIVER|fffff80430120000|5d000|\SystemRoot\system32\DRIVERS\mrxsmb20.sys
+DRIVER|fffff80430180000|6e000|\SystemRoot\System32\Drivers\fastfat.SYS
+DRIVER|fffff8042f860000|14000|\SystemRoot\System32\drivers\condrv.sys
+DRIVER|fffff8042e410000|62000|\SystemRoot\System32\DRIVERS\srvnet.sys
+DRIVER|fffff8042f880000|16000|\SystemRoot\system32\drivers\mmcss.sys
+DRIVER|fffff8042fd60000|2c000|\SystemRoot\system32\drivers\Ndu.sys
+DRIVER|fffff804302d0000|f4000|\SystemRoot\System32\DRIVERS\srv2.sys
+DRIVER|fffff804306a0000|d4000|\SystemRoot\system32\drivers\peauth.sys
+DRIVER|fffff80430780000|15000|\SystemRoot\System32\drivers\tcpipreg.sys
+DRIVER|fffff804307a0000|1e000|\SystemRoot\System32\drivers\wtd.sys
+DRIVER|fffff80430400000|57000|\SystemRoot\system32\DRIVERS\WUDFRd.sys
+DRIVER|fffff80430460000|f000|\SystemRoot\System32\drivers\WpdUpFltr.sys
+DRIVER|fffff80430480000|1d000|\SystemRoot\system32\Drivers\WdNisDrv.sys
+MEMORIA-PRONTA

@@ -60,6 +60,9 @@ func TestGerarDadosDeTesteWindows(t *testing.T) {
 		t.Fatal(err)
 	}
 	conferirComReferenciaWindows(t, ps, fora, filepath.Join(dir, "referencia.txt"))
+	antesDoFundo := len(an.paginas)
+	_, modsFora := conferirFundoWindows(t, w, ps, filepath.Join(dir, "referencia.txt"))
+	t.Logf("páginas anotadas: %d até os processos, %d com os módulos e a região injetada", antesDoFundo, len(an.paginas))
 	// as varreduras leem em bloco e não passam pelo anotador: entram à mão as
 	// páginas do que elas acharam (tabelas de páginas, identificações do
 	// kernel e estruturas de processo fora da lista)
@@ -78,6 +81,9 @@ func TestGerarDadosDeTesteWindows(t *testing.T) {
 	}
 	for _, q := range fora {
 		marcar(q.fisico, pf.Tamanhos["_EPROCESS"])
+	}
+	for _, m := range modsFora {
+		marcar(m.fisico, pf.Tamanhos["_KLDR_DATA_TABLE_ENTRY"])
 	}
 
 	destino := filepath.Join("testdata", nome)
@@ -129,6 +135,16 @@ func TestGerarDadosDeTesteWindows(t *testing.T) {
 	if err := os.WriteFile(filepath.Join("perfis", pf.GUID+".json"), append(perfil, '\n'), 0o644); err != nil {
 		t.Fatal(err)
 	}
+	faixas := 1
+	for i := 1; i < len(paginas); i++ {
+		if paginas[i] != paginas[i-1]+1 {
+			faixas++
+		}
+	}
+	if faixas >= maxFaixas {
+		t.Errorf("o recorte tem %d faixas; o leitor aceita até %d", faixas, maxFaixas)
+	}
+	t.Logf("%d faixas", faixas)
 	t.Logf("%d páginas (%d bytes, %d compactados) em %s; perfil %s.json com %d bytes", len(paginas), lime.Len(), z.Len(), destino, pf.GUID, len(perfil))
 }
 
@@ -194,7 +210,7 @@ func recortarPDB(t *testing.T, p *PDB) []byte {
 		}
 	}
 	for _, e := range []string{"_EPROCESS", "_KPROCESS", "_MMVAD_SHORT", "_MMVAD", "_SUBSECTION", "_CONTROL_AREA", "_FILE_OBJECT",
-		"_RTL_BALANCED_NODE", "_PEB", "_RTL_USER_PROCESS_PARAMETERS"} {
+		"_RTL_BALANCED_NODE", "_PEB", "_RTL_USER_PROCESS_PARAMETERS", "_KLDR_DATA_TABLE_ENTRY"} {
 		visitar(p.porNome[e])
 	}
 	tr := func(id uint32) uint32 {

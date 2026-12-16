@@ -144,6 +144,7 @@ Gerado por `pentefino listar -markdown`. A coluna Fase segue a ordem de volatili
 |---|---|---|---|---|
 | 1. Memória e processos | `sistema.host` | Identificação do host, relógio e interfaces | rapido |  |
 | 1. Memória e processos | `processos.cim` | Processos com linha de comando, pai e hash do executável | rapido |  |
+| 1. Memória e processos | `sistema.modulos_kernel` | Módulos do kernel carregados (kernel, HAL e drivers), com base e tamanho | rapido |  |
 | 1. Memória e processos | `processos.tasklist` | Processos com usuário e janela (tasklist /v) | rapido |  |
 | 1. Memória e processos | `processos.servicos` | Serviços hospedados por processo (tasklist /svc) | rapido |  |
 | 1. Memória e processos | `rede.conexoes` | Conexões de rede com PID | rapido |  |

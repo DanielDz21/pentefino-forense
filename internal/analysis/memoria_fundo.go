@@ -1,6 +1,7 @@
 package analysis
 
 import (
+	"bytes"
 	"crypto/sha256"
 	"encoding/hex"
 	"fmt"
@@ -172,20 +173,53 @@ func fundoLinux(c *Coleta, k *memoria.Kernel, ps []memoria.Processo, res *Resumo
 const (
 	maxDespejoRegiao   = 8 << 20
 	maxDespejoProcesso = 64 << 20
-	maxDespejoTotal    = 1 << 30
+	maxDespejoTotal    = 4 << 30
 	pastaDespejo       = "memoria_processos"
 )
 
 // despejador grava, numa pasta temporária, o conteúdo das regiões de memória
 // dos processos, para o YARA examinar. Devolve, por arquivo gravado (caminho
-// relativo à pasta), a descrição de onde ele veio.
-type despejador func(dir string) (map[string]string, error)
+// relativo à pasta), a descrição de onde ele veio, e se parou antes do fim por
+// ter chegado ao limite de tamanho.
+type despejador func(dir string) (descr map[string]string, cortado bool, err error)
 
-// gravarDespejo grava uma região e anota a descrição. Devolve os bytes gravados.
-func gravarDespejo(dir string, descr map[string]string, pid int, nome string, ini, fim uint64, prot, arquivo string, b []byte) int {
+// semZerosNoFim corta as páginas zeradas do fim de uma região: são as que não
+// estavam na memória, e uma reserva grande quase vazia viraria um arquivo
+// enorme de zeros.
+func semZerosNoFim(b []byte) []byte {
+	n := len(bytes.TrimRight(b, "\x00"))
+	return b[:min((n+4095)&^4095, len(b))]
+}
+
+// gravarDespejo grava uma região e anota a descrição. Devolve os bytes de
+// conteúdo gravados (as páginas zeradas ficam como buraco no arquivo).
+//
+// A região só é gravada se tiver ao menos uma página de conteúdo ainda não
+// visto: as bibliotecas do sistema aparecem iguais em todos os processos e,
+// sozinhas, estourariam o limite. O achado aponta o primeiro processo em que
+// o conteúdo apareceu; a biblioteca alterada num processo tem página
+// diferente e é gravada inteira.
+func gravarDespejo(dir string, descr map[string]string, vistos map[[32]byte]bool, pid int, nome string, ini, fim uint64, prot, arquivo string, b []byte) int {
+	if len(b) == 0 {
+		return 0
+	}
+	nova := false
+	for i := 0; i < len(b); i += 4096 {
+		pg := b[i:min(i+4096, len(b))]
+		if len(bytes.TrimRight(pg, "\x00")) == 0 {
+			continue
+		}
+		if h := sha256.Sum256(pg); !vistos[h] {
+			vistos[h], nova = true, true
+		}
+	}
+	if !nova {
+		return 0
+	}
 	limpo := regexp.MustCompile(`[^A-Za-z0-9._-]`).ReplaceAllString(nome, "_")
 	rel := fmt.Sprintf("%s/%d_%s/%x-%x_%s.bin", pastaDespejo, pid, limpo, ini, fim, prot)
-	if gravarArquivo(dir, rel, b) != nil {
+	n, err := gravarComBuracos(dir, rel, b)
+	if err != nil {
 		return 0
 	}
 	de := "anônima"
@@ -193,36 +227,37 @@ func gravarDespejo(dir string, descr map[string]string, pid int, nome string, in
 		de = "de " + arquivo
 	}
 	descr[rel] = fmt.Sprintf("processo %s (PID %d), região %x-%x %s (%s)", nome, pid, ini, fim, prot, de)
-	return len(b)
+	return n
 }
 
 // despejoLinux abre de novo a imagem da coleta e grava as regiões anônimas e
 // as executáveis de cada processo.
 func despejoLinux(c *Coleta) despejador {
-	return func(dir string) (map[string]string, error) {
+	return func(dir string) (map[string]string, bool, error) {
 		tipos, err := memoria.LerBTF(c.Ler(arqBTF))
 		if err != nil {
-			return nil, err
+			return nil, false, err
 		}
 		simbolos, err := memoria.LerKallsyms(strings.NewReader(string(c.Ler(arqKallsyms))))
 		if err != nil {
-			return nil, err
+			return nil, false, err
 		}
 		r, tam, fechar, err := c.AbrirAleatorio(arqRAM)
 		if err != nil {
-			return nil, err
+			return nil, false, err
 		}
 		defer fechar()
 		img, err := memoria.AbrirLiME(r, tam)
 		if err != nil {
-			return nil, err
+			return nil, false, err
 		}
 		k, err := memoria.AbrirKernel(img, tipos, simbolos)
 		if err != nil {
-			return nil, err
+			return nil, false, err
 		}
 		ps, _ := k.Processos(true)
 		descr := map[string]string{}
+		vistos := map[[32]byte]bool{}
 		total := 0
 		for _, p := range ps {
 			doProcesso := 0
@@ -240,10 +275,10 @@ func despejoLinux(c *Coleta) despejador {
 						prot[i] = "rwx"[i]
 					}
 				}
-				n := gravarDespejo(dir, descr, p.PID, p.Nome, reg.Inicio, reg.Fim, string(prot), reg.Arquivo, b)
+				n := gravarDespejo(dir, descr, vistos, p.PID, p.Nome, reg.Inicio, reg.Fim, string(prot), reg.Arquivo, semZerosNoFim(b))
 				doProcesso, total = doProcesso+n, total+n
 			}
 		}
-		return descr, nil
+		return descr, total >= maxDespejoTotal, nil
 	}
 }
