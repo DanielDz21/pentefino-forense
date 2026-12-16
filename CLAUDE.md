@@ -212,7 +212,9 @@ O `ci.yml` também prova o build reproduzível (dois builds em pastas diferentes
   (v0.33.0) fica em `~/.cache/pentefino-lab/kind` e as imagens no Docker
   local. Ao mexer em regra `lnx.conteiner.*` ou `lnx.k8s.*`, rode os dois de
   novo. Sem laboratório: Podman, CRI-O, k3s, rke2, cgroup v1 e cluster
-  gerenciado. Próxima entrega: nuvem e identidade.
+  gerenciado. Com isso a etapa 3 está fechada: nuvem e identidade saiu da
+  v1.0.0 por decisão do mantenedor em 16/12 (nada foi escrito). Próxima
+  etapa: lançamento (comparativo medido, pacotes, site, artigos, manual).
 - Da assinatura ICP-Brasil, depende do mantenedor: assinar com um e-CPF A1 real
   e validar no validar.iti.gov.br.
 - **Caminho até a v1.0.0 (decidido em 14/12, detalhe em docs/PLANO.md):**
@@ -220,7 +222,8 @@ O `ci.yml` também prova o build reproduzível (dois builds em pastas diferentes
   na máquina de desenvolvimento (memória no Windows 10 e 11, roteiro do
   laboratório, testes do Go no Windows); depois relatório interativo, central
   com casos, explicação por IA opcional e contenção guiada; depois memória
-  mais funda, contêineres e Kubernetes, nuvem e identidade; por fim
+  mais funda e contêineres e Kubernetes (nuvem e identidade ficou de fora
+  em 16/12); por fim
   comparativo medido, pacotes de instalação, site e artigos. Um PR por
   entrega, direto sobre a `main`. A CI segue parada por decisão do
   mantenedor: a conferência é local e cada PR diz o que não foi provado.
