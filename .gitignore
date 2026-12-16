@@ -4,3 +4,4 @@ dist/
 !internal/sigma/regras/sigmahq.zip
 __pycache__/
 lab/remoto/tmp/
+/site/

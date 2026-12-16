@@ -70,8 +70,8 @@ docker run -d --name central -p 8443:8443 \
   -token-arquivo /etc/pentefino/tokens.txt -painel
 ```
 
-Os arquivos montados em `/etc/pentefino` precisam ser legíveis pelo usuário
-65532. A imagem não traz certificados de autoridades: para webhook ou carimbo
+Os arquivos montados em `/etc/pentefino` precisam ser legíveis pelo
+usuário 65532. A imagem não traz certificados de autoridades: para webhook ou carimbo
 do tempo por HTTPS, monte os da máquina (`-v /etc/ssl/certs:/etc/ssl/certs:ro`).
 O `docker load` de imagem OCI pede Docker 25 ou mais novo. As opções da central
 estão em [CENTRAL.md](CENTRAL.md).

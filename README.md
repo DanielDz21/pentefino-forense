@@ -629,10 +629,17 @@ go test ./...          # roda os testes automatizados
 
 O build é reproduzível: o mesmo commit gera os mesmos binários, byte a byte, em qualquer máquina. Veja [docs/RELEASE.md](docs/RELEASE.md).
 
+A documentação também vira um site estático, sem JavaScript nem nada carregado de fora, que abre direto da pasta:
+
+```bash
+go run ./cmd/site -saida site      # depois abra site/index.html
+```
+
 ### Integração contínua e releases
 
 - **CI** ([ci.yml](.github/workflows/ci.yml)): a cada push, roda os testes e executa uma coleta completa de verdade em Windows e Linux, seguida do `verificar`. O manifesto de cada coleta fica disponível como artefato da execução.
 - **Release** ([release.yml](.github/workflows/release.yml)): ao publicar uma release no GitHub (ex.: tag `v0.2.0`), os binários de todas as plataformas são compilados e anexados automaticamente, com o SBOM (CycloneDX) e o `SHA256SUMS` assinado com a chave de release.
+- **Site** ([site.yml](.github/workflows/site.yml)): ao publicar uma release, gera o site de documentação e publica no GitHub Pages.
 - **Interoperabilidade** ([interoperabilidade.yml](.github/workflows/interoperabilidade.yml)): importa a exportação num Timesketch, num Elasticsearch com o ECS em modo estrito e num OpenSearch, e abre o bodyfile no `mactime`.
 
 Para compilar só para o seu sistema: `go build -o pentefino ./cmd/pentefino`.
