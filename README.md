@@ -110,6 +110,8 @@ Baixe o binário do seu sistema na página de [Releases](../../releases) e confi
 | Linux 64 bits | `pentefino_linux_amd64` |
 | Linux ARM (ex.: Graviton, Raspberry Pi 64 bits) | `pentefino_linux_arm64` |
 
+Para a estação de análise e para o servidor da central há também pacotes `.deb` e `.rpm`, uma imagem de contêiner da central e manifestos para winget, Scoop e Homebrew, todos na mesma release e cobertos pelo `SHA256SUMS`: veja [Instalar por pacote](docs/RELEASE.md#instalar-por-pacote). Na máquina investigada, use sempre o binário solto numa mídia externa.
+
 Ou compile a partir do código, como explicado em [Compilar a partir do código](#compilar-a-partir-do-código).
 
 > **Sem terminal:** dois cliques no executável abrem um assistente que pergunta o que aconteceu, escolhe o perfil de coleta, pede a permissão de administrador, coleta e abre o relatório. O restante desta seção é para quem prefere a linha de comando.

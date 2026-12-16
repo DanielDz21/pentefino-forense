@@ -4,8 +4,11 @@ Cada release traz:
 
 | Arquivo | O que é |
 |---|---|
-| `triagem_<sistema>_<arquitetura>[.exe]` | Os binários (Windows e Linux, amd64 e arm64) |
-| `SHA256SUMS` | SHA-256 de cada binário e do SBOM |
+| `pentefino_<sistema>_<arquitetura>[.exe]` | Os binários (Windows e Linux, amd64 e arm64) |
+| `pentefino-forense_<versão>_<arquitetura>.deb`, `pentefino-forense-<versão>-1.<arquitetura>.rpm` | Pacotes para Debian/Ubuntu e para Fedora/RHEL e derivados: instalam o binário em `/usr/bin/pentefino` |
+| `pentefino-central_<versão>_linux_<arquitetura>.oci.tar` | Imagem de contêiner da central, no formato OCI |
+| `DanielDz21.PentefinoForense*.yaml`, `scoop_pentefino.json`, `homebrew_pentefino-forense.rb` | Manifestos para o winget, o Scoop e o Homebrew: apontam para os binários da release pelo SHA-256 |
+| `SHA256SUMS` | SHA-256 de cada binário, do SBOM, dos pacotes, das imagens e dos manifestos |
 | `SHA256SUMS.sig`, `SHA256SUMS.tsr` | Assinatura Ed25519 do `SHA256SUMS` com a chave de release e carimbo do tempo RFC 3161 |
 | `pentefino-forense.cdx.json` | SBOM no formato CycloneDX 1.5 |
 
@@ -36,6 +39,55 @@ Use para isso um `pentefino` em que você já confia: o de uma release anterior 
 um compilado por você. O caminho que não depende de confiar em ninguém é o
 próximo.
 
+## Instalar por pacote
+
+Os pacotes levam o mesmo binário da release, byte a byte: depois de instalar,
+`sha256sum /usr/bin/pentefino` dá o valor que está no `SHA256SUMS` para
+`pentefino_linux_<arquitetura>`. Confira o pacote no `SHA256SUMS` antes de
+instalar. Os pacotes não têm assinatura própria (GPG): a garantia é a
+assinatura do `SHA256SUMS`.
+
+```sh
+# Debian, Ubuntu
+sudo dpkg -i pentefino-forense_1.0.0_amd64.deb
+# Fedora, RHEL, Rocky, openSUSE
+sudo rpm -i pentefino-forense-1.0.0-1.x86_64.rpm
+```
+
+Para a coleta numa máquina investigada, continue levando o binário solto numa
+mídia externa: instalar pacote escreve no disco dela. O pacote serve à estação
+de análise e ao servidor da central.
+
+**Central em contêiner.** A imagem tem só o binário, roda com um usuário sem
+privilégio (65532) e guarda tudo em `/srv/pentefino`:
+
+```sh
+docker load -i pentefino-central_v1.0.0_linux_amd64.oci.tar     # ou: podman load -i ...
+docker run -d --name central -p 8443:8443 \
+  -v central-dados:/srv/pentefino -v /etc/pentefino:/etc/pentefino:ro \
+  pentefino-central:v1.0.0 -pasta /srv/pentefino -escutar :8443 \
+  -tls-cert /etc/pentefino/central.crt -tls-chave /etc/pentefino/central.key \
+  -token-arquivo /etc/pentefino/tokens.txt -painel
+```
+
+Os arquivos montados em `/etc/pentefino` precisam ser legíveis pelo usuário
+65532. A imagem não traz certificados de autoridades: para webhook ou carimbo
+do tempo por HTTPS, monte os da máquina (`-v /etc/ssl/certs:/etc/ssl/certs:ro`).
+O `docker load` de imagem OCI pede Docker 25 ou mais novo. As opções da central
+estão em [CENTRAL.md](CENTRAL.md).
+
+**winget, Scoop e Homebrew.** Os manifestos saem prontos em cada release, mas
+só valem depois de publicados: o do winget num pull request ao repositório
+`microsoft/winget-pkgs`, o do Scoop num bucket (com o nome `pentefino.json`) e o
+do Homebrew num tap (com o nome `pentefino-forense.rb`; só Linux, não há binário
+para macOS). Enquanto isso não for feito pelo mantenedor, dá para usar direto
+do arquivo:
+
+```powershell
+winget install --manifest .          # na pasta com os três arquivos .yaml
+scoop install .\scoop_pentefino.json
+```
+
 ## Reproduzir o build
 
 O mesmo commit gera binários idênticos, byte a byte, em qualquer máquina e em
@@ -54,7 +106,9 @@ O que garante isso no `build.sh`: a versão do Go é a da linha `toolchain` do
 `-trimpath` (sem caminhos locais); `-buildid=` e `-buildvcs=false` (sem
 identificador de build nem dados do git); dependências com versão e hash
 fixados no `go.sum`. As definições de artefatos e as regras Sigma embutidas têm
-fim de linha fixado no `.gitattributes`.
+fim de linha fixado no `.gitattributes`. Os pacotes, as imagens e os manifestos
+são montados pelo `cmd/pacotes`, sem `dpkg`, `rpmbuild` nem `docker`, com data
+e dono fixos: também saem idênticos.
 
 A CI prova a cada mudança: compila duas vezes em pastas diferentes, no Linux e
 no Windows, e compara os quatro resultados.

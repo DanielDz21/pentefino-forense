@@ -144,6 +144,10 @@ com os mesmos dados estruturados, para automação. A URL precisa ser `https://`
 (ou a própria máquina). Webhook fora do ar não para a fila: são três
 tentativas e o erro vai para o log.
 
+## Em contêiner
+
+Cada release traz a imagem da central (`pentefino-central_<versão>_linux_<arquitetura>.oci.tar`): só o binário, usuário sem privilégio e os dados em `/srv/pentefino`. Como carregar e rodar está em [RELEASE.md](RELEASE.md#instalar-por-pacote).
+
 ## Como serviço (systemd)
 
 ```ini

@@ -1,5 +1,6 @@
 #!/bin/sh
-# Gera os binários de Windows e Linux em dist/, o SBOM e os SHA-256.
+# Gera os binários de Windows e Linux em dist/, o SBOM, os pacotes de
+# instalação e os SHA-256.
 #
 # O build é reproduzível: o mesmo commit, com a versão do Go fixada no go.mod
 # (linha "toolchain"), gera binários idênticos byte a byte em qualquer máquina
@@ -26,6 +27,9 @@ done
 # SBOM (CycloneDX) com as dependências que de fato entraram em cada binário
 GOOS= GOARCH= go run ./cmd/sbom -versao "$VERSION" $bins > "$SAIDA/pentefino-forense.cdx.json"
 echo "gerado $SAIDA/pentefino-forense.cdx.json"
+# Pacotes de instalação (.deb, .rpm, imagem da central) e manifestos do winget,
+# do Scoop e do Homebrew, montados a partir dos binários acima
+GOOS= GOARCH= go run ./cmd/pacotes -versao "$VERSION" -saida "$SAIDA"
 # No Windows (Git Bash) o sha256sum marca o modo binário com "*": o arquivo sai igual nos dois sistemas.
-(cd "$SAIDA" && sha256sum pentefino_* pentefino-forense.cdx.json | sed 's/ \*/  /' > SHA256SUMS)
+(cd "$SAIDA" && sha256sum pentefino_* pentefino-forense.cdx.json pentefino-forense*.deb pentefino-forense*.rpm pentefino-central_* DanielDz21.PentefinoForense*.yaml scoop_pentefino.json homebrew_pentefino-forense.rb | sed 's/ \*/  /' > SHA256SUMS)
 cat "$SAIDA/SHA256SUMS"
