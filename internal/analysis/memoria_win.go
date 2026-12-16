@@ -34,6 +34,19 @@ var (
 	reDLLJIT = regexp.MustCompile(`(?i)\\(clr|coreclr|clrjit|mscorwks|mscorjit|jvm|v8|libcef|chrome|msedge|xul|mozjs|jscript9|chakra(core)?|mpengine|libnode|electron)\.dll$`)
 )
 
+// minRegioesProcessoInteiro: um processo em execução tem pelo menos o
+// executável, a ntdll, uma pilha, o PEB e um heap.
+const minRegioesProcessoInteiro = 5
+
+// processoInteiro diz se a estrutura achada pela varredura é a de um processo
+// montado e em execução. O Windows põe o processo na lista de ativos no fim da
+// criação e o tira no começo do encerramento: quem é pego nesses instantes
+// está fora da lista, tem threads e ainda não tem hora de saída, mas quase
+// não tem regiões de memória. Não é processo escondido.
+func processoInteiro(p memoria.ProcessoWindows) bool {
+	return len(p.Regioes) >= minRegioesProcessoInteiro
+}
+
 // ProcessoWindowsNaMemoria é um processo lido da imagem de memória do Windows.
 type ProcessoWindowsNaMemoria struct {
 	memoria.ProcessoWindows
@@ -71,33 +84,16 @@ func analisarMemoriaWindows(c *Coleta, pastaSimbolos string) (*ResumoMemoria, []
 		return nao("%v", err)
 	}
 	defer fechar()
-	v, err := memoria.VarrerWindows(img)
-	if err != nil {
-		return nao("%v", err)
-	}
-	if len(v.Kernels) == 0 {
-		return nao("a identificação do kernel do Windows não foi encontrada na imagem (imagem incompleta ou em formato que não é o bruto do WinPmem)")
-	}
 	// A imagem pode ter restos de outro kernel (o da instalação, por exemplo):
 	// vale o primeiro que tiver perfil e for mesmo o kernel em execução.
-	var pf *memoria.PerfilWindows
-	var w *memoria.Windows
-	var erroAbrir error
-	for _, id := range v.Kernels {
-		p, err := memoria.BuscarPerfilWindows(id, pastaSimbolos)
-		if err != nil {
-			continue
-		}
-		if w, erroAbrir = memoria.AbrirWindows(img, v, p); erroAbrir == nil {
-			pf = p
-			break
-		}
-	}
+	w, pf, semPerfil, erroAbrir := abrirKernelWindows(img, pastaSimbolos)
 	switch {
-	case pf == nil && erroAbrir != nil:
-		return nao("%v", erroAbrir)
+	case pf == nil && len(semPerfil) > 0:
+		// Havendo identificação sem perfil, o kernel em execução pode ser ela,
+		// mesmo que outra, com perfil, não tenha servido.
+		return nao("faltam os símbolos do kernel desta máquina (identificação %s). Na máquina de análise, com internet, rode \"pentefino simbolos -saida simbolos <pacote>\" e repita a análise com \"-simbolos simbolos\"", strings.Join(semPerfil[:min(len(semPerfil), 4)], ", "))
 	case pf == nil:
-		return nao("faltam os símbolos do kernel desta máquina (identificação %s). Na máquina de análise, com internet, rode \"pentefino simbolos -saida simbolos <pacote>\" e repita a análise com \"-simbolos simbolos\"", v.Kernels[0])
+		return nao("%v", erroAbrir)
 	}
 	ps, err := w.Processos(true)
 	if err != nil && len(ps) == 0 {
@@ -145,6 +141,10 @@ func analisarMemoriaWindows(c *Coleta, pastaSimbolos string) (*ResumoMemoria, []
 			geraCodigo = geraCodigo || reDLLJIT.MatchString(reg.Arquivo)
 		}
 		switch {
+		case !p.NaLista && p.Saida.IsZero() && p.Threads > 0 && !processoInteiro(p):
+			// nascendo ou terminando no instante da captura: fora da lista sem ter sido escondido
+			res.Encerrados++
+			pm.Avisos = append(pm.Avisos, "estrutura incompleta: o processo estava nascendo ou terminando quando a memória foi capturada")
 		case !p.NaLista && p.Saida.IsZero() && p.Threads > 0:
 			res.ForaDaLista++
 			tirados = append(tirados, pm)
@@ -198,7 +198,54 @@ func analisarMemoriaWindows(c *Coleta, pastaSimbolos string) (*ResumoMemoria, []
 				com(arqRAMWin, descrever(p.ProcessoWindows)))
 		}
 	}
-	return res, as, avisos
+	res.despejar = despejoWindows(c, pastaSimbolos)
+	asFundo, avisosFundo := fundoWindows(c, w, ps, res)
+	return res, append(as, asFundo...), append(avisos, avisosFundo...)
+}
+
+// imagemWindowsDe abre a imagem de memória do Windows de uma coleta (pasta ou
+// .zip) ou de um arquivo de imagem solto.
+func imagemWindowsDe(caminho string) (*memoria.Imagem, func(), error) {
+	if st, err := os.Stat(caminho); err == nil && !st.IsDir() && !strings.HasSuffix(strings.ToLower(caminho), ".zip") {
+		f, err := os.Open(caminho)
+		if err != nil {
+			return nil, nil, err
+		}
+		img, err := memoria.AbrirLiME(f, st.Size())
+		if err != nil {
+			if img, err = memoria.AbrirBruta(f, st.Size()); err != nil {
+				f.Close()
+				return nil, nil, err
+			}
+		}
+		return img, func() { f.Close() }, nil
+	}
+	c, err := Abrir(caminho)
+	if err != nil {
+		return nil, nil, err
+	}
+	if !c.Existe(arqRAMWin) {
+		c.Fechar()
+		return nil, nil, fmt.Errorf("a coleta não tem imagem de memória do Windows (%s)", arqRAMWin)
+	}
+	img, fechar, err := lerImagemWindows(c)
+	if err != nil {
+		c.Fechar()
+		return nil, nil, err
+	}
+	return img, func() { fechar(); c.Fechar() }, nil
+}
+
+// KernelDaMemoriaAbre diz se, com os perfis embutidos e os da pasta, o kernel
+// em execução na imagem é localizado: é o que a análise vai conseguir fazer.
+func KernelDaMemoriaAbre(caminho, pastaSimbolos string) bool {
+	img, fechar, err := imagemWindowsDe(caminho)
+	if err != nil {
+		return false
+	}
+	defer fechar()
+	w, _, _, _ := abrirKernelWindows(img, pastaSimbolos)
+	return w != nil
 }
 
 // KernelsDaMemoria diz que kernels do Windows há na imagem de memória de uma
@@ -206,33 +253,11 @@ func analisarMemoriaWindows(c *Coleta, pastaSimbolos string) (*ResumoMemoria, []
 // PDB de cada um, a mais frequente primeiro. É o que "pentefino simbolos" usa
 // para saber que PDB buscar.
 func KernelsDaMemoria(caminho string) ([]string, error) {
-	var img *memoria.Imagem
-	if st, err := os.Stat(caminho); err == nil && !st.IsDir() && !strings.HasSuffix(strings.ToLower(caminho), ".zip") {
-		f, err := os.Open(caminho)
-		if err != nil {
-			return nil, err
-		}
-		defer f.Close()
-		if img, err = memoria.AbrirLiME(f, st.Size()); err != nil {
-			if img, err = memoria.AbrirBruta(f, st.Size()); err != nil {
-				return nil, err
-			}
-		}
-	} else {
-		c, err := Abrir(caminho)
-		if err != nil {
-			return nil, err
-		}
-		defer c.Fechar()
-		if !c.Existe(arqRAMWin) {
-			return nil, fmt.Errorf("a coleta não tem imagem de memória do Windows (%s)", arqRAMWin)
-		}
-		var fechar func()
-		if img, fechar, err = lerImagemWindows(c); err != nil {
-			return nil, err
-		}
-		defer fechar()
+	img, fechar, err := imagemWindowsDe(caminho)
+	if err != nil {
+		return nil, err
 	}
+	defer fechar()
 	v, err := memoria.VarrerWindows(img)
 	if err != nil {
 		return nil, err

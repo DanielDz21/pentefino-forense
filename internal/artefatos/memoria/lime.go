@@ -20,7 +20,7 @@ import (
 const (
 	magicaLiME    = 0x4C694D45
 	cabecalhoLiME = 32
-	maxFaixas     = 4096
+	maxFaixas     = 1 << 16 // uma imagem de verdade tem poucas; os recortes de teste, milhares
 	// TamPagina é o tamanho da página do x86-64.
 	TamPagina = 4096
 )

@@ -60,7 +60,8 @@ func imagemWindows(t *testing.T, amostraWin, kernelWin string) {
 	lime := lerGz(t, filepath.Join("testdata", amostraWin, "ram.lime.gz"))
 	img, _ := AbrirLiME(bytes.NewReader(lime), int64(len(lime)))
 	v, err := VarrerWindows(img)
-	if err != nil || len(v.DTBs) < 20 || len(v.Kernels) == 0 || v.Kernels[0] != kernelWin {
+	// a imagem pode ter restos de outro kernel (o da instalação); o desta máquina tem de estar entre os achados
+	if err != nil || len(v.DTBs) < 20 || !slices.Contains(v.Kernels, kernelWin) {
 		t.Fatalf("varredura: %d tabelas de páginas, kernels %v, erro %v", len(v.DTBs), v.Kernels, err)
 	}
 	w, _, err := abrirWin(t, lime, kernelWin)
@@ -76,9 +77,10 @@ func imagemWindows(t *testing.T, amostraWin, kernelWin string) {
 		t.Fatal(err)
 	}
 	conferirComReferenciaWindows(t, ps, fora, filepath.Join("testdata", amostraWin, "referencia.txt"))
-	if len(fora) == 0 {
-		t.Error("a varredura devia achar ao menos um processo já terminado fora da lista")
-	}
+	conferirFundoWindows(t, w, ps, filepath.Join("testdata", amostraWin, "referencia.txt"))
+	// processo já terminado, ainda na memória, depende do momento da máquina;
+	// que a varredura acha processo fora da lista é provado em TestProcessoTiradoDaLista
+	t.Logf("processos só na varredura (já terminados): %d", len(fora))
 	for _, p := range ps {
 		if p.PID == 4 && (p.Nome != "System" || p.PPID != 0 || p.Criacao.Year() != 2026 || !p.Saida.IsZero() || p.Threads < 20) {
 			t.Errorf("System: %+v", p)
@@ -167,6 +169,94 @@ func processoTiradoDaLista(t *testing.T, amostraWin, kernelWin string) {
 	}
 	if achou != 1 {
 		t.Errorf("esperava um processo ativo fora da lista, achei %d", achou)
+	}
+}
+
+// Módulo do kernel tirado da lista de carregados (os dois ponteiros dos
+// vizinhos trocados, como no processo): some da lista e tem de aparecer na
+// varredura, ainda carregado.
+func TestModuloTiradoDaLista(t *testing.T) { emCadaAmostraWin(t, moduloTiradoDaLista) }
+
+const moduloDeTeste = "null.sys"
+
+func moduloTiradoDaLista(t *testing.T, amostraWin, kernelWin string) {
+	lime := lerGz(t, filepath.Join("testdata", amostraWin, "ram.lime.gz"))
+	w, img, err := abrirWin(t, lime, kernelWin)
+	if err != nil {
+		t.Fatal(err)
+	}
+	antes, err := w.Modulos()
+	if err != nil {
+		t.Fatal(err)
+	}
+	elo := w.c("_KLDR_DATA_TABLE_ENTRY.InLoadOrderLinks")
+	cabeca := w.Base + w.pf.Simbolos["PsLoadedModuleList"]
+	var alvo uint64
+	for atual, _ := w.u64(w.dtb, cabeca); atual != cabeca; atual, _ = w.u64(w.dtb, atual) {
+		m, ok := w.modulo(func(d uint64, b []byte) error { return w.ler(w.dtb, atual-elo+d, b) })
+		if !ok {
+			t.Fatal("lista ilegível")
+		}
+		if strings.EqualFold(m.Nome, moduloDeTeste) {
+			alvo = atual
+		}
+	}
+	if alvo == 0 {
+		t.Fatalf("módulo %s não encontrado", moduloDeTeste)
+	}
+	seguinte, _ := w.u64(w.dtb, alvo)
+	anterior, _ := w.u64(w.dtb, alvo+8)
+	var remendos []Remendo
+	escrever := func(virt, valor uint64) {
+		fis, err := w.traduzir(w.dtb, virt)
+		if err != nil {
+			t.Fatal(err)
+		}
+		f := img.faixaDe(fis)
+		r := Remendo{Posicao: f.posicao + int64(fis-f.Inicio), Valor: valor}
+		for i := 0; i < 8; i++ {
+			lime[r.Posicao+int64(i)] = byte(valor >> (8 * i))
+		}
+		remendos = append(remendos, r)
+	}
+	escrever(anterior, seguinte)
+	escrever(seguinte+8, anterior)
+	arqRemendo := filepath.Join("testdata", amostraWin, "tirar_modulo.json")
+	js, _ := json.Marshal(remendos)
+	if os.Getenv("PENTEFINO_MEMORIA_GRAVAR") == amostraWin {
+		os.WriteFile(arqRemendo, append(js, '\n'), 0o644)
+	}
+	if gravado, _ := os.ReadFile(arqRemendo); strings.TrimSpace(string(gravado)) != string(js) {
+		t.Errorf("%s não corresponde à imagem: %s x %s", arqRemendo, gravado, js)
+	}
+
+	if w, _, err = abrirWin(t, lime, kernelWin); err != nil {
+		t.Fatal(err)
+	}
+	ms, err := w.Modulos()
+	if err != nil || len(ms) != len(antes)-1 {
+		t.Fatalf("lista depois do remendo: %d módulos (antes %d), erro %v", len(ms), len(antes), err)
+	}
+	for _, m := range ms {
+		if strings.EqualFold(m.Nome, moduloDeTeste) {
+			t.Fatal("o módulo continua na lista")
+		}
+	}
+	fora, err := w.VarrerModulos(ms)
+	if err != nil {
+		t.Fatal(err)
+	}
+	achou := 0
+	for _, m := range fora {
+		if m.Escondido() {
+			achou++
+			if !strings.EqualFold(m.Nome, moduloDeTeste) || m.NaLista || !strings.HasSuffix(strings.ToLower(m.Caminho), `\drivers\`+moduloDeTeste) || m.Tamanho < TamPagina {
+				t.Errorf("módulo escondido lido errado: %+v", m)
+			}
+		}
+	}
+	if achou != 1 {
+		t.Errorf("esperava um módulo carregado fora da lista, achei %d (%+v)", achou, fora)
 	}
 }
 
@@ -329,6 +419,15 @@ func FuzzImagemWindows(f *testing.F) {
 		if w, _, err := abrirWin(t, b, kernelWin); err == nil {
 			ps, _ := w.Processos(true)
 			_, _ = w.VarrerProcessos(ps, true)
+			ms, _ := w.Modulos()
+			_, _ = w.VarrerModulos(ms)
+			for _, p := range ps {
+				for _, r := range p.Regioes {
+					if r.Privada && r.Protecao == "rwx" {
+						_, _ = w.LerRegiao(p, r, 1<<16)
+					}
+				}
+			}
 		}
 	})
 }

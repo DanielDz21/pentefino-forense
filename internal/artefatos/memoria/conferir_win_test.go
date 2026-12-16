@@ -56,6 +56,7 @@ func TestConferirComAMaquinaWindows(t *testing.T) {
 	}
 	t.Logf("kernel em %#x; %d processos na lista, %d só na varredura", w.Base, len(ps), len(fora))
 	conferirComReferenciaWindows(t, ps, fora, filepath.Join(dir, "referencia.txt"))
+	conferirFundoWindows(t, w, ps, filepath.Join(dir, "referencia.txt"))
 }
 
 // conferirComReferenciaWindows compara a leitura com o que o Windows informou

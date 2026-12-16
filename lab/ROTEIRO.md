@@ -292,6 +292,34 @@ Critério: todo processo informado pelo Windows está na lista lida da memória 
 | Windows 10 Enterprise 22H2 | 10.0.19041.2006 | 2 GB | 73 | 0 | 59 de 59 | 59 | 11 de 11 | 5 |
 | Windows 11 Enterprise 24H2 | 10.0.26100.1742 | 4 GB | 128 | 0 | 112 de 112 | 112 | 11 de 11 | 2 |
 
+(Números de 14/12. As imagens foram refeitas em 16/12 para a leitura dos módulos do kernel; os números novos estão mais abaixo.)
+
 Nos três a região injetada aparece no endereço certo e nenhum processo ativo fica fora da lista. Na análise, só o processo que recebeu a região sai com gravidade média; antivírus, PowerShell, busca do Windows e SmartScreen saem como baixa. O `pentefino simbolos` baixou sozinho o PDB do Windows 10 no servidor da Microsoft. Com 3,5 GB ou mais, o QEMU põe parte da memória acima dos 4 GB de endereço: a cópia (`vm.py`) vai até o fim, senão a leitura não localiza o kernel.
 
 O processo tirado da lista do kernel não tem cenário na máquina (pediria um driver): é provado nos testes, trocando na imagem os dois ponteiros que um rootkit trocaria (`TestProcessoTiradoDaLista`).
+
+**Módulos do kernel, conteúdo de região e YARA no Windows (16/12/2026).** A imagem é refeita nas máquinas de `lab/vm` com a tarefa `tarefas/memoria.cmd` (guia em lab/vm/LEIAME.md), que cria os cenários, manda pela serial o que o Windows informa e, com `MEMORIA=1`, tem a memória copiada com a máquina parada:
+
+```sh
+# pasta de entrada: memoria.ps1 e memoria.cmd com o nome tarefa.cmd (e pentefino.exe, para a coleta de verdade)
+DESCARTAR=1 TECLAS=1 MEMORIA=1 MEM_MB=2048 SAIDA_MB=1500 lab/vm/rodar.sh ~/.cache/pentefino-lab/win/limpa10 /tmp/entrada /tmp/win
+PENTEFINO_MEMORIA_LAB_WIN=/tmp/win go test ./internal/artefatos/memoria -run 'ConferirComAMaquinaWindows$' -v
+```
+
+Critério a mais: todo módulo que o Windows informou (`NtQuerySystemInformation`) está na lista lida da memória com o mesmo caminho, endereço e tamanho; nenhum registro achado só pela varredura está carregado; e o conteúdo lido da região injetada é o que foi gravado (8 KiB, com o texto de marca nas duas páginas).
+
+| Sistema | Processos na referência | Diferentes | Módulos do kernel (lista, referência, iguais) | Registros só na varredura | Desses, carregados |
+|---|---|---|---|---|---|
+| Windows Server 2022 | 44 | 0 | 123, 123, 123 | 1 | 0 |
+| Windows 10 Enterprise 22H2 | 90 | 0 | 153, 153, 153 | 2 | 0 |
+| Windows 11 Enterprise 24H2 | 125 | 0 | 162, 162, 162 | 1 | 0 |
+
+Ponta a ponta, no Windows 10 limpo: a tarefa fez uma coleta de verdade (`pentefino.exe coletar`) logo antes da cópia da memória, a imagem entrou nesse pacote (`TestMontarColetaDoLabWindows` com `PENTEFINO_COLETA_DO_LAB`) e a análise rodou com o `yara` 4.5.0 num contêiner:
+
+- os 153 módulos lidos da memória estão todos na relação que o coletor gravou (`sistema/modulos_kernel.csv`): nenhum `modulo_fora_da_listagem`, nenhum `modulo_escondido`;
+- a região injetada foi extraída (8.192 bytes, duas páginas lidas) e a regra YARA casou "na memória" apontando o processo que a recebeu e a região; casou também no PowerShell da própria tarefa, que guarda o texto de marca para injetar;
+- o único outro achado alto é o PowerShell da tarefa do laboratório (linha de comando com política de execução contornada).
+
+Nessa prova apareceram e foram corrigidos dois defeitos: um processo pego no meio da criação (o atualizador do Edge) saía como processo oculto, e o YARA por processo parava no limite de tamanho antes de chegar ao processo injetado.
+
+O driver tirado da lista também não tem cenário na máquina (pediria carregar driver sem assinatura): é provado trocando na imagem os dois ponteiros (`TestModuloTiradoDaLista`, `TestMemoriaWindowsModuloEscondido`).

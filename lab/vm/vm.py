@@ -14,6 +14,10 @@ MINUTOS = int(os.environ.get("MINUTOS") or 60)
 DESCARTAR = bool(os.environ.get("DESCARTAR"))
 TECLAS = os.environ.get("TECLAS") or ""
 REDE = os.environ.get("REDE") or ""
+# MEMORIA: quando a tarefa avisa MEMORIA-PRONTA pela serial, a máquina é
+# parada e a memória física copiada para /saida/ram.bruta, com o que a tarefa
+# escreveu até ali em /saida/referencia.txt (tarefas/memoria.cmd).
+MEMORIA = bool(os.environ.get("MEMORIA"))
 disco, console, volume = "/trabalho/disco.qcow2", "/tmp/console.txt", "/tmp/saida.img"
 if not os.path.exists(disco):
     sys.exit("não há disco instalado em /trabalho: rode antes lab/memoria/windows/gerar.sh")
@@ -79,6 +83,23 @@ try:
         texto = ler_console()
         if "TAREFA-CONCLUIDA" in texto:
             break
+        if MEMORIA and "MEMORIA-PRONTA" in texto:
+            qmp("stop")  # a memória não muda durante a cópia
+            # Com 3,5 GB ou mais, o QEMU põe só 3 GB abaixo dos 4 GB de endereço
+            # e o resto acima; a cópia inclui o intervalo do meio, para a
+            # posição no arquivo ser o endereço físico.
+            fim = MEM_MB << 20
+            if fim >= 0xE0000000:
+                fim = (4 << 30) + fim - 0xC0000000
+            r = qmp("pmemsave", val=0, size=fim, filename="/saida/ram.bruta")
+            if "error" in r:
+                sys.exit("pmemsave: %s" % r)
+            # a referência é o que a tarefa escreveu: o que veio antes dela
+            # (roteiro do logon de uma máquina de lab/memoria/windows) fica de fora
+            open("/saida/referencia.txt", "w").write(texto[max(texto.rfind("TAREFA-INICIO"), 0):])
+            qmp("cont")
+            print("memória de %d MB copiada" % MEM_MB)
+            break
         if TECLAS == "gancho" and not teclou and "PRONTO-PARA-COPIAR-A-MEMORIA" in texto:
             # o roteiro antigo do logon já rodou: a área de trabalho está de pé
             teclar(qmp, "meta_l", "r")
@@ -96,6 +117,16 @@ try:
             teclar(qmp, "ret")
             tentativas += 1
             proxima_tecla = time.time() + 60
+        if TECLAS == "core" and "TAREFA-INICIO" not in texto and time.time() > proxima_tecla and tentativas < 6:
+            # Windows Server sem área de trabalho: a tela é o menu do sconfig.
+            # A opção 15 sai para o PowerShell, onde a tarefa é chamada.
+            digitar(qmp, "15")
+            teclar(qmp, "ret")
+            time.sleep(5)
+            digitar(qmp, 'cmd /c "for %d in (d e f g) do if exist %d:\\tarefa.cmd %d:\\tarefa.cmd"')
+            teclar(qmp, "ret")
+            tentativas += 1
+            proxima_tecla = time.time() + 90
         if time.time() > proxima_foto:
             qmp("screendump", filename="/saida/tela.ppm")
             proxima_foto = time.time() + 30

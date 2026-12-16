@@ -185,7 +185,13 @@ func presenteWin(e uint64) bool { return e&1 == 1 || (e&(1<<11) != 0 && e&(1<<10
 
 var errNaoMapeadoWin = errors.New("endereço virtual sem página na memória")
 
-func (w *Windows) traduzir(dtb, v uint64) (uint64, error) {
+func (w *Windows) traduzir(dtb, v uint64) (uint64, error) { return w.traduzirN(dtb, v, true) }
+
+// traduzirN traduz um endereço virtual. Com seguirPrototipo, a entrada que
+// não está presente e aponta para uma entrada protótipo (página de seção
+// compartilhada, como a de um driver ou de uma DLL) é seguida uma vez: o
+// protótipo fica na memória do kernel e diz onde a página está.
+func (w *Windows) traduzirN(dtb, v uint64, seguirPrototipo bool) (uint64, error) {
 	if alto := v >> 47; alto != 0 && alto != 0x1ffff {
 		return 0, errNaoMapeadoWin
 	}
@@ -196,6 +202,17 @@ func (w *Windows) traduzir(dtb, v uint64) (uint64, error) {
 			return 0, err
 		}
 		e := t[(v>>(12+9*uint(nivel)))&511]
+		if !presenteWin(e) && nivel == 0 && seguirPrototipo && e&1 == 0 && e&(1<<10) != 0 {
+			// entrada no formato protótipo: os 48 bits de cima são o endereço
+			if proto := uint64(int64(e) >> 16); proto >= inicioKernelWin && proto%8 == 0 {
+				if pf, err := w.traduzirN(w.dtb, proto, false); err == nil {
+					var b [8]byte
+					if w.img.LerFisico(pf, b[:]) == nil {
+						e = binary.LittleEndian.Uint64(b[:])
+					}
+				}
+			}
+		}
 		if !presenteWin(e) {
 			return 0, errNaoMapeadoWin
 		}

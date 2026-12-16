@@ -71,6 +71,7 @@ type ResumoMemoria struct {
 
 	// Só no Windows.
 	ProcessosWin []ProcessoWindowsNaMemoria `json:"-"` // memoria_processos.csv
+	ModulosWin   []ModuloWindowsNaMemoria   `json:"-"` // memoria_modulos.csv
 	Encerrados   int                        `json:"encerrados_ainda_na_memoria,omitempty"`
 	ForaDaColeta int                        `json:"na_memoria_e_fora_da_listagem,omitempty"`
 }

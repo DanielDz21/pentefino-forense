@@ -23,6 +23,17 @@
   },
   {
     "admin": false,
+    "categoria": "sistema",
+    "descricao": "Módulos do kernel carregados (kernel, HAL e drivers), com base e tamanho",
+    "id": "sistema.modulos_kernel",
+    "nativo": "modulos_kernel",
+    "ordem": 10,
+    "perfil": "rapido",
+    "saida": "sistema/modulos_kernel.csv",
+    "tempo_limite": "0s"
+  },
+  {
+    "admin": false,
     "categoria": "processos",
     "comando": "tasklist /v /fo csv",
     "descricao": "Processos com usuário e janela (tasklist /v)",

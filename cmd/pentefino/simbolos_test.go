@@ -59,7 +59,8 @@ func TestSimbolos(t *testing.T) {
 	if err != nil || len(pf.Campos) < 24 || pf.Simbolos["PsActiveProcessHead"] == 0 {
 		t.Fatalf("perfil gravado: %+v %v", pf, err)
 	}
-	if len(pedidos) == 0 || !strings.Contains(pedidos[0], outro) {
+	// o recorte tem também restos de outro kernel, pedido antes e não achado
+	if len(pedidos) == 0 || !strings.Contains(pedidos[len(pedidos)-1], outro) {
 		t.Errorf("pedidos ao servidor: %v", pedidos)
 	}
 	// segunda vez: o perfil já existe, nada é pedido

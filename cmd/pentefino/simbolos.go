@@ -84,13 +84,19 @@ func cmdSimbolos(args []string) error {
 		fmt.Printf("perfis embutidos no binário: %d\n", len(memoria.PerfisEmbutidos()))
 		return nil
 	}
-	// A imagem pode ter restos de outro kernel (o da instalação, por exemplo).
-	// Vale o primeiro, o mais frequente; os seguintes só são tentados se ele falhar.
-	for _, id := range kernels {
+	// A imagem pode ter restos de outro kernel (o da instalação, ou um arquivo
+	// de kernel lido do disco), e nem sempre o mais frequente é o que estava em
+	// execução. Vale o perfil com que o kernel em execução é localizado; só se
+	// pede ao servidor o que ainda falta, uma identificação por vez.
+	if analysis.KernelDaMemoriaAbre(fs.Arg(0), *saida) {
+		fmt.Printf("já há perfil para o kernel desta imagem (embutido no binário ou em %s)\n", *saida)
+		fmt.Printf("pronto: pentefino analisar -simbolos %s <coleta>\n", *saida)
+		return nil
+	}
+	gravados := 0
+	for _, id := range kernels[:min(len(kernels), 4)] {
 		if _, err := memoria.BuscarPerfilWindows(id, *saida); err == nil {
-			fmt.Printf("kernel %s: já há perfil (embutido no binário ou em %s)\n", id, *saida)
-			fmt.Printf("pronto: pentefino analisar -simbolos %s <coleta>\n", *saida)
-			return nil
+			continue // já há perfil e não é o do kernel em execução
 		}
 		url := fmt.Sprintf("%s/ntkrnlmp.pdb/%s/ntkrnlmp.pdb", *servidor, id)
 		fmt.Printf("kernel %s: baixando %s\n", id, url)
@@ -98,11 +104,19 @@ func cmdSimbolos(args []string) error {
 		if err == nil {
 			err = gravar(b, id)
 		}
-		if err == nil {
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "kernel %s: %v\n", id, err)
+			continue
+		}
+		gravados++
+		if analysis.KernelDaMemoriaAbre(fs.Arg(0), *saida) {
 			fmt.Printf("pronto: pentefino analisar -simbolos %s <coleta>\n", *saida)
 			return nil
 		}
-		fmt.Fprintf(os.Stderr, "kernel %s: %v\n", id, err)
+		fmt.Printf("kernel %s: perfil gravado, mas não é o do kernel em execução; tentando a próxima identificação\n", id)
+	}
+	if gravados > 0 {
+		return fmt.Errorf("os perfis foram gravados em %s, mas o kernel em execução não foi localizado com nenhum deles; a análise vai dizer o motivo", *saida)
 	}
 	return fmt.Errorf("não foi possível preparar os símbolos do kernel da imagem; sem eles a memória não é analisada")
 }

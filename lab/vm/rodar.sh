@@ -16,8 +16,10 @@
 # MINUTOS (limite, 60), REDE=isolada (placa de rede que não alcança nada fora da
 # máquina; sem ela não há placa), TECLAS=1 (máquina instalada com LIMPA=1, sem
 # roteiro de logon: o vm.py digita na caixa Executar o comando que roda o
-# tarefa.cmd do CD), TECLAS=gancho (põe o roteiro novo do logon num disco
-# instalado antes de ele saber rodar tarefas).
+# tarefa.cmd do CD), TECLAS=core (Windows Server sem área de trabalho: o
+# comando é digitado no PowerShell, depois de sair do menu do sconfig), TECLAS=gancho (põe o roteiro novo do logon num disco
+# instalado antes de ele saber rodar tarefas), MEMORIA=1 (copia a memória da
+# máquina para ram.bruta quando a tarefa avisa; tarefas/memoria.cmd).
 set -eu
 aqui="$(cd "$(dirname "$0")" && pwd)"
 trabalho="$(cd "$1" && pwd)"
@@ -29,7 +31,7 @@ if [ -n "${RECONSTRUIR:-}" ] || ! docker image inspect pentefino-lab-vm >/dev/nu
   docker build -q -t pentefino-lab-vm "$aqui" >/dev/null
 fi
 docker run --rm --device /dev/kvm -e MEM_MB="${MEM_MB:-2048}" -e DESCARTAR="${DESCARTAR:-}" -e SAIDA_MB="${SAIDA_MB:-6000}" \
-  -e MINUTOS="${MINUTOS:-60}" -e TECLAS="${TECLAS:-}" -e REDE="${REDE:-}" -v "$aqui:/lab:ro" -v "$entrada:/entrada:ro" \
+  -e MINUTOS="${MINUTOS:-60}" -e TECLAS="${TECLAS:-}" -e REDE="${REDE:-}" -e MEMORIA="${MEMORIA:-}" -v "$aqui:/lab:ro" -v "$entrada:/entrada:ro" \
   -v "$trabalho:/trabalho" -v "$saida:/saida" pentefino-lab-vm sh -uc '
   python3 /lab/vm.py; r=$?
   chown -R '"$(id -u):$(id -g)"' /saida /trabalho

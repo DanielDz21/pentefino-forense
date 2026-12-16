@@ -3,7 +3,8 @@
  "guid": "68A17FAF3012B7846079AEECDBE0A5831",
  "simbolos": {
   "PsActiveProcessHead": 12705632,
-  "PsInitialSystemProcess": 13616160
+  "PsInitialSystemProcess": 13616160,
+  "PsLoadedModuleList": 12755600
  },
  "campos": {
   "_CONTROL_AREA.FilePointer": {
@@ -53,6 +54,26 @@
   "_FILE_OBJECT.FileName": {
    "d": 88,
    "t": 16
+  },
+  "_KLDR_DATA_TABLE_ENTRY.BaseDllName": {
+   "d": 88,
+   "t": 16
+  },
+  "_KLDR_DATA_TABLE_ENTRY.DllBase": {
+   "d": 48,
+   "t": 8
+  },
+  "_KLDR_DATA_TABLE_ENTRY.FullDllName": {
+   "d": 72,
+   "t": 16
+  },
+  "_KLDR_DATA_TABLE_ENTRY.InLoadOrderLinks": {
+   "d": 0,
+   "t": 16
+  },
+  "_KLDR_DATA_TABLE_ENTRY.SizeOfImage": {
+   "d": 64,
+   "t": 4
   },
   "_KPROCESS.DirectoryTableBase": {
    "d": 40,
@@ -117,6 +138,7 @@
  },
  "tamanhos": {
   "_EPROCESS": 2624,
+  "_KLDR_DATA_TABLE_ENTRY": 160,
   "_KPROCESS": 1080,
   "_MMVAD": 136,
   "_MMVAD_SHORT": 64
