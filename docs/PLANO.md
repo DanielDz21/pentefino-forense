@@ -78,7 +78,7 @@ Legenda de estado: **feito** · **falta VM** (feito, falta validação em VM do 
 | SBOM, checksums assinados, build reproduzível | P1 | Dois builds do mesmo commit geram o mesmo hash; SBOM na release | falta VM (CI compara dois builds no Linux e no Windows; SBOM e assinatura no `release.yml`; chave de release criada e publicada em `docs/chave_release_publica.pem`; a primeira release assinada confirma o caminho completo) |
 | Documentação de produto: README PT e EN, início rápido em 5 min, playbooks por cenário, guia de definições | P1 | Pessoa de fora faz coleta e lê relatório só com o início rápido | falta VM (README PT e EN, INICIO_RAPIDO, PLAYBOOKS, DEFINICOES; falta o teste com uma pessoa de fora) |
 | Repositório público, release v1.0.0 e divulgação | P1 | Decisão do mantenedor | a fazer |
-| Site de documentação (GitHub Pages) | P3 | Só depois de público | a fazer |
+| Site de documentação (GitHub Pages) | P3 | Só depois de público | gerador feito (`cmd/site`); vai ao ar com a v1.0.0 |
 
 ### Quatro frentes a mais na v1.0.0 (decididas em 2026-12-11)
 
@@ -122,7 +122,7 @@ desenvolvimento, e cada PR diz o que não foi provado.
 | 3 | Nuvem e identidade: AWS CloudTrail, Microsoft 365/Entra ID, Google Workspace | Conta de nuvem aparece no mapa do incidente; AWS provada com conta de teste, as outras com amostras públicas | fora da v1.0.0 por decisão do mantenedor em 16/12; nada foi escrito |
 | 4. Lançamento | Comparativo medido com KAPE, Velociraptor, UAC e CyLR | Mesmos cenários, método e limites publicados em docs/COMPARATIVO.md | a fazer |
 | 4 | Pacotes de instalação (.deb, .rpm, winget, Scoop, Homebrew, imagem da central) | Cobertos pelo `SHA256SUMS` assinado e pelo SBOM | feito em 16/12: `cmd/pacotes`, chamado pelo `build.sh`, escreve tudo sem ferramenta externa e de forma reproduzível (dois builds em pastas diferentes, somas idênticas). Provado com `lab/pacotes/conferir.sh`: `.deb` num Ubuntu 24.04 e `.rpm` num Rocky Linux 9 (instalar, executar, verificar, remover) e imagem da central carregada e executada no Docker. Sem prova: instalação em arm64; manifestos do winget, do Scoop e do Homebrew nas ferramentas de verdade, e a publicação neles, que é do mantenedor |
-| 4 | Site de documentação gerado do repositório (`cmd/site`) | Conferido localmente; vai ao ar no dia da release | a fazer |
+| 4 | Site de documentação gerado do repositório (`cmd/site`) | Conferido localmente; vai ao ar no dia da release | feito em 16/12: 22 páginas feitas do README e de `docs/`, com conversor de Markdown próprio e a identidade do relatório, sem JavaScript nem recurso de fora; os testes conferem links, âncoras e que nada vem de fora; conferido num navegador. Só o README tem versão em inglês. Sem prova: o workflow `site.yml` e o GitHub Pages, que só rodam com o repositório público |
 | 4 | Três artigos técnicos (memória sem pacote de símbolos, ICP-Brasil em evidência digital, um coletor do zero) | Prontos em `docs/artigos` para publicar depois da v1.0.0 | a fazer |
 
 Ponto de controle em 11/01: se as etapas 1 e 2 não estiverem na `main`, o

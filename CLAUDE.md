@@ -84,6 +84,7 @@ JSON lines), `exportar`, `explicar`, `conter`, `chaves`, `assinar`, `decifrar`, 
 | `internal/analysis/exportar.go` | `pentefino exportar`: Timesketch, ECS (8.11), l2tcsv e bodyfile (no Windows, da `$MFT`); docs/EXPORTACAO.md |
 | `internal/analysis/laudo.go`, `internal/pdf/` | `relatorio_tecnico.pdf` pelas fases do NIST SP 800-86; gerador de PDF próprio (fontes padrão, WinAnsi) |
 | `cmd/pacotes/` | Pacotes de instalação da release, chamado pelo `build.sh` depois dos binários: `.deb` (`deb.go`), `.rpm` (`rpm.go`), imagem OCI da central (`oci.go`) e manifestos de winget, Scoop e Homebrew (`manifestos.go`). Tudo escrito à mão, sem `dpkg`, `rpmbuild` nem `docker`, com data e dono fixos (`dataFixa`): o resultado tem de ser idêntico byte a byte entre dois builds (`TestPacotesReproduziveis`). Os arquivos saem soltos na pasta de saída, sem subpasta, porque a release anexa `dist/*`. Arquivo novo na release entra também na lista do `sha256sum` do `build.sh` e na tabela de docs/RELEASE.md |
+| `cmd/site/` | Site de documentação: `go run ./cmd/site -saida site` transforma o README e `docs/*.md` em HTML estático com a identidade de `internal/analysis/estilo.go`. `markdown.go` é um conversor próprio, só com o que os documentos usam; HTML dentro do Markdown só passa se estiver na lista de marcas permitidas, e imagem de endereço externo é descartada. Regras: sem JavaScript, sem biblioteca e sem recurso de fora; documento novo em `docs/` entra na lista `paginas` de `main.go` (o teste reclama); `TestSiteDoRepositorio` reprova link interno ou âncora quebrados, então âncora em link entre documentos tem de seguir o título. A pasta `site/` não é versionada; o `site.yml` publica no Pages quando sai uma release |
 | `cmd/sbom/` | SBOM CycloneDX lido dos binários; usado pelo `build.sh`. Módulo novo precisa de licença registrada nele e no NOTICE |
 | `internal/collector/raiz.go` | `coletar -raiz`: coleta de disco montado. Todo caminho passa por `resolverNaRaiz` (link absoluto ou `..` nunca sai do disco); `Env.Globs`/`Env.NoDisco` são o que os coletores nativos de arquivo usam. docs/DISCO_E_AMOSTRAS.md |
 | `cmd/pentefino/amostras.go` | `coletar -amostras`: pacote cifrado com os arquivos de `Achado.Arquivos` (regra nova que conhece o arquivo suspeito deve chamar `.arq(caminho)`) |
@@ -270,8 +271,10 @@ O `ci.yml` também prova o build reproduzível (dois builds em pastas diferentes
   a CI usa o SeaweedFS). Das frentes novas: duplo clique com UAC (#7), central
   com webhook real, proxy e coletor Windows (#12), consulta real ao
   VirusTotal/MalwareBazaar (#11) e disco real de máquina desligada (#10).
-- Código ainda não começado: envio por SFTP (P3) e site de documentação (depois
-  de público).
+- Código ainda não começado: envio por SFTP (P3).
+- Site de documentação (16/12): gerado por `cmd/site` e conferido num
+  navegador; o `site.yml` e o GitHub Pages só serão exercitados quando o
+  repositório abrir.
 
 ## Relação com o Projeto de Aplicação
 
