@@ -38,8 +38,12 @@
 000000000001f0e0 A xen_vcpu
 000000000001f100 A xen_clock_events
 000000000001f240 A spec_ctrl
-ffffffffb2e00000 T _stext
-ffffffffb2e00000 T _text
-ffffffffb45b3520 D linux_banner
-ffffffffb540fb40 D init_task
-ffffffffb543c000 D init_top_pgt
+ffffffff83400000 T _stext
+ffffffff83400000 T _text
+ffffffff84b72b20 d socket_file_ops
+ffffffff84bb3520 D linux_banner
+ffffffff85a0fb40 D init_task
+ffffffff85a3c000 D init_top_pgt
+ffffffff85bdda20 D modules
+ffffffff863d0ae0 B module_kset
+ffffffff86578e00 B init_net

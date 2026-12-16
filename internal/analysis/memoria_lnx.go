@@ -56,6 +56,19 @@ type ResumoMemoria struct {
 	ComRWX        int                 `json:"com_regiao_rwx_anonima"`
 	BytesNaImagem uint64              `json:"bytes_na_imagem"`
 
+	// Leitura mais funda (memoria_fundo.go).
+	Modulos             []memoria.Modulo  `json:"-"` // memoria_modulos.csv
+	TotalModulos        int               `json:"modulos_do_kernel"`
+	ModulosEscondidos   int               `json:"modulos_escondidos"`
+	ModulosForaDaColeta int               `json:"modulos_fora_da_listagem"`
+	Soquetes            []memoria.Soquete `json:"-"` // memoria_soquetes.csv
+	TotalSoquetes       int               `json:"soquetes"`
+	EscutasForaDaColeta int               `json:"portas_em_escuta_fora_da_listagem"`
+	SoquetesBrutos      int               `json:"soquetes_de_captura"`
+	Regioes             []RegiaoExtraida  `json:"regioes_extraidas,omitempty"` // conteúdo em memoria_regioes/
+
+	despejar despejador // grava as regiões dos processos para o YARA
+
 	// Só no Windows.
 	ProcessosWin []ProcessoWindowsNaMemoria `json:"-"` // memoria_processos.csv
 	Encerrados   int                        `json:"encerrados_ainda_na_memoria,omitempty"`
@@ -181,5 +194,7 @@ func analisarMemoriaLinux(c *Coleta) (*ResumoMemoria, []Achado, []string) {
 				com(arqRAM, strings.TrimSpace(fmt.Sprintf("PID %d pai %d uid %d %s executável %s linha de comando: %s", p.PID, p.PPID, p.UID, p.Nome, p.Executavel, p.LinhaDeComando))))
 		}
 	}
-	return res, as, avisos
+	res.despejar = despejoLinux(c)
+	asFundo, avFundo := fundoLinux(c, k, ps, res, len(ocultos) > maxOcultos)
+	return res, append(as, asFundo...), append(avisos, avFundo...)
 }

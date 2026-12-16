@@ -1,7 +1,7 @@
 1|0|init|/bin/busybox|0
-10|2|kworker/0:0H-events_highpri||0
-11|2|kworker/u2:0-events_unbound||0
-12|2|kworker/R-mm_pe||0
+10|2|kworker/u2:0-events_unbound||0
+11|2|kworker/R-mm_pe||0
+12|2|kworker/0:1||0
 13|2|rcu_tasks_kthread||0
 14|2|rcu_tasks_rude_kthread||0
 15|2|rcu_tasks_trace_kthread||0
@@ -15,8 +15,8 @@
 22|2|kworker/R-inet_||0
 23|2|kauditd||0
 24|2|khungtaskd||0
-25|2|oom_reaper||0
-26|2|kworker/u2:1-events_unbound||0
+25|2|kworker/u2:1-events_unbound||0
+26|2|oom_reaper||0
 27|2|kworker/u2:2-scsi_tmf_1||0
 28|2|kworker/R-write||0
 29|2|kcompactd0||0
@@ -59,4 +59,6 @@
 85|1|alvo|/bin/alvo|0
 87|1|apagado|/tmp/apagado (deleted)|0
 89|1|init|/bin/busybox|0
-9|2|kworker/0:1||0
+9|2|kworker/0:0H-events_highpri||0
+91|1|alvo|/bin/alvo|0
+92|1|alvo|/bin/alvo|0

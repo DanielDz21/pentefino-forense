@@ -41,6 +41,10 @@ func TestPacoteDeAmostras(t *testing.T) {
 		{Regra: "lnx.c", Severidade: analysis.Baixa, Arquivos: []string{"/tmp/baixo"}},
 		{Regra: "lnx.d", Severidade: analysis.Alta, NaLinhaBase: true, Arquivos: []string{"/tmp/baixo"}},
 	}}
+	// trecho de memória que a análise tirou da imagem: entra no mesmo pacote
+	trecho := []byte("\x90\x90codigo injetado de teste")
+	r.Memoria = &analysis.ResumoMemoria{Regioes: []analysis.RegiaoExtraida{{PID: 82, Processo: "alvo", Bytes: len(trecho), SHA256: "abc", Regra: "lnx.memoria.regiao_rwx_anonima",
+		Conteudo: trecho, Descricao: "memória do processo alvo (PID 82), região 7000-9000 rwx"}}}
 	env := collector.Env{OS: "linux", Raiz: disco}
 	cifrado, err := coletarAmostras(r, env, pasta, pacote, rs, io.Discard)
 	if err != nil {
@@ -81,8 +85,11 @@ func TestPacoteDeAmostras(t *testing.T) {
 	if err := json.Unmarshal(conteudo["amostras.json"], &man); err != nil {
 		t.Fatalf("manifesto: %v (%v)", err, len(conteudo))
 	}
-	if len(man.Amostras) != 2 || man.SHA256Pacote == "" {
+	if len(man.Amostras) != 3 || man.SHA256Pacote == "" {
 		t.Fatalf("manifesto: %+v", man)
+	}
+	if m := man.Amostras[2]; m.Status != "ok" || m.Arquivo != "amostras/memoria_001.bin" || !strings.Contains(m.Caminho, "processo alvo (PID 82)") || string(conteudo[m.Arquivo]) != string(trecho) {
+		t.Errorf("trecho de memória no pacote: %+v, conteúdo %q", m, conteudo[m.Arquivo])
 	}
 	for _, a := range man.Amostras {
 		switch a.Caminho {
@@ -96,6 +103,7 @@ func TestPacoteDeAmostras(t *testing.T) {
 			if a.Status != "ausente" {
 				t.Errorf("sumiu: %+v", a)
 			}
+		case "memória do processo alvo (PID 82), região 7000-9000 rwx": // conferida acima
 		default:
 			t.Errorf("amostra inesperada: %+v", a)
 		}

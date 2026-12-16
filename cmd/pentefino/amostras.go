@@ -81,7 +81,11 @@ func contemTexto(l []string, s string) bool {
 // cifra. Devolve o caminho do pacote cifrado, ou vazio se não havia o que copiar.
 func coletarAmostras(r *analysis.Resultado, env collector.Env, pastaColeta, pacote string, rs []age.Recipient, console io.Writer) (string, error) {
 	por := arquivosDosAchados(r.Achados)
-	if len(por) == 0 {
+	var regioes []analysis.RegiaoExtraida
+	if r.Memoria != nil {
+		regioes = r.Memoria.Regioes
+	}
+	if len(por) == 0 && len(regioes) == 0 {
 		fmt.Fprintln(console, "amostras: nenhum achado de severidade alta ou crítica aponta arquivo a copiar")
 		return "", nil
 	}
@@ -131,6 +135,27 @@ func coletarAmostras(r *analysis.Resultado, env collector.Env, pastaColeta, paco
 			} else {
 				a.Status = "ok"
 				total += a.Tamanho
+				ok++
+			}
+		}
+		man.Amostras = append(man.Amostras, a)
+	}
+	// Trechos de memória que a análise tirou da imagem (região injetada, por exemplo).
+	for i, reg := range regioes {
+		a := amostra{Caminho: reg.Descricao, Achados: []string{reg.Regra}, Tamanho: int64(reg.Bytes), SHA256: reg.SHA256}
+		if total+int64(reg.Bytes) > maxAmostrasTudo {
+			a.Status, a.Motivo, a.SHA256 = "ignorado", fmt.Sprintf("o pacote de amostras chegou ao limite de %d MB", maxAmostrasTudo>>20), ""
+		} else {
+			a.Arquivo = fmt.Sprintf("amostras/memoria_%03d.bin", i+1)
+			dst := filepath.Join(dir, filepath.FromSlash(a.Arquivo))
+			if err := os.MkdirAll(filepath.Dir(dst), 0o700); err != nil {
+				return "", err
+			}
+			if err := os.WriteFile(dst, reg.Conteudo, 0o600); err != nil {
+				a.Status, a.Motivo, a.Arquivo = "falha", err.Error(), ""
+			} else {
+				a.Status = "ok"
+				total += int64(reg.Bytes)
 				ok++
 			}
 		}

@@ -24,6 +24,14 @@ docker run --rm $kvm -e MEM_MB="${2:-256}" -e KERNEL_ARGS="${KERNEL_ARGS:-}" -e 
   mkdir -p /tmp/raiz/bin /tmp/raiz/proc /tmp/raiz/sys /tmp/raiz/dev /tmp/raiz/tmp
   cp /bin/busybox /tmp/raiz/bin/busybox
   gcc -static -O1 -o /tmp/raiz/bin/alvo /lab/alvo.c
+  # módulos do kernel: um da distribuição (dummy), um de fora visível e um que se esconde
+  v=$(ls /lib/modules | sort -V | tail -1)
+  mkdir -p /tmp/raiz/modulos /tmp/modulo && cp /lab/modulo/Makefile /tmp/modulo/
+  cp /lab/modulo/pentefino_lab.c /tmp/modulo/pentefino_lab_visivel.c && cp /lab/modulo/pentefino_lab.c /tmp/modulo/pentefino_lab_oculto.c
+  make -s -C /lib/modules/$v/build M=/tmp/modulo modules >/tmp/modulo/make.log 2>&1 || { cat /tmp/modulo/make.log; exit 1; }
+  cp /tmp/modulo/*.ko /tmp/raiz/modulos/
+  d=$(find /lib/modules/$v -name "dummy.ko*" | head -1)
+  case "$d" in *.zst) zstd -dqc "$d" > /tmp/raiz/modulos/dummy.ko;; *.xz) xz -dc "$d" > /tmp/raiz/modulos/dummy.ko;; "") echo "sem dummy.ko";; *) cp "$d" /tmp/raiz/modulos/dummy.ko;; esac
   cp /lab/init /tmp/raiz/init && chmod +x /tmp/raiz/init
   (cd /tmp/raiz && find . | cpio -o -H newc 2>/dev/null | gzip > /tmp/initramfs.cpio.gz)
   python3 /lab/vm.py

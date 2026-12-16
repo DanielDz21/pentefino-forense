@@ -25,7 +25,15 @@ import (
 // estruturasUsadas são as que o leitor consulta; o recorte do BTF leva estas
 // e tudo o que elas contêm por valor.
 var estruturasUsadas = []string{"task_struct", "cred", "mm_struct", "maple_tree", "maple_node", "maple_range_64", "maple_arange_64",
-	"vm_area_struct", "file", "dentry", "inode", "vfsmount", "mount"}
+	"vm_area_struct", "file", "dentry", "inode", "vfsmount", "mount",
+	"module", "module_memory", "module_layout", "kset", "kobject", "module_kobject", "files_struct", "fdtable", "socket", "sock"}
+
+// simbolosUsados são os símbolos do kallsyms que o leitor consulta.
+var simbolosUsados = map[string]bool{"linux_banner": true, "init_task": true, "init_top_pgt": true, "swapper_pg_dir": true, "_text": true, "_stext": true,
+	"modules": true, "module_kset": true, "socket_file_ops": true, "init_net": true}
+
+// arquivosDeReferencia são copiados da máquina para o recorte.
+var arquivosDeReferencia = []string{"processos.txt", "mapas.txt", "proc_version", "modulos.txt", "sys_module.txt", "proc_net_tcp.txt", "sockets.txt"}
 
 // anotador registra as páginas lidas (menos as leituras em bloco da busca inicial).
 type anotador struct {
@@ -57,6 +65,7 @@ func TestGerarDadosDeTeste(t *testing.T) {
 	img, _ := AbrirBruta(an, st.Size())
 	k, ps := abrirDoLab(t, img, dir)
 	conferirComReferencia(t, ps, dir)
+	conferirFundo(t, k, ps, dir)
 	var pg [16]byte
 	_ = img.LerFisico(k.s["linux_banner"]-k.delta, pg[:]) // a página do texto de versão, que a busca lê em bloco
 	_ = img.LerFisico(k.s["linux_banner"]-k.delta+400, pg[:])
@@ -112,12 +121,12 @@ func TestGerarDadosDeTeste(t *testing.T) {
 	sc := bufio.NewScanner(ks)
 	for n := 0; sc.Scan(); n++ {
 		c := strings.Fields(sc.Text())
-		if n < 40 || (len(c) == 3 && (c[2] == "linux_banner" || c[2] == "init_task" || c[2] == "init_top_pgt" || c[2] == "swapper_pg_dir" || c[2] == "_text" || c[2] == "_stext")) {
+		if n < 40 || (len(c) == 3 && simbolosUsados[c[2]]) {
 			sel.WriteString(sc.Text() + "\n")
 		}
 	}
 	os.WriteFile(filepath.Join(destino, "kallsyms.txt"), sel.Bytes(), 0o644)
-	for _, a := range []string{"processos.txt", "mapas.txt", "proc_version"} {
+	for _, a := range arquivosDeReferencia {
 		b, err := os.ReadFile(filepath.Join(dir, a))
 		if err != nil {
 			t.Fatal(err)

@@ -4,7 +4,11 @@ Cada pasta é um recorte de uma imagem de memória de verdade, tirada de uma
 máquina virtual de laboratório (QEMU, 256 MB) pelo `lab/memoria/gerar.sh`. A
 máquina roda o kernel de uma distribuição e um initramfs com o BusyBox e o
 programa `lab/memoria/alvo.c`, que cria os cenários: um processo com memória
-anônima de escrita e execução e um processo cujo executável foi apagado.
+anônima de escrita e execução (com um texto de marca dentro), um processo cujo
+executável foi apagado, uma porta TCP em escuta, uma conexão estabelecida e
+uma porta UDP. A máquina carrega três módulos do kernel: o `dummy`, da
+distribuição, e dois de `lab/memoria/modulo`, um deles tirado da lista de
+módulos.
 
 | Pasta | Kernel | Origem do kernel | Particularidade |
 |---|---|---|---|
@@ -17,11 +21,11 @@ A imagem inteira tem 256 MB e o BTF, 6 a 7 MB. O que está aqui é um recorte,
 feito por `TestGerarDadosDeTeste` (`gerar_test.go`):
 
 - `ram.lime.gz`: imagem LiME só com as páginas de memória física que a leitura
-  toca (120 a 150 páginas), cada sequência numa faixa. O conteúdo das páginas é
+  toca (165 a 201 páginas), cada sequência numa faixa. O conteúdo das páginas é
   o da máquina; o cabeçalho LiME é montado pelo gerador, porque a memória foi
   copiada pelo QEMU (`pmemsave`), não pelo AVML.
 - `btf_vmlinux.gz`: BTF só com as estruturas que o leitor consulta e o que elas
-  contêm por valor (350 a 410 tipos de mais de 120 mil). Os ponteiros passam a
+  contêm por valor (algumas centenas de tipos de mais de 120 mil). Os ponteiros passam a
   apontar para `void`. O gerador confere que deslocamento e tamanho de todos os
   campos são iguais aos do BTF inteiro.
 - `kallsyms.txt`: as 40 primeiras linhas do `/proc/kallsyms` e os símbolos que
@@ -29,6 +33,9 @@ feito por `TestGerarDadosDeTeste` (`gerar_test.go`):
 - `processos.txt`, `mapas.txt`, `proc_version`: a referência, gravada de dentro
   da máquina no mesmo instante (`/proc/PID/stat`, `comm`, `exe`, `status` e
   `/proc/PID/maps`). É contra ela que os testes comparam.
+- `modulos.txt`, `sys_module.txt`, `proc_net_tcp.txt`, `sockets.txt`: também da
+  máquina, no mesmo instante: `/proc/modules`, `ls /sys/module`,
+  `/proc/net/tcp` e os descritores de soquete de `/proc/PID/fd`.
 
 Nada aqui vem de máquina de uso real: não há dado pessoal. O kernel e o
 BusyBox são software livre (GPL v2), distribuídos pelo Ubuntu; os recortes

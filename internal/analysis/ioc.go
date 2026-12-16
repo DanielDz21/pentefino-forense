@@ -128,7 +128,7 @@ func regrasIOC(c *Coleta, iocs *IOCs) []Achado {
 
 // regrasYARA executa o binário yara (instalado na máquina do analista) sobre
 // os arquivos coletados. A coleta é extraída para uma pasta temporária se for .zip.
-func regrasYARA(c *Coleta, regras string) ([]Achado, error) {
+func regrasYARA(c *Coleta, regras string, mem *ResumoMemoria) ([]Achado, error) {
 	if regras == "" {
 		return nil, nil
 	}
@@ -160,6 +160,12 @@ func regrasYARA(c *Coleta, regras string) ([]Achado, error) {
 		}
 		src.(fs.File).Close()
 	}
+	// Com a imagem de memória legível, o YARA examina também as regiões de
+	// cada processo: o resultado diz em qual processo a regra casou.
+	var daMemoria map[string]string
+	if mem != nil && mem.despejar != nil {
+		daMemoria, _ = mem.despejar(dir)
+	}
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Minute)
 	defer cancel()
 	cmd := exec.CommandContext(ctx, bin, "-r", "-s", "-w", regras, dir)
@@ -178,6 +184,14 @@ func regrasYARA(c *Coleta, regras string) ([]Achado, error) {
 		if !strings.HasPrefix(l, "0x") {
 			regra, arq, _ := strings.Cut(l, " ")
 			rel, _ := filepath.Rel(dir, arq)
+			if onde, ok := daMemoria[filepath.ToSlash(rel)]; ok {
+				as = append(as, novo("yara.memoria", Alta, "malware", "", "Regra YARA casou na memória: "+regra+", "+onde,
+					"Uma das regras YARA informadas reconheceu o conteúdo de uma região de memória deste processo, lida da imagem de memória. O que casa na memória pode não existir em arquivo nenhum do disco.",
+					"Analise o processo e a regra; confirme se não é falso positivo. A região pode ser extraída da imagem com o Volatility (linux.proc.Maps --dump ou windows.vadinfo --dump).").
+					com(arqRAM, "regra "+regra+" em "+onde).chave(regra+"|"+onde))
+				atual = &as[len(as)-1]
+				continue
+			}
 			a := novo("yara", Alta, "malware", "", "Regra YARA casou: "+regra+" em "+filepath.ToSlash(rel),
 				"Uma das regras YARA informadas reconheceu o conteúdo deste arquivo.", "Analise o arquivo e a regra; confirme se não é falso positivo.").
 				com(filepath.ToSlash(rel), "regra "+regra)
@@ -188,4 +202,13 @@ func regrasYARA(c *Coleta, regras string) ([]Achado, error) {
 		}
 	}
 	return as, nil
+}
+
+// gravarArquivo grava um arquivo dentro de uma pasta, criando as subpastas.
+func gravarArquivo(dir, rel string, b []byte) error {
+	dst := filepath.Join(dir, filepath.FromSlash(rel))
+	if err := os.MkdirAll(filepath.Dir(dst), 0o700); err != nil {
+		return err
+	}
+	return os.WriteFile(dst, b, 0o600)
 }

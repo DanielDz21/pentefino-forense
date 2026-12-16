@@ -17,6 +17,16 @@ sleep 1
 rm /tmp/apagado
 sleep 600 &
 
+# rede: uma porta TCP em escuta, uma conexão estabelecida e uma porta UDP
+ip link set lo up 2>/dev/null || ifconfig lo 127.0.0.1 up
+/bin/alvo escuta &
+sleep 1
+/bin/alvo conecta &
+# módulos: um da distribuição, um de fora e um que se tira da lista
+for m in dummy pentefino_lab_visivel; do [ -f /modulos/$m.ko ] && insmod /modulos/$m.ko; done
+[ -f /modulos/pentefino_lab_oculto.ko ] && insmod /modulos/pentefino_lab_oculto.ko esconder=1
+sleep 1
+
 mkdir /tmp/ref
 cat /proc/kallsyms > /tmp/ref/kallsyms
 cat /sys/kernel/btf/vmlinux > /tmp/ref/btf_vmlinux
@@ -27,6 +37,10 @@ for d in /proc/[0-9]*; do
   echo "$p|$(cut -d' ' -f4 $d/stat 2>/dev/null)|$(cat $d/comm 2>/dev/null)|$(readlink $d/exe 2>/dev/null)|$(grep '^Uid:' $d/status | cut -f2)"
 done > /tmp/ref/processos.txt
 for p in $(pidof alvo apagado); do echo "== $p"; cat /proc/$p/maps; done > /tmp/ref/mapas.txt
+cat /proc/modules > /tmp/ref/modulos.txt
+ls /sys/module > /tmp/ref/sys_module.txt
+cat /proc/net/tcp > /tmp/ref/proc_net_tcp.txt 2>/dev/null
+for d in /proc/[0-9]*; do for f in $d/fd/*; do l=$(readlink $f 2>/dev/null); case "$l" in socket:*) echo "${d#/proc/}|${f##*/}|$l";; esac; done; done > /tmp/ref/sockets.txt
 disco=/dev/vda; [ -b $disco ] || disco=/dev/sda
 [ -b $disco ] || echo SEM-DISCO-DE-SAIDA > /dev/ttyS0
 cd /tmp/ref && tar c * > $disco
