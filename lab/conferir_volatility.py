@@ -12,8 +12,8 @@ memoria_modulos.csv, memoria_regioes.csv).
 
 Com imagem do Linux a primeira pasta tem linux.pslist, linux.psscan,
 linux.lsmod, linux.hidden_modules, linux.proc.Maps, linux.sockstat e
-linux.malfind (lab/memoria/volatility.sh), e a segunda traz também o
-memoria_soquetes.csv. O sistema é reconhecido pelos arquivos da primeira pasta.
+linux.malfind e, se houver, linux.vmayarascan (lab/memoria/volatility.sh), e a
+segunda traz também o memoria_soquetes.csv e o achados.json. O sistema é reconhecido pelos arquivos da primeira pasta.
 
 Plugin do Volatility que falhou (saída vazia) aparece como NÃO COMPARADO e não
 reprova. No kernel 7.0 os de módulos do Volatility 2.28.2 só rodam com o
@@ -25,8 +25,10 @@ diferentes nas duas ferramentas: a diferença é mostrada, e só reprova se a
 varredura do Volatility achar um processo vivo que a nossa não achou.
 """
 import csv
+import datetime
 import json
 import os
+import re
 import sys
 
 M48 = (1 << 48) - 1
@@ -67,6 +69,19 @@ def linux(pv, pn):
 
     # 1. lista de processos (o pslist traz um registro por processo, não por thread)
     pslist = [v for v in vol(pv, "linux.pslist") if v["PID"] == v["TID"]]
+    if not pslist:
+        # O Volatility 2.28.2 não traduz endereços com paginação de 5 níveis:
+        # tudo o que anda pelas listas do kernel volta vazio. Resta a varredura
+        # da memória física, que acha os processos mas não segue ponteiros (o
+        # pai sai 0): compara-se PID e nome dos vivos.
+        vivos = {v["PID"]: v["COMM"] for v in vol(pv, "linux.psscan") if v["PID"] == v["TID"] and v["EXIT_STATE"] == "TASK_RUNNING"}
+        meus = {pid: p["nome"] for pid, p in na_lista.items()}
+        print("o linux.pslist do Volatility voltou vazio nesta imagem (paginação de 5 níveis?): só a varredura física é comparada")
+        print(f"varredura de processos: vivos no Volatility {len(vivos)}, nosso {len(meus)}, com PID e nome iguais {len(set(vivos.items()) & set(meus.items()))}")
+        if vivos != meus:
+            erros.append(f"psscan: diferem {sorted(set(vivos.items()) ^ set(meus.items()))[:10]}")
+        print("NÃO COMPARADO: pai, usuário, módulos, regiões, soquetes, malfind e YARA")
+        return fechar(erros)
     dif = 0
     for v in pslist:
         n = na_lista.get(v["PID"])
@@ -82,6 +97,22 @@ def linux(pv, pn):
         dif += 1
         erros.append(f"pslist: PID {pid} {na_lista[pid]['nome']} só na nossa lista")
     print(f"processos na lista do kernel: Volatility {len(pslist)}, nosso {len(na_lista)}, diferenças {dif}")
+
+    # 1b. hora de início: a nossa é em segundos desde a inicialização e a dele é
+    # data e hora; a diferença entre as duas tem de ser a mesma em todo processo
+    bases = []
+    for v in pslist:
+        n = na_lista.get(v["PID"])
+        if n is not None and v.get("CREATION TIME"):
+            bases.append((datetime.datetime.fromisoformat(v["CREATION TIME"]).timestamp() - float(n["inicio_s_desde_o_boot"]), v["PID"]))
+    if bases:
+        meio = sorted(b for b, _ in bases)[len(bases) // 2]
+        fora = [(pid, b - meio) for b, pid in bases if abs(b - meio) > 0.002]
+        print(f"hora de início: {len(bases)} processos comparados, fora de 2 ms {len(fora)}")
+        for pid, d in fora:
+            erros.append(f"hora de início: PID {pid} difere {d:+.3f} s dos demais")
+    else:
+        print("hora de início: NÃO COMPARADO, o Volatility não deu a hora de criação nesta imagem")
 
     # 2. varredura de processos: a nossa leitura não varre; mostra o que só a dele acha
     psscan = [v for v in vol(pv, "linux.psscan") if v["PID"] == v["TID"]]
@@ -195,6 +226,25 @@ def linux(pv, pn):
     print(f"conteúdo das regiões extraídas: {comparadas} comparadas com o malfind, {iguais} com o mesmo começo")
     if comparadas == 0 and mal:
         erros.append("conteúdo: nenhuma região do malfind entre as que extraímos")
+
+    # 8. YARA por processo: mesmas regras e processos, e toda ocorrência dele
+    # cai dentro de uma região que a nossa análise apontou
+    yar = vol(pv, "linux.vmayarascan")
+    if yar is not None:
+        with open(os.path.join(pn, "achados.json"), encoding="utf-8") as f:
+            ach = json.load(f)
+        ach = ach if isinstance(ach, list) else ach["achados"]
+        nossos = []
+        for a in ach:
+            m = re.search(r"na memória: (\S+), processo .* \(PID (\d+)\), região ([0-9a-f]+)-([0-9a-f]+)", a["titulo"]) if a.get("regra") == "yara.memoria" else None
+            if m:
+                nossos.append((m.group(1), int(m.group(2)), int(m.group(3), 16), int(m.group(4), 16)))
+        pv_ = sorted({(v["Rule"], v["PID"]) for v in yar})
+        pn_ = sorted({(r, p) for r, p, _, _ in nossos})
+        dentro = sum(1 for v in yar if any(r == v["Rule"] and p == v["PID"] and i <= v["Offset"] < f for r, p, i, f in nossos))
+        print(f"YARA por processo: Volatility {pv_} em {len(yar)} ocorrências, nosso {pn_}; ocorrências dentro das nossas regiões: {dentro}")
+        if pv_ != pn_ or dentro != len(yar) or not yar:
+            erros.append(f"vmayarascan: Volatility {pv_} ({len(yar)} ocorrências, {dentro} dentro), nosso {pn_}")
     fechar(erros)
 
 

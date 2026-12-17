@@ -3,7 +3,11 @@
 # lab/memoria/gerar.sh e deixa um JSON por plugin, para o
 # lab/conferir_volatility.py.
 #
-# uso: volatility.sh <pasta do Volatility> <pacote .ddeb do kernel> <ram.bruta> <pasta de saída>
+# uso: volatility.sh <pasta do Volatility> <pacote .ddeb do kernel> <ram.bruta> <pasta de saída> [regras.yar]
+#
+# Com o arquivo de regras roda também o linux.vmayarascan (YARA por processo).
+# Se a tabela de símbolos da versão já existe, o pacote não é aberto: basta o
+# nome dele.
 #
 # O Volatility não lê memória de Linux sem a tabela de símbolos do kernel
 # exato. Ela é montada aqui a partir do pacote de depuração do Ubuntu
@@ -22,7 +26,8 @@
 # A pasta do Volatility é a mesma de lab/memoria/windows/volatility.sh, que
 # instala o ambiente (venv/). Tudo roda em contêiner, sem rede.
 set -eu
-V=$(realpath "$1"); DDEB=$(realpath "$2"); IMG=$(realpath "$3"); mkdir -p "$4"; S=$(realpath "$4")
+V=$(realpath "$1"); DDEB=$(realpath -m "$2"); IMG=$(realpath "$3"); mkdir -p "$4"; S=$(realpath "$4")
+YAR=""; [ -n "${5:-}" ] && YAR=$(realpath "$5")
 [ -x "$V/venv/bin/vol" ] || { echo "falta o ambiente do Volatility: rode antes lab/memoria/windows/volatility.sh"; exit 1; }
 [ -x "$V/linux/dwarf2json" ] || { echo "falta $V/linux/dwarf2json"; exit 1; }
 versao=$(basename "$DDEB" | sed 's/^linux-image-unsigned-\(.*\)-dbgsym_.*/\1/')
@@ -40,6 +45,11 @@ fi
 PLUGINS="linux.pslist linux.psscan linux.lsmod linux.hidden_modules linux.proc.Maps linux.sockstat linux.malfind"
 U=lib/python3.12/site-packages/volatility3/framework/symbols/linux/utilities/tainting.py
 rm -f "$S"/*.remendo
+if [ -n "$YAR" ]; then
+  $C -v "$V/venv:/venv:ro" -v "$V/linux:/simbolos:ro" -v "$S:/saida" -v "$IMG:/img/ram:ro" -v "$YAR:/regras.yar:ro" python:3.12-slim \
+    sh -c "/venv/bin/vol -q -r json -s /simbolos -f /img/ram linux.vmayarascan --yara-file /regras.yar > /saida/linux.vmayarascan.json 2> /saida/linux.vmayarascan.err" \
+    && echo "linux.vmayarascan: ok" || echo "linux.vmayarascan: falhou (veja $S/linux.vmayarascan.err)"
+fi
 for p in $PLUGINS; do
   if $C -v "$V/venv:/venv:ro" -v "$V/linux:/simbolos:ro" -v "$S:/saida" -v "$IMG:/img/ram:ro" python:3.12-slim \
     sh -c "/venv/bin/vol -q -r json -s /simbolos -f /img/ram $p > /saida/$p.json 2> /saida/$p.err"; then

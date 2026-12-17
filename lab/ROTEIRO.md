@@ -276,20 +276,23 @@ O processo a mais na memória, em dois casos, nasceu depois que a máquina listo
 
 ```sh
 NUCLEO=6.8.0-149-generic lab/memoria/gerar.sh ubuntu:24.04 /tmp/mem
-lab/memoria/volatility.sh ~/.cache/pentefino-lab/vol3 linux-image-unsigned-6.8.0-149-generic-dbgsym_6.8.0-149.149_amd64.ddeb /tmp/mem/ram.bruta /tmp/vol
-pentefino analisar -saida /tmp/nosso /tmp/coleta-mem                 # TestMontarColetaDoLab monta a coleta
+lab/memoria/volatility.sh ~/.cache/pentefino-lab/vol3 linux-image-unsigned-6.8.0-149-generic-dbgsym_6.8.0-149.149_amd64.ddeb /tmp/mem/ram.bruta /tmp/vol regras.yar
+pentefino analisar -yara regras.yar -saida /tmp/nosso /tmp/coleta-mem   # TestMontarColetaDoLab monta a coleta; com o yara 4.5.0 num contêiner
 python3 lab/conferir_volatility.py /tmp/vol /tmp/nosso
 ```
 
-Critério: `linux.pslist` igual à nossa lista em PID, pai, nome e usuário; `linux.lsmod` igual em nome e tamanho; `linux.hidden_modules` aponta o mesmo módulo escondido; `linux.proc.Maps` com o mesmo número de regiões, e de regiões anônimas com escrita e execução, em cada processo; `linux.sockstat` igual nos soquetes IPv4 e IPv6 (processo, descritor, protocolo, endereços, portas e estado); a região do `linux.malfind` é a que extraímos, com o mesmo começo e o mesmo fim.
+Critério: `linux.pslist` igual à nossa lista em PID, pai, nome e usuário, e com a mesma hora de início (a nossa é em segundos desde a inicialização e a dele é data e hora: a diferença entre as duas tem de ser a mesma em todos os processos, com folga de 2 ms); `linux.lsmod` igual em nome e tamanho; `linux.hidden_modules` aponta o mesmo módulo escondido; `linux.proc.Maps` com o mesmo número de regiões, e de regiões anônimas com escrita e execução, em cada processo; `linux.sockstat` igual nos soquetes IPv4 e IPv6 (processo, descritor, protocolo, endereços, portas e estado); a região do `linux.malfind` é a que extraímos, com o mesmo começo e o mesmo fim; o `linux.vmayarascan` aponta a mesma regra no mesmo processo, e todas as ocorrências dele caem dentro da região que a nossa análise apontou.
 
-| Kernel | Processos na lista (Volatility / nosso / diferenças) | Módulos na lista | Módulo escondido | Processos com regiões comparadas (regiões) | Soquetes | `malfind` e conteúdo |
-|---|---|---|---|---|---|---|
-| 5.15.0-204 (Ubuntu 22.04) | 61 / 61 / 0 | 2 / 2 / 0 | o mesmo | 61 (81), 0 diferentes | 4 / 4 / 0 | igual |
-| 6.8.0-149 (Ubuntu 24.04) | 63 / 63 / 0 | 2 / 2 / 0 | o mesmo | 63 (71), 0 diferentes | 4 / 4 / 0 | igual |
-| 7.0.0-44 (Ubuntu 26.04) | 70 / 70 / 0 | 2 / 2 / 0, com remendo | o mesmo, com remendo | 70 (89), 0 diferentes | 4 / 4 / 0 | igual |
+| Kernel | Processos na lista (Volatility / nosso / diferenças) | Hora de início | Módulos na lista | Módulo escondido | Processos com regiões comparadas (regiões) | Soquetes | `malfind` e conteúdo | YARA por processo |
+|---|---|---|---|---|---|---|---|---|
+| 5.15.0-204 (Ubuntu 22.04) | 61 / 61 / 0 | igual nos 61 | 2 / 2 / 0 | o mesmo | 61 (81), 0 diferentes | 4 / 4 / 0 | igual | mesmo processo, 8.133 ocorrências dentro da região |
+| 6.8.0-149 (Ubuntu 24.04) | 63 / 63 / 0 | igual nos 63 | 2 / 2 / 0 | o mesmo | 63 (71), 0 diferentes | 4 / 4 / 0 | igual | mesmo processo, 8.133 ocorrências dentro da região |
+| 7.0.0-44 (Ubuntu 26.04) | 70 / 70 / 0 | não comparado | 2 / 2 / 0, com remendo | o mesmo, com remendo | 70 (89), 0 diferentes | 4 / 4 / 0 | igual | mesmo processo, 8.133 ocorrências dentro da região |
+| 6.8.0-149, paginação de 5 níveis | só a varredura: 64 / 64 vivos, PID e nome iguais | não comparado | não comparado | não comparado | não comparado | não comparado | não comparado | não comparado |
 
-No kernel 7.0 os plugins de módulos do Volatility 2.28.2 (`linux.lsmod`, `linux.hidden_modules`) terminam com erro ao montar a coluna de marcas do módulo: a `struct taint_flag` desse kernel não tem mais o campo `module`. O `volatility.sh` roda os dois de novo com um remendo de uma linha, só nessa coluna, montado por cima do arquivo no contêiner (o Volatility instalado não muda), e deixa o uso registrado em `<plugin>.remendo`; o conferidor avisa. Com o remendo, a lista e o módulo escondido saem iguais aos nossos. O `linux.malware.check_modules`, sem remendo, voltou vazio nessa imagem. O `linux.psscan` achou de 21 a 47 processos já encerrados (`EXIT_DEAD`) que a nossa leitura não lista, porque ela não varre a memória no Linux; nenhum processo vivo ficou de fora. Não comparado: imagem com paginação de 5 níveis, YARA por processo (`linux.vmayarascan`) e hora de início dos processos.
+No kernel 7.0 os plugins de módulos do Volatility 2.28.2 (`linux.lsmod`, `linux.hidden_modules`) terminam com erro ao montar a coluna de marcas do módulo: a `struct taint_flag` desse kernel não tem mais o campo `module`. O `volatility.sh` roda os dois de novo com um remendo de uma linha, só nessa coluna, montado por cima do arquivo no contêiner (o Volatility instalado não muda), e deixa o uso registrado em `<plugin>.remendo`; o conferidor avisa. Com o remendo, a lista e o módulo escondido saem iguais aos nossos. O `linux.malware.check_modules`, sem remendo, voltou vazio nessa imagem. O `linux.psscan` achou de 21 a 47 processos já encerrados (`EXIT_DEAD`) que a nossa leitura não lista, porque ela não varre a memória no Linux; nenhum processo vivo ficou de fora.
+
+Dois limites são do Volatility 2.28.2, não da nossa leitura. No kernel 7.0 o `linux.pslist` não dá a hora de criação dos processos (a coluna vem vazia), e ali a hora de início não tem com o que comparar. E ele não traduz endereços com paginação de 5 níveis: na imagem gerada com `SEM_KVM=1` (a nossa leitura confere com o `/proc` da máquina, 64 processos sem diferença), `linux.pslist`, `linux.lsmod`, `linux.proc.Maps`, `linux.sockstat`, `linux.malfind` e `linux.vmayarascan` voltam vazios e o `linux.hidden_modules` termina com erro de página. Só o `linux.psscan`, que varre a memória física, funciona: achou os mesmos 64 processos vivos, com PID e nome iguais aos nossos (o pai sai 0, porque ele não segue ponteiros nessa imagem). O conferidor reconhece o caso, compara só a varredura e escreve o que ficou sem comparar.
 
 ### Windows
 
