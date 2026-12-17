@@ -52,7 +52,7 @@ virtual, nunca na máquina de desenvolvimento.
 
 No Windows o Pente-fino roda em três variantes: `pentefino-rapido`,
 `pentefino-completo` e `pentefino-direto` (perfil completo com
-`-direto-no-zip`). As variáveis `FERRAMENTAS` e `REPETICOES` do `windows.sh`
+`-direto-no-zip`). Com `SAIDA_LENTA=1` o volume de saída da máquina virtual vira USB 1.1 (cerca de 1 MB/s), para medir destino lento. As variáveis `FERRAMENTAS` e `REPETICOES` do `windows.sh`
 escolhem o que roda e quantas vezes.
 
 O volume de saída da máquina virtual precisa ser USB 3, que é o que o

@@ -281,6 +281,7 @@ func regrasWindows(c *Coleta) []Achado {
 	}
 
 	as = append(as, regrasEventosWindows(c)...)
+	as = append(as, regrasPSCodificado(c)...)
 	return as
 }
 

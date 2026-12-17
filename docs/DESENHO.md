@@ -234,7 +234,7 @@ O roteiro executável, com scripts de simulação, conferência automática e pl
 | Chave Run apontando para script em `%TEMP%` | T1547.001 | `persistencia/run_keys.csv`, `arquivos/temporarios.csv` |
 | Tarefa agendada criada via `schtasks` | T1053.005 | `persistencia/tarefas.csv`, EVTX TaskScheduler (perfil completo) |
 | Serviço novo com binário fora de `System32` | T1543.003 | `persistencia/servicos.csv`, EVTX System (evento 7045) |
-| Comando PowerShell codificado | T1059.001 | EVTX PowerShell/Operational (4104), histórico PSReadLine |
+| Comando PowerShell codificado | T1059.001 | EVTX PowerShell/Operational (4104), log clássico do PowerShell (evento 400, com a linha de comando), histórico PSReadLine |
 | Exclusão adicionada ao Defender | T1562.001 | `sistema/defender.txt` |
 | Crontab e unidade systemd maliciosas | T1053.003, T1543.002 | `persistencia/` |
 | Chave SSH adicionada a `authorized_keys` | T1098.004 | `arquivos/root/.ssh/authorized_keys` |

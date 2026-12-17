@@ -10,6 +10,8 @@ import json, os, socket, subprocess, sys, time
 MEM_MB = int(os.environ.get("MEM_MB", "256"))
 saida = "/saida"
 kernel = sorted(f for f in os.listdir("/boot") if f.startswith("vmlinuz-"))[-1]
+if os.environ.get("NUCLEO"):
+    kernel = "vmlinuz-" + os.environ["NUCLEO"]
 args = ["qemu-system-x86_64", "-m", str(MEM_MB), "-smp", "1", "-nographic", "-no-reboot",
         "-kernel", "/boot/" + kernel, "-initrd", "/tmp/initramfs.cpio.gz",
         "-append", "console=ttyS0 quiet " + os.environ.get("KERNEL_ARGS", ""),

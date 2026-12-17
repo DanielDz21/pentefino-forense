@@ -8,7 +8,10 @@
 # Variáveis: BASE (imagem Ubuntu de onde vem o kernel, padrão ubuntu:24.04),
 # SEM_KVM=1 (emula o processador, com paginação de 5 níveis; bem mais lento),
 # KERNEL_ARGS (parâmetros a mais para o kernel), DISCO=ide (para kernel sem o
-# driver virtio de disco embutido, como o 5.15 do Ubuntu 22.04).
+# driver virtio de disco embutido, como o 5.15 do Ubuntu 22.04), NUCLEO (versão
+# exata do kernel, como 6.8.0-149-generic: é instalada do repositório do Ubuntu
+# só para esta execução; serve para usar um kernel que tenha pacote de
+# depuração publicado, na comparação com o Volatility 3).
 #
 # Na pasta de saída ficam: ram.bruta (memória física a partir do endereço 0),
 # ref.tar (BTF, kallsyms, processos e mapas vistos de dentro da máquina, no
@@ -20,12 +23,16 @@ base="${BASE:-ubuntu:24.04}"
 imagem="pentefino-memoria-$(echo "$base" | tr -c 'a-z0-9\n' '-')"
 docker build -q --build-arg BASE="$base" -t "$imagem" "$aqui" >/dev/null
 kvm=""; [ -w /dev/kvm ] && [ -z "${SEM_KVM:-}" ] && kvm="--device /dev/kvm"
-docker run --rm $kvm -e MEM_MB="${2:-256}" -e KERNEL_ARGS="${KERNEL_ARGS:-}" -e DISCO="${DISCO:-virtio}" -v "$aqui:/lab:ro" -v "$saida:/saida" "$imagem" sh -euc '
+docker run --rm $kvm -e MEM_MB="${2:-256}" -e KERNEL_ARGS="${KERNEL_ARGS:-}" -e DISCO="${DISCO:-virtio}" -e NUCLEO="${NUCLEO:-}" -v "$aqui:/lab:ro" -v "$saida:/saida" "$imagem" sh -euc '
   mkdir -p /tmp/raiz/bin /tmp/raiz/proc /tmp/raiz/sys /tmp/raiz/dev /tmp/raiz/tmp
   cp /bin/busybox /tmp/raiz/bin/busybox
   gcc -static -O1 -o /tmp/raiz/bin/alvo /lab/alvo.c
   # módulos do kernel: um da distribuição (dummy), um de fora visível e um que se esconde
   v=$(ls /lib/modules | sort -V | tail -1)
+  if [ -n "$NUCLEO" ]; then
+    apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends linux-image-$NUCLEO linux-headers-$NUCLEO >/dev/null
+    v=$NUCLEO
+  fi
   mkdir -p /tmp/raiz/modulos /tmp/modulo && cp /lab/modulo/Makefile /tmp/modulo/
   cp /lab/modulo/pentefino_lab.c /tmp/modulo/pentefino_lab_visivel.c && cp /lab/modulo/pentefino_lab.c /tmp/modulo/pentefino_lab_oculto.c
   make -s -C /lib/modules/$v/build M=/tmp/modulo modules >/tmp/modulo/make.log 2>&1 || { cat /tmp/modulo/make.log; exit 1; }
