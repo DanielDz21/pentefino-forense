@@ -53,6 +53,12 @@ limpa não tem nada que inicie a tarefa: o `vm.py` digita na caixa Executar do
 Windows o comando que chama o `tarefa.cmd` do CD, e repete até a tarefa avisar
 pela porta serial que começou. O Windows 11 pede `MEM_MB=4096`.
 
+Às vezes a tarefa não começa: o Windows abre o painel "Redes" (a pergunta se o
+computador pode ser encontrado na rede), o painel fica com o teclado e as seis
+tentativas de digitar se perdem. Visto em 17/12 numa de oito inicializações do
+Windows 10. Reconhece-se pelo `console.txt` vazio e pelo painel em `tela.ppm`;
+basta repetir a rodada.
+
 O volume de saída é um disco USB 3 (controlador xHCI) em FAT32, com o rótulo
 `SAIDA`. Não troque por `-usb` puro: o QEMU cria um controlador USB 1.1, o
 volume grava perto de 1 MB por segundo e qualquer medida de tempo de coleta
