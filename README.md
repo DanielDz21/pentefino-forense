@@ -12,7 +12,7 @@ e entrega um <b>relatório de triagem em português</b> que diz o que é suspeit
 ![Go](https://img.shields.io/badge/Go-1.26%2B-00ADD8?logo=go&logoColor=white)
 ![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011%20%7C%20Server%202016%2B-0078D6?logo=windows&logoColor=white)
 ![Linux](https://img.shields.io/badge/Linux-Debian%20%7C%20Ubuntu%20%7C%20RHEL-FCC624?logo=linux&logoColor=black)
-![Dependências](https://img.shields.io/badge/depend%C3%AAncias-2%20(yaml.v3%2C%20age)-success)
+![Dependências](https://img.shields.io/badge/depend%C3%AAncias%20diretas-5-success)
 ![Licença](https://img.shields.io/badge/licen%C3%A7a-Apache%202.0-blue)
 [![CI](https://github.com/DanielDz21/pentefino-forense/actions/workflows/ci.yml/badge.svg)](https://github.com/DanielDz21/pentefino-forense/actions/workflows/ci.yml)
 ![Versão](https://img.shields.io/badge/vers%C3%A3o-1.0.0-blue)
@@ -70,7 +70,7 @@ KAPE, Velociraptor, CyLR e UAC resolvem bem a coleta. Transformar a coleta em de
 
 | | |
 |---|---|
-| **Binário único, sem instalação** | Escrito em Go, com duas dependências externas (YAML e cifragem age). Roda a partir de um pendrive, sem Python, sem .NET e sem instalar nada no equipamento investigado. |
+| **Binário único, sem instalação** | Escrito em Go, com cinco dependências externas diretas, todas com versão fixada. Roda a partir de um pendrive, sem Python, sem .NET e sem instalar nada no equipamento investigado. |
 | ⏱ **Ordem de volatilidade** | Coleta primeiro o que se perde mais rápido (processos e conexões) e por último o que persiste (logs e arquivos). |
 | **SHA-256 de tudo** | Cada evidência tem seu hash calculado no momento em que é gravada. O manifesto, o pacote final e o próprio executável da ferramenta também têm hash. |
 | **Cadeia de custódia** | Gera o registro com caso, responsável, equipamento, horários em UTC, ferramenta e hashes, além de campos para assinar as transferências. |
@@ -618,7 +618,7 @@ O desenho completo, com as decisões de projeto e o plano de validação em labo
 
 ## Compilar a partir do código
 
-Requer [Go](https://go.dev/dl/) 1.26 ou superior. As dependências externas são [`filippo.io/age`](https://github.com/FiloSottile/age) (BSD) e [`gopkg.in/yaml.v3`](https://github.com/go-yaml/yaml) (licenças MIT e Apache 2.0): a primeira cifra o pacote, a segunda lê as definições de artefatos.
+Requer [Go](https://go.dev/dl/) 1.26 ou superior. As dependências externas diretas são cinco: [`gopkg.in/yaml.v3`](https://github.com/go-yaml/yaml) (MIT e Apache 2.0), que lê as definições de artefatos; [`filippo.io/age`](https://github.com/FiloSottile/age) (BSD), que cifra o pacote; [`software.sslmate.com/src/go-pkcs12`](https://github.com/SSLMate/go-pkcs12) (BSD), que abre o certificado A1 da assinatura ICP-Brasil; [`golang.org/x/crypto`](https://pkg.go.dev/golang.org/x/crypto) (BSD), que fornece o SSH do `remoto`; e [`golang.org/x/sys`](https://pkg.go.dev/golang.org/x/sys) (BSD), que dá acesso a chamadas do sistema. As licenças estão no [NOTICE](NOTICE).
 
 ```bash
 git clone https://github.com/DanielDz21/pentefino-forense.git
