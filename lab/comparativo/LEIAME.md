@@ -50,6 +50,16 @@ python3 lab/comparativo/conferir.py windows saida/windows --json lab/comparativo
 As ferramentas de terceiros só rodam dentro do contêiner e da máquina
 virtual, nunca na máquina de desenvolvimento.
 
+No Windows o Pente-fino roda em três variantes: `pentefino-rapido`,
+`pentefino-completo` e `pentefino-direto` (perfil completo com
+`-direto-no-zip`). As variáveis `FERRAMENTAS` e `REPETICOES` do `windows.sh`
+escolhem o que roda e quantas vezes.
+
+O volume de saída da máquina virtual precisa ser USB 3, que é o que o
+`lab/vm/vm.py` monta. Com USB 1.1 ele grava perto de 1 MB por segundo e o
+tempo de cada ferramenta passa a medir só quanto ela grava: foi o que
+distorceu a primeira medição (perfil completo em 408 s em vez de 54 s).
+
 ## O que cada arquivo faz
 
 | Arquivo | Papel |

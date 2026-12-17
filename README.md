@@ -212,6 +212,7 @@ erro: RESULTADO: 2 divergência(s) encontrada(s)
 | `-max-arquivo` | `512` | Tamanho máximo, em MB, de arquivo copiado ou com hash calculado |
 | `-timeout` | `2m` | Tempo limite padrão por artefato |
 | `-sem-zip` | desligado | Não empacota a coleta em `.zip` |
+| `-direto-no-zip` | desligado | Grava os artefatos direto no `.zip`, sem a pasta aberta ao lado. Escreve bem menos no destino, o que conta em pendrive lento e em pasta de rede. Se a coleta for interrompida à força, o pacote fica incompleto |
 | `-analisar` | ligado | Gera o relatório de triagem ao final, numa pasta `_analise` ao lado do pacote (use `-analisar=false` para desligar) |
 | `-base` | | Coleta de linha de base para o relatório mostrar o que mudou |
 | `-memoria` | | Captura a RAM antes de tudo: caminho do AVML/WinPmem, ou `auto` para procurar ao lado do executável. A análise lê a imagem (experimental): processos, regiões de memória, processo escondido, módulos do kernel (inclusive o que se esconde), trecho injetado e YARA por processo; no Linux também os soquetes. No Linux, a coleta guarda junto os tipos e os símbolos do kernel; no Windows, os símbolos vêm do `pentefino simbolos` |

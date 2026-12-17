@@ -408,6 +408,6 @@ lab/comparativo/windows.sh ~/.cache/pentefino-lab/win/limpa10 ferramentas-win sa
 python3 lab/comparativo/conferir.py windows saida/windows --markdown
 ```
 
-Em 16/12/2026: no contêiner Ubuntu 24.04 (11 cenários), Pente-fino completo 11, UAC `full` 10, UAC `ir_triage` e Pente-fino rápido 9, Velociraptor e CyLR 4. Na máquina virtual com Windows 10 (16 cenários), Pente-fino completo e Velociraptor 15, CyLR 14, Pente-fino rápido 13. A bateria do Windows leva cerca de duas horas e a pasta de saída passa de 2 GB.
+Em 16/12/2026: no contêiner Ubuntu 24.04 (11 cenários), Pente-fino completo 11, UAC `full` 10, UAC `ir_triage` e Pente-fino rápido 9, Velociraptor e CyLR 4. Na máquina virtual com Windows 10 (16 cenários), Pente-fino completo (com e sem `-direto-no-zip`) e Velociraptor 15, CyLR 14, Pente-fino rápido 13. A bateria do Windows leva cerca de uma hora e a pasta de saída passa de 2 GB.
 
 Não coberto: KAPE, Windows 11, Linux com systemd, Docker e auditd (L2, L11 e L12), e o Velociraptor com servidor ou coletor offline montado. Ao mudar o `simular` ou um marcador de cenário, confira o `conferir.py` do comparativo: ele tem a própria lista de marcadores.

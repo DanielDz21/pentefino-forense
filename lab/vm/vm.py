@@ -30,7 +30,10 @@ args = ["qemu-system-x86_64", "-enable-kvm", "-cpu", "host", "-m", str(MEM_MB), 
         "-nic", "user,restrict=on,model=e1000" if REDE == "isolada" else "none", "-rtc", "base=localtime",
         "-drive", "file=%s,format=qcow2,if=ide,index=0%s" % (disco, ",snapshot=on" if DESCARTAR else ""),
         "-drive", "file=/tmp/entrada.iso,media=cdrom,if=ide,index=2,readonly=on",
-        "-usb", "-drive", "if=none,id=saida,file=%s,format=raw" % volume, "-device", "usb-storage,drive=saida,removable=on",
+        # USB 3 (xHCI): o "-usb" sozinho dá um controlador USB 1.1, que segura a
+        # gravação no volume de saída em cerca de 1 MB/s e distorce qualquer medida
+        "-device", "qemu-xhci,id=xhci", "-drive", "if=none,id=saida,file=%s,format=raw" % volume,
+        "-device", "usb-storage,bus=xhci.0,drive=saida,removable=on",
         "-serial", "file:" + console, "-monitor", "none", "-qmp", "unix:/tmp/qmp.sock,server,nowait"]
 # snapshot=on só no disco do sistema: com "-snapshot" o volume de saída
 # também seria descartado

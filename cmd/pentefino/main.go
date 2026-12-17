@@ -191,6 +191,7 @@ func cmdCollect(args []string) (err error) {
 	maxMB := fs.Int64("max-arquivo", 512, "tamanho máximo, em MB, de cada arquivo copiado ou com hash calculado")
 	timeout := fs.Duration("timeout", 2*time.Minute, "tempo limite padrão por artefato")
 	noZip := fs.Bool("sem-zip", false, "não empacotar a coleta em .zip")
+	diretoNoZip := fs.Bool("direto-no-zip", false, "grava os artefatos direto no .zip, sem a pasta aberta ao lado: escreve bem menos no destino (pendrive lento, pasta de rede); se a coleta for interrompida à força, o pacote fica incompleto")
 	analisar := fs.Bool("analisar", true, "gerar o relatório de triagem ao final (fora do pacote de evidência)")
 	base := fs.String("base", "", "coleta de linha de base para comparação no relatório (pasta ou .zip)")
 	regras := fs.String("regras", "", "pasta com regras de achado da equipe (*.yaml), aplicadas no relatório; formato em docs/REGRAS.md")
@@ -225,6 +226,9 @@ func cmdCollect(args []string) (err error) {
 		tsaAnalise = *tsa
 	}
 
+	if *diretoNoZip && *noZip {
+		return fmt.Errorf("-direto-no-zip não combina com -sem-zip")
+	}
 	if *enviar != "" && *noZip {
 		return fmt.Errorf("-enviar não combina com -sem-zip: o que é enviado é o pacote")
 	}
@@ -378,6 +382,14 @@ func cmdCollect(args []string) (err error) {
 		Dir: dir, Manifest: m, Log: lg, DefaultTimeout: *timeout, MaxTotal: *maxTotal << 20,
 		Env: collector.Env{OS: sistema, Raiz: *raiz, Profile: prof, Privileged: m.Privileged, MaxFileSize: *maxMB << 20, OutDir: dir, Cenario: cenario},
 	}
+	if *diretoNoZip {
+		// A pasta fica só com o registro, o manifesto e o que uma ferramenta
+		// externa precisar gravar; no fim tudo vai para o pacote e ela some.
+		if r.Pacote, err = evidence.NovoEmpacotador(dir); err != nil {
+			return fmt.Errorf("criando o pacote: %w", err)
+		}
+		lg.Printf("artefatos gravados direto no pacote %s", r.Pacote.Caminho())
+	}
 	r.Run(ctx, arts)
 
 	m.Finished = time.Now().UTC()
@@ -400,7 +412,23 @@ func cmdCollect(args []string) (err error) {
 	alvo := dir
 	if !*noZip {
 		logFile.Close() // o log entra no pacote; mensagens seguintes vão só ao console
-		zipPath, zipSum, err := evidence.Zip(dir)
+		var zipPath, zipSum string
+		if r.Pacote != nil {
+			zipPath = r.Pacote.Caminho()
+			if err = r.Pacote.AcrescentarPasta(dir); err == nil {
+				zipSum, err = r.Pacote.Fechar()
+			} else {
+				r.Pacote.Abandonar()
+			}
+			if err == nil {
+				// a pasta só tinha o que já está no pacote
+				if rmErr := os.RemoveAll(dir); rmErr != nil {
+					fmt.Fprintln(os.Stderr, "aviso: a pasta de apoio da coleta não foi apagada:", rmErr)
+				}
+			}
+		} else {
+			zipPath, zipSum, err = evidence.Zip(dir)
+		}
 		if err != nil {
 			return fmt.Errorf("empacotando: %w", err)
 		}

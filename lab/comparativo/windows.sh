@@ -9,7 +9,7 @@
 set -eu
 aqui=$(cd "$(dirname "$0")" && pwd); repo=$(cd "$aqui/../.." && pwd)
 maquina=$(cd "$1" && pwd); ferramentas=$(cd "$2" && pwd); mkdir -p "$3"; saida=$(cd "$3" && pwd)
-lista=${FERRAMENTAS:-pentefino-rapido pentefino-completo velociraptor cylr}
+lista=${FERRAMENTAS:-pentefino-rapido pentefino-completo pentefino-direto velociraptor cylr}
 
 entrada="$saida/entrada"; rm -rf "$entrada"; mkdir -p "$entrada/lab" "$saida/bin"
 (cd "$repo" && CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -trimpath -o "$entrada/pentefino.exe" ./cmd/pentefino)
