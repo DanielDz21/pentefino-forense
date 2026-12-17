@@ -36,6 +36,11 @@ type Runner struct {
 	MaxTotal int64
 	// AbrirVolume abre o volume NTFS em modo bruto (nil = volume do sistema no Windows).
 	AbrirVolume AbridorVolume
+	// Pacote, quando preenchido, recebe os artefatos direto no .zip: nada é
+	// gravado na pasta da coleta, a não ser o arquivo que uma ferramenta
+	// externa precisa escrever por conta própria, que vai para o pacote e é
+	// apagado em seguida.
+	Pacote *evidence.Empacotador
 
 	gravados int64
 }
@@ -150,7 +155,13 @@ func (c *caixaDasPastas) acertar(rel string) string {
 }
 
 // create abre o arquivo de saída garantindo que fica dentro da pasta da coleta.
-func (r *Runner) create(rel string) (*os.File, string, error) {
+func (r *Runner) create(rel string) (io.WriteCloser, string, error) {
+	return r.createEm(rel, time.Time{})
+}
+
+// createEm é o create com a data de modificação da origem, usada quando o
+// arquivo vai direto para o pacote (na pasta, quem acerta a data é o Chtimes).
+func (r *Runner) createEm(rel string, modificado time.Time) (io.WriteCloser, string, error) {
 	rel = filepath.ToSlash(filepath.Clean(filepath.FromSlash(rel)))
 	if strings.HasPrefix(rel, "../") || rel == ".." || filepath.IsAbs(rel) {
 		return nil, "", fmt.Errorf("caminho de saída inválido: %s", rel)
@@ -158,12 +169,22 @@ func (r *Runner) create(rel string) (*os.File, string, error) {
 	if runtime.GOOS == "windows" {
 		rel = r.caixa.acertar(rel)
 	}
+	if r.Pacote != nil {
+		if modificado.IsZero() {
+			modificado = time.Now()
+		}
+		w, err := r.Pacote.Criar(rel, modificado)
+		return w, rel, err
+	}
 	full := filepath.Join(r.Dir, filepath.FromSlash(rel))
 	if err := os.MkdirAll(filepath.Dir(full), 0o750); err != nil {
 		return nil, "", err
 	}
 	f, err := os.OpenFile(full, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0o640)
-	return f, rel, err
+	if err != nil {
+		return nil, "", err // sem isto, o *os.File nulo viraria uma interface não nula
+	}
+	return f, rel, nil
 }
 
 func (r *Runner) runCmd(ctx context.Context, a Artifact) {
@@ -277,6 +298,14 @@ func (r *Runner) runExport(ctx context.Context, a Artifact) {
 		e.Status = evidence.StatusParcial
 		e.Error = joinErr(runErr, nil, strings.TrimSpace(string(out)))
 	}
+	if r.Pacote != nil {
+		// a ferramenta só sabe gravar em arquivo: ele entra no pacote e sai da pasta
+		if err := r.Pacote.AcrescentarArquivo(full, rel); err != nil {
+			e.Status, e.Error = evidence.StatusFalha, joinErr(runErr, err, "")
+			e.File, e.SHA256, e.Size = "", "", 0
+		}
+		_ = os.Remove(full)
+	}
 	r.add(e)
 	r.Log.Printf("    %s (%d bytes) sha256=%s", e.Status, e.Size, e.SHA256)
 }
@@ -366,7 +395,7 @@ func (r *Runner) copyOne(a Artifact, src, destRel, display string) bool {
 		return false
 	}
 	defer in.Close()
-	out, rel, err := r.create(destRel)
+	out, rel, err := r.createEm(destRel, info.ModTime())
 	if err != nil {
 		r.fail(e, err)
 		return false
@@ -374,7 +403,9 @@ func (r *Runner) copyOne(a Artifact, src, destRel, display string) bool {
 	hw := evidence.NewHashingWriter(out)
 	_, cpErr := io.Copy(hw, in)
 	clErr := out.Close()
-	_ = os.Chtimes(filepath.Join(r.Dir, filepath.FromSlash(rel)), info.ModTime(), info.ModTime())
+	if r.Pacote == nil {
+		_ = os.Chtimes(filepath.Join(r.Dir, filepath.FromSlash(rel)), info.ModTime(), info.ModTime())
+	}
 	e.File, e.SHA256, e.Size = rel, hw.Sum(), hw.Size()
 	e.Finished = time.Now().UTC()
 	e.Status = evidence.StatusOK

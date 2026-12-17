@@ -251,6 +251,7 @@ falha fica registrada com o motivo e não interrompe a coleta.
 | `-regras`, `-excecoes`, `-hashes-bons`, `-ioc` | Ajustes da análise feita ao final |
 | `-definicoes` | Artefatos e perfis da equipe |
 | `-max-arquivo`, `-max-total`, `-timeout` | Limites de tamanho e de tempo |
+| `-direto-no-zip` | Grava os artefatos direto no `.zip`, sem a pasta aberta ao lado. Use quando o destino é lento (pendrive, pasta de rede): a coleta escreve várias vezes menos |
 | `-analisar=false` | Só coleta, sem relatório |
 | `-silencioso` | Sem saída no console, para disparo por GPO, Intune ou agendador |
 
@@ -260,6 +261,14 @@ A lista completa sai de `pentefino coletar -h`.
 
 Cada coleta gera uma pasta, o `.zip` dela e os arquivos que acompanham o
 pacote. A análise fica numa pasta separada, fora do pacote de evidência.
+
+Com `-direto-no-zip` a pasta aberta não existe: só o `.zip` e os arquivos que
+o acompanham. O conteúdo do pacote é o mesmo, e o `pentefino verificar` o
+confere do mesmo jeito. O custo é que, se a máquina cair ou a coleta for
+interrompida à força no meio, o `.zip` fica incompleto e não abre, enquanto a
+pasta aberta guardaria o que já tinha sido copiado. O arquivo que uma
+ferramenta do sistema grava por conta própria (as colmeias do registro, por
+exemplo) passa um instante pelo destino antes de entrar no pacote.
 
 ![Arquivos gerados](img/manual/terminal-arquivos.png)
 

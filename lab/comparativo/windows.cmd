@@ -15,9 +15,14 @@ echo T^| ferramenta: %F% > COM1
 ver > %S%\sistema.txt
 set M=powershell -NoProfile -ExecutionPolicy Bypass -File "%CD_%medir.ps1"
 mkdir %S%\produto
+rem pentefino-rapido, pentefino-completo e pentefino-direto (completo gravado direto no zip)
+set PERFIL=%F:~10%
+set EXTRA=
+if /i "%F%"=="pentefino-direto" set PERFIL=completo
+if /i "%F%"=="pentefino-direto" set EXTRA=-direto-no-zip
 
 rem o Pente-fino compara com a linha de base, coletada antes do ataque e fora da medição
-if /i "%F:~0,9%"=="pentefino" "%CD_%pentefino.exe" coletar -caso BASE -responsavel Laboratorio -perfil %F:~10% -saida %S%\base -analisar=false -silencioso > %S%\base.txt 2>&1
+if /i "%F:~0,9%"=="pentefino" "%CD_%pentefino.exe" coletar -caso BASE -responsavel Laboratorio -perfil %PERFIL% -saida %S%\base -analisar=false -silencioso > %S%\base.txt 2>&1
 
 powershell -NoProfile -ExecutionPolicy Bypass -File "%CD_%lab\windows\simular.ps1" -EstouNoLaboratorio > %S%\simulacao.log 2>&1
 echo T^| simulacao: saida %ERRORLEVEL% > COM1
@@ -30,7 +35,7 @@ if /i "%F%"=="velociraptor" copy /y "%CD_%velociraptor.exe" C:\cmp\ > nul
 if /i "%F%"=="cylr" copy /y "%CD_%CyLR.exe" C:\cmp\ > nul
 
 echo T^| coleta: inicio %TIME% > COM1
-if /i "%F:~0,9%"=="pentefino" %M% coleta %S% C:\cmp\pentefino.exe coletar -caso COMPARATIVO -responsavel Laboratorio -perfil %F:~10% -saida %S%\produto -analisar=false -silencioso
+if /i "%F:~0,9%"=="pentefino" %M% coleta %S% C:\cmp\pentefino.exe coletar -caso COMPARATIVO -responsavel Laboratorio -perfil %PERFIL% -saida %S%\produto -analisar=false -silencioso %EXTRA%
 if /i "%F%"=="cylr" %M% coleta %S% C:\cmp\CyLR.exe -od %S%\produto
 rem sem servidor: os artefatos do Windows que vêm na ferramenta, um a um
 if /i "%F%"=="velociraptor" %M% coleta %S% C:\cmp\velociraptor.exe artifacts collect --nobanner --output %S%\produto\coleta.zip Windows.System.Pslist Windows.Network.Netstat Windows.Sys.StartupItems Windows.System.TaskScheduler Windows.System.Services Windows.Sys.Users Windows.System.LocalAdmins Windows.System.DNSCache Windows.Persistence.PermanentWMIEvents Windows.EventLogs.Evtx Windows.Forensics.Prefetch Windows.Forensics.Lnk Windows.Applications.Chrome.History Windows.Forensics.Usn Windows.NTFS.MFT Windows.Forensics.SRUM Windows.Detection.Amcache

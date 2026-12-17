@@ -1,13 +1,17 @@
 package collector
 
 import (
+	"archive/zip"
+	"bytes"
 	"context"
 	"fmt"
 	"io"
 	"os"
 	"path/filepath"
+	"reflect"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/DanielDz21/pentefino-forense/internal/evidence"
 )
@@ -168,5 +172,123 @@ func TestExpandPercent(t *testing.T) {
 	t.Setenv("SystemDrive", "C:")
 	if got := expandPercent(`%SystemDrive%\$Extend\$UsnJrnl:$J %PENTEFINO_X% 50%`); got != `C:\$Extend\$UsnJrnl:$J %PENTEFINO_X% 50%` {
 		t.Fatal(got)
+	}
+}
+
+// A mesma coleta gravada na pasta e direto no pacote tem de dar o mesmo
+// manifesto, e o pacote direto tem de passar na verificação.
+func TestRunnerDiretoNoPacote(t *testing.T) {
+	if _, err := resolveBinary("sh"); err != nil {
+		t.Skip("precisa de sh")
+	}
+	src := t.TempDir()
+	os.WriteFile(filepath.Join(src, "a.log"), []byte("linha 1\n"), 0o644)
+	os.WriteFile(filepath.Join(src, "b.bin"), bytes.Repeat([]byte{7}, 300<<10), 0o644)
+	antiga := time.Date(2020, 3, 4, 5, 6, 8, 0, time.UTC)
+	os.Chtimes(filepath.Join(src, "a.log"), antiga, antiga)
+	arts := []Artifact{
+		{ID: "func", Order: 10, Output: "x/func.txt", Func: func(_ context.Context, _ Env, w io.Writer) error {
+			_, err := fmt.Fprint(w, "ola")
+			return err
+		}},
+		{ID: "copia", Order: 20, Paths: []string{filepath.Join(src, "*")}},
+		{ID: "cmd", Order: 30, Cmd: []string{"sh", "-c", "echo saida do comando"}, Output: "y/cmd.txt"},
+		{ID: "export", Order: 40, Export: []string{"sh", "-c", "echo gravado pela ferramenta > \"$0\"", "{OUT}"}, Output: "z/export.txt"},
+		{ID: "repetido", Order: 50, Output: "X/FUNC.txt", Func: func(_ context.Context, _ Env, w io.Writer) error { return nil }},
+	}
+	coletar := func(direto bool) (string, map[string]string) {
+		dir := filepath.Join(t.TempDir(), "HOST_CASO_20270101T000000Z")
+		if err := os.MkdirAll(dir, 0o750); err != nil {
+			t.Fatal(err)
+		}
+		m := &evidence.Manifest{CaseID: "CASO", Hostname: "HOST"}
+		r := &Runner{Dir: dir, Manifest: m, Log: nopLog{}, Env: Env{Profile: Rapido, MaxFileSize: 1 << 20}}
+		if direto {
+			p, err := evidence.NovoEmpacotador(dir)
+			if err != nil {
+				t.Fatal(err)
+			}
+			r.Pacote = p
+		}
+		r.Run(context.Background(), arts[:4])
+		if direto {
+			r.Run(context.Background(), arts[4:]) // nome repetido, só com outra caixa
+			var sobras []string
+			filepath.Walk(dir, func(p string, i os.FileInfo, _ error) error {
+				if i != nil && !i.IsDir() {
+					sobras = append(sobras, p)
+				}
+				return nil
+			})
+			if len(sobras) != 0 {
+				t.Errorf("ficaram arquivos na pasta: %v", sobras)
+			}
+		}
+		if err := m.Write(dir); err != nil {
+			t.Fatal(err)
+		}
+		somas := map[string]string{}
+		for _, e := range m.Sorted() {
+			if e.File != "" {
+				somas[e.File] = e.SHA256 + " " + e.Status
+			} else if direto && e.ArtifactID == "repetido" && e.Status != evidence.StatusFalha {
+				t.Errorf("nome repetido no pacote não foi recusado: %+v", e)
+			}
+		}
+		if !direto {
+			zp, _, err := evidence.Zip(dir)
+			if err != nil {
+				t.Fatal(err)
+			}
+			return zp, somas
+		}
+		if err := r.Pacote.AcrescentarPasta(dir); err != nil {
+			t.Fatal(err)
+		}
+		soma, err := r.Pacote.Fechar()
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got, _, _ := evidence.HashFile(r.Pacote.Caminho()); got != soma {
+			t.Error("hash do pacote difere do calculado durante a gravação")
+		}
+		return r.Pacote.Caminho(), somas
+	}
+	zipPasta, somasPasta := coletar(false)
+	zipDireto, somasDireto := coletar(true)
+	if len(somasPasta) != 5 || !reflect.DeepEqual(somasPasta, somasDireto) {
+		t.Fatalf("manifestos diferentes:\npasta  %v\ndireto %v", somasPasta, somasDireto)
+	}
+	nomes := func(caminho string) map[string]time.Time {
+		z, err := zip.OpenReader(caminho)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer z.Close()
+		out := map[string]time.Time{}
+		for _, f := range z.File {
+			out[f.Name] = f.Modified.UTC()
+		}
+		return out
+	}
+	np, nd := nomes(zipPasta), nomes(zipDireto)
+	if len(np) != len(nd) {
+		t.Errorf("arquivos no pacote: %d pela pasta, %d direto", len(np), len(nd))
+	}
+	for n := range np {
+		if _, ok := nd[n]; !ok {
+			t.Errorf("falta no pacote direto: %s", n)
+		}
+	}
+	// a data do arquivo copiado é a da origem, nos dois caminhos
+	for n, d := range nd {
+		if strings.HasSuffix(n, "/a.log") && (!d.Equal(antiga) || !np[n].Equal(antiga)) {
+			t.Errorf("data de %s: %v direto, %v pela pasta, esperava %v", n, d, np[n], antiga)
+		}
+	}
+	for _, z := range []string{zipPasta, zipDireto} {
+		if res, err := evidence.Verify(z); err != nil || !res.OK() || res.Checked != 5 {
+			t.Errorf("verificação de %s: %v %+v", z, err, res)
+		}
 	}
 }

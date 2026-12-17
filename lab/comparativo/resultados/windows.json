@@ -3,13 +3,13 @@
   "analise_base_s": null,
   "analise_s": null,
   "apontados": null,
-  "arquivos_no_produto": 506,
-  "coleta_cpu_s": 14.9,
-  "coleta_s": 152.97,
+  "arquivos_no_produto": 513,
+  "coleta_cpu_s": 13.76,
+  "coleta_s": 39.92,
   "coleta_s_todas": [
-   145.95,
-   153.26,
-   152.97
+   40.49,
+   39.92,
+   39.6
   ],
   "coletados": [
    "W1",
@@ -27,7 +27,7 @@
    "W16",
    "W17"
   ],
-  "memoria_mb": 55.98,
+  "memoria_mb": 56.68,
   "onde": {
    "W1": "ALVO-MEMORIA.zip!C/$LogFile",
    "W11": "ALVO-MEMORIA.zip!C/Windows/System32/winevt/Logs/Security.evtx",
@@ -44,8 +44,8 @@
    "W8": "ALVO-MEMORIA.zip!C/Windows/System32/winevt/Logs/Microsoft-Windows-WMI-Activity%4Operational.evtx",
    "W9": "ALVO-MEMORIA.zip!C/Windows/System32/winevt/Logs/Security.evtx"
   },
-  "pacote_mb": 59.93,
-  "produto_mb": 59.93,
+  "pacote_mb": 60.52,
+  "produto_mb": 60.52,
   "repeticoes": 3,
   "simulados": [
    "W1",
@@ -67,8 +67,8 @@
   ]
  },
  "pentefino-completo": {
-  "analise_base_s": 2.29,
-  "analise_s": 2.26,
+  "analise_base_s": 2.3,
+  "analise_s": 2.29,
   "apontados": {
    "analise": [
     "W1",
@@ -98,13 +98,13 @@
     "W17"
    ]
   },
-  "arquivos_no_produto": 187,
-  "coleta_cpu_s": 73.21,
-  "coleta_s": 408.25,
+  "arquivos_no_produto": 181,
+  "coleta_cpu_s": 14.29,
+  "coleta_s": 54.04,
   "coleta_s_todas": [
-   406.63,
-   408.25,
-   416.63
+   54.04,
+   50.54,
+   86.03
   ],
   "coletados": [
    "W1",
@@ -123,26 +123,121 @@
    "W16",
    "W17"
   ],
-  "memoria_mb": 80.27,
+  "memoria_mb": 79.54,
   "onde": {
-   "W1": "ALVO-MEMORIA_COMPARATIVO_20261217T043522Z.zip!ALVO-MEMORIA_COMPARATIVO_20261217T043522Z/arquivos/C/$Extend/$UsnJrnl%3A$J",
-   "W11": "ALVO-MEMORIA_COMPARATIVO_20261217T043522Z.zip!ALVO-MEMORIA_COMPARATIVO_20261217T043522Z/logs/eventos_chave.csv",
-   "W12": "ALVO-MEMORIA_COMPARATIVO_20261217T043522Z.zip!ALVO-MEMORIA_COMPARATIVO_20261217T043522Z/SHA256SUMS",
-   "W13": "ALVO-MEMORIA_COMPARATIVO_20261217T043522Z.zip!ALVO-MEMORIA_COMPARATIVO_20261217T043522Z/SHA256SUMS",
-   "W15": "ALVO-MEMORIA_COMPARATIVO_20261217T043522Z.zip!ALVO-MEMORIA_COMPARATIVO_20261217T043522Z/arquivos/C/$Extend/$UsnJrnl%3A$J",
-   "W16": "ALVO-MEMORIA_COMPARATIVO_20261217T043522Z.zip!ALVO-MEMORIA_COMPARATIVO_20261217T043522Z/arquivos/C/$Extend/$UsnJrnl%3A$J",
-   "W17": "ALVO-MEMORIA_COMPARATIVO_20261217T043522Z.zip!ALVO-MEMORIA_COMPARATIVO_20261217T043522Z/arquivos/C/$Extend/$UsnJrnl%3A$J",
-   "W2": "ALVO-MEMORIA_COMPARATIVO_20261217T043522Z.zip!ALVO-MEMORIA_COMPARATIVO_20261217T043522Z/arquivos/C/Windows/System32/config/SOFTWARE.LOG2",
-   "W3": "ALVO-MEMORIA_COMPARATIVO_20261217T043522Z.zip!ALVO-MEMORIA_COMPARATIVO_20261217T043522Z/arquivos/C/Windows/System32/config/SOFTWARE.LOG2",
-   "W4": "ALVO-MEMORIA_COMPARATIVO_20261217T043522Z.zip!ALVO-MEMORIA_COMPARATIVO_20261217T043522Z/arquivos/C/Windows/System32/config/SYSTEM.LOG2",
-   "W5": "ALVO-MEMORIA_COMPARATIVO_20261217T043522Z.zip!ALVO-MEMORIA_COMPARATIVO_20261217T043522Z/logs/eventos_chave.csv",
-   "W6": "ALVO-MEMORIA_COMPARATIVO_20261217T043522Z.zip!ALVO-MEMORIA_COMPARATIVO_20261217T043522Z/arquivos/C/Windows/System32/config/SOFTWARE.LOG2",
-   "W7": "ALVO-MEMORIA_COMPARATIVO_20261217T043522Z.zip!ALVO-MEMORIA_COMPARATIVO_20261217T043522Z/rede/netstat_ano.txt",
-   "W8": "ALVO-MEMORIA_COMPARATIVO_20261217T043522Z.zip!ALVO-MEMORIA_COMPARATIVO_20261217T043522Z/logs/evtx/Microsoft-Windows-WMI-Activity_Operational.evtx",
-   "W9": "ALVO-MEMORIA_COMPARATIVO_20261217T043522Z.zip!ALVO-MEMORIA_COMPARATIVO_20261217T043522Z/contas/administradores.csv"
+   "W1": "ALVO-MEMORIA_COMPARATIVO_20261217T070819Z.zip!ALVO-MEMORIA_COMPARATIVO_20261217T070819Z/arquivos/C/$Extend/$UsnJrnl%3A$J",
+   "W11": "ALVO-MEMORIA_COMPARATIVO_20261217T070819Z.zip!ALVO-MEMORIA_COMPARATIVO_20261217T070819Z/logs/eventos_chave.csv",
+   "W12": "ALVO-MEMORIA_COMPARATIVO_20261217T070819Z.zip!ALVO-MEMORIA_COMPARATIVO_20261217T070819Z/SHA256SUMS",
+   "W13": "ALVO-MEMORIA_COMPARATIVO_20261217T070819Z.zip!ALVO-MEMORIA_COMPARATIVO_20261217T070819Z/SHA256SUMS",
+   "W15": "ALVO-MEMORIA_COMPARATIVO_20261217T070819Z.zip!ALVO-MEMORIA_COMPARATIVO_20261217T070819Z/arquivos/C/$Extend/$UsnJrnl%3A$J",
+   "W16": "ALVO-MEMORIA_COMPARATIVO_20261217T070819Z.zip!ALVO-MEMORIA_COMPARATIVO_20261217T070819Z/arquivos/C/$Extend/$UsnJrnl%3A$J",
+   "W17": "ALVO-MEMORIA_COMPARATIVO_20261217T070819Z.zip!ALVO-MEMORIA_COMPARATIVO_20261217T070819Z/arquivos/C/$Extend/$UsnJrnl%3A$J",
+   "W2": "ALVO-MEMORIA_COMPARATIVO_20261217T070819Z.zip!ALVO-MEMORIA_COMPARATIVO_20261217T070819Z/arquivos/C/Windows/System32/config/SOFTWARE.LOG2",
+   "W3": "ALVO-MEMORIA_COMPARATIVO_20261217T070819Z.zip!ALVO-MEMORIA_COMPARATIVO_20261217T070819Z/arquivos/C/Windows/System32/config/SOFTWARE.LOG2",
+   "W4": "ALVO-MEMORIA_COMPARATIVO_20261217T070819Z.zip!ALVO-MEMORIA_COMPARATIVO_20261217T070819Z/arquivos/C/Windows/System32/config/SYSTEM.LOG2",
+   "W5": "ALVO-MEMORIA_COMPARATIVO_20261217T070819Z.zip!ALVO-MEMORIA_COMPARATIVO_20261217T070819Z/logs/eventos_chave.csv",
+   "W6": "ALVO-MEMORIA_COMPARATIVO_20261217T070819Z.zip!ALVO-MEMORIA_COMPARATIVO_20261217T070819Z/arquivos/C/Windows/System32/config/SOFTWARE.LOG2",
+   "W7": "ALVO-MEMORIA_COMPARATIVO_20261217T070819Z.zip!ALVO-MEMORIA_COMPARATIVO_20261217T070819Z/rede/netstat_ano.txt",
+   "W8": "ALVO-MEMORIA_COMPARATIVO_20261217T070819Z.zip!ALVO-MEMORIA_COMPARATIVO_20261217T070819Z/logs/evtx/Microsoft-Windows-Bits-Client_Operational.evtx",
+   "W9": "ALVO-MEMORIA_COMPARATIVO_20261217T070819Z.zip!ALVO-MEMORIA_COMPARATIVO_20261217T070819Z/contas/administradores.csv"
   },
-  "pacote_mb": 50.53,
-  "produto_mb": 362.46,
+  "pacote_mb": 51.66,
+  "produto_mb": 367.75,
+  "repeticoes": 3,
+  "simulados": [
+   "W1",
+   "W2",
+   "W3",
+   "W4",
+   "W5",
+   "W6",
+   "W7",
+   "W8",
+   "W9",
+   "W10",
+   "W11",
+   "W12",
+   "W13",
+   "W15",
+   "W16",
+   "W17"
+  ]
+ },
+ "pentefino-direto": {
+  "analise_base_s": 2.27,
+  "analise_s": 2.23,
+  "apontados": {
+   "analise": [
+    "W1",
+    "W2",
+    "W4",
+    "W6",
+    "W7",
+    "W8",
+    "W9",
+    "W15",
+    "W16",
+    "W17"
+   ],
+   "analise-base": [
+    "W1",
+    "W2",
+    "W3",
+    "W4",
+    "W6",
+    "W7",
+    "W8",
+    "W9",
+    "W15",
+    "W16",
+    "W17"
+   ]
+  },
+  "arquivos_no_produto": 176,
+  "coleta_cpu_s": 8.89,
+  "coleta_s": 47.32,
+  "coleta_s_todas": [
+   40.9,
+   47.32,
+   47.61
+  ],
+  "coletados": [
+   "W1",
+   "W2",
+   "W3",
+   "W4",
+   "W5",
+   "W6",
+   "W7",
+   "W8",
+   "W9",
+   "W11",
+   "W12",
+   "W13",
+   "W15",
+   "W16",
+   "W17"
+  ],
+  "memoria_mb": 81.3,
+  "onde": {
+   "W1": "ALVO-MEMORIA_COMPARATIVO_20261217T072409Z.zip!ALVO-MEMORIA_COMPARATIVO_20261217T072409Z/ntfs/MFT",
+   "W11": "ALVO-MEMORIA_COMPARATIVO_20261217T072409Z.zip!ALVO-MEMORIA_COMPARATIVO_20261217T072409Z/logs/eventos_chave.csv",
+   "W12": "ALVO-MEMORIA_COMPARATIVO_20261217T072409Z.zip!ALVO-MEMORIA_COMPARATIVO_20261217T072409Z/ntfs/MFT",
+   "W13": "ALVO-MEMORIA_COMPARATIVO_20261217T072409Z.zip!ALVO-MEMORIA_COMPARATIVO_20261217T072409Z/ntfs/MFT",
+   "W15": "ALVO-MEMORIA_COMPARATIVO_20261217T072409Z.zip!ALVO-MEMORIA_COMPARATIVO_20261217T072409Z/ntfs/MFT",
+   "W16": "ALVO-MEMORIA_COMPARATIVO_20261217T072409Z.zip!ALVO-MEMORIA_COMPARATIVO_20261217T072409Z/ntfs/MFT",
+   "W17": "ALVO-MEMORIA_COMPARATIVO_20261217T072409Z.zip!ALVO-MEMORIA_COMPARATIVO_20261217T072409Z/ntfs/MFT",
+   "W2": "ALVO-MEMORIA_COMPARATIVO_20261217T072409Z.zip!ALVO-MEMORIA_COMPARATIVO_20261217T072409Z/persistencia/run_keys.csv",
+   "W3": "ALVO-MEMORIA_COMPARATIVO_20261217T072409Z.zip!ALVO-MEMORIA_COMPARATIVO_20261217T072409Z/persistencia/tarefas.csv",
+   "W4": "ALVO-MEMORIA_COMPARATIVO_20261217T072409Z.zip!ALVO-MEMORIA_COMPARATIVO_20261217T072409Z/persistencia/servicos.csv",
+   "W5": "ALVO-MEMORIA_COMPARATIVO_20261217T072409Z.zip!ALVO-MEMORIA_COMPARATIVO_20261217T072409Z/logs/eventos_chave.csv",
+   "W6": "ALVO-MEMORIA_COMPARATIVO_20261217T072409Z.zip!ALVO-MEMORIA_COMPARATIVO_20261217T072409Z/sistema/defender.txt",
+   "W7": "ALVO-MEMORIA_COMPARATIVO_20261217T072409Z.zip!ALVO-MEMORIA_COMPARATIVO_20261217T072409Z/rede/netstat_ano.txt",
+   "W8": "ALVO-MEMORIA_COMPARATIVO_20261217T072409Z.zip!ALVO-MEMORIA_COMPARATIVO_20261217T072409Z/persistencia/wmi_subscriptions.txt",
+   "W9": "ALVO-MEMORIA_COMPARATIVO_20261217T072409Z.zip!ALVO-MEMORIA_COMPARATIVO_20261217T072409Z/contas/usuarios_locais.csv"
+  },
+  "pacote_mb": 51.95,
+  "produto_mb": 51.95,
   "repeticoes": 3,
   "simulados": [
    "W1",
@@ -164,8 +259,8 @@
   ]
  },
  "pentefino-rapido": {
-  "analise_base_s": 1.06,
-  "analise_s": 1.0,
+  "analise_base_s": 1.05,
+  "analise_s": 0.96,
   "apontados": {
    "analise": [
     "W1",
@@ -186,13 +281,13 @@
     "W9"
    ]
   },
-  "arquivos_no_produto": 159,
-  "coleta_cpu_s": 14.19,
-  "coleta_s": 72.62,
+  "arquivos_no_produto": 154,
+  "coleta_cpu_s": 5.41,
+  "coleta_s": 27.52,
   "coleta_s_todas": [
-   72.62,
-   72.2,
-   72.75
+   26.43,
+   27.52,
+   27.9
   ],
   "coletados": [
    "W1",
@@ -209,24 +304,24 @@
    "W13",
    "W16"
   ],
-  "memoria_mb": 79.31,
+  "memoria_mb": 79.2,
   "onde": {
-   "W1": "ALVO-MEMORIA_COMPARATIVO_20261217T041332Z.zip!ALVO-MEMORIA_COMPARATIVO_20261217T041332Z/arquivos/temporarios.csv",
-   "W11": "ALVO-MEMORIA_COMPARATIVO_20261217T041332Z.zip!ALVO-MEMORIA_COMPARATIVO_20261217T041332Z/logs/eventos_chave.csv",
-   "W12": "ALVO-MEMORIA_COMPARATIVO_20261217T041332Z.zip!ALVO-MEMORIA_COMPARATIVO_20261217T041332Z/SHA256SUMS",
-   "W13": "ALVO-MEMORIA_COMPARATIVO_20261217T041332Z.zip!ALVO-MEMORIA_COMPARATIVO_20261217T041332Z/SHA256SUMS",
-   "W16": "ALVO-MEMORIA_COMPARATIVO_20261217T041332Z.zip!ALVO-MEMORIA_COMPARATIVO_20261217T041332Z/arquivos/temporarios.csv",
-   "W2": "ALVO-MEMORIA_COMPARATIVO_20261217T041332Z.zip!ALVO-MEMORIA_COMPARATIVO_20261217T041332Z/persistencia/run_keys.csv",
-   "W3": "ALVO-MEMORIA_COMPARATIVO_20261217T041332Z.zip!ALVO-MEMORIA_COMPARATIVO_20261217T041332Z/persistencia/tarefas.csv",
-   "W4": "ALVO-MEMORIA_COMPARATIVO_20261217T041332Z.zip!ALVO-MEMORIA_COMPARATIVO_20261217T041332Z/logs/eventos_chave.csv",
-   "W5": "ALVO-MEMORIA_COMPARATIVO_20261217T041332Z.zip!ALVO-MEMORIA_COMPARATIVO_20261217T041332Z/logs/eventos_chave.csv",
-   "W6": "ALVO-MEMORIA_COMPARATIVO_20261217T041332Z.zip!ALVO-MEMORIA_COMPARATIVO_20261217T041332Z/logs/eventos_chave.csv",
-   "W7": "ALVO-MEMORIA_COMPARATIVO_20261217T041332Z.zip!ALVO-MEMORIA_COMPARATIVO_20261217T041332Z/rede/netstat_ano.txt",
-   "W8": "ALVO-MEMORIA_COMPARATIVO_20261217T041332Z.zip!ALVO-MEMORIA_COMPARATIVO_20261217T041332Z/persistencia/wmi_subscriptions.txt",
-   "W9": "ALVO-MEMORIA_COMPARATIVO_20261217T041332Z.zip!ALVO-MEMORIA_COMPARATIVO_20261217T041332Z/contas/administradores.csv"
+   "W1": "ALVO-MEMORIA_COMPARATIVO_20261217T065605Z.zip!ALVO-MEMORIA_COMPARATIVO_20261217T065605Z/arquivos/temporarios.csv",
+   "W11": "ALVO-MEMORIA_COMPARATIVO_20261217T065605Z.zip!ALVO-MEMORIA_COMPARATIVO_20261217T065605Z/logs/eventos_chave.csv",
+   "W12": "ALVO-MEMORIA_COMPARATIVO_20261217T065605Z.zip!ALVO-MEMORIA_COMPARATIVO_20261217T065605Z/SHA256SUMS",
+   "W13": "ALVO-MEMORIA_COMPARATIVO_20261217T065605Z.zip!ALVO-MEMORIA_COMPARATIVO_20261217T065605Z/SHA256SUMS",
+   "W16": "ALVO-MEMORIA_COMPARATIVO_20261217T065605Z.zip!ALVO-MEMORIA_COMPARATIVO_20261217T065605Z/arquivos/temporarios.csv",
+   "W2": "ALVO-MEMORIA_COMPARATIVO_20261217T065605Z.zip!ALVO-MEMORIA_COMPARATIVO_20261217T065605Z/persistencia/run_keys.csv",
+   "W3": "ALVO-MEMORIA_COMPARATIVO_20261217T065605Z.zip!ALVO-MEMORIA_COMPARATIVO_20261217T065605Z/persistencia/tarefas.csv",
+   "W4": "ALVO-MEMORIA_COMPARATIVO_20261217T065605Z.zip!ALVO-MEMORIA_COMPARATIVO_20261217T065605Z/logs/eventos_chave.csv",
+   "W5": "ALVO-MEMORIA_COMPARATIVO_20261217T065605Z.zip!ALVO-MEMORIA_COMPARATIVO_20261217T065605Z/logs/eventos_chave.csv",
+   "W6": "ALVO-MEMORIA_COMPARATIVO_20261217T065605Z.zip!ALVO-MEMORIA_COMPARATIVO_20261217T065605Z/logs/eventos_chave.csv",
+   "W7": "ALVO-MEMORIA_COMPARATIVO_20261217T065605Z.zip!ALVO-MEMORIA_COMPARATIVO_20261217T065605Z/rede/netstat_ano.txt",
+   "W8": "ALVO-MEMORIA_COMPARATIVO_20261217T065605Z.zip!ALVO-MEMORIA_COMPARATIVO_20261217T065605Z/persistencia/wmi_subscriptions.txt",
+   "W9": "ALVO-MEMORIA_COMPARATIVO_20261217T065605Z.zip!ALVO-MEMORIA_COMPARATIVO_20261217T065605Z/contas/administradores.csv"
   },
-  "pacote_mb": 5.09,
-  "produto_mb": 34.32,
+  "pacote_mb": 5.98,
+  "produto_mb": 38.98,
   "repeticoes": 3,
   "simulados": [
    "W1",
@@ -252,12 +347,12 @@
   "analise_s": null,
   "apontados": null,
   "arquivos_no_produto": 45,
-  "coleta_cpu_s": 44.82,
-  "coleta_s": 37.58,
+  "coleta_cpu_s": 45.0,
+  "coleta_s": 32.36,
   "coleta_s_todas": [
-   37.34,
-   37.58,
-   43.85
+   39.55,
+   31.5,
+   32.36
   ],
   "coletados": [
    "W1",
@@ -276,7 +371,7 @@
    "W16",
    "W17"
   ],
-  "memoria_mb": 344.47,
+  "memoria_mb": 356.79,
   "onde": {
    "W1": "coleta.zip!results/Windows.Forensics.Prefetch.json",
    "W11": "coleta.zip!results/Windows.EventLogs.Evtx.json",
@@ -286,7 +381,7 @@
    "W16": "coleta.zip!results/Windows.Forensics.Usn.json",
    "W17": "coleta.zip!results/Windows.Forensics.Usn.json",
    "W2": "coleta.zip!results/Windows.Sys.StartupItems.json",
-   "W3": "coleta.zip!results/Windows.System.TaskScheduler%2FAnalysis.json",
+   "W3": "coleta.zip!results/Windows.Forensics.Prefetch.json",
    "W4": "coleta.zip!results/Windows.System.Services.json",
    "W5": "coleta.zip!results/Windows.EventLogs.Evtx.json",
    "W6": "coleta.zip!results/Windows.EventLogs.Evtx.json",
@@ -294,8 +389,8 @@
    "W8": "coleta.zip!results/Windows.Persistence.PermanentWMIEvents.json",
    "W9": "coleta.zip!results/Windows.System.LocalAdmins.json"
   },
-  "pacote_mb": 9.64,
-  "produto_mb": 9.64,
+  "pacote_mb": 9.6,
+  "produto_mb": 9.6,
   "repeticoes": 3,
   "simulados": [
    "W1",

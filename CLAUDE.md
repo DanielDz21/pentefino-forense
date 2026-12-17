@@ -62,7 +62,7 @@ JSON lines), `exportar`, `explicar`, `conter`, `chaves`, `assinar`, `decifrar`, 
 | `definicoes/perfis.yaml` | Perfis de coleta por cenário (ransomware, vazamento, conta-comprometida, servidor-web, conteineres, volateis), com perguntas e cenários do lab; `internal/collector/perfis.go`; docs/PERFIS.md é gerado por `pentefino perfis -markdown` |
 | `definicoes/{windows,linux}/N-fase.yaml` | Artefatos coletados, um arquivo por fase de volatilidade; embutidos no binário (`embed.go`), sobrescrevíveis com `-definicoes`. Formato em docs/DEFINICOES.md |
 | `internal/collector/` | Execução da coleta, leitor NTFS bruto (`ntfs*.go`), VSS, limites |
-| `internal/evidence/` | Manifesto, hashes, cadeia de custódia, pacote .zip |
+| `internal/evidence/` | Manifesto, hashes, cadeia de custódia, pacote .zip. `Empacotador` (`archive.go`) monta o zip aos poucos; com `coletar -direto-no-zip` o `Runner.Pacote` grava cada artefato direto nele, sem a pasta aberta (o que uma ferramenta externa grava passa pela pasta e é apagado em seguida) |
 | `internal/assinatura/` | Ed25519 e carimbo do tempo RFC 3161; `icp.go`: assinatura CMS no perfil CAdES-BES com certificado A1 (`.pfx`, aberto com o `go-pkcs12`) e a conferência dela, com ASN.1 montado à mão; `icp_pdf.go` liga ao `internal/pdf/assinar.go` (PAdES por atualização incremental). Raízes confiáveis embutidas em `raizes/` (AC Raiz v5 e v10; cada uma com origem e hash no LEIAME de lá, que também registra os hashes das políticas AD-RB usadas em `politicaCAdES` e `politicaPAdES`; raiz nova só entra com o hash conferido em duas fontes). Referências: `openssl cms -verify`, `pdfsig` e `qpdf`, chamados nos testes quando instalados |
 | `internal/remoto/` | `pentefino remoto`: disparo por SSH (`ssh.go`) e WinRM (`winrm.go`, `ntlm.go`), comandos por sistema (`plataforma.go`), orquestração e relatório (`remoto.go`); máquinas de laboratório em `lab/remoto/` |
 | `internal/envio/` | Envio do pacote por PUT em URL pré-assinada ou cópia para pasta de rede, com retentativa, conferência e recibo (`coletar -enviar`, `enviar`) |
@@ -221,10 +221,13 @@ O `ci.yml` também prova o build reproduzível (dois builds em pastas diferentes
 - Comparativo medido (etapa 4), em 16/12: docs/COMPARATIVO.md, com os
   roteiros em `lab/comparativo` e os arquivos baixados em
   `~/.cache/pentefino-lab/comparativo` (somas no LEIAME de lá). Ficou sem o
-  KAPE, que o mantenedor precisa baixar. A medição mostrou que a cópia crua
-  da `$MFT`, do `$LogFile` e das colmeias do registro é lenta no Windows
-  (perfil completo em 408 s, CyLR em 153 s) e que o W5 (PowerShell
-  codificado) é coletado mas nenhuma regra o aponta: dois pontos a melhorar.
+  KAPE, que o mantenedor precisa baixar. A primeira medição do Windows
+  (perfil completo em 408 s) estava distorcida: o volume de saída da máquina
+  virtual era USB 1.1. Com USB 3 (`lab/vm/vm.py`) e a bateria refeita, o
+  perfil completo leva 54 s, 47 s com `-direto-no-zip`, opção que nasceu
+  daí. O tempo da coleta acompanha o que se grava no destino. Ponto a
+  melhorar que ficou: o W5 (PowerShell codificado) é coletado mas nenhuma
+  regra o aponta.
   Da etapa 4 faltam os artigos e o manual com o vídeo.
 - Da assinatura ICP-Brasil, depende do mantenedor: assinar com um e-CPF A1 real
   e validar no validar.iti.gov.br.
