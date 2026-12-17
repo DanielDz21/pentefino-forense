@@ -287,9 +287,9 @@ Critério: `linux.pslist` igual à nossa lista em PID, pai, nome e usuário; `li
 |---|---|---|---|---|---|---|
 | 5.15.0-204 (Ubuntu 22.04) | 61 / 61 / 0 | 2 / 2 / 0 | o mesmo | 61 (81), 0 diferentes | 4 / 4 / 0 | igual |
 | 6.8.0-149 (Ubuntu 24.04) | 63 / 63 / 0 | 2 / 2 / 0 | o mesmo | 63 (71), 0 diferentes | 4 / 4 / 0 | igual |
-| 7.0.0-44 (Ubuntu 26.04) | 70 / 70 / 0 | não comparado | não comparado | 70 (89), 0 diferentes | 4 / 4 / 0 | igual |
+| 7.0.0-44 (Ubuntu 26.04) | 70 / 70 / 0 | 2 / 2 / 0, com remendo | o mesmo, com remendo | 70 (89), 0 diferentes | 4 / 4 / 0 | igual |
 
-No kernel 7.0 os plugins de módulos do Volatility 2.28.2 (`linux.lsmod`, `linux.hidden_modules`, `linux.malware.modxview`) terminam com erro (`taint_flag.module` não existe mais nesse kernel) e o `linux.malware.check_modules` volta vazio: ali os módulos seguem conferidos só com o `/proc/modules` e o `/sys/module` da máquina. O `linux.psscan` achou de 21 a 47 processos já encerrados (`EXIT_DEAD`) que a nossa leitura não lista, porque ela não varre a memória no Linux; nenhum processo vivo ficou de fora. Não comparado: imagem com paginação de 5 níveis, YARA por processo (`linux.vmayarascan`) e hora de início dos processos.
+No kernel 7.0 os plugins de módulos do Volatility 2.28.2 (`linux.lsmod`, `linux.hidden_modules`) terminam com erro ao montar a coluna de marcas do módulo: a `struct taint_flag` desse kernel não tem mais o campo `module`. O `volatility.sh` roda os dois de novo com um remendo de uma linha, só nessa coluna, montado por cima do arquivo no contêiner (o Volatility instalado não muda), e deixa o uso registrado em `<plugin>.remendo`; o conferidor avisa. Com o remendo, a lista e o módulo escondido saem iguais aos nossos. O `linux.malware.check_modules`, sem remendo, voltou vazio nessa imagem. O `linux.psscan` achou de 21 a 47 processos já encerrados (`EXIT_DEAD`) que a nossa leitura não lista, porque ela não varre a memória no Linux; nenhum processo vivo ficou de fora. Não comparado: imagem com paginação de 5 níveis, YARA por processo (`linux.vmayarascan`) e hora de início dos processos.
 
 ### Windows
 

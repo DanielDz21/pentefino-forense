@@ -45,6 +45,10 @@ mkdir ferramentas-win && gunzip -c velociraptor-v0.77.4-windows-amd64.exe.gz > f
 unzip CyLR_win-x64.zip -d ferramentas-win
 lab/comparativo/windows.sh ~/.cache/pentefino-lab/win/limpa10 ferramentas-win saida/windows
 python3 lab/comparativo/conferir.py windows saida/windows --json lab/comparativo/resultados/windows.json --markdown
+
+# destino lento (USB 1.1), só o Pente-fino completo e o direto no zip
+SAIDA_LENTA=1 FERRAMENTAS="pentefino-completo pentefino-direto" lab/comparativo/windows.sh ~/.cache/pentefino-lab/win/limpa10 ferramentas-win saida/lento
+python3 lab/comparativo/conferir.py windows saida/lento --json lab/comparativo/resultados/windows-destino-lento.json
 ```
 
 As ferramentas de terceiros só rodam dentro do contêiner e da máquina
