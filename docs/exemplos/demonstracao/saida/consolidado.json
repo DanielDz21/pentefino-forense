@@ -1,14 +1,14 @@
 {
   "ferramenta": "pentefino-forense v1.0.0-dev",
-  "gerado_em_utc": "2026-12-14T14:14:13.727982288Z",
+  "gerado_em_utc": "2026-12-17T01:11:02.350223855Z",
   "maquinas": [
     {
       "posicao": 1,
       "host": "srv-arquivos01",
       "sistema": "linux",
       "caso": "INC-2027-002",
-      "coleta_utc": "2026-12-14T14:14:13.678137855Z",
-      "pacote": "coletas/srv-arquivos01_INC-2027-002_20261214T141413Z.zip",
+      "coleta_utc": "2026-12-17T01:11:02.299986603Z",
+      "pacote": "coletas/srv-arquivos01_INC-2027-002_20261217T011102Z.zip",
       "integridade_ok": true,
       "risco": {
         "pontuacao": 70,
@@ -44,8 +44,8 @@
       "host": "srv-web01",
       "sistema": "linux",
       "caso": "INC-2027-001",
-      "coleta_utc": "2026-12-14T14:14:13.330043067Z",
-      "pacote": "coletas/srv-web01_INC-2027-001_20261214T141413Z.zip",
+      "coleta_utc": "2026-12-17T01:11:01.918735953Z",
+      "pacote": "coletas/srv-web01_INC-2027-001_20261217T011101Z.zip",
       "integridade_ok": true,
       "risco": {
         "pontuacao": 70,

@@ -99,6 +99,12 @@ assinatura do `SHA256SUMS` com a chave pública em
 [chave_release_publica.pem](chave_release_publica.pem). O passo a passo, e como
 reproduzir o build a partir do código, está em [RELEASE.md](RELEASE.md).
 
+A release traz também pacotes `.deb` e `.rpm`, a imagem de contêiner da
+central e os manifestos para winget, Scoop e Homebrew, todos cobertos pelo
+mesmo `SHA256SUMS`. Servem para a estação da equipe e para o servidor da
+central. Na máquina investigada continue usando o executável solto, a partir
+de mídia da equipe: instalar um pacote altera o sistema que se quer preservar.
+
 Para compilar:
 
 ```sh
@@ -424,6 +430,7 @@ do executável, responsável, privilégio e contagem de artefatos por estado.
 | `navegacao.csv` | Visitas e downloads, no perfil completo |
 | `execucoes.csv`, `arquivos_recentes.csv`, `usn.csv` | Windows |
 | `sessoes.csv`, `auditd_execucoes.csv` | Linux |
+| `memoria_processos.csv`, `memoria_modulos.csv`, `memoria_soquetes.csv`, `memoria_regioes.csv` e a pasta `memoria_regioes` | Só quando a coleta foi feita com `-memoria` e a imagem pôde ser lida (experimental) |
 | `comunicado_anpd_rascunho.html` e `.md` | Rascunho do comunicado |
 | `parecer.md`, `parecer_enviado.txt`, `parecer_apelidos.json` | Só depois de `pentefino explicar` (seção 10.1) |
 
@@ -694,7 +701,12 @@ Windows numa estação Linux.
   usuário. No Linux, processos e conexões são lidos direto do `/proc`, o que
   dispensa `ps` e `ss`, mas não resolve esse caso.
 - A captura de RAM usa ferramenta externa (WinPmem ou AVML), que precisa estar
-  ao lado do executável. A imagem de memória é capturada, mas não é analisada.
+  ao lado do executável. A leitura da imagem na análise é experimental: só
+  x86-64, no Linux com BTF e, no Windows, nas compilações do kernel que têm
+  perfil de símbolos (as outras pedem `pentefino simbolos`). Quando a imagem
+  não pode ser lida, o relatório diz "Memória RAM capturada, mas NÃO
+  analisada", com o motivo; ela continua no pacote para outra ferramenta.
+  Detalhes e limites em [ANALISE.md](ANALISE.md).
 - Regras Sigma com agregação e as que dependem de telemetria não coletada não
   são aplicadas. Sem Sysmon, a maior parte das regras de processo depende do
   evento 4688 com linha de comando ativada.
@@ -703,8 +715,9 @@ Windows numa estação Linux.
   10 e o Server 2016.
 - O executável não tem assinatura de código (Authenticode).
 
-Itens ainda não provados fora do laboratório automatizado: roteiro completo em
-máquina Windows 10/11 de usuário, duplo clique com UAC, disco real de máquina
+O Windows foi provado em máquinas virtuais com Windows 10, Windows 11 e
+Server 2022. Itens ainda não provados fora do laboratório: roteiro completo em
+máquina Windows real, de uso diário, duplo clique com UAC, disco real de máquina
 desligada, consulta real de reputação, webhook real e central atrás de proxy.
 O estado de cada entrega está em [PLANO.md](PLANO.md).
 
@@ -797,6 +810,7 @@ Cada comando aceita `-h` e mostra as próprias opções.
 | Envio do pacote | [ENVIO.md](ENVIO.md) |
 | Central | [CENTRAL.md](CENTRAL.md) |
 | Exportação | [EXPORTACAO.md](EXPORTACAO.md) |
-| Releases e build reproduzível | [RELEASE.md](RELEASE.md) |
+| Releases, pacotes de instalação e build reproduzível | [RELEASE.md](RELEASE.md) |
+| Comparação medida com UAC, Velociraptor e CyLR | [COMPARATIVO.md](COMPARATIVO.md) |
 | Arquitetura e decisões de projeto | [DESENHO.md](DESENHO.md) |
 | Plano e estado das entregas | [PLANO.md](PLANO.md) |

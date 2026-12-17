@@ -1,47 +1,47 @@
 $ pentefino coletar -caso INC-2027-002 -responsavel 'Ana Souza' -saida coletas -raiz / -host srv-arquivos01 2>&1 | grep -v 'ignorado: fora do perfil' | tail -45
-2026-12-14T14:14:13.691Z     ignorado: indisponível em disco montado (exige a máquina ligada)
-2026-12-14T14:14:13.691Z [35/53] persistencia.systemd_arquivos: Unidades systemd habilitadas
-2026-12-14T14:14:13.691Z     ignorado: indisponível em disco montado (exige a máquina ligada)
-2026-12-14T14:14:13.691Z [36/53] persistencia.systemd_timers: Timers systemd
-2026-12-14T14:14:13.691Z     ignorado: indisponível em disco montado (exige a máquina ligada)
-2026-12-14T14:14:13.691Z [37/53] persistencia.systemd_locais: Unidades criadas localmente (/etc e usuários)
-2026-12-14T14:14:13.691Z     2 de 2 arquivo(s) copiado(s)
-2026-12-14T14:14:13.691Z [38/53] persistencia.preload: ld.so.preload (indício de rootkit em userland)
-2026-12-14T14:14:13.691Z     nenhum arquivo encontrado
-2026-12-14T14:14:13.691Z [39/53] persistencia.ssh: authorized_keys e configuração do sshd
-2026-12-14T14:14:13.691Z     1 de 1 arquivo(s) copiado(s)
-2026-12-14T14:14:13.691Z [40/53] persistencia.shell_rc: Arquivos de inicialização de shell
-2026-12-14T14:14:13.692Z     9 de 9 arquivo(s) copiado(s)
-2026-12-14T14:14:13.692Z [41/53] logs.historico_shell: Histórico de comandos dos usuários
-2026-12-14T14:14:13.692Z     nenhum arquivo encontrado
-2026-12-14T14:14:13.692Z [42/53] logs.autenticacao: Logs de autenticação
-2026-12-14T14:14:13.692Z     nenhum arquivo encontrado
-2026-12-14T14:14:13.692Z [43/53] logs.sistema: Logs gerais do sistema
-2026-12-14T14:14:13.692Z     nenhum arquivo encontrado
-2026-12-14T14:14:13.692Z [44/53] logs.web: Logs de servidores web
-2026-12-14T14:14:13.692Z [45/53] logs.journal_recente: Journal dos últimos 7 dias
-2026-12-14T14:14:13.692Z     ignorado: indisponível em disco montado (exige a máquina ligada)
-2026-12-14T14:14:13.692Z [46/53] logs.dmesg: Mensagens do kernel
-2026-12-14T14:14:13.692Z     ignorado: indisponível em disco montado (exige a máquina ligada)
-2026-12-14T14:14:13.692Z [47/53] arquivos.temporarios: Arquivos em /tmp, /var/tmp e /dev/shm, com hash
-2026-12-14T14:14:13.693Z     ok (300 bytes) sha256=bbc1e719da93994fac67c06741cc7d3439b438ee9f350076d3d2585d5a5ce1a5
-2026-12-14T14:14:13.693Z [48/53] arquivos.web: Arquivos das pastas de sites (Apache, Nginx), com data e hash, para achar webshell e página alterada
-2026-12-14T14:14:13.693Z [49/53] arquivos.suid: Binários SUID/SGID
-2026-12-14T14:14:13.693Z [50/53] arquivos.modificados_7d: Executáveis modificados nos últimos 7 dias em diretórios de sistema
-2026-12-14T14:14:13.693Z [51/53] arquivos.bodyfile: Datas (acesso, modificação, mudança e criação), dono e permissões dos arquivos de sistema, no formato bodyfile do Sleuth Kit (mactime)
-2026-12-14T14:14:13.707Z     ok (176885 bytes) sha256=7e2e1de17abb7295da71ee4ff1125a6f1f1524e13c9c71149a94499a55219b5c
-2026-12-14T14:14:13.707Z [52/53] arquivos.bodyfile_usuarios: Bodyfile das pastas dos usuários e de aplicações (/home, /opt, /srv, /var/www)
-2026-12-14T14:14:13.707Z [53/53] navegadores.historico: Histórico e downloads do Chrome, Chromium, Edge, Brave e Firefox de cada usuário
-2026-12-14T14:14:13.708Z concluído em 0s: 34 ok, 0 parciais, 0 falhas, 4 indisponíveis, 37 ignorados
-2026-12-14T14:14:13.708Z sha256 do manifesto: 5e59693d6a3b2ec4a5f7f3ff93efa7307d18a622da4592c0f62c526a3c61c35b
-pacote: coletas/srv-arquivos01_INC-2027-002_20261214T141413Z.zip
-sha256 do pacote: eb416a7079b46a7a6b77d4c2777717e9247bd70a5e35cf1871045a6e4982eb7c
+2026-12-17T01:11:02.314Z     ignorado: indisponível em disco montado (exige a máquina ligada)
+2026-12-17T01:11:02.314Z [50/68] persistencia.systemd_locais: Unidades criadas localmente (/etc e usuários)
+2026-12-17T01:11:02.314Z     2 de 2 arquivo(s) copiado(s)
+2026-12-17T01:11:02.314Z [51/68] persistencia.preload: ld.so.preload (indício de rootkit em userland)
+2026-12-17T01:11:02.314Z     nenhum arquivo encontrado
+2026-12-17T01:11:02.314Z [52/68] persistencia.ssh: authorized_keys e configuração do sshd
+2026-12-17T01:11:02.314Z     1 de 1 arquivo(s) copiado(s)
+2026-12-17T01:11:02.314Z [53/68] persistencia.shell_rc: Arquivos de inicialização de shell
+2026-12-17T01:11:02.315Z     9 de 9 arquivo(s) copiado(s)
+2026-12-17T01:11:02.315Z [54/68] logs.historico_shell: Histórico de comandos dos usuários
+2026-12-17T01:11:02.315Z     nenhum arquivo encontrado
+2026-12-17T01:11:02.315Z [55/68] logs.autenticacao: Logs de autenticação
+2026-12-17T01:11:02.315Z     nenhum arquivo encontrado
+2026-12-17T01:11:02.315Z [56/68] logs.sistema: Logs gerais do sistema
+2026-12-17T01:11:02.315Z     nenhum arquivo encontrado
+2026-12-17T01:11:02.315Z [57/68] logs.web: Logs de servidores web
+2026-12-17T01:11:02.315Z [58/68] logs.journal_recente: Journal dos últimos 7 dias
+2026-12-17T01:11:02.315Z     ignorado: indisponível em disco montado (exige a máquina ligada)
+2026-12-17T01:11:02.315Z [59/68] logs.dmesg: Mensagens do kernel
+2026-12-17T01:11:02.315Z     ignorado: indisponível em disco montado (exige a máquina ligada)
+2026-12-17T01:11:02.315Z [60/68] logs.k8s_auditoria: Log de auditoria do servidor da API do Kubernetes, quando o nó é do plano de controle e a auditoria está ligada
+2026-12-17T01:11:02.315Z     nenhum arquivo encontrado
+2026-12-17T01:11:02.315Z [61/68] logs.kubelet: Registro do kubelet e do runtime de contêineres nos últimos 7 dias (journal)
+2026-12-17T01:11:02.315Z     ignorado: indisponível em disco montado (exige a máquina ligada)
+2026-12-17T01:11:02.315Z [62/68] arquivos.temporarios: Arquivos em /tmp, /var/tmp e /dev/shm, com hash
+2026-12-17T01:11:02.315Z     ok (300 bytes) sha256=d00069cc7c17c00055abd110dc38a5c22ced847d1b084cf3063291fa09d435e4
+2026-12-17T01:11:02.315Z [63/68] arquivos.web: Arquivos das pastas de sites (Apache, Nginx), com data e hash, para achar webshell e página alterada
+2026-12-17T01:11:02.315Z [64/68] arquivos.suid: Binários SUID/SGID
+2026-12-17T01:11:02.315Z [65/68] arquivos.modificados_7d: Executáveis modificados nos últimos 7 dias em diretórios de sistema
+2026-12-17T01:11:02.315Z [66/68] arquivos.bodyfile: Datas (acesso, modificação, mudança e criação), dono e permissões dos arquivos de sistema, no formato bodyfile do Sleuth Kit (mactime)
+2026-12-17T01:11:02.327Z     ok (176885 bytes) sha256=e907fa82a340fbdfcc0978f369c563fde6a45dc5cd5a7a27f9e18e2433df8b8d
+2026-12-17T01:11:02.327Z [67/68] arquivos.bodyfile_usuarios: Bodyfile das pastas dos usuários e de aplicações (/home, /opt, /srv, /var/www)
+2026-12-17T01:11:02.327Z [68/68] navegadores.historico: Histórico e downloads do Chrome, Chromium, Edge, Brave e Firefox de cada usuário
+2026-12-17T01:11:02.328Z concluído em 0s: 34 ok, 0 parciais, 0 falhas, 7 indisponíveis, 49 ignorados
+2026-12-17T01:11:02.328Z sha256 do manifesto: 4a492e30b2d6a2071a9125e1e6f7d02b2224ee5386ce142a2f05d225ad4417e4
+pacote: coletas/srv-arquivos01_INC-2027-002_20261217T011102Z.zip
+sha256 do pacote: cef1a4bd9a8f4753ade207c364622c89fc49d84b71149666a80ffc208d7fde27
 Registre este hash no formulário de cadeia de custódia.
 
 ANÁLISE: Comprometimento provável: isole o equipamento da rede e acione o plano de resposta a incidentes.
 achados: 1 crítica, 1 alta, 1 média, 0 baixa, 0 info
   [crítica] Script chamado pelo cron contém comando suspeito: /usr/local/bin/pentefino-lab-atualiza.sh
   [alta] Cron executa arquivo de diretório temporário: pentefino-lab-script
-relatório: coletas/srv-arquivos01_INC-2027-002_20261214T141413Z_analise/relatorio.html
-relatório técnico (PDF, para anexar a laudo ou registro do incidente): coletas/srv-arquivos01_INC-2027-002_20261214T141413Z_analise/relatorio_tecnico.pdf
+relatório: coletas/srv-arquivos01_INC-2027-002_20261217T011102Z_analise/relatorio.html
+relatório técnico (PDF, para anexar a laudo ou registro do incidente): coletas/srv-arquivos01_INC-2027-002_20261217T011102Z_analise/relatorio_tecnico.pdf
 [código de saída: 0]

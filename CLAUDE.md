@@ -260,10 +260,16 @@ O `ci.yml` também prova o build reproduzível (dois builds em pastas diferentes
   pequenos com "pentefino" ou "pente-fino" no nome, três deles de segurança,
   nenhum estabelecido. O mantenedor vai lançar como estudo acadêmico, sem fins
   comerciais e sem pedido de registro da marca.
-- A vídeo-demonstração tem 125 s: as cinco etapas feitas das saídas de
-  `docs/exemplos/demonstracao` e um bloco com alcance da cifragem, SRUM, mapa
-  do incidente, assinatura com certificado e memória RAM. A fonte fica fora do
-  repositório.
+- A vídeo-demonstração tem 145 s (refeita em 16/12): as cinco etapas feitas
+  das saídas de `docs/exemplos/demonstracao` e um bloco com alcance da
+  cifragem, SRUM, mapa do incidente, assinatura com certificado, memória RAM,
+  casos na central e contenção. A fonte fica fora do repositório.
+- Manual (etapa 4), em 16/12: o roteiro de demonstração rodou de novo com a
+  versão atual e as 36 capturas, os textos de `terminal/` e os produtos de
+  `saida/` foram regravados (a coleta passou de 53 para 68 artefatos no
+  contêiner). O `parecer.md` de `saida/analise` não foi refeito: é o de
+  15/12, sobre os mesmos achados. Com isso a etapa 4 está completa, salvo os
+  artigos, que esperam a revisão do mantenedor.
 - Para fechar a Fase 4, falta o mantenedor: revisar o `relatorio_tecnico.pdf`;
   pedir a uma pessoa de fora que siga o docs/INICIO_RAPIDO.md; consultar o INPI
   sobre o nome (item acima), decidir a publicação do repositório e a v1.0.0.

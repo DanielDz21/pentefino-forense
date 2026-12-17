@@ -23,24 +23,23 @@ horario_utc,fonte,tipo,descricao,arquivo,destaque
 2026-10-15T15:58:12Z,arquivos,arquivo coletado modificado,/etc/systemd/system/dbus-org.freedesktop.timesync1.service,arquivos/etc/systemd/system/dbus-org.freedesktop.timesync1.service,false
 2026-11-20T14:03:06Z,arquivos,arquivo coletado modificado,/var/log/wtmp,arquivos/var/log/wtmp,false
 2026-11-20T14:03:06Z,arquivos,arquivo coletado modificado,/var/log/btmp,arquivos/var/log/btmp,false
-2026-12-15T01:43:42Z,navegador,página visitada,https://www.example.org/ Exemplo (Firefox de labpentefino),arquivos/home/labpentefino/.mozilla/firefox/pentefino-lab.default/places.sqlite,false
-2026-12-15T01:53:12Z,navegador,página visitada,https://pentefino-lab.example.com/baixar PENTEFINO-LAB baixar ferramenta (Firefox de labpentefino),arquivos/home/labpentefino/.mozilla/firefox/pentefino-lab.default/places.sqlite,false
-2026-12-15T01:53:22Z,processos,início de processo,bash (PID 1) bash -c bash /src/rodar.sh; chown -R 1000:1000 /out,processos/processos_proc.csv,false
-2026-12-15T01:53:22Z,processos,início de processo,bash (PID 7) bash /src/rodar.sh,processos/processos_proc.csv,false
-2026-12-15T01:53:23Z,arquivos,arquivo coletado modificado,/etc/hosts,arquivos/etc/hosts,false
-2026-12-15T01:53:23Z,arquivos,arquivo coletado modificado,/etc/resolv.conf,arquivos/etc/resolv.conf,false
-2026-12-15T01:53:39Z,arquivos,arquivo coletado modificado,/etc/cron.d/pentefino-lab,arquivos/etc/cron.d/pentefino-lab,false
-2026-12-15T01:53:39Z,arquivos,arquivo coletado modificado,/root/.ssh/authorized_keys,arquivos/root/.ssh/authorized_keys,false
-2026-12-15T01:53:41Z,processos,início de processo,python3 (PID 2641) python3 -m http.server 4444 --bind 127.0.0.1,processos/processos_proc.csv,false
-2026-12-15T01:53:41Z,processos,início de processo,pentefino (PID 2727) pentefino coletar -caso INC-2027-001 -responsavel Ana Souza -obs Alerta do monitoramento: conexao de saida suspeita -perfil completo -saida coletas -base coletas/srv-web01_BASE-2027_20261215T015339Z.zip -chave chaves/assinatura/pentefino_chave_privada.pem -regras repo/docs/exemplos/regras -amostras chaves/cifragem/pentefino_cifra_chave_publica.txt,processos/processos_proc.csv,false
-2026-12-15T01:53:41Z,arquivos,arquivo coletado modificado,/etc/passwd,arquivos/etc/passwd,false
-2026-12-15T01:53:42Z,pastas temporárias,arquivo modificado,/tmp/.pentefino-lab/payload.sh,arquivos/temporarios.csv,false
-2026-12-15T01:53:42Z,pastas temporárias,arquivo modificado,/var/tmp/pentefino-lab-suid,arquivos/temporarios.csv,false
-2026-12-15T01:53:42Z,achado,achado crítica,Script chamado pelo cron contém comando suspeito: /usr/local/bin/pentefino-lab-atualiza.sh,persistencia/cron_alvos.jsonl,true
-2026-12-15T01:53:42Z,arquivos,arquivo coletado modificado,/etc/group,arquivos/etc/group,false
-2026-12-15T01:53:42Z,navegador,página visitada,https://pentefino-lab.example.com/ferramenta-lab.exe ferramenta-lab.exe (Firefox de labpentefino),arquivos/home/labpentefino/.mozilla/firefox/pentefino-lab.default/places.sqlite,false
-2026-12-15T01:53:42Z,navegador,download,"https://pentefino-lab.example.com/ferramenta-lab.exe -> /home/labpentefino/Downloads/ferramenta-lab.sh (Firefox de labpentefino, concluído)",arquivos/home/labpentefino/.mozilla/firefox/pentefino-lab.default/places.sqlite,false
-2026-12-15T01:53:42Z,arquivos,arquivo coletado modificado,/home/labpentefino/.mozilla/firefox/pentefino-lab.default/places.sqlite,arquivos/home/labpentefino/.mozilla/firefox/pentefino-lab.default/places.sqlite,false
-2026-12-15T01:53:42Z,arquivos,arquivo coletado modificado,/home/labpentefino/.mozilla/firefox/pentefino-lab.default/places.sqlite-wal,arquivos/home/labpentefino/.mozilla/firefox/pentefino-lab.default/places.sqlite-wal,false
-2026-12-15T01:53:42Z,arquivos,arquivo coletado modificado,/etc/cron.d/pentefino-lab-script,arquivos/etc/cron.d/pentefino-lab-script,false
-2026-12-15T01:53:42Z,pentefino-forense,início da coleta,caso INC-2027-001 por Ana Souza,manifesto.json,false
+2026-12-17T01:01:01Z,navegador,página visitada,https://www.example.org/ Exemplo (Firefox de labpentefino),arquivos/home/labpentefino/.mozilla/firefox/pentefino-lab.default/places.sqlite,false
+2026-12-17T01:10:31Z,navegador,página visitada,https://pentefino-lab.example.com/baixar PENTEFINO-LAB baixar ferramenta (Firefox de labpentefino),arquivos/home/labpentefino/.mozilla/firefox/pentefino-lab.default/places.sqlite,false
+2026-12-17T01:10:37Z,processos,início de processo,bash (PID 1) bash /src/rodar.sh,processos/processos_proc.csv,false
+2026-12-17T01:10:37Z,arquivos,arquivo coletado modificado,/etc/hosts,arquivos/etc/hosts,false
+2026-12-17T01:10:37Z,arquivos,arquivo coletado modificado,/etc/resolv.conf,arquivos/etc/resolv.conf,false
+2026-12-17T01:10:59Z,arquivos,arquivo coletado modificado,/etc/cron.d/pentefino-lab,arquivos/etc/cron.d/pentefino-lab,false
+2026-12-17T01:10:59Z,arquivos,arquivo coletado modificado,/root/.ssh/authorized_keys,arquivos/root/.ssh/authorized_keys,false
+2026-12-17T01:11:01Z,processos,início de processo,python3 (PID 2670) python3 -m http.server 4444 --bind 127.0.0.1,processos/processos_proc.csv,false
+2026-12-17T01:11:01Z,processos,início de processo,pentefino (PID 2768) pentefino coletar -caso INC-2027-001 -responsavel Ana Souza -obs Alerta do monitoramento: conexao de saida suspeita -perfil completo -saida coletas -base coletas/srv-web01_BASE-2027_20261217T011059Z.zip -chave chaves/assinatura/pentefino_chave_privada.pem -regras repo/docs/exemplos/regras -amostras chaves/cifragem/pentefino_cifra_chave_publica.txt,processos/processos_proc.csv,false
+2026-12-17T01:11:01Z,pastas temporárias,arquivo modificado,/tmp/.pentefino-lab/payload.sh,arquivos/temporarios.csv,false
+2026-12-17T01:11:01Z,pastas temporárias,arquivo modificado,/var/tmp/pentefino-lab-suid,arquivos/temporarios.csv,false
+2026-12-17T01:11:01Z,achado,achado crítica,Script chamado pelo cron contém comando suspeito: /usr/local/bin/pentefino-lab-atualiza.sh,persistencia/cron_alvos.jsonl,true
+2026-12-17T01:11:01Z,arquivos,arquivo coletado modificado,/etc/passwd,arquivos/etc/passwd,false
+2026-12-17T01:11:01Z,arquivos,arquivo coletado modificado,/etc/group,arquivos/etc/group,false
+2026-12-17T01:11:01Z,navegador,página visitada,https://pentefino-lab.example.com/ferramenta-lab.exe ferramenta-lab.exe (Firefox de labpentefino),arquivos/home/labpentefino/.mozilla/firefox/pentefino-lab.default/places.sqlite,false
+2026-12-17T01:11:01Z,navegador,download,"https://pentefino-lab.example.com/ferramenta-lab.exe -> /home/labpentefino/Downloads/ferramenta-lab.sh (Firefox de labpentefino, concluído)",arquivos/home/labpentefino/.mozilla/firefox/pentefino-lab.default/places.sqlite,false
+2026-12-17T01:11:01Z,arquivos,arquivo coletado modificado,/home/labpentefino/.mozilla/firefox/pentefino-lab.default/places.sqlite,arquivos/home/labpentefino/.mozilla/firefox/pentefino-lab.default/places.sqlite,false
+2026-12-17T01:11:01Z,arquivos,arquivo coletado modificado,/home/labpentefino/.mozilla/firefox/pentefino-lab.default/places.sqlite-wal,arquivos/home/labpentefino/.mozilla/firefox/pentefino-lab.default/places.sqlite-wal,false
+2026-12-17T01:11:01Z,arquivos,arquivo coletado modificado,/etc/cron.d/pentefino-lab-script,arquivos/etc/cron.d/pentefino-lab-script,false
+2026-12-17T01:11:01Z,pentefino-forense,início da coleta,caso INC-2027-001 por Ana Souza,manifesto.json,false

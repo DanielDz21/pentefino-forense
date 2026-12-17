@@ -1,4 +1,4 @@
-$ pentefino analisar -saida analise-completa -base coletas/srv-web01_BASE-2027_20261214T141410Z.zip -ioc iocs.txt -regras repo/docs/exemplos/regras -excecoes repo/docs/exemplos/excecoes.yaml -hashes-bons conhecidos.txt coletas/srv-web01_INC-2027-001_20261214T141413Z.zip
+$ pentefino analisar -saida analise-completa -base coletas/srv-web01_BASE-2027_20261217T011059Z.zip -ioc iocs.txt -regras repo/docs/exemplos/regras -excecoes repo/docs/exemplos/excecoes.yaml -hashes-bons conhecidos.txt coletas/srv-web01_INC-2027-001_20261217T011101Z.zip
 
 ANÁLISE: Comprometimento provável: isole o equipamento da rede e acione o plano de resposta a incidentes.
 achados: 2 crítica, 6 alta, 5 média, 2 baixa, 0 info | 12 mudanças desde a linha de base
