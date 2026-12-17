@@ -18,6 +18,8 @@ Fase 4 do plano: interoperabilidade e lançamento.
 - **Pacote coletado no Windows 11 reprovado no `verificar` fora do Windows:** lá a pasta do sistema aparece ora como `C:\WINDOWS`, ora como `C:\Windows`; o manifesto ficava com uma grafia e os arquivos com outra, e a conferência num sistema que distingue maiúsculas acusava arquivos ausentes (e a análise perdia o Amcache). O coletor passa a usar uma grafia só por pasta, e a análise procura os arquivos de pacote de Windows sem distinguir maiúsculas.
 - **A coleta acusava a si mesma:** o PowerShell com comando codificado que o coletor abre para listar processos aparecia como "Processo com linha de comando suspeita" (alta). Processos que descendem do coletor não viram mais achado.
 - **Instalação do Windows virava alerta:** contas, grupos e serviços criados pelo instalador saíam como achado alto ou médio em máquina recém-instalada. A coleta grava a data de instalação (`sistema/instalacao.txt`, artefato novo `sistema.instalacao`) e esses eventos, até uma hora em torno dela, saem como informativos. Serviço em pasta suspeita não é rebaixado.
+- **Relatório e rascunho da ANPD em tela estreita:** um SHA-256 no meio do texto não quebrava e passava da margem. Palavra comprida agora quebra na largura disponível.
+- **Contagem de dependências na documentação:** o README e o docs/DESENHO.md falavam em duas; são cinco diretas. A imagem do relatório no README também foi refeita, porque mostrava o nome antigo da ferramenta.
 - Teste do cache de reputação deixava de passar no Windows (exigia permissão de arquivo do Unix).
 
 ### Adicionado

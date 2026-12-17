@@ -27,7 +27,7 @@ const cssIdentidade = `
 @media (prefers-color-scheme:dark){:root{--papel:#0f1413;--folha:#161c1b;--tinta:#e3e6e0;--mut:#8f9791;--regua:#2b3432;--marca:#8fdcc0;
 --critica:#ea6a61;--alta:#f08d52;--media:#d8b040;--baixa:#72abd6;--info:#8d958f;--ok:#5cc08d}}
 *{box-sizing:border-box}
-body{margin:0;font:15px/1.55 var(--sans);background:var(--papel);color:var(--tinta)}
+body{margin:0;font:15px/1.55 var(--sans);background:var(--papel);color:var(--tinta);overflow-wrap:break-word}
 a{color:var(--marca)}
 header{background:var(--topo);color:#eef0ea}
 .topo,main{max-width:1120px;margin:0 auto;padding:0 24px}

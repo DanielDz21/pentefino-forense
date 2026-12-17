@@ -17,7 +17,7 @@ Reduzir o tempo entre a detecção de um incidente em um endpoint e a decisão d
 
 | Decisão | Escolha | Motivo |
 |---|---|---|
-| Linguagem | Go, com o mínimo de dependências externas (hoje `yaml.v3` e `age`, para a cifragem do pacote), versões fixadas em `go.sum` e varridas pelo `govulncheck` | Gera binário único e estático para Windows e Linux a partir do mesmo código; não exige instalar interpretador no equipamento investigado (Python e PowerShell 7 não estão presentes por padrão), o que reduz a alteração do sistema (ISO/IEC 27037: minimizar o manuseio e a alteração da evidência). |
+| Linguagem | Go, com o mínimo de dependências externas (hoje cinco diretas: `yaml.v3`, `age`, `go-pkcs12`, `golang.org/x/crypto` e `golang.org/x/sys`), versões fixadas em `go.sum` e varridas pelo `govulncheck` | Gera binário único e estático para Windows e Linux a partir do mesmo código; não exige instalar interpretador no equipamento investigado (Python e PowerShell 7 não estão presentes por padrão), o que reduz a alteração do sistema (ISO/IEC 27037: minimizar o manuseio e a alteração da evidência). |
 | Execução de comandos | Somente de diretórios confiáveis, com `PATH` fixo | Um atacante pode plantar `ps`, `netstat` ou `tasklist` falsos no `PATH`. |
 | Coletores nativos | Processos e conexões lidos de `/proc` no Linux | Independência de ferramentas do sistema, que podem estar ausentes (contêineres, sistemas mínimos) ou adulteradas. |
 | Integridade | SHA-256 por arquivo, calculado durante a gravação; manifesto e pacote com hash próprio | Permite provar que a evidência não mudou desde a coleta (NIST SP 800-86, seção 3.1; ISO/IEC 27037). |
