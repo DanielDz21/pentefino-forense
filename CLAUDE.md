@@ -209,7 +209,8 @@ O `ci.yml` também prova o build reproduzível (dois builds em pastas diferentes
   têm pacote de depuração publicado (`NUCLEO=5.15.0-204-generic`,
   `6.8.0-149-generic`, `7.0.0-44-generic`) e processos, módulos, regiões e
   soquetes saíram sem diferença; no 7.0 os plugins de módulos do Volatility
-  2.28.2 falham e essa parte não foi comparada. As tabelas de símbolos e o
+  2.28.2 só rodam com o remendo de uma linha que o `volatility.sh` aplica
+  no contêiner (e registra em `<plugin>.remendo`). As tabelas de símbolos e o
   `dwarf2json` ficam em `~/.cache/pentefino-lab/vol3/linux`; os pacotes de
   depuração (1 a 2 GB cada) foram apagados.
 - Contêineres e Kubernetes (segunda entrega da etapa 3), em 16/12: provado
@@ -234,8 +235,9 @@ O `ci.yml` também prova o build reproduzível (dois builds em pastas diferentes
   `win.evento.powershell_codificado` (`internal/analysis/powershell_win.go`,
   evento 400 do registro clássico do PowerShell; laboratório refeito no
   Windows 10 e no 11), e o `-direto-no-zip` foi medido em destino lento
-  (`SAIDA_LENTA=1`, USB 1.1): 203 s contra 403 s do perfil completo, uma
-  rodada cada.
+  (`SAIDA_LENTA=1`, USB 1.1): 216 s contra 401 s do perfil completo,
+  mediana de três rodadas (`resultados/windows-destino-lento.json`). Os
+  testes do Go passaram dentro do Windows 10 e do 11 em 17/12.
   Da etapa 4 faltam os artigos e o manual com o vídeo.
 - Da assinatura ICP-Brasil, depende do mantenedor: assinar com um e-CPF A1 real
   e validar no validar.iti.gov.br.

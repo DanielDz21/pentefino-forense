@@ -16,7 +16,8 @@ linux.malfind (lab/memoria/volatility.sh), e a segunda traz também o
 memoria_soquetes.csv. O sistema é reconhecido pelos arquivos da primeira pasta.
 
 Plugin do Volatility que falhou (saída vazia) aparece como NÃO COMPARADO e não
-reprova: foi o caso dos de módulos no kernel 7.0 com o Volatility 2.28.2.
+reprova. No kernel 7.0 os de módulos do Volatility 2.28.2 só rodam com o
+remendo que o volatility.sh aplica; o uso do remendo é avisado aqui.
 
 Sai com 1 se a lista de processos, a lista de módulos ou as regiões de algum
 processo divergirem. As varreduras (psscan, modscan) usam heurísticas
@@ -93,6 +94,10 @@ def linux(pv, pn):
             erros.append(f"psscan: processo vivo PID {v['PID']} {v['COMM']} não está na nossa leitura")
     for pid in so_nos:
         print(f"  só no nosso: PID {pid} {procs[pid]['nome']}")
+
+    for nome in ("linux.lsmod", "linux.hidden_modules"):
+        if os.path.exists(os.path.join(pv, nome + ".remendo")):
+            print(f"aviso: {nome} rodou com o remendo da coluna Taints (ver lab/memoria/volatility.sh)")
 
     # 3. módulos do kernel na lista
     mods = nosso(pn, "memoria_modulos.csv")

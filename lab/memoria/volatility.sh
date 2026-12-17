@@ -15,6 +15,10 @@
 # Por isso a imagem tem de ser de um kernel com pacote de depuração publicado:
 # gere com NUCLEO=<versão> (ver gerar.sh).
 #
+# No kernel 7.0 os plugins de módulos do Volatility 2.28.2 param num campo que
+# a struct taint_flag não tem mais; eles são rodados de novo com um remendo de
+# uma linha (ver abaixo), e isso fica escrito em <plugin>.remendo.
+#
 # A pasta do Volatility é a mesma de lab/memoria/windows/volatility.sh, que
 # instala o ambiente (venv/). Tudo roda em contêiner, sem rede.
 set -eu
@@ -34,8 +38,24 @@ if [ ! -s "$V/linux/$versao.json.xz" ]; then
   $C -v "$V/linux:/l" ubuntu:24.04 rm -rf /l/tmp
 fi
 PLUGINS="linux.pslist linux.psscan linux.lsmod linux.hidden_modules linux.proc.Maps linux.sockstat linux.malfind"
+U=lib/python3.12/site-packages/volatility3/framework/symbols/linux/utilities/tainting.py
+rm -f "$S"/*.remendo
 for p in $PLUGINS; do
-  $C -v "$V/venv:/venv:ro" -v "$V/linux:/simbolos:ro" -v "$S:/saida" -v "$IMG:/img/ram:ro" python:3.12-slim \
-    sh -c "/venv/bin/vol -q -r json -s /simbolos -f /img/ram $p > /saida/$p.json 2> /saida/$p.err" \
-    && echo "$p: ok" || echo "$p: falhou (veja $S/$p.err)"
+  if $C -v "$V/venv:/venv:ro" -v "$V/linux:/simbolos:ro" -v "$S:/saida" -v "$IMG:/img/ram:ro" python:3.12-slim \
+    sh -c "/venv/bin/vol -q -r json -s /simbolos -f /img/ram $p > /saida/$p.json 2> /saida/$p.err"; then
+    echo "$p: ok"
+  elif grep -q 'taint_flag.module' "$S/$p.err"; then
+    # Kernel 7.0: a struct taint_flag perdeu o campo "module" e o Volatility
+    # 2.28.2 para ao montar a coluna Taints. O remendo, de uma linha e só
+    # nessa coluna, é montado por cima do arquivo no contêiner; o Volatility
+    # instalado não muda. O uso fica registrado em <plugin>.remendo.
+    sed '/def _module_flags_taint_post_4_10_rc1/,/return taints_string/ s/if is_module and not taint_flag.module:/if is_module and taint_flag.has_member("module") and not taint_flag.module:/' "$V/venv/$U" > "$S/tainting.py"
+    $C -v "$V/venv:/venv:ro" -v "$S/tainting.py:/venv/${U}:ro" -v "$V/linux:/simbolos:ro" -v "$S:/saida" -v "$IMG:/img/ram:ro" python:3.12-slim \
+      sh -c "/venv/bin/vol -q -r json -s /simbolos -f /img/ram $p > /saida/$p.json 2> /saida/$p.err" \
+      && { echo "taint_flag.module" > "$S/$p.remendo"; echo "$p: ok, com o remendo da coluna Taints"; } \
+      || echo "$p: falhou mesmo com o remendo (veja $S/$p.err)"
+  else
+    echo "$p: falhou (veja $S/$p.err)"
+  fi
 done
+rm -f "$S/tainting.py"
