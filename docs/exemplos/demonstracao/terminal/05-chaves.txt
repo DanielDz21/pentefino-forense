@@ -1,18 +1,18 @@
 $ pentefino chaves -saida chaves/assinatura && pentefino chaves -cifragem -saida chaves/cifragem && ls -l chaves/*
 chave privada: chaves/assinatura/pentefino_chave_privada.pem  (guarde com segurança; não leve para o equipamento investigado se puder assinar depois)
 chave pública: chaves/assinatura/pentefino_chave_publica.pem
-impressão digital: bd1f:bb86:3c18:95d3:d5f7:256c:c380:6381  (publique para quem for verificar)
+impressão digital: b87e:4e09:f336:ccc0:2342:03ef:ed36:32d9  (publique para quem for verificar)
 chave privada de cifragem: chaves/cifragem/pentefino_cifra_chave_privada.txt  (fica só com a equipe; sem ela o pacote não abre)
 chave pública de cifragem: chaves/cifragem/pentefino_cifra_chave_publica.txt
-  age1yzhpzcjd08r24lc55tajau0562hx9a65dap4tzlylz9tg4w4uslqmkgkf8
+  age1skq7hp68vr28vpc8v60nmn8pnpzjtadz2gx0dw8vjsnr3hexg3xs4cl37y
   (vai com o coletor: pentefino coletar -cifrar pentefino_cifra_chave_publica.txt ...)
 chaves/assinatura:
 total 8
--rw------- 1 root root 119 Dec 14 14:14 pentefino_chave_privada.pem
--rw-r--r-- 1 root root 113 Dec 14 14:14 pentefino_chave_publica.pem
+-rw------- 1 root root 119 Dec 17 01:10 pentefino_chave_privada.pem
+-rw-r--r-- 1 root root 113 Dec 17 01:10 pentefino_chave_publica.pem
 
 chaves/cifragem:
 total 8
--rw------- 1 root root 235 Dec 14 14:14 pentefino_cifra_chave_privada.txt
--rw-r--r-- 1 root root 143 Dec 14 14:14 pentefino_cifra_chave_publica.txt
+-rw------- 1 root root 235 Dec 17 01:10 pentefino_cifra_chave_privada.txt
+-rw-r--r-- 1 root root 143 Dec 17 01:10 pentefino_cifra_chave_publica.txt
 [código de saída: 0]

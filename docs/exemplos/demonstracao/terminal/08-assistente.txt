@@ -1,6 +1,6 @@
 $ printf '6\nAna Souza\n\n' | pentefino assistente -saida assistente -sem-elevar -sem-abrir
 
-pentefino-forense dev: assistente de coleta
+pentefino-forense v1.0.0-dev: assistente de coleta
 
 Este programa copia, desta máquina, as informações que ajudam a entender um
 incidente de segurança, e gera um relatório. Ele não apaga nem altera nada.
@@ -17,138 +17,170 @@ O que aconteceu?
   3. Conta ou senha usada por outra pessoa
   4. Site ou servidor web alterado ou invadido
   5. Preciso desligar ou isolar a máquina agora: só o que se perde ao desligar
-  6. Não sei, ou é outra coisa (coleta rápida, poucos minutos)
-  7. Quero a coleta completa (demora mais e ocupa mais espaço)
-Digite o número (1 a 7) e aperte Enter: 
-Seu nome (fica registrado como responsável pela coleta): Identificação do caso (número do chamado, se houver) [INC-20261215-srv-web01]: 
+  6. Servidor de contêineres ou nó de Kubernetes: contêiner com acesso à máquina, programa que não veio da imagem, processo que saiu do isolamento e o que foi feito pelo servidor da API
+  7. Não sei, ou é outra coisa (coleta rápida, poucos minutos)
+  8. Quero a coleta completa (demora mais e ocupa mais espaço)
+Digite o número (1 a 8) e aperte Enter: 
+Seu nome (fica registrado como responsável pela coleta): Identificação do caso (número do chamado, se houver) [INC-20261217-srv-web01]: 
 Coletando. Não feche esta janela.
 
-2026-12-15T14:33:05.554Z pentefino-forense dev | caso INC-20261215-srv-web01 | responsável Ana Souza
-2026-12-15T14:33:05.554Z host srv-web01 (linux/amd64) | perfil rapido | privilegiado: true
-2026-12-15T14:33:05.555Z sha256 da ferramenta: 12ef965275c46a1a2202eb4a878049b4567d9690c3f0489c72fa4a2096e7c1b9
-2026-12-15T14:33:05.555Z destino: assistente/srv-web01_INC-20261215-srv-web01_20261215T143305Z
-2026-12-15T14:33:05.555Z [1/53] sistema.host: Identificação do host, relógio e interfaces
-2026-12-15T14:33:05.555Z     ok (570 bytes) sha256=e16f0d235e670a11bc92da5aee089af338d6d2dfb31df8b25efe71108b49d54c
-2026-12-15T14:33:05.555Z [2/53] processos.proc: Processos lidos de /proc, com hash do executável
-2026-12-15T14:33:05.571Z     ok (832 bytes) sha256=245bcf050382b62c91fb6bc2335507ec277693d7b6ec9bfcc9e1c64669b699ba
-2026-12-15T14:33:05.571Z [3/53] processos.ps: Árvore de processos (ps)
-2026-12-15T14:33:05.573Z     ok (703 bytes) sha256=58ca00e81ba3fa1b01a22507a4dcbfa8cf9e36f35a553f706d71351c47338e0c
-2026-12-15T14:33:05.574Z [4/53] rede.conexoes_proc: Conexões lidas de /proc/net, com processo dono
-2026-12-15T14:33:05.576Z     ok (316 bytes) sha256=8408638e8f83e05b1906f3693cc6e7f8baf147f95a59edec68d7dac239a8abb0
-2026-12-15T14:33:05.576Z [5/53] rede.conexoes: Conexões e sockets em escuta, com processo (ss)
-2026-12-15T14:33:05.576Z     indisponível: executável "ss" não encontrado nos diretórios confiáveis
-2026-12-15T14:33:05.576Z [6/53] processos.arquivos_abertos: Arquivos e sockets abertos (lsof)
-2026-12-15T14:33:05.576Z     ignorado: fora do perfil rapido
-2026-12-15T14:33:05.576Z [7/53] sessoes.ativas: Usuários com sessão ativa
-2026-12-15T14:33:05.577Z     ok (137 bytes) sha256=ce83632d9a7965f8c2dc7a29f223d69378f1b9a556dfee057b786ba97fa52cf1
-2026-12-15T14:33:05.577Z [8/53] sistema.modulos: Módulos do kernel carregados
-2026-12-15T14:33:05.578Z     ok (9299 bytes) sha256=c3cbc471b8b2cc4f8a6b0a3572f3c290f23f0f6f624a4a5a526b9ba1779c0752
-2026-12-15T14:33:05.578Z [9/53] rede.interfaces: Endereços das interfaces
-2026-12-15T14:33:05.578Z     indisponível: executável "ip" não encontrado nos diretórios confiáveis
-2026-12-15T14:33:05.578Z [10/53] rede.rotas: Tabela de rotas
-2026-12-15T14:33:05.578Z     indisponível: executável "ip" não encontrado nos diretórios confiáveis
-2026-12-15T14:33:05.578Z [11/53] rede.vizinhos: Tabela ARP/vizinhos
-2026-12-15T14:33:05.578Z     indisponível: executável "ip" não encontrado nos diretórios confiáveis
-2026-12-15T14:33:05.578Z [12/53] rede.firewall_nft: Regras de firewall (nftables)
-2026-12-15T14:33:05.578Z     indisponível: executável "nft" não encontrado nos diretórios confiáveis
-2026-12-15T14:33:05.578Z [13/53] rede.firewall_iptables: Regras de firewall (iptables)
-2026-12-15T14:33:05.578Z     indisponível: executável "iptables-save" não encontrado nos diretórios confiáveis
-2026-12-15T14:33:05.578Z [14/53] rede.config: hosts, resolv.conf e nsswitch
-2026-12-15T14:33:05.578Z     3 de 3 arquivo(s) copiado(s)
-2026-12-15T14:33:05.578Z [15/53] sistema.uname: Kernel e versão
-2026-12-15T14:33:05.579Z     ok (119 bytes) sha256=e6ab4c2e99e39450a32d31c5be87527010b85905f2a63d6bce56f2613b1b62b5
-2026-12-15T14:33:05.579Z [16/53] sistema.release: Distribuição
-2026-12-15T14:33:05.579Z     1 de 1 arquivo(s) copiado(s)
-2026-12-15T14:33:05.579Z [17/53] sistema.uptime: Tempo ligado e carga
-2026-12-15T14:33:05.579Z     ok (20 bytes) sha256=4feb0e879304bb70b6ba7b0986dbe76cd82b72148b6201359c01b7809091f785
-2026-12-15T14:33:05.579Z [18/53] sistema.montagens: Sistemas de arquivos montados
-2026-12-15T14:33:05.579Z     ok (2510 bytes) sha256=af00a262f997264fba6f28bb7b98aa1d48770c4ec551256a1a9ce8b18db0e612
-2026-12-15T14:33:05.580Z [19/53] sistema.disco: Uso de disco
-2026-12-15T14:33:05.580Z     ok (507 bytes) sha256=6e5a637f86893b59bd6e45af0c830699cb18eb47be74e1b63da68c3b58c2cb76
-2026-12-15T14:33:05.580Z [20/53] contas.arquivos: passwd, group e sudoers
-2026-12-15T14:33:05.580Z     2 de 2 arquivo(s) copiado(s)
-2026-12-15T14:33:05.580Z [21/53] contas.ultimos_logins: Últimos logins (wtmp)
-2026-12-15T14:33:05.581Z     ok (38 bytes) sha256=cdc7868615b9f9fac62af1f966b4404318ad81b14dd128d38ad72ffd8d2061f0
-2026-12-15T14:33:05.581Z [22/53] contas.logins_falhos: Logins falhos (btmp)
-2026-12-15T14:33:05.581Z     ok (38 bytes) sha256=788d6761424ec7ace387c3b06ddfc1cd1b158d5d824fd3e073dea5c055d27b78
-2026-12-15T14:33:05.581Z [23/53] contas.wtmp: Registros binários de sessão: wtmp (logins, logouts e inicializações) e utmp (sessões abertas)
-2026-12-15T14:33:05.581Z     1 de 1 arquivo(s) copiado(s)
-2026-12-15T14:33:05.581Z [24/53] contas.btmp: Registro binário das tentativas de login com falha (btmp)
-2026-12-15T14:33:05.581Z     1 de 1 arquivo(s) copiado(s)
-2026-12-15T14:33:05.581Z [25/53] contas.lastlog: Último login por conta
-2026-12-15T14:33:05.582Z     ok (2188 bytes) sha256=aea4b2264f5a7c1070a87560d1472d8c5cad12dd4d30a3dcc580edbfdda11c51
-2026-12-15T14:33:05.582Z [26/53] sistema.pacotes: Pacotes instalados
-2026-12-15T14:33:05.584Z     ok (5757 bytes) sha256=fc21ff7c13dddb82c6c13a7cbbbe0b00e318820497348c4ff739c8b79a5ef3bc
-2026-12-15T14:33:05.584Z [27/53] docker.conteineres: Contêineres do Docker, inclusive os parados
-2026-12-15T14:33:05.584Z     indisponível: executável "docker" não encontrado nos diretórios confiáveis
-2026-12-15T14:33:05.584Z [28/53] docker.inspecao: Configuração completa de cada contêiner (docker inspect): imagem, comando, montagens, privilégios e rede
-2026-12-15T14:33:05.585Z     ok (0 bytes) sha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
-2026-12-15T14:33:05.585Z [29/53] docker.imagens: Imagens do Docker, com identificador completo
-2026-12-15T14:33:05.585Z     indisponível: executável "docker" não encontrado nos diretórios confiáveis
-2026-12-15T14:33:05.585Z [30/53] docker.redes: Redes do Docker
-2026-12-15T14:33:05.585Z     indisponível: executável "docker" não encontrado nos diretórios confiáveis
-2026-12-15T14:33:05.585Z [31/53] docker.volumes: Volumes do Docker
-2026-12-15T14:33:05.585Z     indisponível: executável "docker" não encontrado nos diretórios confiáveis
-2026-12-15T14:33:05.585Z [32/53] persistencia.cron: Crontabs do sistema e de usuários
-2026-12-15T14:33:05.586Z     11 de 12 arquivo(s) copiado(s)
-2026-12-15T14:33:05.586Z [33/53] persistencia.cron_alvos: Arquivos executados pelos agendamentos do cron: data, hash e, nos scripts, o conteúdo
-2026-12-15T14:33:05.587Z     ok (9611 bytes) sha256=8465035c7788e881e255e3e46614c1d8d3ac36542d70eb0c98827b06a2d16502
-2026-12-15T14:33:05.587Z [34/53] persistencia.systemd_units: Unidades systemd ativas
-2026-12-15T14:33:05.588Z     falha (0 bytes) sha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
-2026-12-15T14:33:05.588Z     erro: exit status 1; System has not been booted with systemd as init system (PID 1). Can't operate. | Failed to connect to bus: Host is down
-2026-12-15T14:33:05.588Z [35/53] persistencia.systemd_arquivos: Unidades systemd habilitadas
-2026-12-15T14:33:05.719Z     ok (13734 bytes) sha256=470a92588662809a6fb3e14e77cd3c55ca9b70e209c354560294b2dd61b7e0fd
-2026-12-15T14:33:05.719Z [36/53] persistencia.systemd_timers: Timers systemd
-2026-12-15T14:33:05.721Z     falha (0 bytes) sha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
-2026-12-15T14:33:05.721Z     erro: exit status 1; System has not been booted with systemd as init system (PID 1). Can't operate. | Failed to connect to bus: Host is down
-2026-12-15T14:33:05.721Z [37/53] persistencia.systemd_locais: Unidades criadas localmente (/etc e usuários)
-2026-12-15T14:33:05.721Z     2 de 2 arquivo(s) copiado(s)
-2026-12-15T14:33:05.721Z [38/53] persistencia.preload: ld.so.preload (indício de rootkit em userland)
-2026-12-15T14:33:05.721Z     nenhum arquivo encontrado
-2026-12-15T14:33:05.721Z [39/53] persistencia.ssh: authorized_keys e configuração do sshd
-2026-12-15T14:33:05.722Z     1 de 1 arquivo(s) copiado(s)
-2026-12-15T14:33:05.722Z [40/53] persistencia.shell_rc: Arquivos de inicialização de shell
-2026-12-15T14:33:05.722Z     9 de 9 arquivo(s) copiado(s)
-2026-12-15T14:33:05.722Z [41/53] logs.historico_shell: Histórico de comandos dos usuários
-2026-12-15T14:33:05.722Z     nenhum arquivo encontrado
-2026-12-15T14:33:05.722Z [42/53] logs.autenticacao: Logs de autenticação
-2026-12-15T14:33:05.723Z     nenhum arquivo encontrado
-2026-12-15T14:33:05.723Z [43/53] logs.sistema: Logs gerais do sistema
-2026-12-15T14:33:05.723Z     nenhum arquivo encontrado
-2026-12-15T14:33:05.723Z [44/53] logs.web: Logs de servidores web
-2026-12-15T14:33:05.723Z     ignorado: fora do perfil rapido
-2026-12-15T14:33:05.723Z [45/53] logs.journal_recente: Journal dos últimos 7 dias
-2026-12-15T14:33:05.725Z     stderr: No journal files were found.
-2026-12-15T14:33:05.725Z     ok (17 bytes) sha256=19c4e28b2f54ea8f217db4e622b0a5c758efa7b77ce2dc0394b6d159568c0b2e
-2026-12-15T14:33:05.725Z [46/53] logs.dmesg: Mensagens do kernel
-2026-12-15T14:33:05.725Z     falha (0 bytes) sha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
-2026-12-15T14:33:05.725Z     erro: exit status 1; dmesg: read kernel buffer failed: Operation not permitted
-2026-12-15T14:33:05.725Z [47/53] arquivos.temporarios: Arquivos em /tmp, /var/tmp e /dev/shm, com hash
-2026-12-15T14:33:05.726Z     ok (300 bytes) sha256=bc9e3ecbb275fbf56e53dea9cb122a84d5ee3821a91b2fa31730d14e2d82d096
-2026-12-15T14:33:05.726Z [48/53] arquivos.web: Arquivos das pastas de sites (Apache, Nginx), com data e hash, para achar webshell e página alterada
-2026-12-15T14:33:05.726Z     ignorado: fora do perfil rapido
-2026-12-15T14:33:05.726Z [49/53] arquivos.suid: Binários SUID/SGID
-2026-12-15T14:33:05.726Z     ignorado: fora do perfil rapido
-2026-12-15T14:33:05.726Z [50/53] arquivos.modificados_7d: Executáveis modificados nos últimos 7 dias em diretórios de sistema
-2026-12-15T14:33:05.726Z     ignorado: fora do perfil rapido
-2026-12-15T14:33:05.726Z [51/53] arquivos.bodyfile: Datas (acesso, modificação, mudança e criação), dono e permissões dos arquivos de sistema, no formato bodyfile do Sleuth Kit (mactime)
-2026-12-15T14:33:05.739Z     ok (178873 bytes) sha256=3faf31addcc407c316a0dae472200b05f182f0d88cf0ad179e6f0001d2f68858
-2026-12-15T14:33:05.739Z [52/53] arquivos.bodyfile_usuarios: Bodyfile das pastas dos usuários e de aplicações (/home, /opt, /srv, /var/www)
-2026-12-15T14:33:05.739Z     ignorado: fora do perfil rapido
-2026-12-15T14:33:05.739Z [53/53] navegadores.historico: Histórico e downloads do Chrome, Chromium, Edge, Brave e Firefox de cada usuário
-2026-12-15T14:33:05.739Z     ignorado: fora do perfil rapido
-2026-12-15T14:33:05.740Z concluído em 0s: 51 ok, 0 parciais, 3 falhas, 14 indisponíveis, 7 ignorados
-2026-12-15T14:33:05.740Z sha256 do manifesto: 6087d28cc3fc9381e2e1745a7cfea29298e72fb43539b8bbea39e33f0567404b
-pacote: assistente/srv-web01_INC-20261215-srv-web01_20261215T143305Z.zip
-sha256 do pacote: 9c404acb2efd0f154b17319b37fce5d6baffc621f3df1b3954dbe81e739e509e
+2026-12-17T01:11:01.707Z pentefino-forense v1.0.0-dev | caso INC-20261217-srv-web01 | responsável Ana Souza
+2026-12-17T01:11:01.707Z host srv-web01 (linux/amd64) | perfil conteineres | privilegiado: true
+2026-12-17T01:11:01.707Z perfil por cenário (embutido:perfis.yaml): Servidor de contêineres ou nó de Kubernetes: contêiner com acesso à máquina, programa que não veio da imagem, processo que saiu do isolamento e o que foi feito pelo servidor da API
+2026-12-17T01:11:01.707Z sha256 da ferramenta: f6e1a6fda7da97cca3456d5644c90b03da86028eeedb6b21a89246451af87a7b
+2026-12-17T01:11:01.707Z destino: assistente/srv-web01_INC-20261217-srv-web01_20261217T011101Z
+2026-12-17T01:11:01.707Z [1/68] sistema.host: Identificação do host, relógio e interfaces
+2026-12-17T01:11:01.707Z     ok (570 bytes) sha256=1dccfb3c1b7ac4437ce735abe26e965862d9a810428ad9acefa0e33d954d88b9
+2026-12-17T01:11:01.707Z [2/68] processos.proc: Processos lidos de /proc, com hash do executável
+2026-12-17T01:11:01.725Z     ok (832 bytes) sha256=78ce5cf855c098ee82370d595068c5ada056f826fb50d8eba4485e87831bb05d
+2026-12-17T01:11:01.725Z [3/68] processos.isolamento: Grupo de controle (cgroup) e espaços de nomes de cada processo: diz a que contêiner o processo pertence e se continua isolado
+2026-12-17T01:11:01.726Z     ok (397 bytes) sha256=9eeb248d3facb9af27f614d314d05c8c7092b8fa13bd2ef2d1a5ba0b11d60103
+2026-12-17T01:11:01.726Z [4/68] processos.ps: Árvore de processos (ps)
+2026-12-17T01:11:01.728Z     ok (703 bytes) sha256=20eb148f91dda272f2554f0d4cb1d79f45a57d0788f7bf0771101fb82ee9c85f
+2026-12-17T01:11:01.728Z [5/68] rede.conexoes_proc: Conexões lidas de /proc/net, com processo dono
+2026-12-17T01:11:01.730Z     ok (264 bytes) sha256=b232d1622890cfb2bcd364fdbb9b0331486aa799f9b8638a4f8c28c0f0d08bdf
+2026-12-17T01:11:01.730Z [6/68] rede.conexoes: Conexões e sockets em escuta, com processo (ss)
+2026-12-17T01:11:01.730Z     indisponível: executável "ss" não encontrado nos diretórios confiáveis
+2026-12-17T01:11:01.730Z [7/68] processos.arquivos_abertos: Arquivos e sockets abertos (lsof)
+2026-12-17T01:11:01.730Z     indisponível: executável "lsof" não encontrado nos diretórios confiáveis
+2026-12-17T01:11:01.730Z [8/68] sessoes.ativas: Usuários com sessão ativa
+2026-12-17T01:11:01.731Z     ok (138 bytes) sha256=7c431b9ba68009b06e876009f5dfe00c4854d7aa2e9251ae44ffe6950f5af730
+2026-12-17T01:11:01.731Z [9/68] sistema.modulos: Módulos do kernel carregados
+2026-12-17T01:11:01.732Z     ok (10029 bytes) sha256=09211a0a973c1d3c9d3176b5d2aed92d57f135daf9fc02a6586631105684f4e0
+2026-12-17T01:11:01.732Z [10/68] rede.interfaces: Endereços das interfaces
+2026-12-17T01:11:01.732Z     indisponível: executável "ip" não encontrado nos diretórios confiáveis
+2026-12-17T01:11:01.732Z [11/68] rede.rotas: Tabela de rotas
+2026-12-17T01:11:01.732Z     indisponível: executável "ip" não encontrado nos diretórios confiáveis
+2026-12-17T01:11:01.732Z [12/68] rede.vizinhos: Tabela ARP/vizinhos
+2026-12-17T01:11:01.732Z     indisponível: executável "ip" não encontrado nos diretórios confiáveis
+2026-12-17T01:11:01.732Z [13/68] rede.firewall_nft: Regras de firewall (nftables)
+2026-12-17T01:11:01.732Z     indisponível: executável "nft" não encontrado nos diretórios confiáveis
+2026-12-17T01:11:01.732Z [14/68] rede.firewall_iptables: Regras de firewall (iptables)
+2026-12-17T01:11:01.732Z     indisponível: executável "iptables-save" não encontrado nos diretórios confiáveis
+2026-12-17T01:11:01.732Z [15/68] rede.config: hosts, resolv.conf e nsswitch
+2026-12-17T01:11:01.732Z     3 de 3 arquivo(s) copiado(s)
+2026-12-17T01:11:01.732Z [16/68] sistema.uname: Kernel e versão
+2026-12-17T01:11:01.733Z     ok (119 bytes) sha256=e6ab4c2e99e39450a32d31c5be87527010b85905f2a63d6bce56f2613b1b62b5
+2026-12-17T01:11:01.733Z [17/68] sistema.release: Distribuição
+2026-12-17T01:11:01.733Z     1 de 1 arquivo(s) copiado(s)
+2026-12-17T01:11:01.733Z [18/68] sistema.uptime: Tempo ligado e carga
+2026-12-17T01:11:01.733Z     ok (21 bytes) sha256=f773a46436160341936a24b76310fc9d14daaeef50e5fbd2f28d2fced5284920
+2026-12-17T01:11:01.733Z [19/68] sistema.montagens: Sistemas de arquivos montados
+2026-12-17T01:11:01.733Z     ok (2524 bytes) sha256=e4b6fbefaafa17e59a79554aec5ef2b0e3a554c92e8f77aaf388d8659ccdc01f
+2026-12-17T01:11:01.733Z [20/68] sistema.disco: Uso de disco
+2026-12-17T01:11:01.734Z     ok (446 bytes) sha256=a20fb408776b6d19852680ac7ebb4826b592efbe77acac14da5f484076983607
+2026-12-17T01:11:01.734Z [21/68] contas.arquivos: passwd, group e sudoers
+2026-12-17T01:11:01.734Z     2 de 2 arquivo(s) copiado(s)
+2026-12-17T01:11:01.734Z [22/68] contas.ultimos_logins: Últimos logins (wtmp)
+2026-12-17T01:11:01.735Z     ok (38 bytes) sha256=cdc7868615b9f9fac62af1f966b4404318ad81b14dd128d38ad72ffd8d2061f0
+2026-12-17T01:11:01.735Z [23/68] contas.logins_falhos: Logins falhos (btmp)
+2026-12-17T01:11:01.735Z     ok (38 bytes) sha256=788d6761424ec7ace387c3b06ddfc1cd1b158d5d824fd3e073dea5c055d27b78
+2026-12-17T01:11:01.735Z [24/68] contas.wtmp: Registros binários de sessão: wtmp (logins, logouts e inicializações) e utmp (sessões abertas)
+2026-12-17T01:11:01.735Z     1 de 1 arquivo(s) copiado(s)
+2026-12-17T01:11:01.735Z [25/68] contas.btmp: Registro binário das tentativas de login com falha (btmp)
+2026-12-17T01:11:01.735Z     1 de 1 arquivo(s) copiado(s)
+2026-12-17T01:11:01.735Z [26/68] contas.lastlog: Último login por conta
+2026-12-17T01:11:01.736Z     ok (2188 bytes) sha256=aea4b2264f5a7c1070a87560d1472d8c5cad12dd4d30a3dcc580edbfdda11c51
+2026-12-17T01:11:01.736Z [27/68] sistema.pacotes: Pacotes instalados
+2026-12-17T01:11:01.738Z     ok (5757 bytes) sha256=fffdfd5f7e0d5ce8e7a4d50a5dd94441ef3e4837edf605ba3475377ccc266f8c
+2026-12-17T01:11:01.738Z [28/68] docker.conteineres: Contêineres do Docker, inclusive os parados
+2026-12-17T01:11:01.738Z     indisponível: executável "docker" não encontrado nos diretórios confiáveis
+2026-12-17T01:11:01.738Z [29/68] docker.inspecao: Configuração completa de cada contêiner (docker inspect): imagem, comando, montagens, privilégios e rede
+2026-12-17T01:11:01.738Z     ok (0 bytes) sha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+2026-12-17T01:11:01.738Z [30/68] docker.imagens: Imagens do Docker, com identificador completo
+2026-12-17T01:11:01.738Z     indisponível: executável "docker" não encontrado nos diretórios confiáveis
+2026-12-17T01:11:01.738Z [31/68] docker.redes: Redes do Docker
+2026-12-17T01:11:01.738Z     indisponível: executável "docker" não encontrado nos diretórios confiáveis
+2026-12-17T01:11:01.738Z [32/68] docker.volumes: Volumes do Docker
+2026-12-17T01:11:01.738Z     indisponível: executável "docker" não encontrado nos diretórios confiáveis
+2026-12-17T01:11:01.738Z [33/68] docker.alteracoes: O que mudou na camada gravável de cada contêiner em relação à imagem (docker diff): arquivo novo, alterado ou apagado
+2026-12-17T01:11:01.739Z     ok (0 bytes) sha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+2026-12-17T01:11:01.739Z [34/68] conteineres.camadas: Camada gravável de cada contêiner em execução, de qualquer runtime: o que foi criado, alterado ou apagado depois da imagem, com modo, data e SHA-256 do que pode ser executado
+2026-12-17T01:11:01.739Z     ok (0 bytes) sha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+2026-12-17T01:11:01.739Z [35/68] docker.processos: Processos de cada contêiner em execução, com o PID na máquina (docker top)
+2026-12-17T01:11:01.739Z     ok (0 bytes) sha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+2026-12-17T01:11:01.739Z [36/68] docker.eventos: Eventos do Docker que o serviço ainda guarda (criação, início, exec, parada), em JSON
+2026-12-17T01:11:01.740Z     ok (0 bytes) sha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+2026-12-17T01:11:01.740Z [37/68] podman.inspecao: Configuração completa de cada contêiner do Podman (podman inspect)
+2026-12-17T01:11:01.740Z     ok (0 bytes) sha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+2026-12-17T01:11:01.740Z [38/68] cri.pods: Pods do nó vistos pelo runtime (containerd ou CRI-O), em JSON (crictl pods)
+2026-12-17T01:11:01.740Z     ok (0 bytes) sha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+2026-12-17T01:11:01.740Z [39/68] cri.conteineres: Contêineres do nó vistos pelo runtime, inclusive os parados, em JSON (crictl ps)
+2026-12-17T01:11:01.741Z     ok (0 bytes) sha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+2026-12-17T01:11:01.741Z [40/68] cri.inspecao: Configuração completa de cada contêiner do runtime (crictl inspect): imagem, comando, montagens, privilégios
+2026-12-17T01:11:01.741Z     ok (0 bytes) sha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+2026-12-17T01:11:01.741Z [41/68] cri.inspecao_pods: Configuração de cada pod no runtime (crictl inspectp): espaços de nomes da máquina, rótulos e anotações
+2026-12-17T01:11:01.742Z     ok (0 bytes) sha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+2026-12-17T01:11:01.742Z [42/68] cri.imagens: Imagens guardadas no runtime do nó (crictl images)
+2026-12-17T01:11:01.742Z     ok (0 bytes) sha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+2026-12-17T01:11:01.742Z [43/68] k8s.manifestos_estaticos: Manifestos de pods estáticos do nó: o kubelet executa o que estiver nesta pasta, sem passar pelo servidor da API
+2026-12-17T01:11:01.742Z     nenhum arquivo encontrado
+2026-12-17T01:11:01.742Z [44/68] k8s.kubelet: Configuração do kubelet (autenticação anônima, porta de leitura, pasta de pods estáticos). Não copia chaves nem credenciais
+2026-12-17T01:11:01.742Z     nenhum arquivo encontrado
+2026-12-17T01:11:01.742Z [45/68] persistencia.cron: Crontabs do sistema e de usuários
+2026-12-17T01:11:01.743Z     11 de 12 arquivo(s) copiado(s)
+2026-12-17T01:11:01.743Z [46/68] persistencia.cron_alvos: Arquivos executados pelos agendamentos do cron: data, hash e, nos scripts, o conteúdo
+2026-12-17T01:11:01.744Z     ok (9611 bytes) sha256=71789f50fc6a249db719cac5ffa59b877309b75aa78bfbde889fde3fa491dd52
+2026-12-17T01:11:01.744Z [47/68] persistencia.systemd_units: Unidades systemd ativas
+2026-12-17T01:11:01.745Z     falha (0 bytes) sha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+2026-12-17T01:11:01.745Z     erro: exit status 1; System has not been booted with systemd as init system (PID 1). Can't operate. | Failed to connect to bus: Host is down
+2026-12-17T01:11:01.745Z [48/68] persistencia.systemd_arquivos: Unidades systemd habilitadas
+2026-12-17T01:11:01.872Z     ok (13734 bytes) sha256=470a92588662809a6fb3e14e77cd3c55ca9b70e209c354560294b2dd61b7e0fd
+2026-12-17T01:11:01.872Z [49/68] persistencia.systemd_timers: Timers systemd
+2026-12-17T01:11:01.874Z     falha (0 bytes) sha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+2026-12-17T01:11:01.874Z     erro: exit status 1; System has not been booted with systemd as init system (PID 1). Can't operate. | Failed to connect to bus: Host is down
+2026-12-17T01:11:01.874Z [50/68] persistencia.systemd_locais: Unidades criadas localmente (/etc e usuários)
+2026-12-17T01:11:01.874Z     2 de 2 arquivo(s) copiado(s)
+2026-12-17T01:11:01.874Z [51/68] persistencia.preload: ld.so.preload (indício de rootkit em userland)
+2026-12-17T01:11:01.874Z     nenhum arquivo encontrado
+2026-12-17T01:11:01.874Z [52/68] persistencia.ssh: authorized_keys e configuração do sshd
+2026-12-17T01:11:01.874Z     1 de 1 arquivo(s) copiado(s)
+2026-12-17T01:11:01.874Z [53/68] persistencia.shell_rc: Arquivos de inicialização de shell
+2026-12-17T01:11:01.875Z     9 de 9 arquivo(s) copiado(s)
+2026-12-17T01:11:01.875Z [54/68] logs.historico_shell: Histórico de comandos dos usuários
+2026-12-17T01:11:01.876Z     nenhum arquivo encontrado
+2026-12-17T01:11:01.876Z [55/68] logs.autenticacao: Logs de autenticação
+2026-12-17T01:11:01.876Z     nenhum arquivo encontrado
+2026-12-17T01:11:01.876Z [56/68] logs.sistema: Logs gerais do sistema
+2026-12-17T01:11:01.876Z     nenhum arquivo encontrado
+2026-12-17T01:11:01.876Z [57/68] logs.web: Logs de servidores web
+2026-12-17T01:11:01.876Z     ignorado: fora do perfil conteineres
+2026-12-17T01:11:01.876Z [58/68] logs.journal_recente: Journal dos últimos 7 dias
+2026-12-17T01:11:01.878Z     stderr: No journal files were found.
+2026-12-17T01:11:01.878Z     ok (17 bytes) sha256=19c4e28b2f54ea8f217db4e622b0a5c758efa7b77ce2dc0394b6d159568c0b2e
+2026-12-17T01:11:01.878Z [59/68] logs.dmesg: Mensagens do kernel
+2026-12-17T01:11:01.878Z     falha (0 bytes) sha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+2026-12-17T01:11:01.878Z     erro: exit status 1; dmesg: read kernel buffer failed: Operation not permitted
+2026-12-17T01:11:01.878Z [60/68] logs.k8s_auditoria: Log de auditoria do servidor da API do Kubernetes, quando o nó é do plano de controle e a auditoria está ligada
+2026-12-17T01:11:01.878Z     nenhum arquivo encontrado
+2026-12-17T01:11:01.878Z [61/68] logs.kubelet: Registro do kubelet e do runtime de contêineres nos últimos 7 dias (journal)
+2026-12-17T01:11:01.881Z     ok (17 bytes) sha256=19c4e28b2f54ea8f217db4e622b0a5c758efa7b77ce2dc0394b6d159568c0b2e
+2026-12-17T01:11:01.881Z [62/68] arquivos.temporarios: Arquivos em /tmp, /var/tmp e /dev/shm, com hash
+2026-12-17T01:11:01.881Z     ok (300 bytes) sha256=d00069cc7c17c00055abd110dc38a5c22ced847d1b084cf3063291fa09d435e4
+2026-12-17T01:11:01.881Z [63/68] arquivos.web: Arquivos das pastas de sites (Apache, Nginx), com data e hash, para achar webshell e página alterada
+2026-12-17T01:11:01.881Z     ignorado: fora do perfil conteineres
+2026-12-17T01:11:01.881Z [64/68] arquivos.suid: Binários SUID/SGID
+2026-12-17T01:11:01.881Z     ignorado: fora do perfil conteineres
+2026-12-17T01:11:01.881Z [65/68] arquivos.modificados_7d: Executáveis modificados nos últimos 7 dias em diretórios de sistema
+2026-12-17T01:11:01.881Z     ignorado: fora do perfil conteineres
+2026-12-17T01:11:01.881Z [66/68] arquivos.bodyfile: Datas (acesso, modificação, mudança e criação), dono e permissões dos arquivos de sistema, no formato bodyfile do Sleuth Kit (mactime)
+2026-12-17T01:11:01.893Z     ok (178873 bytes) sha256=5871fac80ae74965598d06feedb7dad0e151a93a1ba00053186702fb92c92b63
+2026-12-17T01:11:01.893Z [67/68] arquivos.bodyfile_usuarios: Bodyfile das pastas dos usuários e de aplicações (/home, /opt, /srv, /var/www)
+2026-12-17T01:11:01.893Z     ignorado: fora do perfil conteineres
+2026-12-17T01:11:01.893Z [68/68] navegadores.historico: Histórico e downloads do Chrome, Chromium, Edge, Brave e Firefox de cada usuário
+2026-12-17T01:11:01.893Z     ignorado: fora do perfil conteineres
+2026-12-17T01:11:01.893Z concluído em 0s: 63 ok, 0 parciais, 3 falhas, 18 indisponíveis, 6 ignorados
+2026-12-17T01:11:01.893Z sha256 do manifesto: 44292aebb2ca5ad4937003819db702d1c7a07231892834601c5cb0b313f53bc2
+pacote: assistente/srv-web01_INC-20261217-srv-web01_20261217T011101Z.zip
+sha256 do pacote: 722c78aae2569326cac5fcc680684860dee092d3ee2b9294765072f035e4d77a
 Registre este hash no formulário de cadeia de custódia.
 
 ANÁLISE: Comprometimento provável: isole o equipamento da rede e acione o plano de resposta a incidentes.
 achados: 1 crítica, 1 alta, 1 média, 0 baixa, 0 info
   [crítica] Script chamado pelo cron contém comando suspeito: /usr/local/bin/pentefino-lab-atualiza.sh
   [alta] Cron executa arquivo de diretório temporário: pentefino-lab-script
-relatório: assistente/srv-web01_INC-20261215-srv-web01_20261215T143305Z_analise/relatorio.html
-relatório técnico (PDF, para anexar a laudo ou registro do incidente): assistente/srv-web01_INC-20261215-srv-web01_20261215T143305Z_analise/relatorio_tecnico.pdf
+relatório: assistente/srv-web01_INC-20261217-srv-web01_20261217T011101Z_analise/relatorio.html
+relatório técnico (PDF, para anexar a laudo ou registro do incidente): assistente/srv-web01_INC-20261217-srv-web01_20261217T011101Z_analise/relatorio_tecnico.pdf
 
 ----------------------------------------------------------------------
 Coleta concluída. Tudo foi gravado em: assistente
@@ -156,13 +188,13 @@ Coleta concluída. Tudo foi gravado em: assistente
 Resultado da triagem automática:
   Comprometimento provável: isole o equipamento da rede e acione o plano de resposta a incidentes.
 
-Relatório: assistente/srv-web01_INC-20261215-srv-web01_20261215T143305Z_analise/relatorio.html
+Relatório: assistente/srv-web01_INC-20261217-srv-web01_20261217T011101Z_analise/relatorio.html
 
 Envie o arquivo .zip da coleta à equipe de segurança, sem alterar o conteúdo:
 ele está lacrado, e qualquer mudança é detectada.
 
 Se a equipe de segurança pedir para conter esta máquina (isolar da rede, bloquear uma conta
 ou suspender um programa), isso já pode ser feito, e pode ser desfeito depois. Como administrador:
-  /usr/local/bin/pentefino conter -pacote assistente/srv-web01_INC-20261215-srv-web01_20261215T143305Z.zip -isolar -manter <endereço IP da equipe>
+  /usr/local/bin/pentefino conter -pacote assistente/srv-web01_INC-20261217-srv-web01_20261217T011101Z.zip -isolar -manter <endereço IP da equipe>
 Combine com a equipe antes de aplicar qualquer medida: ela informa o endereço a manter.
 [código de saída: 0]

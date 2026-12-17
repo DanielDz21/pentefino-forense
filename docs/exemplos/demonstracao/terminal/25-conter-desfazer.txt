@@ -1,10 +1,10 @@
-$ pentefino conter -pacote coletas/srv-web01_INC-2027-001_20261215T143305Z.zip -desfazer -operador 'Ana Souza' -chave chaves/assinatura/pentefino_chave_privada.pem -sim && echo && pentefino verificar -chave-publica chaves/assinatura/pentefino_chave_publica.pem coletas/srv-web01_INC-2027-001_20261215T143305Z_contencao.jsonl
+$ pentefino conter -pacote coletas/srv-web01_INC-2027-001_20261217T011101Z.zip -desfazer -operador 'Ana Souza' -chave chaves/assinatura/pentefino_chave_privada.pem -sim && echo && pentefino verificar -chave-publica chaves/assinatura/pentefino_chave_publica.pem coletas/srv-web01_INC-2027-001_20261217T011101Z_contencao.jsonl
 medidas ativas que serão desfeitas:
   1  bloquear_conta: labpentefino
   bloquear_conta: labpentefino  [ok]
       usermod -e "" labpentefino
-registro: coletas/srv-web01_INC-2027-001_20261215T143305Z_contencao.jsonl
+registro: coletas/srv-web01_INC-2027-001_20261217T011101Z_contencao.jsonl
 
-assinatura: válida, feita pela chave informada (92ce:1697:bad8:55b1:fd94:2188:6131:2d6c) em 2026-12-15T14:33:13Z
+assinatura: válida, feita pela chave informada (b87e:4e09:f336:ccc0:2342:03ef:ed36:32d9) em 2026-12-17T01:11:08Z
 RESULTADO: assinatura confere (arquivo avulso, sem manifesto de coleta)
 [código de saída: 0]

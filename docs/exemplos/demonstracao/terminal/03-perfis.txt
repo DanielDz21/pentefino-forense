@@ -1,14 +1,14 @@
 $ pentefino perfis
 volateis
   Só o que se perde ao desligar: processos, conexões e sessões. Para os primeiros minutos, antes de isolar ou desligar a máquina
-  artefatos: 16 no Windows, 12 no Linux
+  artefatos: 16 no Windows, 13 no Linux
   - O que está em execução agora, com qual linha de comando e a partir de qual arquivo?
   - Com quais endereços a máquina está conversando e qual processo abriu cada conexão?
   - Quem está com sessão aberta, local ou remota?
 
 ransomware
   Máquina cifrada ou com nota de resgate: reconstrói a entrada, a execução, a persistência e o apagamento de rastros
-  artefatos: 56 no Windows, 48 no Linux
+  artefatos: 58 no Windows, 63 no Linux
   - Por onde o atacante entrou (RDP, SMB, serviço exposto, conta válida) e quando?
   - Qual programa cifrou os arquivos, de onde ele veio e quando rodou pela primeira vez?
   - As defesas foram desligadas, as cópias de sombra apagadas ou os logs limpos?
@@ -17,7 +17,7 @@ ransomware
 
 vazamento
   Suspeita de cópia ou envio indevido de dados: o que foi aberto, por quem, e para onde pode ter saído
-  artefatos: 31 no Windows, 25 no Linux
+  artefatos: 32 no Windows, 26 no Linux
   - Quais arquivos e pastas cada usuário abriu, e em que datas?
   - Houve uso de pendrive, disco externo ou pasta de rede?
   - O que foi baixado ou enviado pelo navegador (webmail, nuvem, sites de compartilhamento)?
@@ -26,7 +26,7 @@ vazamento
 
 conta-comprometida
   Senha vazada, login de origem estranha ou conta criada sem autorização: quem entrou, de onde, e o que deixou para trás
-  artefatos: 30 no Windows, 26 no Linux
+  artefatos: 31 no Windows, 27 no Linux
   - De quais endereços e em quais horários a conta fez login?
   - Houve tentativa de adivinhar senha antes do login que deu certo?
   - Alguma conta foi criada, promovida a administradora ou teve a senha trocada?
@@ -35,12 +35,21 @@ conta-comprometida
 
 servidor-web
   Site ou aplicação web invadida: webshell, comando lançado pelo servidor web, escalada de privilégio e persistência
-  artefatos: 53 no Windows, 52 no Linux
+  artefatos: 55 no Windows, 67 no Linux
   - Há arquivo novo ou alterado na pasta do site ou nas pastas temporárias (webshell, ferramenta)?
   - O processo do servidor web lançou shell, interpretador ou ferramenta de rede?
   - Quais requisições antecederam a invasão, e de quais endereços?
   - O atacante escalou privilégio (SUID, sudo, serviço) ou criou persistência?
   - Há conexão de saída do servidor para a internet (shell reverso, mineração)?
+
+conteineres
+  Servidor de contêineres ou nó de Kubernetes: contêiner com acesso à máquina, programa que não veio da imagem, processo que saiu do isolamento e o que foi feito pelo servidor da API
+  artefatos: 48 no Windows, 62 no Linux
+  - Algum contêiner tem acesso à máquina hospedeira (privilegiado, raiz ou soquete do runtime montados, capacidades do kernel)?
+  - O que foi criado ou alterado dentro dos contêineres depois da imagem, e há programa novo em pasta temporária ou oculta?
+  - Algum processo de contêiner está rodando fora do isolamento, no espaço da máquina?
+  - No Kubernetes: quem criou pod com acesso ao nó, executou comando em pod, concedeu papel de administrador ou leu segredos?
+  - Há manifesto de pod estático plantado no nó, ou o kubelet aceita pedido sem autenticação?
 
 Use: pentefino coletar -perfil <id> ...   |   pentefino listar -perfil <id> -so windows
 [código de saída: 0]

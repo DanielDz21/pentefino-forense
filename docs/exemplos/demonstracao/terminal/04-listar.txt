@@ -1,6 +1,7 @@
 $ pentefino listar -so linux -perfil rapido
 10  sistema.host                   rapido       Identificação do host, relógio e interfaces
 10  processos.proc                 rapido       Processos lidos de /proc, com hash do executável
+10  processos.isolamento           rapido       Grupo de controle (cgroup) e espaços de nomes de cada processo: diz a que contêiner o processo pertence e se continua isolado
 10  processos.ps                   rapido       Árvore de processos (ps)
 10  rede.conexoes_proc             rapido       Conexões lidas de /proc/net, com processo dono
 10  rede.conexoes                  rapido       Conexões e sockets em escuta, com processo (ss)
@@ -29,6 +30,18 @@ $ pentefino listar -so linux -perfil rapido
 30  docker.imagens                 rapido  sim  Imagens do Docker, com identificador completo
 30  docker.redes                   rapido  sim  Redes do Docker
 30  docker.volumes                 rapido  sim  Volumes do Docker
+30  docker.alteracoes              rapido  sim  O que mudou na camada gravável de cada contêiner em relação à imagem (docker diff): arquivo novo, alterado ou apagado
+30  conteineres.camadas            rapido  sim  Camada gravável de cada contêiner em execução, de qualquer runtime: o que foi criado, alterado ou apagado depois da imagem, com modo, data e SHA-256 do que pode ser executado
+30  docker.processos               rapido  sim  Processos de cada contêiner em execução, com o PID na máquina (docker top)
+30  docker.eventos                 rapido  sim  Eventos do Docker que o serviço ainda guarda (criação, início, exec, parada), em JSON
+30  podman.inspecao                rapido  sim  Configuração completa de cada contêiner do Podman (podman inspect)
+30  cri.pods                       rapido  sim  Pods do nó vistos pelo runtime (containerd ou CRI-O), em JSON (crictl pods)
+30  cri.conteineres                rapido  sim  Contêineres do nó vistos pelo runtime, inclusive os parados, em JSON (crictl ps)
+30  cri.inspecao                   rapido  sim  Configuração completa de cada contêiner do runtime (crictl inspect): imagem, comando, montagens, privilégios
+30  cri.inspecao_pods              rapido  sim  Configuração de cada pod no runtime (crictl inspectp): espaços de nomes da máquina, rótulos e anotações
+30  cri.imagens                    rapido  sim  Imagens guardadas no runtime do nó (crictl images)
+30  k8s.manifestos_estaticos       rapido       Manifestos de pods estáticos do nó: o kubelet executa o que estiver nesta pasta, sem passar pelo servidor da API
+30  k8s.kubelet                    rapido       Configuração do kubelet (autenticação anônima, porta de leitura, pasta de pods estáticos). Não copia chaves nem credenciais
 40  persistencia.cron              rapido       Crontabs do sistema e de usuários
 40  persistencia.cron_alvos        rapido       Arquivos executados pelos agendamentos do cron: data, hash e, nos scripts, o conteúdo
 40  persistencia.systemd_units     rapido       Unidades systemd ativas
@@ -43,6 +56,8 @@ $ pentefino listar -so linux -perfil rapido
 50  logs.sistema                   rapido       Logs gerais do sistema
 50  logs.journal_recente           rapido       Journal dos últimos 7 dias
 50  logs.dmesg                     rapido       Mensagens do kernel
+50  logs.k8s_auditoria             rapido  sim  Log de auditoria do servidor da API do Kubernetes, quando o nó é do plano de controle e a auditoria está ligada
+50  logs.kubelet                   rapido  sim  Registro do kubelet e do runtime de contêineres nos últimos 7 dias (journal)
 60  arquivos.temporarios           rapido       Arquivos em /tmp, /var/tmp e /dev/shm, com hash
 60  arquivos.bodyfile              rapido       Datas (acesso, modificação, mudança e criação), dono e permissões dos arquivos de sistema, no formato bodyfile do Sleuth Kit (mactime)
 [código de saída: 0]

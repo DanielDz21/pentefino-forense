@@ -1,7 +1,7 @@
 {
   "ferramenta": "pentefino-forense",
   "versao": "v1.0.0-dev",
-  "sha256_ferramenta": "fbd45c9401220b0499b4d660d415604c23782840d9ebc19ae04d2b0f198d7fe8",
+  "sha256_ferramenta": "f6e1a6fda7da97cca3456d5644c90b03da86028eeedb6b21a89246451af87a7b",
   "caso": "INC-2027-001",
   "responsavel": "Ana Souza",
   "observacoes": "Alerta do monitoramento: conexao de saida suspeita",
@@ -12,8 +12,8 @@
   "privilegiado": true,
   "perfil": "completo",
   "fuso_local": "UTC",
-  "inicio_utc": "2026-12-14T14:14:13.330043067Z",
-  "fim_utc": "2026-12-14T14:14:13.548846903Z",
+  "inicio_utc": "2026-12-17T01:11:01.918735953Z",
+  "fim_utc": "2026-12-17T01:11:02.150486677Z",
   "artefatos": [
     {
       "artefato": "sistema.host",
@@ -21,11 +21,11 @@
       "ordem_volatilidade": 10,
       "arquivo": "sistema/host.json",
       "origem": "coletor nativo: sistema.host",
-      "sha256": "f008eae740a3e39d70b3adb8e38da3058e522ec638cff6668821d4c2b482741e",
+      "sha256": "dc2d6414a78ed9a916fcab61944360b1e26f4aa0d852233df068876bf9b58339",
       "tamanho_bytes": 570,
       "origem_mtime": "0001-01-01T00:00:00Z",
-      "inicio_utc": "2026-12-14T14:14:13.340727474Z",
-      "fim_utc": "2026-12-14T14:14:13.340895972Z",
+      "inicio_utc": "2026-12-17T01:11:01.931625725Z",
+      "fim_utc": "2026-12-17T01:11:01.932017999Z",
       "status": "ok"
     },
     {
@@ -34,11 +34,24 @@
       "ordem_volatilidade": 10,
       "arquivo": "processos/processos_proc.csv",
       "origem": "coletor nativo: processos.proc",
-      "sha256": "d08c37bb40f230ea5e0ac153f39f6c2105a19da91603b94f6d8fa2acc95b9276",
+      "sha256": "8d5574195bb873f756559102f11d509b8e155a837a39d2eb2f0cd4915b48144a",
       "tamanho_bytes": 889,
       "origem_mtime": "0001-01-01T00:00:00Z",
-      "inicio_utc": "2026-12-14T14:14:13.341190999Z",
-      "fim_utc": "2026-12-14T14:14:13.356904553Z",
+      "inicio_utc": "2026-12-17T01:11:01.932206797Z",
+      "fim_utc": "2026-12-17T01:11:01.948623219Z",
+      "status": "ok"
+    },
+    {
+      "artefato": "processos.isolamento",
+      "categoria": "processos",
+      "ordem_volatilidade": 10,
+      "arquivo": "processos/isolamento.csv",
+      "origem": "coletor nativo: processos.isolamento",
+      "sha256": "eb16d1e31b9516777fdec53823e78fedbf8e265393c5f17d7c207bbb845f1cf6",
+      "tamanho_bytes": 313,
+      "origem_mtime": "0001-01-01T00:00:00Z",
+      "inicio_utc": "2026-12-17T01:11:01.948638748Z",
+      "fim_utc": "2026-12-17T01:11:01.948801156Z",
       "status": "ok"
     },
     {
@@ -47,11 +60,11 @@
       "ordem_volatilidade": 10,
       "arquivo": "processos/ps_forest.txt",
       "origem": "ps -eo pid,ppid,user,lstart,etime,stat,cmd --forest",
-      "sha256": "9ccbf43009f2d8c5769f44d79fb94798bf2b5e9da14337d6c7388b9e5be848ba",
+      "sha256": "ae2ccf46bcac1cdf79acbb65e23ab3beb2fbc6b7b92907640d09baaefe8fcf67",
       "tamanho_bytes": 818,
       "origem_mtime": "0001-01-01T00:00:00Z",
-      "inicio_utc": "2026-12-14T14:14:13.356919703Z",
-      "fim_utc": "2026-12-14T14:14:13.358781413Z",
+      "inicio_utc": "2026-12-17T01:11:01.948813476Z",
+      "fim_utc": "2026-12-17T01:11:01.950816228Z",
       "codigo_saida": 0,
       "status": "ok"
     },
@@ -61,11 +74,11 @@
       "ordem_volatilidade": 10,
       "arquivo": "rede/conexoes_proc.csv",
       "origem": "coletor nativo: rede.conexoes_proc",
-      "sha256": "cb861d8d2c5b4a18c071ed2d3073e097390c4c99de95fa15c3061e851143e09f",
-      "tamanho_bytes": 260,
+      "sha256": "b232d1622890cfb2bcd364fdbb9b0331486aa799f9b8638a4f8c28c0f0d08bdf",
+      "tamanho_bytes": 264,
       "origem_mtime": "0001-01-01T00:00:00Z",
-      "inicio_utc": "2026-12-14T14:14:13.358801093Z",
-      "fim_utc": "2026-12-14T14:14:13.360996999Z",
+      "inicio_utc": "2026-12-17T01:11:01.950840708Z",
+      "fim_utc": "2026-12-17T01:11:01.953393473Z",
       "status": "ok"
     },
     {
@@ -75,8 +88,8 @@
       "origem": "ss -tunapew",
       "tamanho_bytes": 0,
       "origem_mtime": "0001-01-01T00:00:00Z",
-      "inicio_utc": "2026-12-14T14:14:13.361010149Z",
-      "fim_utc": "2026-12-14T14:14:13.361019389Z",
+      "inicio_utc": "2026-12-17T01:11:01.953408043Z",
+      "fim_utc": "2026-12-17T01:11:01.953418382Z",
       "status": "indisponivel",
       "erro": "executável \"ss\" não encontrado nos diretórios confiáveis"
     },
@@ -87,8 +100,8 @@
       "origem": "lsof -nP",
       "tamanho_bytes": 0,
       "origem_mtime": "0001-01-01T00:00:00Z",
-      "inicio_utc": "2026-12-14T14:14:13.361033699Z",
-      "fim_utc": "2026-12-14T14:14:13.361039569Z",
+      "inicio_utc": "2026-12-17T01:11:01.953433762Z",
+      "fim_utc": "2026-12-17T01:11:01.953440602Z",
       "status": "indisponivel",
       "erro": "executável \"lsof\" não encontrado nos diretórios confiáveis"
     },
@@ -98,11 +111,11 @@
       "ordem_volatilidade": 10,
       "arquivo": "sessoes/w.txt",
       "origem": "w",
-      "sha256": "4c8bea58bf00236a67bd7cefc8865c749265663516a6a026c40553b702a987dd",
-      "tamanho_bytes": 130,
+      "sha256": "7c431b9ba68009b06e876009f5dfe00c4854d7aa2e9251ae44ffe6950f5af730",
+      "tamanho_bytes": 138,
       "origem_mtime": "0001-01-01T00:00:00Z",
-      "inicio_utc": "2026-12-14T14:14:13.361049429Z",
-      "fim_utc": "2026-12-14T14:14:13.362002359Z",
+      "inicio_utc": "2026-12-17T01:11:01.953450732Z",
+      "fim_utc": "2026-12-17T01:11:01.954530517Z",
       "codigo_saida": 0,
       "status": "ok"
     },
@@ -112,11 +125,11 @@
       "ordem_volatilidade": 10,
       "arquivo": "sistema/modules.txt",
       "origem": "cat /proc/modules",
-      "sha256": "d2a3d3e6cd0e6624e60dbdc1f23676aa0bb49451bbac17ec49c93706ff30fc9c",
-      "tamanho_bytes": 8989,
+      "sha256": "09211a0a973c1d3c9d3176b5d2aed92d57f135daf9fc02a6586631105684f4e0",
+      "tamanho_bytes": 10029,
       "origem_mtime": "0001-01-01T00:00:00Z",
-      "inicio_utc": "2026-12-14T14:14:13.362019789Z",
-      "fim_utc": "2026-12-14T14:14:13.362531893Z",
+      "inicio_utc": "2026-12-17T01:11:01.954544916Z",
+      "fim_utc": "2026-12-17T01:11:01.955129158Z",
       "codigo_saida": 0,
       "status": "ok"
     },
@@ -127,8 +140,8 @@
       "origem": "ip addr",
       "tamanho_bytes": 0,
       "origem_mtime": "0001-01-01T00:00:00Z",
-      "inicio_utc": "2026-12-14T14:14:13.362546333Z",
-      "fim_utc": "2026-12-14T14:14:13.362554863Z",
+      "inicio_utc": "2026-12-17T01:11:01.955143878Z",
+      "fim_utc": "2026-12-17T01:11:01.955152528Z",
       "status": "indisponivel",
       "erro": "executável \"ip\" não encontrado nos diretórios confiáveis"
     },
@@ -139,8 +152,8 @@
       "origem": "ip route show table all",
       "tamanho_bytes": 0,
       "origem_mtime": "0001-01-01T00:00:00Z",
-      "inicio_utc": "2026-12-14T14:14:13.362566723Z",
-      "fim_utc": "2026-12-14T14:14:13.362572723Z",
+      "inicio_utc": "2026-12-17T01:11:01.955162848Z",
+      "fim_utc": "2026-12-17T01:11:01.955168727Z",
       "status": "indisponivel",
       "erro": "executável \"ip\" não encontrado nos diretórios confiáveis"
     },
@@ -151,8 +164,8 @@
       "origem": "ip neigh",
       "tamanho_bytes": 0,
       "origem_mtime": "0001-01-01T00:00:00Z",
-      "inicio_utc": "2026-12-14T14:14:13.362583043Z",
-      "fim_utc": "2026-12-14T14:14:13.362588772Z",
+      "inicio_utc": "2026-12-17T01:11:01.955183277Z",
+      "fim_utc": "2026-12-17T01:11:01.955188897Z",
       "status": "indisponivel",
       "erro": "executável \"ip\" não encontrado nos diretórios confiáveis"
     },
@@ -163,8 +176,8 @@
       "origem": "nft list ruleset",
       "tamanho_bytes": 0,
       "origem_mtime": "0001-01-01T00:00:00Z",
-      "inicio_utc": "2026-12-14T14:14:13.362598972Z",
-      "fim_utc": "2026-12-14T14:14:13.362604742Z",
+      "inicio_utc": "2026-12-17T01:11:01.955198577Z",
+      "fim_utc": "2026-12-17T01:11:01.955204417Z",
       "status": "indisponivel",
       "erro": "executável \"nft\" não encontrado nos diretórios confiáveis"
     },
@@ -175,8 +188,8 @@
       "origem": "iptables-save",
       "tamanho_bytes": 0,
       "origem_mtime": "0001-01-01T00:00:00Z",
-      "inicio_utc": "2026-12-14T14:14:13.362614712Z",
-      "fim_utc": "2026-12-14T14:14:13.362621022Z",
+      "inicio_utc": "2026-12-17T01:11:01.955213927Z",
+      "fim_utc": "2026-12-17T01:11:01.955220077Z",
       "status": "indisponivel",
       "erro": "executável \"iptables-save\" não encontrado nos diretórios confiáveis"
     },
@@ -188,9 +201,9 @@
       "origem": "/etc/hosts",
       "sha256": "504ae74e8fbb5ec00081b714dda44b2d07b5044d67d91a23693c1f872814a894",
       "tamanho_bytes": 169,
-      "origem_mtime": "2026-12-14T14:13:34.914992865Z",
-      "inicio_utc": "2026-12-14T14:14:13.362637912Z",
-      "fim_utc": "2026-12-14T14:14:13.362734671Z",
+      "origem_mtime": "2026-12-17T01:10:37.918604148Z",
+      "inicio_utc": "2026-12-17T01:11:01.955236867Z",
+      "fim_utc": "2026-12-17T01:11:01.955314655Z",
       "status": "ok"
     },
     {
@@ -201,9 +214,9 @@
       "origem": "/etc/resolv.conf",
       "sha256": "d84ff7534f05548dfce4635a49afdee0136ad07bcb855e6eb0b632e0f2a4bb2a",
       "tamanho_bytes": 256,
-      "origem_mtime": "2026-12-14T14:13:34.914992865Z",
-      "inicio_utc": "2026-12-14T14:14:13.362736281Z",
-      "fim_utc": "2026-12-14T14:14:13.36278147Z",
+      "origem_mtime": "2026-12-17T01:10:37.918604148Z",
+      "inicio_utc": "2026-12-17T01:11:01.955316035Z",
+      "fim_utc": "2026-12-17T01:11:01.955350685Z",
       "status": "ok"
     },
     {
@@ -215,8 +228,8 @@
       "sha256": "eec30745bade42a3f3f792e4d4192e57d2bcfe8e472433b1de426fe39a39cddb",
       "tamanho_bytes": 494,
       "origem_mtime": "2022-08-02T15:34:43Z",
-      "inicio_utc": "2026-12-14T14:14:13.36278254Z",
-      "fim_utc": "2026-12-14T14:14:13.36282246Z",
+      "inicio_utc": "2026-12-17T01:11:01.955351635Z",
+      "fim_utc": "2026-12-17T01:11:01.955386085Z",
       "status": "ok"
     },
     {
@@ -228,8 +241,8 @@
       "sha256": "e6ab4c2e99e39450a32d31c5be87527010b85905f2a63d6bce56f2613b1b62b5",
       "tamanho_bytes": 119,
       "origem_mtime": "0001-01-01T00:00:00Z",
-      "inicio_utc": "2026-12-14T14:14:13.36283752Z",
-      "fim_utc": "2026-12-14T14:14:13.363222866Z",
+      "inicio_utc": "2026-12-17T01:11:01.955398884Z",
+      "fim_utc": "2026-12-17T01:11:01.955795879Z",
       "codigo_saida": 0,
       "status": "ok"
     },
@@ -242,8 +255,8 @@
       "sha256": "87458b3b1f1ca0e5c693ade771de7007c3783bdc692fa6b39eb6414bf2af2763",
       "tamanho_bytes": 400,
       "origem_mtime": "2026-09-06T14:29:43Z",
-      "inicio_utc": "2026-12-14T14:14:13.363246595Z",
-      "fim_utc": "2026-12-14T14:14:13.363303615Z",
+      "inicio_utc": "2026-12-17T01:11:01.955814299Z",
+      "fim_utc": "2026-12-17T01:11:01.955863128Z",
       "status": "ok"
     },
     {
@@ -252,11 +265,11 @@
       "ordem_volatilidade": 30,
       "arquivo": "sistema/uptime.txt",
       "origem": "cat /proc/uptime",
-      "sha256": "3103732af86d35866da590dc5796e27ce66691af0a9d17594681c80c211d4de7",
-      "tamanho_bytes": 17,
+      "sha256": "b3f13102c26e0a817f544649d10f5c6194495cc7b68a304b468f5ce8b91ce3fa",
+      "tamanho_bytes": 21,
       "origem_mtime": "0001-01-01T00:00:00Z",
-      "inicio_utc": "2026-12-14T14:14:13.363316745Z",
-      "fim_utc": "2026-12-14T14:14:13.363670981Z",
+      "inicio_utc": "2026-12-17T01:11:01.955875308Z",
+      "fim_utc": "2026-12-17T01:11:01.956250083Z",
       "codigo_saida": 0,
       "status": "ok"
     },
@@ -266,11 +279,11 @@
       "ordem_volatilidade": 30,
       "arquivo": "sistema/mounts.txt",
       "origem": "cat /proc/mounts",
-      "sha256": "53b53149a7776fc6ee6e2963ca7deb2a896554dc68d918b274edc6c7c51e295c",
-      "tamanho_bytes": 2510,
+      "sha256": "e4b6fbefaafa17e59a79554aec5ef2b0e3a554c92e8f77aaf388d8659ccdc01f",
+      "tamanho_bytes": 2524,
       "origem_mtime": "0001-01-01T00:00:00Z",
-      "inicio_utc": "2026-12-14T14:14:13.363685341Z",
-      "fim_utc": "2026-12-14T14:14:13.364098056Z",
+      "inicio_utc": "2026-12-17T01:11:01.956272912Z",
+      "fim_utc": "2026-12-17T01:11:01.956727196Z",
       "codigo_saida": 0,
       "status": "ok"
     },
@@ -280,11 +293,11 @@
       "ordem_volatilidade": 30,
       "arquivo": "sistema/df.txt",
       "origem": "df -hT",
-      "sha256": "6dc20b86044974a9db8e87cca2a646388a3057d6ee841129f7b6872afeb6f1fc",
-      "tamanho_bytes": 507,
+      "sha256": "a20fb408776b6d19852680ac7ebb4826b592efbe77acac14da5f484076983607",
+      "tamanho_bytes": 446,
       "origem_mtime": "0001-01-01T00:00:00Z",
-      "inicio_utc": "2026-12-14T14:14:13.364116936Z",
-      "fim_utc": "2026-12-14T14:14:13.364600671Z",
+      "inicio_utc": "2026-12-17T01:11:01.956742436Z",
+      "fim_utc": "2026-12-17T01:11:01.957255669Z",
       "codigo_saida": 0,
       "status": "ok"
     },
@@ -296,9 +309,9 @@
       "origem": "/etc/passwd",
       "sha256": "78887664609746a4a5985f9f83c42bb85519c45f1cbc6bb99411ccf5c98bbd0b",
       "tamanho_bytes": 1232,
-      "origem_mtime": "2026-12-14T14:14:13.053441282Z",
-      "inicio_utc": "2026-12-14T14:14:13.364627621Z",
-      "fim_utc": "2026-12-14T14:14:13.364676Z",
+      "origem_mtime": "2026-12-17T01:11:01.610277405Z",
+      "inicio_utc": "2026-12-17T01:11:01.957287348Z",
+      "fim_utc": "2026-12-17T01:11:01.957337928Z",
       "status": "ok"
     },
     {
@@ -309,9 +322,9 @@
       "origem": "/etc/group",
       "sha256": "0ea60aa4c1f4f7d0f179a6e8bf8ed7fc79085b3f20c4cbc78949d6e282d0db13",
       "tamanho_bytes": 663,
-      "origem_mtime": "2026-12-14T14:14:13.073405661Z",
-      "inicio_utc": "2026-12-14T14:14:13.36467757Z",
-      "fim_utc": "2026-12-14T14:14:13.3647153Z",
+      "origem_mtime": "2026-12-17T01:11:01.630844229Z",
+      "inicio_utc": "2026-12-17T01:11:01.957339528Z",
+      "fim_utc": "2026-12-17T01:11:01.957377117Z",
       "status": "ok"
     },
     {
@@ -323,8 +336,8 @@
       "sha256": "cdc7868615b9f9fac62af1f966b4404318ad81b14dd128d38ad72ffd8d2061f0",
       "tamanho_bytes": 38,
       "origem_mtime": "0001-01-01T00:00:00Z",
-      "inicio_utc": "2026-12-14T14:14:13.36473167Z",
-      "fim_utc": "2026-12-14T14:14:13.365195965Z",
+      "inicio_utc": "2026-12-17T01:11:01.957390177Z",
+      "fim_utc": "2026-12-17T01:11:01.957838261Z",
       "codigo_saida": 0,
       "status": "ok"
     },
@@ -337,8 +350,8 @@
       "sha256": "788d6761424ec7ace387c3b06ddfc1cd1b158d5d824fd3e073dea5c055d27b78",
       "tamanho_bytes": 38,
       "origem_mtime": "0001-01-01T00:00:00Z",
-      "inicio_utc": "2026-12-14T14:14:13.365219075Z",
-      "fim_utc": "2026-12-14T14:14:13.365736589Z",
+      "inicio_utc": "2026-12-17T01:11:01.95785655Z",
+      "fim_utc": "2026-12-17T01:11:01.958251825Z",
       "codigo_saida": 0,
       "status": "ok"
     },
@@ -351,8 +364,8 @@
       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "tamanho_bytes": 0,
       "origem_mtime": "2026-11-20T14:03:06Z",
-      "inicio_utc": "2026-12-14T14:14:13.365795368Z",
-      "fim_utc": "2026-12-14T14:14:13.365866458Z",
+      "inicio_utc": "2026-12-17T01:11:01.958306674Z",
+      "fim_utc": "2026-12-17T01:11:01.958375823Z",
       "status": "ok"
     },
     {
@@ -364,8 +377,8 @@
       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "tamanho_bytes": 0,
       "origem_mtime": "2026-11-20T14:03:06Z",
-      "inicio_utc": "2026-12-14T14:14:13.365902247Z",
-      "fim_utc": "2026-12-14T14:14:13.365932977Z",
+      "inicio_utc": "2026-12-17T01:11:01.958411053Z",
+      "fim_utc": "2026-12-17T01:11:01.958442132Z",
       "status": "ok"
     },
     {
@@ -377,8 +390,8 @@
       "sha256": "aea4b2264f5a7c1070a87560d1472d8c5cad12dd4d30a3dcc580edbfdda11c51",
       "tamanho_bytes": 2188,
       "origem_mtime": "0001-01-01T00:00:00Z",
-      "inicio_utc": "2026-12-14T14:14:13.365945327Z",
-      "fim_utc": "2026-12-14T14:14:13.366525221Z",
+      "inicio_utc": "2026-12-17T01:11:01.958454642Z",
+      "fim_utc": "2026-12-17T01:11:01.959041294Z",
       "codigo_saida": 0,
       "status": "ok"
     },
@@ -388,11 +401,11 @@
       "ordem_volatilidade": 30,
       "arquivo": "sistema/pacotes.txt",
       "origem": "sh -c command -v dpkg-query \u003e/dev/null \u0026\u0026 dpkg-query -W -f='${Package}\\t${Version}\\t${Architecture}\\n' || rpm -qa --qf '%{NAME}\\t%{VERSION}-%{RELEASE}\\t%{ARCH}\\t%{INSTALLTIME:date}\\n'",
-      "sha256": "fc21ff7c13dddb82c6c13a7cbbbe0b00e318820497348c4ff739c8b79a5ef3bc",
+      "sha256": "fffdfd5f7e0d5ce8e7a4d50a5dd94441ef3e4837edf605ba3475377ccc266f8c",
       "tamanho_bytes": 5757,
       "origem_mtime": "0001-01-01T00:00:00Z",
-      "inicio_utc": "2026-12-14T14:14:13.366540331Z",
-      "fim_utc": "2026-12-14T14:14:13.36845445Z",
+      "inicio_utc": "2026-12-17T01:11:01.959055684Z",
+      "fim_utc": "2026-12-17T01:11:01.961074936Z",
       "codigo_saida": 0,
       "status": "ok"
     },
@@ -403,8 +416,8 @@
       "origem": "docker ps --all --no-trunc --size",
       "tamanho_bytes": 0,
       "origem_mtime": "0001-01-01T00:00:00Z",
-      "inicio_utc": "2026-12-14T14:14:13.36847519Z",
-      "fim_utc": "2026-12-14T14:14:13.368487Z",
+      "inicio_utc": "2026-12-17T01:11:01.961104866Z",
+      "fim_utc": "2026-12-17T01:11:01.961119495Z",
       "status": "indisponivel",
       "erro": "executável \"docker\" não encontrado nos diretórios confiáveis"
     },
@@ -417,8 +430,8 @@
       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "tamanho_bytes": 0,
       "origem_mtime": "0001-01-01T00:00:00Z",
-      "inicio_utc": "2026-12-14T14:14:13.36850318Z",
-      "fim_utc": "2026-12-14T14:14:13.368947325Z",
+      "inicio_utc": "2026-12-17T01:11:01.961136835Z",
+      "fim_utc": "2026-12-17T01:11:01.961619569Z",
       "codigo_saida": 0,
       "status": "ok"
     },
@@ -429,8 +442,8 @@
       "origem": "docker images --all --no-trunc --digests",
       "tamanho_bytes": 0,
       "origem_mtime": "0001-01-01T00:00:00Z",
-      "inicio_utc": "2026-12-14T14:14:13.368969705Z",
-      "fim_utc": "2026-12-14T14:14:13.368982125Z",
+      "inicio_utc": "2026-12-17T01:11:01.961644678Z",
+      "fim_utc": "2026-12-17T01:11:01.961657448Z",
       "status": "indisponivel",
       "erro": "executável \"docker\" não encontrado nos diretórios confiáveis"
     },
@@ -441,8 +454,8 @@
       "origem": "docker network ls --no-trunc",
       "tamanho_bytes": 0,
       "origem_mtime": "0001-01-01T00:00:00Z",
-      "inicio_utc": "2026-12-14T14:14:13.368998214Z",
-      "fim_utc": "2026-12-14T14:14:13.369005564Z",
+      "inicio_utc": "2026-12-17T01:11:01.961676658Z",
+      "fim_utc": "2026-12-17T01:11:01.961685628Z",
       "status": "indisponivel",
       "erro": "executável \"docker\" não encontrado nos diretórios confiáveis"
     },
@@ -453,10 +466,173 @@
       "origem": "docker volume ls",
       "tamanho_bytes": 0,
       "origem_mtime": "0001-01-01T00:00:00Z",
-      "inicio_utc": "2026-12-14T14:14:13.369017384Z",
-      "fim_utc": "2026-12-14T14:14:13.369023194Z",
+      "inicio_utc": "2026-12-17T01:11:01.961701107Z",
+      "fim_utc": "2026-12-17T01:11:01.961710147Z",
       "status": "indisponivel",
       "erro": "executável \"docker\" não encontrado nos diretórios confiáveis"
+    },
+    {
+      "artefato": "docker.alteracoes",
+      "categoria": "conteineres",
+      "ordem_volatilidade": 30,
+      "arquivo": "docker/alteracoes.txt",
+      "origem": "sh -c command -v docker \u003e/dev/null 2\u003e\u00261 || exit 0; for id in $(docker ps --all --quiet --no-trunc 2\u003e/dev/null); do echo \"== $id\"; docker diff \"$id\" 2\u003e\u00261 | head -n 20000; done",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tamanho_bytes": 0,
+      "origem_mtime": "0001-01-01T00:00:00Z",
+      "inicio_utc": "2026-12-17T01:11:01.961725867Z",
+      "fim_utc": "2026-12-17T01:11:01.96222568Z",
+      "codigo_saida": 0,
+      "status": "ok"
+    },
+    {
+      "artefato": "conteineres.camadas",
+      "categoria": "conteineres",
+      "ordem_volatilidade": 30,
+      "arquivo": "conteineres/camadas.jsonl",
+      "origem": "coletor nativo: conteineres.camadas",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tamanho_bytes": 0,
+      "origem_mtime": "0001-01-01T00:00:00Z",
+      "inicio_utc": "2026-12-17T01:11:01.96224484Z",
+      "fim_utc": "2026-12-17T01:11:01.962378208Z",
+      "status": "ok"
+    },
+    {
+      "artefato": "docker.processos",
+      "categoria": "conteineres",
+      "ordem_volatilidade": 30,
+      "arquivo": "docker/processos.txt",
+      "origem": "sh -c command -v docker \u003e/dev/null 2\u003e\u00261 || exit 0; for id in $(docker ps --quiet --no-trunc 2\u003e/dev/null); do echo \"== $id\"; docker top \"$id\" -eo pid,ppid,user,lstart,args 2\u003e\u00261; done",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tamanho_bytes": 0,
+      "origem_mtime": "0001-01-01T00:00:00Z",
+      "inicio_utc": "2026-12-17T01:11:01.962394228Z",
+      "fim_utc": "2026-12-17T01:11:01.962800962Z",
+      "codigo_saida": 0,
+      "status": "ok"
+    },
+    {
+      "artefato": "docker.eventos",
+      "categoria": "conteineres",
+      "ordem_volatilidade": 30,
+      "arquivo": "docker/eventos.jsonl",
+      "origem": "sh -c command -v docker \u003e/dev/null 2\u003e\u00261 || exit 0; docker events --since 720h --until \"$(date +%s)\" --format '{{json .}}' 2\u003e/dev/null | tail -n 50000",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tamanho_bytes": 0,
+      "origem_mtime": "0001-01-01T00:00:00Z",
+      "inicio_utc": "2026-12-17T01:11:01.962818472Z",
+      "fim_utc": "2026-12-17T01:11:01.963307765Z",
+      "codigo_saida": 0,
+      "status": "ok"
+    },
+    {
+      "artefato": "podman.inspecao",
+      "categoria": "conteineres",
+      "ordem_volatilidade": 30,
+      "arquivo": "podman/inspecao.json",
+      "origem": "sh -c command -v podman \u003e/dev/null 2\u003e\u00261 || exit 0; ids=$(podman ps --all --quiet 2\u003e/dev/null); [ -z \"$ids\" ] || podman inspect $ids",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tamanho_bytes": 0,
+      "origem_mtime": "0001-01-01T00:00:00Z",
+      "inicio_utc": "2026-12-17T01:11:01.963325245Z",
+      "fim_utc": "2026-12-17T01:11:01.963735669Z",
+      "codigo_saida": 0,
+      "status": "ok"
+    },
+    {
+      "artefato": "cri.pods",
+      "categoria": "conteineres",
+      "ordem_volatilidade": 30,
+      "arquivo": "cri/pods.json",
+      "origem": "sh -c c=; for p in /usr/bin/crictl /usr/local/bin/crictl /var/lib/rancher/rke2/bin/crictl /usr/local/bin/k3s; do [ -x \"$p\" ] \u0026\u0026 c=$p \u0026\u0026 break; done; [ -n \"$c\" ] || exit 0; [ \"${c##*/}\" = k3s ] \u0026\u0026 c=\"$c crictl\"; $c pods -o json 2\u003e/dev/null",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tamanho_bytes": 0,
+      "origem_mtime": "0001-01-01T00:00:00Z",
+      "inicio_utc": "2026-12-17T01:11:01.963762008Z",
+      "fim_utc": "2026-12-17T01:11:01.964247551Z",
+      "codigo_saida": 0,
+      "status": "ok"
+    },
+    {
+      "artefato": "cri.conteineres",
+      "categoria": "conteineres",
+      "ordem_volatilidade": 30,
+      "arquivo": "cri/conteineres.json",
+      "origem": "sh -c c=; for p in /usr/bin/crictl /usr/local/bin/crictl /var/lib/rancher/rke2/bin/crictl /usr/local/bin/k3s; do [ -x \"$p\" ] \u0026\u0026 c=$p \u0026\u0026 break; done; [ -n \"$c\" ] || exit 0; [ \"${c##*/}\" = k3s ] \u0026\u0026 c=\"$c crictl\"; $c ps --all -o json 2\u003e/dev/null",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tamanho_bytes": 0,
+      "origem_mtime": "0001-01-01T00:00:00Z",
+      "inicio_utc": "2026-12-17T01:11:01.964269921Z",
+      "fim_utc": "2026-12-17T01:11:01.964738495Z",
+      "codigo_saida": 0,
+      "status": "ok"
+    },
+    {
+      "artefato": "cri.inspecao",
+      "categoria": "conteineres",
+      "ordem_volatilidade": 30,
+      "arquivo": "cri/inspecao.json",
+      "origem": "sh -c c=; for p in /usr/bin/crictl /usr/local/bin/crictl /var/lib/rancher/rke2/bin/crictl /usr/local/bin/k3s; do [ -x \"$p\" ] \u0026\u0026 c=$p \u0026\u0026 break; done; [ -n \"$c\" ] || exit 0; [ \"${c##*/}\" = k3s ] \u0026\u0026 c=\"$c crictl\"; for id in $($c ps --all --quiet 2\u003e/dev/null); do $c inspect \"$id\" 2\u003e/dev/null; done",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tamanho_bytes": 0,
+      "origem_mtime": "0001-01-01T00:00:00Z",
+      "inicio_utc": "2026-12-17T01:11:01.964758234Z",
+      "fim_utc": "2026-12-17T01:11:01.965154289Z",
+      "codigo_saida": 0,
+      "status": "ok"
+    },
+    {
+      "artefato": "cri.inspecao_pods",
+      "categoria": "conteineres",
+      "ordem_volatilidade": 30,
+      "arquivo": "cri/inspecao_pods.json",
+      "origem": "sh -c c=; for p in /usr/bin/crictl /usr/local/bin/crictl /var/lib/rancher/rke2/bin/crictl /usr/local/bin/k3s; do [ -x \"$p\" ] \u0026\u0026 c=$p \u0026\u0026 break; done; [ -n \"$c\" ] || exit 0; [ \"${c##*/}\" = k3s ] \u0026\u0026 c=\"$c crictl\"; for id in $($c pods --quiet 2\u003e/dev/null); do $c inspectp \"$id\" 2\u003e/dev/null; done",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tamanho_bytes": 0,
+      "origem_mtime": "0001-01-01T00:00:00Z",
+      "inicio_utc": "2026-12-17T01:11:01.965170229Z",
+      "fim_utc": "2026-12-17T01:11:01.965563813Z",
+      "codigo_saida": 0,
+      "status": "ok"
+    },
+    {
+      "artefato": "cri.imagens",
+      "categoria": "conteineres",
+      "ordem_volatilidade": 30,
+      "arquivo": "cri/imagens.txt",
+      "origem": "sh -c c=; for p in /usr/bin/crictl /usr/local/bin/crictl /var/lib/rancher/rke2/bin/crictl /usr/local/bin/k3s; do [ -x \"$p\" ] \u0026\u0026 c=$p \u0026\u0026 break; done; [ -n \"$c\" ] || exit 0; [ \"${c##*/}\" = k3s ] \u0026\u0026 c=\"$c crictl\"; $c images --digests --no-trunc 2\u003e/dev/null",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tamanho_bytes": 0,
+      "origem_mtime": "0001-01-01T00:00:00Z",
+      "inicio_utc": "2026-12-17T01:11:01.965578883Z",
+      "fim_utc": "2026-12-17T01:11:01.965975868Z",
+      "codigo_saida": 0,
+      "status": "ok"
+    },
+    {
+      "artefato": "k8s.manifestos_estaticos",
+      "categoria": "conteineres",
+      "ordem_volatilidade": 30,
+      "origem": "/etc/kubernetes/manifests/*, /var/lib/rancher/k3s/agent/pod-manifests/*, /var/lib/rancher/rke2/agent/pod-manifests/*",
+      "tamanho_bytes": 0,
+      "origem_mtime": "0001-01-01T00:00:00Z",
+      "inicio_utc": "2026-12-17T01:11:01.965995997Z",
+      "fim_utc": "2026-12-17T01:11:01.965995997Z",
+      "status": "indisponivel",
+      "erro": "nenhum arquivo encontrado"
+    },
+    {
+      "artefato": "k8s.kubelet",
+      "categoria": "conteineres",
+      "ordem_volatilidade": 30,
+      "origem": "/var/lib/kubelet/config.yaml, /var/lib/kubelet/kubeadm-flags.env, /etc/default/kubelet, /etc/sysconfig/kubelet",
+      "tamanho_bytes": 0,
+      "origem_mtime": "0001-01-01T00:00:00Z",
+      "inicio_utc": "2026-12-17T01:11:01.966012757Z",
+      "fim_utc": "2026-12-17T01:11:01.966012757Z",
+      "status": "indisponivel",
+      "erro": "nenhum arquivo encontrado"
     },
     {
       "artefato": "persistencia.cron",
@@ -467,8 +643,8 @@
       "sha256": "ffb48ad57868ed639fad049d11ef4b9bcdd3d2d3e556754ce69b4d6b016969a3",
       "tamanho_bytes": 1136,
       "origem_mtime": "2024-03-31T00:06:27Z",
-      "inicio_utc": "2026-12-14T14:14:13.369137473Z",
-      "fim_utc": "2026-12-14T14:14:13.369187692Z",
+      "inicio_utc": "2026-12-17T01:11:01.966137605Z",
+      "fim_utc": "2026-12-17T01:11:01.966190505Z",
       "status": "ok"
     },
     {
@@ -480,8 +656,8 @@
       "sha256": "49674d9b1bd433cdb58f30497f6c441dc823de549160eef5c1acec4c20786810",
       "tamanho_bytes": 102,
       "origem_mtime": "2024-03-31T00:06:27Z",
-      "inicio_utc": "2026-12-14T14:14:13.369189272Z",
-      "fim_utc": "2026-12-14T14:14:13.369244462Z",
+      "inicio_utc": "2026-12-17T01:11:01.966192155Z",
+      "fim_utc": "2026-12-17T01:11:01.966247944Z",
       "status": "ok"
     },
     {
@@ -493,8 +669,8 @@
       "sha256": "d4df081b982b23e66cac7102f9d91032f296caf13031991d90af44ee6cbf6e3b",
       "tamanho_bytes": 201,
       "origem_mtime": "2024-04-08T14:38:40Z",
-      "inicio_utc": "2026-12-14T14:14:13.369245872Z",
-      "fim_utc": "2026-12-14T14:14:13.369292751Z",
+      "inicio_utc": "2026-12-17T01:11:01.966249314Z",
+      "fim_utc": "2026-12-17T01:11:01.966285223Z",
       "status": "ok"
     },
     {
@@ -505,9 +681,9 @@
       "origem": "/etc/cron.d/pentefino-lab",
       "sha256": "a0765de9c532a4070f7438c3bec33f86ca7d073da1db86058e7ff9bfc2104778",
       "tamanho_bytes": 83,
-      "origem_mtime": "2026-12-14T14:14:11.033871311Z",
-      "inicio_utc": "2026-12-14T14:14:13.369294311Z",
-      "fim_utc": "2026-12-14T14:14:13.369330961Z",
+      "origem_mtime": "2026-12-17T01:10:59.589377062Z",
+      "inicio_utc": "2026-12-17T01:11:01.966286793Z",
+      "fim_utc": "2026-12-17T01:11:01.966322403Z",
       "status": "ok"
     },
     {
@@ -518,9 +694,9 @@
       "origem": "/etc/cron.d/pentefino-lab-script",
       "sha256": "296111b980cd8c3982a78cfd7d8076175c7582f3297bd8f13ea800b478a6b093",
       "tamanho_bytes": 177,
-      "origem_mtime": "2026-12-14T14:14:13.11884341Z",
-      "inicio_utc": "2026-12-14T14:14:13.369332271Z",
-      "fim_utc": "2026-12-14T14:14:13.369366591Z",
+      "origem_mtime": "2026-12-17T01:11:01.68767227Z",
+      "inicio_utc": "2026-12-17T01:11:01.966323733Z",
+      "fim_utc": "2026-12-17T01:11:01.966363072Z",
       "status": "ok"
     },
     {
@@ -532,8 +708,8 @@
       "sha256": "49674d9b1bd433cdb58f30497f6c441dc823de549160eef5c1acec4c20786810",
       "tamanho_bytes": 102,
       "origem_mtime": "2024-03-31T00:06:27Z",
-      "inicio_utc": "2026-12-14T14:14:13.369367911Z",
-      "fim_utc": "2026-12-14T14:14:13.36941826Z",
+      "inicio_utc": "2026-12-17T01:11:01.966364382Z",
+      "fim_utc": "2026-12-17T01:11:01.966419142Z",
       "status": "ok"
     },
     {
@@ -545,8 +721,8 @@
       "sha256": "49674d9b1bd433cdb58f30497f6c441dc823de549160eef5c1acec4c20786810",
       "tamanho_bytes": 102,
       "origem_mtime": "2024-03-31T00:06:27Z",
-      "inicio_utc": "2026-12-14T14:14:13.3694196Z",
-      "fim_utc": "2026-12-14T14:14:13.36946942Z",
+      "inicio_utc": "2026-12-17T01:11:01.966420552Z",
+      "fim_utc": "2026-12-17T01:11:01.966470241Z",
       "status": "ok"
     },
     {
@@ -558,8 +734,8 @@
       "sha256": "1983c659b042b1ec26127e7874954d83cd97eb8dcfd03238a7d2031ea0182fbe",
       "tamanho_bytes": 1478,
       "origem_mtime": "2024-03-22T10:11:44Z",
-      "inicio_utc": "2026-12-14T14:14:13.36947073Z",
-      "fim_utc": "2026-12-14T14:14:13.369505809Z",
+      "inicio_utc": "2026-12-17T01:11:01.966471591Z",
+      "fim_utc": "2026-12-17T01:11:01.96650806Z",
       "status": "ok"
     },
     {
@@ -571,8 +747,8 @@
       "sha256": "9f2fdd4b4e7706dda74e8e443e1e1da0fbbb19c62a58e230e90d648b69177c35",
       "tamanho_bytes": 123,
       "origem_mtime": "2024-02-05T02:31:16Z",
-      "inicio_utc": "2026-12-14T14:14:13.369507079Z",
-      "fim_utc": "2026-12-14T14:14:13.369541489Z",
+      "inicio_utc": "2026-12-17T01:11:01.96650942Z",
+      "fim_utc": "2026-12-17T01:11:01.96654514Z",
       "status": "ok"
     },
     {
@@ -584,8 +760,8 @@
       "sha256": "49674d9b1bd433cdb58f30497f6c441dc823de549160eef5c1acec4c20786810",
       "tamanho_bytes": 102,
       "origem_mtime": "2024-03-31T00:06:27Z",
-      "inicio_utc": "2026-12-14T14:14:13.369542829Z",
-      "fim_utc": "2026-12-14T14:14:13.369595588Z",
+      "inicio_utc": "2026-12-17T01:11:01.96654651Z",
+      "fim_utc": "2026-12-17T01:11:01.966599569Z",
       "status": "ok"
     },
     {
@@ -597,8 +773,8 @@
       "sha256": "49674d9b1bd433cdb58f30497f6c441dc823de549160eef5c1acec4c20786810",
       "tamanho_bytes": 102,
       "origem_mtime": "2024-03-31T00:06:27Z",
-      "inicio_utc": "2026-12-14T14:14:13.369596888Z",
-      "fim_utc": "2026-12-14T14:14:13.369667028Z",
+      "inicio_utc": "2026-12-17T01:11:01.966601059Z",
+      "fim_utc": "2026-12-17T01:11:01.966652218Z",
       "status": "ok"
     },
     {
@@ -607,11 +783,11 @@
       "ordem_volatilidade": 40,
       "arquivo": "persistencia/cron_alvos.jsonl",
       "origem": "coletor nativo: persistencia.cron_alvos",
-      "sha256": "106424eceb8138c41fabb42d18e1f14341fad8729304b5436a00cbdced5970c2",
+      "sha256": "71789f50fc6a249db719cac5ffa59b877309b75aa78bfbde889fde3fa491dd52",
       "tamanho_bytes": 9611,
       "origem_mtime": "0001-01-01T00:00:00Z",
-      "inicio_utc": "2026-12-14T14:14:13.369682907Z",
-      "fim_utc": "2026-12-14T14:14:13.3703989Z",
+      "inicio_utc": "2026-12-17T01:11:01.966668378Z",
+      "fim_utc": "2026-12-17T01:11:01.967414018Z",
       "status": "ok"
     },
     {
@@ -623,8 +799,8 @@
       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "tamanho_bytes": 0,
       "origem_mtime": "0001-01-01T00:00:00Z",
-      "inicio_utc": "2026-12-14T14:14:13.37041667Z",
-      "fim_utc": "2026-12-14T14:14:13.371734676Z",
+      "inicio_utc": "2026-12-17T01:11:01.967432758Z",
+      "fim_utc": "2026-12-17T01:11:01.968893567Z",
       "codigo_saida": 1,
       "status": "falha",
       "erro": "exit status 1; System has not been booted with systemd as init system (PID 1). Can't operate.\nFailed to connect to bus: Host is down"
@@ -638,8 +814,8 @@
       "sha256": "470a92588662809a6fb3e14e77cd3c55ca9b70e209c354560294b2dd61b7e0fd",
       "tamanho_bytes": 13734,
       "origem_mtime": "0001-01-01T00:00:00Z",
-      "inicio_utc": "2026-12-14T14:14:13.371756406Z",
-      "fim_utc": "2026-12-14T14:14:13.498847881Z",
+      "inicio_utc": "2026-12-17T01:11:01.968914297Z",
+      "fim_utc": "2026-12-17T01:11:02.096427627Z",
       "codigo_saida": 0,
       "status": "ok"
     },
@@ -652,8 +828,8 @@
       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "tamanho_bytes": 0,
       "origem_mtime": "0001-01-01T00:00:00Z",
-      "inicio_utc": "2026-12-14T14:14:13.498880781Z",
-      "fim_utc": "2026-12-14T14:14:13.500208027Z",
+      "inicio_utc": "2026-12-17T01:11:02.096471587Z",
+      "fim_utc": "2026-12-17T01:11:02.098231112Z",
       "codigo_saida": 1,
       "status": "falha",
       "erro": "exit status 1; System has not been booted with systemd as init system (PID 1). Can't operate.\nFailed to connect to bus: Host is down"
@@ -667,8 +843,8 @@
       "sha256": "db42a5af326aa171d320a3f18f5137c74025f84bf9fa2e58c5c9db335926c432",
       "tamanho_bytes": 1898,
       "origem_mtime": "2026-10-15T15:58:12Z",
-      "inicio_utc": "2026-12-14T14:14:13.500357625Z",
-      "fim_utc": "2026-12-14T14:14:13.500461324Z",
+      "inicio_utc": "2026-12-17T01:11:02.09837123Z",
+      "fim_utc": "2026-12-17T01:11:02.098468609Z",
       "status": "ok"
     },
     {
@@ -680,8 +856,8 @@
       "sha256": "f7e5b08e61f52c3fd8fc9d3f96668cc12109499a3e4eb74f0e91cf068e7e063a",
       "tamanho_bytes": 1768,
       "origem_mtime": "2026-10-15T15:58:12Z",
-      "inicio_utc": "2026-12-14T14:14:13.500463354Z",
-      "fim_utc": "2026-12-14T14:14:13.500517014Z",
+      "inicio_utc": "2026-12-17T01:11:02.098470899Z",
+      "fim_utc": "2026-12-17T01:11:02.098516298Z",
       "status": "ok"
     },
     {
@@ -691,8 +867,8 @@
       "origem": "/etc/ld.so.preload",
       "tamanho_bytes": 0,
       "origem_mtime": "0001-01-01T00:00:00Z",
-      "inicio_utc": "2026-12-14T14:14:13.500536083Z",
-      "fim_utc": "2026-12-14T14:14:13.500536083Z",
+      "inicio_utc": "2026-12-17T01:11:02.098531948Z",
+      "fim_utc": "2026-12-17T01:11:02.098531948Z",
       "status": "indisponivel",
       "erro": "nenhum arquivo encontrado"
     },
@@ -704,9 +880,9 @@
       "origem": "/root/.ssh/authorized_keys",
       "sha256": "0b4c4bcaa7b78af5368a9c09102ebf34d889ac7b7a435b6e2d15f4f6d5944b2d",
       "tamanho_bytes": 112,
-      "origem_mtime": "2026-12-14T14:14:11.034229747Z",
-      "inicio_utc": "2026-12-14T14:14:13.500624942Z",
-      "fim_utc": "2026-12-14T14:14:13.500724061Z",
+      "origem_mtime": "2026-12-17T01:10:59.590602948Z",
+      "inicio_utc": "2026-12-17T01:11:02.098602027Z",
+      "fim_utc": "2026-12-17T01:11:02.098684276Z",
       "status": "ok"
     },
     {
@@ -718,8 +894,8 @@
       "sha256": "66f4510566d71c4a49717f54a29d8c4268fd332a49595dbe78c072e06e5ca60f",
       "tamanho_bytes": 582,
       "origem_mtime": "2024-04-22T13:04:27Z",
-      "inicio_utc": "2026-12-14T14:14:13.500956559Z",
-      "fim_utc": "2026-12-14T14:14:13.501007388Z",
+      "inicio_utc": "2026-12-17T01:11:02.098879523Z",
+      "fim_utc": "2026-12-17T01:11:02.098925283Z",
       "status": "ok"
     },
     {
@@ -731,8 +907,8 @@
       "sha256": "68622f3b699382e43c6ac6d2371d948df6a44480ec4d26f53c44666a21fc571c",
       "tamanho_bytes": 96,
       "origem_mtime": "2024-04-22T13:04:27Z",
-      "inicio_utc": "2026-12-14T14:14:13.501009208Z",
-      "fim_utc": "2026-12-14T14:14:13.501076658Z",
+      "inicio_utc": "2026-12-17T01:11:02.098926793Z",
+      "fim_utc": "2026-12-17T01:11:02.098990602Z",
       "status": "ok"
     },
     {
@@ -744,8 +920,8 @@
       "sha256": "29128d49b590338131373ec431a59c0b5318330050aac9ac61d5098517ac9a25",
       "tamanho_bytes": 2319,
       "origem_mtime": "2024-03-31T08:41:03Z",
-      "inicio_utc": "2026-12-14T14:14:13.501078648Z",
-      "fim_utc": "2026-12-14T14:14:13.501122797Z",
+      "inicio_utc": "2026-12-17T01:11:02.098992382Z",
+      "fim_utc": "2026-12-17T01:11:02.099038211Z",
       "status": "ok"
     },
     {
@@ -757,8 +933,8 @@
       "sha256": "34fbc467b8c624d92abcdf3edcf35ee46032618a6f23b210efab0e6824978126",
       "tamanho_bytes": 3106,
       "origem_mtime": "2024-04-22T13:04:27Z",
-      "inicio_utc": "2026-12-14T14:14:13.501124357Z",
-      "fim_utc": "2026-12-14T14:14:13.501170037Z",
+      "inicio_utc": "2026-12-17T01:11:02.099039541Z",
+      "fim_utc": "2026-12-17T01:11:02.099082441Z",
       "status": "ok"
     },
     {
@@ -770,8 +946,8 @@
       "sha256": "bbee58b1e0787bb851e7f7a4d0c187a8122d68eb67e5fa464696310398ac005b",
       "tamanho_bytes": 161,
       "origem_mtime": "2024-04-22T13:04:27Z",
-      "inicio_utc": "2026-12-14T14:14:13.501171657Z",
-      "fim_utc": "2026-12-14T14:14:13.501220956Z",
+      "inicio_utc": "2026-12-17T01:11:02.099083781Z",
+      "fim_utc": "2026-12-17T01:11:02.09911991Z",
       "status": "ok"
     },
     {
@@ -783,8 +959,8 @@
       "sha256": "342099da4dd28c394d3f8782d90d7465cb2eaa611193f8f378d6918261cb9bb8",
       "tamanho_bytes": 3771,
       "origem_mtime": "2024-03-31T08:41:03Z",
-      "inicio_utc": "2026-12-14T14:14:13.501222666Z",
-      "fim_utc": "2026-12-14T14:14:13.501307845Z",
+      "inicio_utc": "2026-12-17T01:11:02.09912123Z",
+      "fim_utc": "2026-12-17T01:11:02.099212869Z",
       "status": "ok"
     },
     {
@@ -796,8 +972,8 @@
       "sha256": "342099da4dd28c394d3f8782d90d7465cb2eaa611193f8f378d6918261cb9bb8",
       "tamanho_bytes": 3771,
       "origem_mtime": "2024-03-31T08:41:03Z",
-      "inicio_utc": "2026-12-14T14:14:13.501309645Z",
-      "fim_utc": "2026-12-14T14:14:13.501396584Z",
+      "inicio_utc": "2026-12-17T01:11:02.099214659Z",
+      "fim_utc": "2026-12-17T01:11:02.099296808Z",
       "status": "ok"
     },
     {
@@ -809,8 +985,8 @@
       "sha256": "28b4a453b68dde64f814e94bab14ee651f4f162e15dd9920490aa1d49f05d2a4",
       "tamanho_bytes": 807,
       "origem_mtime": "2024-03-31T08:41:03Z",
-      "inicio_utc": "2026-12-14T14:14:13.501406454Z",
-      "fim_utc": "2026-12-14T14:14:13.501454814Z",
+      "inicio_utc": "2026-12-17T01:11:02.099298298Z",
+      "fim_utc": "2026-12-17T01:11:02.099336557Z",
       "status": "ok"
     },
     {
@@ -822,8 +998,8 @@
       "sha256": "28b4a453b68dde64f814e94bab14ee651f4f162e15dd9920490aa1d49f05d2a4",
       "tamanho_bytes": 807,
       "origem_mtime": "2024-03-31T08:41:03Z",
-      "inicio_utc": "2026-12-14T14:14:13.501456734Z",
-      "fim_utc": "2026-12-14T14:14:13.501507963Z",
+      "inicio_utc": "2026-12-17T01:11:02.099337997Z",
+      "fim_utc": "2026-12-17T01:11:02.099375917Z",
       "status": "ok"
     },
     {
@@ -833,8 +1009,8 @@
       "origem": "/root/.bash_history, /root/.zsh_history, /home/*/.bash_history, /home/*/.zsh_history, /root/.python_history, /home/*/.python_history, /root/.mysql_history, /home/*/.mysql_history",
       "tamanho_bytes": 0,
       "origem_mtime": "0001-01-01T00:00:00Z",
-      "inicio_utc": "2026-12-14T14:14:13.501720691Z",
-      "fim_utc": "2026-12-14T14:14:13.501720691Z",
+      "inicio_utc": "2026-12-17T01:11:02.099549094Z",
+      "fim_utc": "2026-12-17T01:11:02.099549094Z",
       "status": "indisponivel",
       "erro": "nenhum arquivo encontrado"
     },
@@ -845,8 +1021,8 @@
       "origem": "/var/log/auth.log*, /var/log/secure*",
       "tamanho_bytes": 0,
       "origem_mtime": "0001-01-01T00:00:00Z",
-      "inicio_utc": "2026-12-14T14:14:13.50178886Z",
-      "fim_utc": "2026-12-14T14:14:13.50178886Z",
+      "inicio_utc": "2026-12-17T01:11:02.099608593Z",
+      "fim_utc": "2026-12-17T01:11:02.099608593Z",
       "status": "indisponivel",
       "erro": "nenhum arquivo encontrado"
     },
@@ -857,8 +1033,8 @@
       "origem": "/var/log/syslog*, /var/log/messages*, /var/log/kern.log*, /var/log/audit/audit.log*, /var/log/cron*",
       "tamanho_bytes": 0,
       "origem_mtime": "0001-01-01T00:00:00Z",
-      "inicio_utc": "2026-12-14T14:14:13.501895339Z",
-      "fim_utc": "2026-12-14T14:14:13.501895339Z",
+      "inicio_utc": "2026-12-17T01:11:02.099695112Z",
+      "fim_utc": "2026-12-17T01:11:02.099695112Z",
       "status": "indisponivel",
       "erro": "nenhum arquivo encontrado"
     },
@@ -869,8 +1045,8 @@
       "origem": "/var/log/apache2/*, /var/log/httpd/*, /var/log/nginx/*",
       "tamanho_bytes": 0,
       "origem_mtime": "0001-01-01T00:00:00Z",
-      "inicio_utc": "2026-12-14T14:14:13.501912829Z",
-      "fim_utc": "2026-12-14T14:14:13.501912829Z",
+      "inicio_utc": "2026-12-17T01:11:02.099716202Z",
+      "fim_utc": "2026-12-17T01:11:02.099716202Z",
       "status": "indisponivel",
       "erro": "nenhum arquivo encontrado"
     },
@@ -883,8 +1059,8 @@
       "sha256": "19c4e28b2f54ea8f217db4e622b0a5c758efa7b77ce2dc0394b6d159568c0b2e",
       "tamanho_bytes": 17,
       "origem_mtime": "0001-01-01T00:00:00Z",
-      "inicio_utc": "2026-12-14T14:14:13.501928529Z",
-      "fim_utc": "2026-12-14T14:14:13.504121096Z",
+      "inicio_utc": "2026-12-17T01:11:02.099726832Z",
+      "fim_utc": "2026-12-17T01:11:02.101618816Z",
       "codigo_saida": 0,
       "status": "ok"
     },
@@ -897,11 +1073,37 @@
       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "tamanho_bytes": 0,
       "origem_mtime": "0001-01-01T00:00:00Z",
-      "inicio_utc": "2026-12-14T14:14:13.504141996Z",
-      "fim_utc": "2026-12-14T14:14:13.504569631Z",
+      "inicio_utc": "2026-12-17T01:11:02.101643825Z",
+      "fim_utc": "2026-12-17T01:11:02.102233367Z",
       "codigo_saida": 1,
       "status": "falha",
       "erro": "exit status 1; dmesg: read kernel buffer failed: Operation not permitted"
+    },
+    {
+      "artefato": "logs.k8s_auditoria",
+      "categoria": "conteineres",
+      "ordem_volatilidade": 50,
+      "origem": "/var/log/kubernetes/audit/*.log*, /var/log/kubernetes/audit.log*, /var/log/kube-apiserver/audit*.log*, /var/lib/rancher/k3s/server/logs/audit*.log*, /var/lib/rancher/rke2/server/logs/audit*.log*",
+      "tamanho_bytes": 0,
+      "origem_mtime": "0001-01-01T00:00:00Z",
+      "inicio_utc": "2026-12-17T01:11:02.102283967Z",
+      "fim_utc": "2026-12-17T01:11:02.102283967Z",
+      "status": "indisponivel",
+      "erro": "nenhum arquivo encontrado"
+    },
+    {
+      "artefato": "logs.kubelet",
+      "categoria": "conteineres",
+      "ordem_volatilidade": 50,
+      "arquivo": "logs/kubelet_e_runtime.txt",
+      "origem": "sh -c command -v journalctl \u003e/dev/null 2\u003e\u00261 || exit 0; journalctl --no-pager -o short-iso-precise --since -7d -u kubelet -u containerd -u crio -u docker -u k3s -u rke2-server -u rke2-agent 2\u003e/dev/null | tail -n 200000",
+      "sha256": "19c4e28b2f54ea8f217db4e622b0a5c758efa7b77ce2dc0394b6d159568c0b2e",
+      "tamanho_bytes": 17,
+      "origem_mtime": "0001-01-01T00:00:00Z",
+      "inicio_utc": "2026-12-17T01:11:02.102297546Z",
+      "fim_utc": "2026-12-17T01:11:02.104740022Z",
+      "codigo_saida": 0,
+      "status": "ok"
     },
     {
       "artefato": "arquivos.temporarios",
@@ -909,11 +1111,11 @@
       "ordem_volatilidade": 60,
       "arquivo": "arquivos/temporarios.csv",
       "origem": "coletor nativo: arquivos.temporarios",
-      "sha256": "bbc1e719da93994fac67c06741cc7d3439b438ee9f350076d3d2585d5a5ce1a5",
+      "sha256": "d00069cc7c17c00055abd110dc38a5c22ced847d1b084cf3063291fa09d435e4",
       "tamanho_bytes": 300,
       "origem_mtime": "0001-01-01T00:00:00Z",
-      "inicio_utc": "2026-12-14T14:14:13.504589441Z",
-      "fim_utc": "2026-12-14T14:14:13.504737199Z",
+      "inicio_utc": "2026-12-17T01:11:02.104757862Z",
+      "fim_utc": "2026-12-17T01:11:02.104940879Z",
       "status": "ok"
     },
     {
@@ -922,11 +1124,11 @@
       "ordem_volatilidade": 60,
       "arquivo": "arquivos/web.csv",
       "origem": "coletor nativo: arquivos.web",
-      "sha256": "9ee8310746d7cb8cc69104ac4ef8880f09da3acc149e73787a7e5505990dbada",
+      "sha256": "ea7c7714c7bccdc665ba1a5ae249e67b6a0ae298f8e973033dd2db2816e3e237",
       "tamanho_bytes": 305,
       "origem_mtime": "0001-01-01T00:00:00Z",
-      "inicio_utc": "2026-12-14T14:14:13.504749209Z",
-      "fim_utc": "2026-12-14T14:14:13.504845528Z",
+      "inicio_utc": "2026-12-17T01:11:02.104952669Z",
+      "fim_utc": "2026-12-17T01:11:02.105039268Z",
       "status": "ok"
     },
     {
@@ -935,11 +1137,11 @@
       "ordem_volatilidade": 60,
       "arquivo": "arquivos/suid_sgid.txt",
       "origem": "find / -xdev -type f ( -perm -4000 -o -perm -2000 ) -printf %M %u %g %s %TY-%Tm-%Td %TT %p\\n",
-      "sha256": "150b3631de634efa75b32aa53b2fc1581e901f40c4a57edf9b4cfd3b64586ad8",
+      "sha256": "6873025c524bf563b600d69efc8244987ca4fcaf905881c3e0a0cafdafb071f3",
       "tamanho_bytes": 1181,
       "origem_mtime": "0001-01-01T00:00:00Z",
-      "inicio_utc": "2026-12-14T14:14:13.504857398Z",
-      "fim_utc": "2026-12-14T14:14:13.531547316Z",
+      "inicio_utc": "2026-12-17T01:11:02.105050198Z",
+      "fim_utc": "2026-12-17T01:11:02.1315444Z",
       "codigo_saida": 0,
       "status": "ok"
     },
@@ -949,11 +1151,11 @@
       "ordem_volatilidade": 60,
       "arquivo": "arquivos/modificados_7d.txt",
       "origem": "find /bin /sbin /usr/bin /usr/sbin /usr/local/bin /etc -xdev -type f -mtime -7 -printf %TY-%Tm-%Td %TT %M %u %s %p\\n",
-      "sha256": "c0f874657a1b266a89bd8df789ddf2a762a9256b8d83ea0d64c14bd0b1cb91b5",
-      "tamanho_bytes": 1603,
+      "sha256": "62831ce5bdb7abee8e2ffe9166902c0266655e06a776f9c623e945d0138a1d76",
+      "tamanho_bytes": 1907,
       "origem_mtime": "0001-01-01T00:00:00Z",
-      "inicio_utc": "2026-12-14T14:14:13.531573415Z",
-      "fim_utc": "2026-12-14T14:14:13.534731292Z",
+      "inicio_utc": "2026-12-17T01:11:02.13156585Z",
+      "fim_utc": "2026-12-17T01:11:02.134733316Z",
       "codigo_saida": 0,
       "status": "ok"
     },
@@ -963,11 +1165,11 @@
       "ordem_volatilidade": 60,
       "arquivo": "arquivos/bodyfile.txt",
       "origem": "coletor nativo: arquivos.bodyfile",
-      "sha256": "1cd797413dd4cfc1931e786db058b0638d71b52fa0f50121564bc2c1146a2a5d",
+      "sha256": "7879ddc0be42a74f59c9f0419265fc963bce2fa83ec51597544c40f6f0edbcf8",
       "tamanho_bytes": 178873,
       "origem_mtime": "0001-01-01T00:00:00Z",
-      "inicio_utc": "2026-12-14T14:14:13.534750412Z",
-      "fim_utc": "2026-12-14T14:14:13.546185521Z",
+      "inicio_utc": "2026-12-17T01:11:02.134755215Z",
+      "fim_utc": "2026-12-17T01:11:02.146494773Z",
       "status": "ok"
     },
     {
@@ -976,11 +1178,11 @@
       "ordem_volatilidade": 60,
       "arquivo": "arquivos/bodyfile_usuarios.txt",
       "origem": "coletor nativo: arquivos.bodyfile_usuarios",
-      "sha256": "b0b96335a5aea22b03a0701ef03afd9de276dd6ef58e4e7ca8b9a6a0d9cbff67",
-      "tamanho_bytes": 30157,
+      "sha256": "9300be50650c7b5309251e02ed4421a4c595a812fca46b4fcb14b72d2b6da689",
+      "tamanho_bytes": 42066,
       "origem_mtime": "0001-01-01T00:00:00Z",
-      "inicio_utc": "2026-12-14T14:14:13.546200551Z",
-      "fim_utc": "2026-12-14T14:14:13.548008492Z",
+      "inicio_utc": "2026-12-17T01:11:02.146517722Z",
+      "fim_utc": "2026-12-17T01:11:02.149420282Z",
       "status": "ok"
     },
     {
@@ -991,9 +1193,9 @@
       "origem": "/home/labpentefino/.mozilla/firefox/pentefino-lab.default/places.sqlite",
       "sha256": "e3ba06536f7dbba337dee3c1c5f01b43660ce276abb54c5cee2d5defc5b970aa",
       "tamanho_bytes": 4096,
-      "origem_mtime": "2026-12-14T14:14:13.112513167Z",
-      "inicio_utc": "2026-12-14T14:14:13.548660405Z",
-      "fim_utc": "2026-12-14T14:14:13.548755454Z",
+      "origem_mtime": "2026-12-17T01:11:01.680966033Z",
+      "inicio_utc": "2026-12-17T01:11:02.150241831Z",
+      "fim_utc": "2026-12-17T01:11:02.150375409Z",
       "status": "ok"
     },
     {
@@ -1002,18 +1204,18 @@
       "ordem_volatilidade": 60,
       "arquivo": "arquivos/home/labpentefino/.mozilla/firefox/pentefino-lab.default/places.sqlite-wal",
       "origem": "/home/labpentefino/.mozilla/firefox/pentefino-lab.default/places.sqlite-wal",
-      "sha256": "61969dc79a48ae5bc7d0dc8e2f3eb8d7e70d21e24dce34d5cdebbb1e9a5f7434",
+      "sha256": "8c49c16a5e2730d6c35182a733ccd3e0689b5969c17482d7c55e88f5a93fef1b",
       "tamanho_bytes": 57712,
-      "origem_mtime": "2026-12-14T14:14:13.112569417Z",
-      "inicio_utc": "2026-12-14T14:14:13.548756954Z",
-      "fim_utc": "2026-12-14T14:14:13.548838593Z",
+      "origem_mtime": "2026-12-17T01:11:01.681024893Z",
+      "inicio_utc": "2026-12-17T01:11:02.150377389Z",
+      "fim_utc": "2026-12-17T01:11:02.150476617Z",
       "status": "ok"
     }
   ],
   "definicoes": [
     {
       "arquivo": "embutido:linux/1-memoria.yaml",
-      "sha256": "ef1fb4029dde9c8a102a4dfeaa90ac5a6d9a7055af2afaeb0f3babe8ce2a41a9",
+      "sha256": "64ca64d518844ddc61ff66735d72997afcd8618e8e4890306222889a2ae32efe",
       "externa": false
     },
     {
@@ -1023,7 +1225,7 @@
     },
     {
       "arquivo": "embutido:linux/3-sistema.yaml",
-      "sha256": "91763c3c08c118d50b314af03d73dc8b3c363e147938437aedd843e17c74b9eb",
+      "sha256": "d46b92971cf3680a66dae0ca047639bcc48b05f7a7e2d422fd25ffbf9c75c6e3",
       "externa": false
     },
     {
@@ -1033,7 +1235,7 @@
     },
     {
       "arquivo": "embutido:linux/5-logs.yaml",
-      "sha256": "57f9058f704075db92d622495c452d76de23bd2d526490b32897a1fc61b1ed2b",
+      "sha256": "28523023b3966267c0c743de95e0ea14ea075237752219443251392370b51518",
       "externa": false
     },
     {

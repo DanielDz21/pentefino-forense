@@ -1,5 +1,5 @@
 $ pentefino < /dev/null
-pentefino-forense dev: triagem forense automatizada para endpoints Windows e Linux
+pentefino-forense v1.0.0-dev: triagem forense automatizada para endpoints Windows e Linux
 
 Comandos:
   assistente  conduz a coleta com perguntas simples (é o que abre com duplo clique, sem argumentos)

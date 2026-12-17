@@ -1,5 +1,5 @@
-$ pentefino conter -pacote coletas/srv-web01_INC-2027-001_20261215T143305Z.zip -bloquear-conta labpentefino -operador 'Ana Souza' -chave chaves/assinatura/pentefino_chave_privada.pem -sim && echo && pentefino conter -pacote coletas/srv-web01_INC-2027-001_20261215T143305Z.zip -estado
-pacote conferido: coletas/srv-web01_INC-2027-001_20261215T143305Z.zip (íntegro, desta máquina)
+$ pentefino conter -pacote coletas/srv-web01_INC-2027-001_20261217T011101Z.zip -bloquear-conta labpentefino -operador 'Ana Souza' -chave chaves/assinatura/pentefino_chave_privada.pem -sim && echo && pentefino conter -pacote coletas/srv-web01_INC-2027-001_20261217T011101Z.zip -estado
+pacote conferido: coletas/srv-web01_INC-2027-001_20261217T011101Z.zip (íntegro, desta máquina)
 
 medidas a aplicar em srv-web01:
   bloquear_conta: labpentefino
@@ -8,9 +8,9 @@ medidas a aplicar em srv-web01:
 
 A contenção muda o estado da máquina: o que for coletado depois dela já não mostra a máquina como estava.
   1  bloquear_conta: labpentefino  [ok]
-registro: coletas/srv-web01_INC-2027-001_20261215T143305Z_contencao.jsonl
-para desfazer: pentefino conter -pacote coletas/srv-web01_INC-2027-001_20261215T143305Z.zip -desfazer
+registro: coletas/srv-web01_INC-2027-001_20261217T011101Z_contencao.jsonl
+para desfazer: pentefino conter -pacote coletas/srv-web01_INC-2027-001_20261217T011101Z.zip -desfazer
 
-registro: coletas/srv-web01_INC-2027-001_20261215T143305Z_contencao.jsonl
-   1  15/12/2026 14:33:13 UTC  bloquear_conta     labpentefino  [ATIVA]
+registro: coletas/srv-web01_INC-2027-001_20261217T011101Z_contencao.jsonl
+   1  17/12/2026 01:11:08 UTC  bloquear_conta     labpentefino  [ATIVA]
 [código de saída: 0]

@@ -1,6 +1,6 @@
-$ pentefino regras -validar repo/docs/exemplos/regras -testar coletas/srv-web01_INC-2027-001_20261214T141413Z.zip
+$ pentefino regras -validar repo/docs/exemplos/regras -testar coletas/srv-web01_INC-2027-001_20261217T011101Z.zip
 3 regra(s) válida(s) em repo/docs/exemplos/regras
-1 regra(s) dispararam em coletas/srv-web01_INC-2027-001_20261214T141413Z.zip
+1 regra(s) dispararam em coletas/srv-web01_INC-2027-001_20261217T011101Z.zip
 
 [média] Agendamento do cron sem dono conhecido (3 ocorrências)  (equipe.cron_fora_do_expediente)
     arquivos/etc/cron.d/pentefino-lab: */30 * * * * root /bin/true pentefino-lab-cron
