@@ -5,7 +5,8 @@
 #
 # Uso: lab/comparativo/windows.sh <pasta da máquina limpa> <pasta das ferramentas> <pasta de saída>
 # A pasta das ferramentas tem velociraptor.exe e CyLR.exe (ver LEIAME.md).
-# REPETICOES (padrão 3) e FERRAMENTAS (padrão: todas) mudam o que roda.
+# REPETICOES (padrão 3) e FERRAMENTAS (padrão: todas) mudam o que roda;
+# SAIDA_LENTA=1 põe o volume de saída em USB 1.1 (destino lento).
 set -eu
 aqui=$(cd "$(dirname "$0")" && pwd); repo=$(cd "$aqui/../.." && pwd)
 maquina=$(cd "$1" && pwd); ferramentas=$(cd "$2" && pwd); mkdir -p "$3"; saida=$(cd "$3" && pwd)
@@ -22,7 +23,7 @@ for f in $lista; do
   for n in $(seq 1 "${REPETICOES:-3}"); do
     d="$saida/$f/$n"; rm -rf "$d"; mkdir -p "$d"
     printf '%s\r\n' "$f" > "$entrada/ferramenta.txt"
-    DESCARTAR=1 TECLAS=1 REDE=isolada MEM_MB="${MEM_MB:-4096}" SAIDA_MB="${SAIDA_MB:-6000}" \
+    DESCARTAR=1 TECLAS=1 REDE=isolada MEM_MB="${MEM_MB:-4096}" SAIDA_MB="${SAIDA_MB:-6000}" SAIDA_LENTA="${SAIDA_LENTA:-}" \
       "$repo/lab/vm/rodar.sh" "$maquina" "$entrada" "$d" > "$d/rodar.log" 2>&1 || echo "FALHOU: $f $n"
     # a análise do Pente-fino lê o pacote selado; aqui roda fora da máquina virtual
     if ls "$d"/produto/*.zip >/dev/null 2>&1 && [ "${f#pentefino}" != "$f" ]; then

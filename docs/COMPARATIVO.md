@@ -12,7 +12,7 @@ Leia os números com três ressalvas, detalhadas em [Limites](#limites):
 
 - **No Linux**, o Pente-fino no perfil completo trouxe os 11 cenários e o UAC no perfil `full`, 10. O UAC leva 52 s e gera um pacote de 2,8 MB; o Pente-fino, menos de 1 s e 0,1 MB. A diferença vem de quanto cada um recolhe, e a máquina de teste é pequena demais para prever o tempo numa máquina real.
 - **No Windows**, as três ferramentas ficaram a um cenário uma da outra: Pente-fino completo e Velociraptor com 15 de 16, CyLR com 14. Os tempos também ficaram próximos: 32 s no Velociraptor, 40 s no CyLR e 54 s no Pente-fino completo, que cai para 47 s com a opção `-direto-no-zip`. A primeira versão deste documento trazia 408 s para o Pente-fino; o número estava distorcido pelo volume de saída da máquina virtual, como explica a seção [Windows](#windows).
-- **Coletar não é apontar.** UAC, CyLR e Velociraptor (neste uso) entregam material para alguém examinar. O Pente-fino entrega também um relatório: sem linha de base, ele apontou sozinho 6 dos 11 cenários do Linux e 11 dos 16 do Windows; com linha de base, 10 e 12.
+- **Coletar não é apontar.** UAC, CyLR e Velociraptor (neste uso) entregam material para alguém examinar. O Pente-fino entrega também um relatório: sem linha de base, ele apontou sozinho 6 dos 11 cenários do Linux e 12 dos 16 do Windows; com linha de base, 10 e 13.
 
 ## Método
 
@@ -117,7 +117,7 @@ O que os números mostram:
 - **As três ferramentas trazem quase tudo.** O Velociraptor, com os artefatos do Windows, entrega os dados já convertidos em JSON. O CyLR entrega os arquivos crus (`$MFT`, `$LogFile`, colmeias do registro, logs de eventos) e nada do estado vivo, por isso não tem a porta em escuta (W7).
 - **Ninguém trouxe a consulta DNS (W10).** A máquina não tem rede, a consulta falha e o Windows não guarda a falha no cache. O cenário foi simulado, mas não deixou rastro que uma coleta pudesse levar.
 - **Os tempos ficaram entre 27 s e 54 s.** O Pente-fino completo é o mais lento porque é o que mais grava no destino: 316 MB na pasta aberta e mais 52 MB no zip, contra 61 MB do CyLR e 10 MB do Velociraptor.
-- **Gravando direto no zip, o Pente-fino grava só o pacote.** Com `-direto-no-zip` são 52 MB em vez de 368 MB, e o tempo cai de 54 s para 47 s. Num destino rápido o ganho é pequeno; num destino lento ele é o que decide, como mostra o item seguinte.
+- **Gravando direto no zip, o Pente-fino grava só o pacote.** Com `-direto-no-zip` são 52 MB em vez de 368 MB, e o tempo cai de 54 s para 47 s. Num destino rápido o ganho é pequeno; num destino lento ele é o que decide. Medido de propósito com o volume de saída em USB 1.1 (cerca de 1 MB por segundo, opção `SAIDA_LENTA=1` do laboratório, uma rodada de cada): 403 s no perfil completo e 203 s com `-direto-no-zip`, com os mesmos 15 cenários e o pacote íntegro nos dois. O tempo cai pela metade, e não na proporção do que se grava (52 MB contra 368 MB); a causa dessa diferença não foi investigada.
 - **A primeira medição estava errada.** A primeira versão deste documento trazia 408 s para o Pente-fino completo, 153 s para o CyLR e 73 s para o perfil rápido, e atribuía a demora à leitura crua do disco. A causa era outra: o volume de saída da máquina virtual estava ligado como USB 1.1, que grava perto de 1 MB por segundo, e o tempo de cada ferramenta acompanhava a quantidade de dados que ela gravava. O volume passou a ser USB 3 e a bateria do Windows foi refeita inteira. O que a medição antiga ensina continua valendo: em pendrive lento ou pasta de rede, o tempo depende do que se grava no destino, e é para esse caso que serve a opção `-direto-no-zip`.
 - **O perfil rápido é mais raso.** Ele não recolhe a `$MFT` nem o diário USN, e por isso não traz o script na pasta do site (W15) nem a cifragem em massa (W17).
 - **O pico de memória do Velociraptor é o maior** (357 MB), e o processador gasto por ele passa do tempo de relógio porque ele trabalha em paralelo.
@@ -131,20 +131,21 @@ O Pente-fino analisa o pacote e escreve um relatório com achados. Quantos cená
 | | Linux, completo | Linux, rápido | Windows, completo | Windows, rápido |
 |---|---|---|---|---|
 | Coletados | 11 de 11 | 9 de 11 | 15 de 16 | 13 de 16 |
-| Apontados sem linha de base | 6 | 3 | 11 | 6 |
-| Apontados com linha de base | 10 | 7 | 12 | 8 |
+| Apontados sem linha de base | 6 | 3 | 12 | 6 |
+| Apontados com linha de base | 10 | 7 | 13 | 8 |
 | Tempo da análise | 0,02 s | 0,02 s | 2,3 s | 1,0 s |
 
 A linha de base é uma coleta da mesma máquina feita antes do ataque. Com ela, tudo o que é novo vira achado, e por isso a diferença é grande.
 
 No Windows, o perfil completo com `-direto-no-zip` apontou os mesmos cenários em duas das três rodadas. Na terceira, o Windows ainda não tinha gravado o arquivo de Prefetch do programa executado e apagado (W12) quando a coleta passou por ali, e o achado, que precisa da prova de execução, não saiu. O rastro do cenário veio no diário USN nas três.
 
+Na primeira versão deste documento o comando codificado do PowerShell (W5) vinha no pacote e nenhum achado o citava. A regra que faltava entrou depois (`win.evento.powershell_codificado`, que lê a linha de comando gravada no evento 400 do log clássico do PowerShell), e os números do Windows acima são da análise refeita sobre as mesmas coletas.
+
 O que ficou sem apontar, mesmo com linha de base:
 
 - **Falhas de login (L9 e W11):** os cenários geram três falhas, abaixo do número que a regra de força bruta exige.
-- **PowerShell com comando codificado (W5):** o evento está no pacote, mas nenhum achado cita o comando codificado.
 - **Documento aberto (W13):** o atalho recente é recolhido e aparece na linha do tempo. Abrir um documento não é suspeito por si só.
-- **No perfil rápido,** o que depende de artefato que ele não recolhe: SUID, histórico do navegador e pasta do site no Linux; `$MFT` e diário USN no Windows, de onde saem o programa executado e apagado (W12), a pasta do site (W15), as datas adulteradas (W16) e a cifragem em massa (W17).
+- **No perfil rápido,** o que depende de artefato que ele não recolhe: SUID, histórico do navegador e pasta do site no Linux; `$MFT` e diário USN no Windows, de onde saem o programa executado e apagado (W12), a pasta do site (W15), as datas adulteradas (W16) e a cifragem em massa (W17); e o log clássico do PowerShell, de onde sai o comando codificado (W5).
 
 ## Integridade e passos até o resultado
 
@@ -168,7 +169,7 @@ A linha "prova de integridade" descreve o que apareceu na pasta de saída destas
 - **Registro do PowerShell descontado.** O roteiro de simulação liga o registro de blocos de script, e o texto do próprio roteiro fica gravado ali. Esse registro só vale para o cenário W5; nos outros, o conferidor o ignora, e os achados tirados dele não contam como apontados.
 - **Memória no Windows.** O pico é só do processo principal. O Pente-fino abre processos do PowerShell durante a coleta, e eles não entram na conta.
 - **Análise medida em outra máquina.** No Windows, a análise rodou no computador que hospeda a máquina virtual, que é mais rápido que ela.
-- **Destino emulado.** No Windows, a coleta grava num volume USB 3 emulado, que na prática tem a velocidade do disco NVMe do computador. Um pendrive de verdade é mais lento, e nele pesa mais a quantidade de dados que cada ferramenta grava.
+- **Destino emulado.** No Windows, a coleta grava num volume USB 3 emulado, que na prática tem a velocidade do disco NVMe do computador. Um pendrive de verdade é mais lento, e nele pesa mais a quantidade de dados que cada ferramenta grava. O destino lento só foi medido para o Pente-fino, em uma rodada, e também é emulado.
 - **Poucas repetições.** Três rodadas por ferramenta. A diferença entre a mais rápida e a mais lenta ficou em até 10% na maioria das medições. No Windows chegou a 16% no Pente-fino direto no zip, a 26% no Velociraptor e a 70% no Pente-fino completo, que teve uma rodada de 86 s contra 51 s e 54 s nas outras. No Linux chegou a 22% no CyLR, onde a coleta dura menos de 1 s.
 
 ## Como repetir

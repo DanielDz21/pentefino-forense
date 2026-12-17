@@ -40,7 +40,7 @@ Este roteiro valida, em ambiente controlado, se o **Pente-fino Forense** revela 
 | W2 | T1547.001 Chave Run | Cria o valor `PentefinoLab` em `HKLM\...\Run` | `persistencia/run_keys.csv` |
 | W3 | T1053.005 Tarefa agendada | Registra a tarefa `PentefinoLab` | `persistencia/tarefas.csv` |
 | W4 | T1543.003 Serviço Windows | Cria o serviço `PentefinoLab` com binário em pasta pública | `persistencia/servicos.csv`, evento 7045 em `System.evtx` |
-| W5 | T1059.001 PowerShell | Executa `powershell -EncodedCommand` com o *script block logging* ligado | Evento 4104 em `PowerShell_Operational.evtx` |
+| W5 | T1059.001 PowerShell | Executa `powershell -EncodedCommand` com o *script block logging* ligado | Evento 4104 em `PowerShell_Operational.evtx`; achado "PowerShell iniciado com comando codificado", tirado do evento 400 de `Windows_PowerShell.evtx` |
 | W6 | T1562.001 Desativar defesas | Adiciona `C:\PentefinoLab` às exclusões do Defender | `sistema/defender.txt` |
 | W7 | T1571 Porta não padrão | Processo escutando em `127.0.0.1:4444` | `rede/netstat_ano.txt` |
 | W8 | T1546.003 Assinatura WMI | Cria filtro, consumidor e vínculo `PentefinoLab` (o filtro nunca dispara) | `persistencia/wmi_subscriptions.txt` |
@@ -268,9 +268,28 @@ PENTEFINO_MEMORIA_LAB=/tmp/mem PENTEFINO_MEMORIA_COLETA=/tmp/coleta-mem go test 
 pentefino analisar -yara regras.yar /tmp/coleta-mem      # regra de teste: o texto PENTEFINO-LAB-MEMORIA-INJETADA
 ```
 
-Em 15/12/2026, com a imagem do kernel 7.0: "Módulo do kernel escondido: pentefino_lab_oculto" (crítica), "Regra YARA casou na memória: ..., processo alvo (PID 82), região ... rwx (anônima)" (alta) e a região de 8.192 bytes copiada para `memoria_regioes`, com o SHA-256 no CSV. Não ficou provado: máquina de uso real (com contêineres, dezenas de módulos e centenas de soquetes), imagem feita pelo AVML com estas leituras novas, rootkit que apaga também o registro em `/sys/module`, e a comparação com o Volatility 3.
+Em 15/12/2026, com a imagem do kernel 7.0: "Módulo do kernel escondido: pentefino_lab_oculto" (crítica), "Regra YARA casou na memória: ..., processo alvo (PID 82), região ... rwx (anônima)" (alta) e a região de 8.192 bytes copiada para `memoria_regioes`, com o SHA-256 no CSV. Não ficou provado: máquina de uso real (com contêineres, dezenas de módulos e centenas de soquetes), imagem feita pelo AVML com estas leituras novas, e rootkit que apaga também o registro em `/sys/module`.
 
 O processo a mais na memória, em dois casos, nasceu depois que a máquina listou os processos. Numa máquina real, o caminho é `pentefino coletar -memoria auto` como root e a análise normal; o workflow `memoria.yml` faz isso com o AVML e compara com a lista de processos da coleta.
+
+**Comparação com o Volatility 3 (17/12/2026).** O Volatility só lê memória de Linux com a tabela de símbolos do kernel exato, montada a partir do pacote de depuração do Ubuntu (1 a 2 GB cada, de ddebs.ubuntu.com). As versões da tabela acima não têm esse pacote publicado, então as três imagens foram refeitas com versões que têm (`NUCLEO=`), conferidas de novo com o `/proc` (sem diferença) e comparadas com o Volatility 3 2.28.2 em contêiner:
+
+```sh
+NUCLEO=6.8.0-149-generic lab/memoria/gerar.sh ubuntu:24.04 /tmp/mem
+lab/memoria/volatility.sh ~/.cache/pentefino-lab/vol3 linux-image-unsigned-6.8.0-149-generic-dbgsym_6.8.0-149.149_amd64.ddeb /tmp/mem/ram.bruta /tmp/vol
+pentefino analisar -saida /tmp/nosso /tmp/coleta-mem                 # TestMontarColetaDoLab monta a coleta
+python3 lab/conferir_volatility.py /tmp/vol /tmp/nosso
+```
+
+Critério: `linux.pslist` igual à nossa lista em PID, pai, nome e usuário; `linux.lsmod` igual em nome e tamanho; `linux.hidden_modules` aponta o mesmo módulo escondido; `linux.proc.Maps` com o mesmo número de regiões, e de regiões anônimas com escrita e execução, em cada processo; `linux.sockstat` igual nos soquetes IPv4 e IPv6 (processo, descritor, protocolo, endereços, portas e estado); a região do `linux.malfind` é a que extraímos, com o mesmo começo e o mesmo fim.
+
+| Kernel | Processos na lista (Volatility / nosso / diferenças) | Módulos na lista | Módulo escondido | Processos com regiões comparadas (regiões) | Soquetes | `malfind` e conteúdo |
+|---|---|---|---|---|---|---|
+| 5.15.0-204 (Ubuntu 22.04) | 61 / 61 / 0 | 2 / 2 / 0 | o mesmo | 61 (81), 0 diferentes | 4 / 4 / 0 | igual |
+| 6.8.0-149 (Ubuntu 24.04) | 63 / 63 / 0 | 2 / 2 / 0 | o mesmo | 63 (71), 0 diferentes | 4 / 4 / 0 | igual |
+| 7.0.0-44 (Ubuntu 26.04) | 70 / 70 / 0 | não comparado | não comparado | 70 (89), 0 diferentes | 4 / 4 / 0 | igual |
+
+No kernel 7.0 os plugins de módulos do Volatility 2.28.2 (`linux.lsmod`, `linux.hidden_modules`, `linux.malware.modxview`) terminam com erro (`taint_flag.module` não existe mais nesse kernel) e o `linux.malware.check_modules` volta vazio: ali os módulos seguem conferidos só com o `/proc/modules` e o `/sys/module` da máquina. O `linux.psscan` achou de 21 a 47 processos já encerrados (`EXIT_DEAD`) que a nossa leitura não lista, porque ela não varre a memória no Linux; nenhum processo vivo ficou de fora. Não comparado: imagem com paginação de 5 níveis, YARA por processo (`linux.vmayarascan`) e hora de início dos processos.
 
 ### Windows
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compara a leitura própria da memória do Windows com o Volatility 3.
+"""Compara a leitura própria da memória (Windows ou Linux) com o Volatility 3.
 
 uso: conferir_volatility.py <saída do Volatility> <pasta da análise do pentefino>
 
@@ -9,6 +9,14 @@ windows.malfind e, se houver, windows.vadyarascan (formato do Volatility 3
 2.28). A segunda é a saída do
 "pentefino analisar" sobre a mesma imagem (memoria_processos.csv,
 memoria_modulos.csv, memoria_regioes.csv).
+
+Com imagem do Linux a primeira pasta tem linux.pslist, linux.psscan,
+linux.lsmod, linux.hidden_modules, linux.proc.Maps, linux.sockstat e
+linux.malfind (lab/memoria/volatility.sh), e a segunda traz também o
+memoria_soquetes.csv. O sistema é reconhecido pelos arquivos da primeira pasta.
+
+Plugin do Volatility que falhou (saída vazia) aparece como NÃO COMPARADO e não
+reprova: foi o caso dos de módulos no kernel 7.0 com o Volatility 2.28.2.
 
 Sai com 1 se a lista de processos, a lista de módulos ou as regiões de algum
 processo divergirem. As varreduras (psscan, modscan) usam heurísticas
@@ -28,7 +36,10 @@ def vol(pasta, nome):
     if not os.path.exists(arq):
         return None
     with open(arq, encoding="utf-8") as f:
-        return json.load(f)
+        try:
+            return json.load(f)
+        except ValueError:
+            return None  # o plugin falhou e deixou a saída vazia
 
 
 def nosso(pasta, nome):
@@ -36,10 +47,158 @@ def nosso(pasta, nome):
         return list(csv.DictReader(f))
 
 
+def fechar(erros):
+    for e in erros[:40]:
+        print("DIVERGE:", e)
+    if erros:
+        print(f"REPROVADO: {len(erros)} divergência(s)")
+        sys.exit(1)
+    print("APROVADO")
+
+
+ESTADOS = {"LISTEN": "escuta", "ESTABLISHED": "estabelecida", "UNCONNECTED": ""}
+
+
+def linux(pv, pn):
+    erros = []
+    procs = {int(p["pid"]): p for p in nosso(pn, "memoria_processos.csv")}
+    na_lista = {pid: p for pid, p in procs.items() if p["fora_da_lista"] != "true"}
+
+    # 1. lista de processos (o pslist traz um registro por processo, não por thread)
+    pslist = [v for v in vol(pv, "linux.pslist") if v["PID"] == v["TID"]]
+    dif = 0
+    for v in pslist:
+        n = na_lista.get(v["PID"])
+        if n is None:
+            dif += 1
+            erros.append(f"pslist: PID {v['PID']} {v['COMM']} não está na nossa lista")
+            continue
+        for rotulo, a, b in (("pai", int(n["ppid"]), v["PPID"]), ("nome", n["nome"], v["COMM"]), ("uid", int(n["uid"]), v["UID"])):
+            if a != b:
+                dif += 1
+                erros.append(f"pslist: PID {v['PID']} {rotulo}: nosso {a!r}, Volatility {b!r}")
+    for pid in sorted(set(na_lista) - {v["PID"] for v in pslist}):
+        dif += 1
+        erros.append(f"pslist: PID {pid} {na_lista[pid]['nome']} só na nossa lista")
+    print(f"processos na lista do kernel: Volatility {len(pslist)}, nosso {len(na_lista)}, diferenças {dif}")
+
+    # 2. varredura de processos: a nossa leitura não varre; mostra o que só a dele acha
+    psscan = [v for v in vol(pv, "linux.psscan") if v["PID"] == v["TID"]]
+    so_vol = [v for v in psscan if v["PID"] not in procs]
+    so_nos = sorted(set(procs) - {v["PID"] for v in psscan})
+    print(f"varredura de processos: Volatility {len(psscan)}, nosso {len(procs)}; só no Volatility {len(so_vol)}, só no nosso {len(so_nos)}")
+    for v in so_vol:
+        print(f"  só no Volatility: PID {v['PID']} {v['COMM']} estado {v['EXIT_STATE']}")
+        if v["EXIT_STATE"] == "TASK_RUNNING":
+            erros.append(f"psscan: processo vivo PID {v['PID']} {v['COMM']} não está na nossa leitura")
+    for pid in so_nos:
+        print(f"  só no nosso: PID {pid} {procs[pid]['nome']}")
+
+    # 3. módulos do kernel na lista
+    mods = nosso(pn, "memoria_modulos.csv")
+    nl = {m["nome"]: m for m in mods if m["na_lista_do_kernel"] == "true"}
+    lsmod = vol(pv, "linux.lsmod")
+    dif = 0
+    if lsmod is None:
+        print("módulos na lista do kernel: NÃO COMPARADO, o linux.lsmod do Volatility falhou nesta imagem")
+        lsmod = []
+        nl = {}
+    for v in lsmod:
+        n = nl.get(v["Module Name"])
+        if n is None:
+            dif += 1
+            erros.append(f"lsmod: {v['Module Name']} não está na nossa lista")
+        elif int(n["bytes"]) != v["Code Size"]:
+            dif += 1
+            erros.append(f"lsmod: {v['Module Name']} tamanho: nosso {n['bytes']}, Volatility {v['Code Size']}")
+    for nome in sorted(set(nl) - {v["Module Name"] for v in lsmod}):
+        dif += 1
+        erros.append(f"lsmod: {nome} só na nossa lista")
+    if lsmod:
+        print(f"módulos na lista do kernel: Volatility {len(lsmod)}, nosso {len(nl)}, diferenças {dif}")
+
+    # 4. módulos escondidos
+    hm = vol(pv, "linux.hidden_modules")
+    en = sorted(m["nome"] for m in mods if m["escondido"] == "true")
+    if hm is None:
+        print(f"módulos escondidos: NÃO COMPARADO, o linux.hidden_modules do Volatility falhou nesta imagem; nosso {en}")
+    else:
+        ev = sorted(v["Module Name"] for v in hm)
+        print(f"módulos escondidos: Volatility {ev}, nosso {en}")
+        if ev != en:
+            erros.append(f"hidden_modules: Volatility {ev}, nosso {en}")
+
+    # 5. regiões de memória por processo
+    maps = vol(pv, "linux.proc.Maps")
+    cont, rwx = {}, {}
+    for v in maps:
+        cont[v["PID"]] = cont.get(v["PID"], 0) + 1
+        if v["Flags"] == "rwx" and v["File Path"] == "Anonymous Mapping":
+            rwx[v["PID"]] = rwx.get(v["PID"], 0) + 1
+    dif = 0
+    for pid, n in na_lista.items():
+        a, b = int(n["regioes"]), cont.get(pid, 0)
+        ar, br = int(n["regioes_rwx_anonimas"]), rwx.get(pid, 0)
+        if a != b or ar != br:
+            dif += 1
+            erros.append(f"proc.Maps: PID {pid} {n['nome']}: regiões nosso {a}, Volatility {b}; anônimas rwx nosso {ar}, Volatility {br}")
+    print(f"regiões de memória: {len(na_lista)} processos comparados, {len(maps)} regiões no Volatility, processos diferentes {dif}")
+
+    # 6. soquetes de rede (IPv4 e IPv6) por processo e descritor
+    fam = {"AF_INET": "inet", "AF_INET6": "inet6"}
+    sv = {}
+    for v in vol(pv, "linux.sockstat"):
+        if v["Family"] in fam and v["PID"] == v["TID"]:
+            est = ESTADOS.get(v["State"], v["State"])
+            ligado = est == "estabelecida"
+            sv[(v["PID"], v["FD"])] = (fam[v["Family"]], v["Proto"].lower(), est if v["Proto"] == "TCP" else "",
+                                       v["Source Addr"], int(v["Source Port"]),
+                                       v["Destination Addr"] if ligado else "", int(v["Destination Port"]) if ligado else 0)
+    sn = {}
+    for r in nosso(pn, "memoria_soquetes.csv"):
+        if r["familia"] in fam.values():
+            ligado = r["estado"] == "estabelecida"
+            sn[(int(r["pid"]), int(r["descritor"]))] = (r["familia"], r["tipo"], r["estado"] if r["tipo"] == "tcp" else "",
+                                                        r["endereco_local"], int(r["porta_local"]),
+                                                        r["endereco_remoto"] if ligado else "", int(r["porta_remota"]) if ligado else 0)
+    dif = 0
+    for k in sorted(set(sv) | set(sn)):
+        if sv.get(k) != sn.get(k):
+            dif += 1
+            erros.append(f"sockstat: PID {k[0]} descritor {k[1]}: nosso {sn.get(k)}, Volatility {sv.get(k)}")
+    print(f"soquetes de rede: Volatility {len(sv)}, nosso {len(sn)}, diferenças {dif}")
+
+    # 7. malfind e o conteúdo da região extraída
+    mal = vol(pv, "linux.malfind") or []
+    pm = sorted({v["PID"] for v in mal})
+    sem = [pid for pid in pm if pid in na_lista and int(na_lista[pid]["regioes_rwx_anonimas"]) == 0]
+    print(f"malfind: {len(mal)} regiões em {len(pm)} processos; sem região anônima rwx na nossa leitura: {len(sem)}")
+    for pid in sem:
+        erros.append(f"malfind: PID {pid} apontado pelo Volatility e sem região rwx na nossa leitura")
+    iguais = comparadas = 0
+    for r in nosso(pn, "memoria_regioes.csv"):
+        for v in mal:
+            if v["PID"] == int(r["pid"]) and v["Start"] == int(r["inicio"], 16):
+                esperado = bytes.fromhex(v["Hexdump"].replace(" ", ""))
+                with open(os.path.join(pn, r["arquivo"]), "rb") as f:
+                    lido = f.read(len(esperado))
+                comparadas += 1
+                if esperado and lido == esperado and v["End"] == int(r["fim"], 16):
+                    iguais += 1
+                else:
+                    erros.append(f"conteúdo: PID {r['pid']} região {r['inicio']}: começo ou fim diferente do que o malfind mostra")
+    print(f"conteúdo das regiões extraídas: {comparadas} comparadas com o malfind, {iguais} com o mesmo começo")
+    if comparadas == 0 and mal:
+        erros.append("conteúdo: nenhuma região do malfind entre as que extraímos")
+    fechar(erros)
+
+
 def main():
     if len(sys.argv) != 3:
         sys.exit(__doc__)
     pv, pn = sys.argv[1], sys.argv[2]
+    if os.path.exists(os.path.join(pv, "linux.pslist.json")):
+        return linux(pv, pn)
     erros = []
 
     procs = nosso(pn, "memoria_processos.csv")
@@ -176,13 +335,7 @@ def main():
             if not any(p == pid for p, _, _ in faixas):
                 print(f"  PID {pid} {nome}: ocorrência fora das regiões extraídas (não é região privada rwx)")
     print(f"módulos escondidos na nossa leitura: {len(escondidos)}")
-
-    for e in erros[:40]:
-        print("DIVERGE:", e)
-    if erros:
-        print(f"REPROVADO: {len(erros)} divergência(s)")
-        sys.exit(1)
-    print("APROVADO")
+    fechar(erros)
 
 
 if __name__ == "__main__":

@@ -31,7 +31,8 @@ for a in b["achados"]:
 print("== depois da simulação:", c["contagem_por_severidade"], "==")
 regras = {a["regra"] for a in c["achados"]}
 falta = [r for r in ("win.ransomware.cifragem_em_massa", "win.evasao.datas_adulteradas", "win.usn.executado_apagado",
-                     "win.persistencia.run", "win.persistencia.servico_caminho", "win.evasao.defender_exclusao") if r not in regras]
+                     "win.persistencia.run", "win.persistencia.servico_caminho", "win.evasao.defender_exclusao",
+                     "win.evento.powershell_codificado") if r not in regras]
 print("regras esperadas que não dispararam:", falta or "nenhuma")
 if altos or falta:
     sys.exit("REPROVADO: %d alerta(s) alto(s) na máquina limpa, %d regra(s) esperada(s) ausente(s)" % (len(altos), len(falta)))

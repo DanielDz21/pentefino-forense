@@ -14,6 +14,9 @@ MINUTOS = int(os.environ.get("MINUTOS") or 60)
 DESCARTAR = bool(os.environ.get("DESCARTAR"))
 TECLAS = os.environ.get("TECLAS") or ""
 REDE = os.environ.get("REDE") or ""
+# SAIDA_LENTA: liga o volume de saída num controlador USB 1.1 (cerca de 1 MB/s),
+# para medir a coleta num destino lento de propósito.
+SAIDA_LENTA = bool(os.environ.get("SAIDA_LENTA"))
 # MEMORIA: quando a tarefa avisa MEMORIA-PRONTA pela serial, a máquina é
 # parada e a memória física copiada para /saida/ram.bruta, com o que a tarefa
 # escreveu até ali em /saida/referencia.txt (tarefas/memoria.cmd).
@@ -30,10 +33,12 @@ args = ["qemu-system-x86_64", "-enable-kvm", "-cpu", "host", "-m", str(MEM_MB), 
         "-nic", "user,restrict=on,model=e1000" if REDE == "isolada" else "none", "-rtc", "base=localtime",
         "-drive", "file=%s,format=qcow2,if=ide,index=0%s" % (disco, ",snapshot=on" if DESCARTAR else ""),
         "-drive", "file=/tmp/entrada.iso,media=cdrom,if=ide,index=2,readonly=on",
-        # USB 3 (xHCI): o "-usb" sozinho dá um controlador USB 1.1, que segura a
+        # volume de saída em USB 3 (xHCI): o "-usb" sozinho dá um controlador USB 1.1, que segura a
         # gravação no volume de saída em cerca de 1 MB/s e distorce qualquer medida
-        "-device", "qemu-xhci,id=xhci", "-drive", "if=none,id=saida,file=%s,format=raw" % volume,
-        "-device", "usb-storage,bus=xhci.0,drive=saida,removable=on",
+        "-drive", "if=none,id=saida,file=%s,format=raw" % volume]
+args += ["-usb", "-device", "usb-storage,drive=saida,removable=on"] if SAIDA_LENTA else [
+        "-device", "qemu-xhci,id=xhci", "-device", "usb-storage,bus=xhci.0,drive=saida,removable=on"]
+args += [
         "-serial", "file:" + console, "-monitor", "none", "-qmp", "unix:/tmp/qmp.sock,server,nowait"]
 # snapshot=on só no disco do sistema: com "-snapshot" o volume de saída
 # também seria descartado

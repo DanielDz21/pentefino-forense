@@ -12,7 +12,8 @@
 # console.txt (o que a tarefa escreveu) e tela.ppm.
 #
 # Variáveis: MEM_MB (2048), DESCARTAR=1 (o disco volta ao que era no fim: é o
-# "voltar ao snapshot limpo"), SAIDA_MB (tamanho do volume de saída, 6000),
+# "voltar ao snapshot limpo"), SAIDA_MB (tamanho do volume de saída, 6000), SAIDA_LENTA=1 (volume de saída
+# em USB 1.1, cerca de 1 MB/s, para medir destino lento),
 # MINUTOS (limite, 60), REDE=isolada (placa de rede que não alcança nada fora da
 # máquina; sem ela não há placa), TECLAS=1 (máquina instalada com LIMPA=1, sem
 # roteiro de logon: o vm.py digita na caixa Executar o comando que roda o
@@ -31,7 +32,7 @@ if [ -n "${RECONSTRUIR:-}" ] || ! docker image inspect pentefino-lab-vm >/dev/nu
   docker build -q -t pentefino-lab-vm "$aqui" >/dev/null
 fi
 docker run --rm --device /dev/kvm -e MEM_MB="${MEM_MB:-2048}" -e DESCARTAR="${DESCARTAR:-}" -e SAIDA_MB="${SAIDA_MB:-6000}" \
-  -e MINUTOS="${MINUTOS:-60}" -e TECLAS="${TECLAS:-}" -e REDE="${REDE:-}" -e MEMORIA="${MEMORIA:-}" -v "$aqui:/lab:ro" -v "$entrada:/entrada:ro" \
+  -e MINUTOS="${MINUTOS:-60}" -e TECLAS="${TECLAS:-}" -e REDE="${REDE:-}" -e MEMORIA="${MEMORIA:-}" -e SAIDA_LENTA="${SAIDA_LENTA:-}" -v "$aqui:/lab:ro" -v "$entrada:/entrada:ro" \
   -v "$trabalho:/trabalho" -v "$saida:/saida" pentefino-lab-vm sh -uc '
   python3 /lab/vm.py; r=$?
   chown -R '"$(id -u):$(id -g)"' /saida /trabalho
