@@ -24,6 +24,7 @@ sleep 1
 /bin/alvo conecta &
 # módulos: um da distribuição, um de fora e um que se tira da lista
 for m in dummy pentefino_lab_visivel; do [ -f /modulos/$m.ko ] && insmod /modulos/$m.ko; done
+for m in /modulos/extras/*.ko; do [ -f "$m" ] && insmod "$m" 2>/dev/null; done
 [ -f /modulos/pentefino_lab_oculto.ko ] && insmod /modulos/pentefino_lab_oculto.ko esconder=1
 sleep 1
 
