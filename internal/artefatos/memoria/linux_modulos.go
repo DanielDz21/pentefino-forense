@@ -24,11 +24,14 @@ type Modulo struct {
 	Forcado bool
 	NaLista bool // está na lista que o /proc/modules e o lsmod mostram
 	NoSysfs bool // tem entrada em /sys/module
+	// ListaInteira: a lista de módulos foi lida até o fim, sem registro
+	// ilegível. Sem isso, estar fora da lista não quer dizer nada.
+	ListaInteira bool
 }
 
 // Escondido diz se o módulo está carregado mas fora da lista: é o que um
 // rootkit faz para não aparecer no lsmod.
-func (m Modulo) Escondido() bool { return !m.NaLista }
+func (m Modulo) Escondido() bool { return !m.NaLista && m.ListaInteira }
 
 // Modulos lê os módulos do kernel por dois caminhos: a lista "modules" (a que
 // o /proc/modules mostra) e os objetos de /sys/module (module_kset). Quem
@@ -60,7 +63,8 @@ func (k *Kernel) Modulos() ([]Modulo, error) {
 		ordem = append(ordem, mod)
 		return m
 	}
-	var erro error
+	var erro, motivo error
+	ilegiveis := 0
 	visto := map[uint64]bool{cabeca: true}
 	cur, err := k.u64(cabeca)
 	if err != nil {
@@ -74,12 +78,24 @@ func (k *Kernel) Modulos() ([]Modulo, error) {
 		visto[cur] = true
 		if m := achar(cur - oLista); m != nil {
 			m.NaLista = true
+		} else {
+			ilegiveis++
+			if motivo == nil {
+				var b [1]byte
+				if motivo = k.ler(k.pgd, cur-oLista+oNome, b[:]); motivo == nil {
+					motivo = errors.New("o nome não é texto")
+				}
+			}
 		}
 		if cur, err = k.u64(cur); err != nil {
 			erro = fmt.Errorf("lista de módulos interrompida depois de %d: %w", len(ordem), err)
 			break
 		}
 	}
+	if erro == nil && ilegiveis > 0 {
+		erro = fmt.Errorf("%d registro(s) da lista de módulos não puderam ser lidos da imagem (o primeiro: %w)", ilegiveis, motivo)
+	}
+	listaInteira := erro == nil
 	// Segundo caminho: /sys/module. Entradas de código embutido no kernel não
 	// têm módulo por trás (mod nulo) e ficam de fora.
 	if e := k.modulosDoSysfs(func(mod uint64) {
@@ -91,6 +107,7 @@ func (k *Kernel) Modulos() ([]Modulo, error) {
 	}
 	ms := make([]Modulo, 0, len(ordem))
 	for _, e := range ordem {
+		porEnd[e].ListaInteira = listaInteira
 		ms = append(ms, *porEnd[e])
 	}
 	sort.SliceStable(ms, func(i, j int) bool { return ms[i].Nome < ms[j].Nome })

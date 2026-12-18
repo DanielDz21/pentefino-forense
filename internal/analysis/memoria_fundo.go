@@ -63,7 +63,7 @@ func fundoLinux(c *Coleta, k *memoria.Kernel, ps []memoria.Processo, res *Resumo
 	// Módulos do kernel.
 	ms, err := k.Modulos()
 	if err != nil {
-		avisos = append(avisos, fmt.Sprintf("Memória RAM: os módulos do kernel foram lidos só em parte (%d): %v.", len(ms), err))
+		avisos = append(avisos, fmt.Sprintf("Memória RAM: os módulos do kernel foram lidos só em parte (%d): %v. Com a lista incompleta, a análise não aponta módulo escondido.", len(ms), err))
 	}
 	res.Modulos, res.TotalModulos = ms, len(ms)
 	naColeta := map[string]bool{}

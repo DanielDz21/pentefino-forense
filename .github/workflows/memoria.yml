@@ -93,6 +93,9 @@ jobs:
           esc = [x["titulo"].split(": ", 1)[1] for x in rel["achados"] if x["regra"] == "lnx.memoria.modulo_escondido"]
           carregados = {l.split()[0] for l in open("/proc/modules")}
           print("%d módulos na memória, %d em /proc/modules, %d dados como escondidos" % (len(linhas), len(carregados), len(esc)))
+          for av in rel.get("avisos", []):
+              if "Memória" in av:
+                  print("aviso:", av)
           for n in esc:
               linha = next((l for l in linhas if n in l.values()), {})
               print(n, "| em /proc/modules:", n in carregados, "| /sys/module:", os.path.isdir("/sys/module/" + n),

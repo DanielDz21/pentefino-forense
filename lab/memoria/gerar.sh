@@ -11,7 +11,10 @@
 # driver virtio de disco embutido, como o 5.15 do Ubuntu 22.04), NUCLEO (versão
 # exata do kernel, como 6.8.0-149-generic: é instalada do repositório do Ubuntu
 # só para esta execução; serve para usar um kernel que tenha pacote de
-# depuração publicado, na comparação com o Volatility 3).
+# depuração publicado, na comparação com o Volatility 3), MODULOS (nomes de
+# módulos da distribuição a carregar além dos três de sempre, separados por
+# espaço; as dependências entram junto. Serve para imitar uma máquina de
+# verdade, que tem dezenas de módulos, como o executor do GitHub Actions).
 #
 # Na pasta de saída ficam: ram.bruta (memória física a partir do endereço 0),
 # ref.tar (BTF, kallsyms, processos e mapas vistos de dentro da máquina, no
@@ -23,7 +26,7 @@ base="${BASE:-ubuntu:24.04}"
 imagem="pentefino-memoria-$(echo "$base" | tr -c 'a-z0-9\n' '-')"
 docker build -q --build-arg BASE="$base" -t "$imagem" "$aqui" >/dev/null
 kvm=""; [ -w /dev/kvm ] && [ -z "${SEM_KVM:-}" ] && kvm="--device /dev/kvm"
-docker run --rm $kvm -e MEM_MB="${2:-256}" -e KERNEL_ARGS="${KERNEL_ARGS:-}" -e DISCO="${DISCO:-virtio}" -e NUCLEO="${NUCLEO:-}" -v "$aqui:/lab:ro" -v "$saida:/saida" "$imagem" sh -euc '
+docker run --rm $kvm -e MEM_MB="${2:-256}" -e KERNEL_ARGS="${KERNEL_ARGS:-}" -e DISCO="${DISCO:-virtio}" -e NUCLEO="${NUCLEO:-}" -e MODULOS="${MODULOS:-}" -v "$aqui:/lab:ro" -v "$saida:/saida" "$imagem" sh -euc '
   mkdir -p /tmp/raiz/bin /tmp/raiz/proc /tmp/raiz/sys /tmp/raiz/dev /tmp/raiz/tmp
   cp /bin/busybox /tmp/raiz/bin/busybox
   gcc -static -O1 -o /tmp/raiz/bin/alvo /lab/alvo.c
@@ -39,6 +42,17 @@ docker run --rm $kvm -e MEM_MB="${2:-256}" -e KERNEL_ARGS="${KERNEL_ARGS:-}" -e 
   cp /tmp/modulo/*.ko /tmp/raiz/modulos/
   d=$(find /lib/modules/$v -name "dummy.ko*" | head -1)
   case "$d" in *.zst) zstd -dqc "$d" > /tmp/raiz/modulos/dummy.ko;; *.xz) xz -dc "$d" > /tmp/raiz/modulos/dummy.ko;; "") echo "sem dummy.ko";; *) cp "$d" /tmp/raiz/modulos/dummy.ko;; esac
+  # módulos a mais, com as dependências, na ordem em que o modprobe os carregaria
+  mkdir -p /tmp/raiz/modulos/extras && n=100
+  for m in $MODULOS; do
+    modprobe -S $v --show-depends "$m" 2>/dev/null | while read -r tipo arq resto; do
+      [ "$tipo" = insmod ] || continue
+      nome=$(basename "$arq" | sed "s/\.ko.*//")
+      ls /tmp/raiz/modulos/extras | grep -q "_$nome\.ko\$" && continue
+      n=$(( $(ls /tmp/raiz/modulos/extras | wc -l) + 100 ))
+      case "$arq" in *.zst) zstd -dqc "$arq" > /tmp/raiz/modulos/extras/${n}_$nome.ko;; *.xz) xz -dc "$arq" > /tmp/raiz/modulos/extras/${n}_$nome.ko;; *) cp "$arq" /tmp/raiz/modulos/extras/${n}_$nome.ko;; esac
+    done
+  done
   cp /lab/init /tmp/raiz/init && chmod +x /tmp/raiz/init
   (cd /tmp/raiz && find . | cpio -o -H newc 2>/dev/null | gzip > /tmp/initramfs.cpio.gz)
   python3 /lab/vm.py
