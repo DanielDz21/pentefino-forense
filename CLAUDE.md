@@ -264,14 +264,21 @@ O `ci.yml` também prova o build reproduzível (dois builds em pastas diferentes
 - O repositório se chama `pentefino-forense` no GitHub (os endereços antigos
   `triagem-forense` e `bemtevi-forense` redirecionam), o mesmo caminho do
   módulo Go.
-- **Nome e INPI (consultas de 14/12 no pePI, sem advogado):** o nome mudou de
+- **Nome e INPI (consultas de 14/12 e 18/12 no pePI, sem advogado):** o nome mudou de
   Bem-te-vi para Pente-fino porque "Bem-te-vi" não está livre nas classes 9 e
   42: "BemTeVi SISTEMAS" (909076189, classe 9, Vital Tech Indústria e
   Comércio) está em vigor até 29/08/2037, e o titular já apresentou oposição
   a outros pedidos "Bemtevi" na classe 9; há pedidos "Bemtevi" de terceiros em
-  exame nas classes 9 e 42. "Pente-fino" ainda não foi consultado no INPI (o
-  pePI recusou conexões depois das buscas do bem-te-vi); fazer a consulta,
-  com e sem filtro de classe, antes da v1.0.0. No GitHub há uns 30 projetos
+  exame nas classes 9 e 42. "Pente-fino" foi consultado em 18/12 (base até a
+  RPI 2919, de 15/12/2026; busca exata e por radical de "pente-fino", "pente fino" e
+  "pentefino", sem classe e nas classes 9 e 42): não há registro em vigor nas
+  classes 9 e 42, mas há um pedido de terceiro, "Pente Fino" (945956428,
+  classe 42, marca mista, pessoa física), depositado em 18/11/2026 e publicado
+  para oposição em 15/12/2026, com desenvolvimento de software, SaaS e PaaS na
+  especificação; ainda sem exame de mérito. Na classe 9 só existe um pedido
+  arquivado de 2007 (829562095, "máquina identificadora de fraudes"). Em
+  vigor em outras classes: "PENTEFINO" (21 e 35) e "PENTE FINO" (38 e 41).
+  Consultar de novo o 945956428 antes da v1.0.0. No GitHub há uns 30 projetos
   pequenos com "pentefino" ou "pente-fino" no nome, três deles de segurança,
   nenhum estabelecido. O mantenedor vai lançar como estudo acadêmico, sem fins
   comerciais e sem pedido de registro da marca.
@@ -286,8 +293,8 @@ O `ci.yml` também prova o build reproduzível (dois builds em pastas diferentes
   15/12, sobre os mesmos achados. Com isso a etapa 4 está completa, salvo os
   artigos, que esperam a revisão do mantenedor.
 - Para fechar a Fase 4, falta o mantenedor: revisar o `relatorio_tecnico.pdf`;
-  pedir a uma pessoa de fora que siga o docs/INICIO_RAPIDO.md; consultar o INPI
-  sobre o nome (item acima), decidir a publicação do repositório e a v1.0.0.
+  pedir a uma pessoa de fora que siga o docs/INICIO_RAPIDO.md; decidir sobre o
+  nome diante do pedido de terceiro na classe 42 (item acima), decidir a publicação do repositório e a v1.0.0.
 - A chave de release já existe: a pública está em
   `docs/chave_release_publica.pem` e a privada no segredo `CHAVE_RELEASE`. A
   primeira release assinada ainda não saiu, então o caminho do `release.yml`
