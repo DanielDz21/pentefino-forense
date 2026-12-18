@@ -60,7 +60,7 @@ jobs:
           python3 - "$RUNNER_TEMP/analise" "$d" <<'PY'
           import csv, json, sys
           analise, coleta = sys.argv[1], sys.argv[2]
-          rel = json.load(open(analise + "/relatorio.json"))
+          rel = json.load(open(analise + "/achados.json"))
           avisos = [a for a in rel.get("avisos", []) if "Memória" in a]
           assert rel.get("memoria"), "a memória não foi analisada: %s" % avisos
           mem = {int(l["pid"]): l for l in csv.DictReader(open(analise + "/memoria_processos.csv"))}
@@ -75,6 +75,28 @@ jobs:
           ocultos = [a for a in rel["achados"] if a["regra"] == "lnx.memoria.processo_oculto"]
           assert not ocultos, ocultos
           print("leitor próprio: %d processos na memória, %d na coleta, %d em comum, nomes iguais em %d, executável igual em %d; %s" % (len(mem), len(proc), len(comuns), nomes, exes, rel["memoria"]["kernel"][:60]))
+          PY
+      - name: Módulos do kernel que a análise deu como escondidos (diagnóstico)
+        if: always()
+        run: |
+          # Numa máquina limpa não deveria haver nenhum. Mostra o que o sistema
+          # diz de cada um, para separar defeito do leitor de módulo embutido
+          # no kernel ou carregado durante a captura.
+          a="$RUNNER_TEMP/analise"
+          test -f "$a/memoria_modulos.csv" || { echo "sem memoria_modulos.csv"; exit 0; }
+          head -1 "$a/memoria_modulos.csv"
+          python3 - "$a" <<'PY'
+          import csv, json, os, sys
+          a = sys.argv[1]
+          linhas = list(csv.DictReader(open(a + "/memoria_modulos.csv", encoding="utf-8")))
+          rel = json.load(open(a + "/achados.json", encoding="utf-8"))
+          esc = [x["titulo"].split(": ", 1)[1] for x in rel["achados"] if x["regra"] == "lnx.memoria.modulo_escondido"]
+          carregados = {l.split()[0] for l in open("/proc/modules")}
+          print("%d módulos na memória, %d em /proc/modules, %d dados como escondidos" % (len(linhas), len(carregados), len(esc)))
+          for n in esc:
+              linha = next((l for l in linhas if n in l.values()), {})
+              print(n, "| em /proc/modules:", n in carregados, "| /sys/module:", os.path.isdir("/sys/module/" + n),
+                    "| embutido:", os.path.isdir("/sys/module/" + n) and not os.path.exists("/sys/module/%s/initstate" % n), "|", dict(linha))
           PY
 
   windows-winpmem:
@@ -133,7 +155,7 @@ jobs:
           ./pentefino.exe simbolos -saida "$env:RUNNER_TEMP\simbolos" $d.FullName
           ./pentefino.exe analisar -sem-sigma -simbolos "$env:RUNNER_TEMP\simbolos" -saida "$env:RUNNER_TEMP\analise" $d.FullName | Select-Object -Last 5
           $global:LASTEXITCODE = 0
-          $rel = Get-Content "$env:RUNNER_TEMP\analise\relatorio.json" -Raw -Encoding utf8 | ConvertFrom-Json
+          $rel = Get-Content "$env:RUNNER_TEMP\analise\achados.json" -Raw -Encoding utf8 | ConvertFrom-Json
           if (-not $rel.memoria) {
             $motivo = ($rel.avisos | Where-Object { $_ -like '*Memória*' }) -join ' '
             "## Leitor próprio (Windows): memória NÃO analisada. $motivo" >> $env:GITHUB_STEP_SUMMARY

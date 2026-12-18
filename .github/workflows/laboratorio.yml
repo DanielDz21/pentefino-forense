@@ -101,7 +101,9 @@ jobs:
           assert not any("payload.sh" in json.dumps(a, ensure_ascii=False) and a["regra"] == "lnx.persistencia.cron_caminho" for a in com["achados"])
           assert "Achados aceitos pela equipe (1)" in open("analise-excecoes/relatorio.html", encoding="utf-8").read()
           con = json.load(open("analise-conhecidos/achados.json", encoding="utf-8"))
-          conhecidos = [a["titulo"] for a in con["achados"] if a.get("arquivo_conhecido")]
+          # só o que a simulação plantou: um processo do próprio executor que já
+          # rodava na linha de base é conhecido, e está certo que seja
+          conhecidos = [a["titulo"] for a in con["achados"] if a.get("arquivo_conhecido") and "pentefino-lab" in json.dumps(a, ensure_ascii=False)]
           # a lista vem da máquina antes do ataque: nada do que foi plantado pode constar nela
           assert not conhecidos, conhecidos
           assert any(a.get("hashes") for a in con["achados"]), "nenhum achado carrega hash"
