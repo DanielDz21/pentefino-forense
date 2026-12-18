@@ -1,3 +1,7 @@
+# Todo arquivo de texto sai com fim de linha LF em qualquer sistema. Com CRLF
+# no Windows, os arquivos embutidos no binário (go:embed) mudavam o hash do
+# build e as referências de teste (CSV) deixavam de casar.
+* text=auto eol=lf
 # Definições e referências de teste com fim de linha LF em qualquer sistema:
 # o SHA-256 das definições embutidas vai para o manifesto e não pode depender
 # de onde o binário foi compilado.
@@ -10,3 +14,5 @@ internal/collector/testdata/ntfs/*.json text eol=lf
 go.mod text eol=lf
 go.sum text eol=lf
 *.zip binary
+# Roteiros do Windows ficam como foram gravados (CRLF).
+*.cmd -text

@@ -60,6 +60,9 @@ ok "L3 chave adicionada a /root/.ssh/authorized_keys"
 # que depende do nome do executável), usa uma cópia do python3.
 l4_iniciar() {
   cp "$(readlink -f "$1")" /dev/shm/pentefino-lab-implante && chmod 755 /dev/shm/pentefino-lab-implante
+  # Uns bytes a mais no fim: o implante deixa de ter o hash do programa do
+  # sistema de que foi copiado (que pode estar numa lista de hashes conhecidos).
+  printf 'pentefino-lab' >> /dev/shm/pentefino-lab-implante
   shift
   nohup /dev/shm/pentefino-lab-implante "$@" >/dev/null 2>&1 &
   echo $! > /run/pentefino-lab-l4.pid
