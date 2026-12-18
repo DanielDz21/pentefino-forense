@@ -224,3 +224,53 @@ func FuzzLiME(f *testing.F) {
 		}
 	})
 }
+
+// Um registro da lista de módulos que não pode ser lido da imagem (página que
+// a captura não trouxe) tem de virar erro, e nada pode ser dado como
+// escondido: o módulo ilegível continua em /sys/module e, sem isso, sairia
+// como rootkit. Visto numa captura com o AVML no executor do GitHub Actions.
+func TestListaDeModulosIncompleta(t *testing.T) {
+	a := carregar(t, "ubuntu_7.0")
+	k, err := a.abrir()
+	if err != nil {
+		t.Fatal(err)
+	}
+	inteira, err := k.Modulos()
+	if err != nil {
+		t.Fatal(err)
+	}
+	oLista, _ := k.desl("module", "list")
+	oNome, _ := k.desl("module", "name")
+	no, err := k.u64(k.s["modules"])
+	if err != nil {
+		t.Fatal(err)
+	}
+	fis, err := k.traduzir(k.pgd, no-oLista+oNome)
+	if err != nil {
+		t.Fatal(err)
+	}
+	f := k.img.faixaDe(fis)
+	if f == nil {
+		t.Fatal("nome do primeiro módulo fora da imagem")
+	}
+	// apaga o nome do primeiro módulo da lista numa cópia da imagem
+	estragada := amostra{append([]byte(nil), a.lime...), a.btf, a.kallsyms}
+	pos := f.posicao + int64(fis-f.Inicio)
+	clear(estragada.lime[pos : pos+56])
+	k2, err := estragada.abrir()
+	if err != nil {
+		t.Fatal(err)
+	}
+	ms, err := k2.Modulos()
+	if err == nil || !strings.Contains(err.Error(), "1 registro(s) da lista de módulos") {
+		t.Fatalf("lista com registro ilegível tem de dar erro: %v", err)
+	}
+	if len(ms) != len(inteira)-1 {
+		t.Errorf("módulos lidos: %d, esperado %d", len(ms), len(inteira)-1)
+	}
+	for _, m := range ms {
+		if m.Escondido() {
+			t.Errorf("com a lista incompleta, %s foi dado como escondido", m.Nome)
+		}
+	}
+}
