@@ -18,6 +18,10 @@ e entrega um <b>relatório de triagem em português</b> que diz o que é suspeit
 ![Versão](https://img.shields.io/badge/vers%C3%A3o-1.0.0-blue)
 ![Status](https://img.shields.io/badge/status-prova%20de%20conceito-orange)
 
+
+https://github.com/user-attachments/assets/86cd0279-5923-4fc0-b940-6ba83ff98208
+
+
 **Português** • [English](README.en.md) • [Manual completo](docs/MANUAL.md) • [Início rápido em 5 minutos](docs/INICIO_RAPIDO.md) • [Playbooks por cenário](docs/PLAYBOOKS.md)
 
 [O problema](#o-problema) •
